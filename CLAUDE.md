@@ -18,6 +18,16 @@ IDE local **Linux uniquement** (Tauri 2 + Rust, React 19 + TypeScript + Vite) po
 - Pas de secret en clair, pas de stockage de jeton hors du coffre système.
 - Ne pas découper/refactorer `App.tsx` sans que la tâche l'exige.
 
+## Merge requests et pull requests
+
+- Toute création ou mise à jour de MR/PR doit utiliser un modèle du dépôt : standard pour une fonctionnalité ou un changement mixte, correction pour un bug, maintenance pour la documentation, les dépendances, la CI, les tests seuls ou un refactoring sans changement fonctionnel.
+- GitHub : `.github/pull_request_template.md` (standard, par défaut), `.github/PULL_REQUEST_TEMPLATE/correction.md` ou `.github/PULL_REQUEST_TEMPLATE/maintenance.md`. GitLab : `.gitlab/merge_request_templates/Default.md`, `Correction.md` ou `Maintenance.md`. Les modèles des deux plateformes doivent rester identiques pour chaque type.
+- Lire le modèle choisi avant de rédiger le corps, y compris avec un outil MCP, `gh` ou `glab` : ne pas supposer que l'outil applique le modèle automatiquement. Pour une CLI, utiliser un fichier temporaire et `--body-file` avec `gh`, ou `--description` avec `glab`, en préservant les vrais retours à la ligne.
+- Garder tous les titres de rubrique et leur ordre, rédiger en français, remplacer les indications du modèle par des faits et supprimer les commentaires d'aide. Écrire « Sans objet » avec une raison courte si une rubrique ne s'applique pas. Pour une MR simple, une phrase par rubrique suffit.
+- Décrire le résultat final : problème concret, comportement obtenu, périmètre, vérifications et risques. Pour une correction, préciser la reproduction et le comportement avant/après. Pour une maintenance, préciser l'objectif technique et les effets éventuels sur l'usage.
+- Rapporter uniquement les vérifications réellement exécutées avec leur résultat ; indiquer explicitement celles non exécutées et pourquoi. Ne pas présenter une vérification locale comme un résultat CI ni cocher une case sans preuve. Adapter la description après toute évolution du périmètre.
+- Le titre suit Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`…). Le corps conserve le même format pour les trois types. Voir le [guide de contribution](docs/fr/contributing.md#format-des-mrpr).
+
 ## Vérification
 
 Rust est installé en local via rustup dans `~/.cargo/bin` (ajouter au PATH si besoin : `export PATH=$HOME/.cargo/bin:$PATH`).

@@ -7,7 +7,25 @@ Les corrections et améliorations sont les bienvenues dans le projet officiel. P
 1. Créez un fork et une branche consacrée à votre changement.
 2. Suivez les instructions de [développement](development.md) et les conventions de [CLAUDE.md](../../CLAUDE.md).
 3. Vérifiez les changements avec les commandes adaptées décrites dans le [guide de développement](development.md).
-4. Ouvrez une pull request vers `main`, en expliquant le problème, le changement et les vérifications réalisées.
+4. Ouvrez une pull request vers `main` avec le modèle adapté décrit ci-dessous.
+
+## Format des MR/PR
+
+Chaque MR (GitLab) ou PR (GitHub) utilise l'un de ces trois modèles. Le titre suit Conventional Commits, par exemple `feat: add session search` ou `fix: preserve terminal selection` ; la description est rédigée en français.
+
+| Type | Quand l'utiliser | GitHub | GitLab |
+| --- | --- | --- | --- |
+| Standard | Fonctionnalité, amélioration ou changement mixte | [Modèle par défaut](../../.github/pull_request_template.md) | [Default](../../.gitlab/merge_request_templates/Default.md) |
+| Correction | Bug avec un comportement attendu à rétablir | [Correction](../../.github/PULL_REQUEST_TEMPLATE/correction.md) | [Correction](../../.gitlab/merge_request_templates/Correction.md) |
+| Maintenance | Documentation, dépendances, CI, tests seuls ou refactoring sans changement fonctionnel | [Maintenance](../../.github/PULL_REQUEST_TEMPLATE/maintenance.md) | [Maintenance](../../.gitlab/merge_request_templates/Maintenance.md) |
+
+Sur GitHub, le modèle standard sert de description par défaut ; pour un autre type, copiez le contenu du fichier correspondant. Sur GitLab, sélectionnez le modèle dans la liste des modèles de description. Ces modèles seront proposés par la plateforme une fois intégrés à la branche par défaut.
+
+Les trois modèles gardent les mêmes rubriques, dans le même ordre : **Contexte**, **Changements**, **Vérifications**, **Risques et déploiement**, **Références**. Conservez ces rubriques, remplacez les indications par des faits et retirez les commentaires d'aide. Une phrase par rubrique suffit pour une petite MR. Une rubrique sans application porte « Sans objet » avec une raison courte.
+
+Dans les vérifications, indiquez les commandes réellement exécutées et leurs résultats, puis les contrôles non exécutés avec leur raison. Ajoutez les observations manuelles utiles, notamment pour une modification visuelle. Pour une correction, décrivez la reproduction et le comportement avant/après. Mentionnez les migrations, compatibilités ou actions de déploiement uniquement lorsqu'elles s'appliquent.
+
+Les agents doivent lire et remplir le modèle même lors d'une création par CLI ou MCP, puis actualiser la description si le périmètre change. Les règles durables sont dans [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) et [AGENTS.md](../../AGENTS.md).
 
 ## Licence des contributions
 
