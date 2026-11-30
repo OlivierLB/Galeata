@@ -79,6 +79,22 @@ fn record_with_error(operation: &str, elapsed_ms: u128, ok: bool, error: Option<
 // Unknown input must never be copied into diagnostics.
 fn operation_name(method: &str) -> &'static str {
     match method {
+        "checks.status" => "checks.status",
+        "checks.output" => "checks.output",
+        "editor.get_context" => "editor.get_context",
+        "editor.publish_context" => "editor.publish_context",
+        "editor.sharing.get" => "editor.sharing.get",
+        "editor.sharing.set" => "editor.sharing.set",
+        "session.get_handoff" => "session.get_handoff",
+        "plan.patch" => "plan.patch",
+        "activity.claim_files" => "activity.claim_files",
+        "activity.release_files" => "activity.release_files",
+        "activity.list_claims" => "activity.list_claims",
+        "code.symbols" => "code.symbols",
+        "code.definition" => "code.definition",
+        "code.references" => "code.references",
+        "code.diagnostics" => "code.diagnostics",
+
         "activity.list" => "activity.list",
         "activity.report" => "activity.report",
         "agent.answer" => "agent.answer",

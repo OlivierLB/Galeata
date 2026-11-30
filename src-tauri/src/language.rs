@@ -1,4 +1,4 @@
-//! Bounded, UI-only JSON-RPC transport for local language servers.
+//! Bounded JSON-RPC transport for local language servers.
 use crate::{store::Result, workspace::Workspace};
 use serde_json::{json, Value};
 use std::{
@@ -303,9 +303,10 @@ pub fn dispatch(workspace: &Workspace, args: &Value) -> Result<Value> {
         language
     };
     let key = format!(
-        "{}:{}:{family}",
+        "{}:{}:{}:{family}",
         workspace.id,
-        language_workspace.root.display()
+        language_workspace.root.display(),
+        args["clientScope"].as_str().unwrap_or("editor")
     );
     if args["method"] == "stop" {
         servers.retain(|key, _| !key.ends_with(&format!(":{family}")));
@@ -532,6 +533,15 @@ fn annotate_edit(
     Ok(())
 }
 
+pub fn stop_agent_servers(workspace: &str) {
+    if let Some(servers) = SERVERS.get() {
+        if let Ok(mut servers) = servers.lock() {
+            servers.retain(|key, _| {
+                !(key.starts_with(&format!("{workspace}:")) && key.contains(":mcp:"))
+            });
+        }
+    }
+}
 pub fn stop_all() {
     if let Some(servers) = SERVERS.get() {
         if let Ok(mut servers) = servers.lock() {

@@ -149,8 +149,20 @@ try {
 let previewChecks: Record<string, unknown> = (() => {
   try { const value = JSON.parse(localStorage.getItem('galeata:preview-checks') ?? '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch { return {}; }
 })();
+let previewSharing = { editor: false, semantic: false };
+let previewEditorContext: Record<string, unknown> = {};
 function previewRequest(method: string, args: Record<string, unknown>): unknown {
   switch (method) {
+    case 'editor.sharing.get': return { ...previewSharing };
+    case 'editor.sharing.set': previewSharing = { editor: args.editor === true, semantic: args.semantic === true }; previewEditorContext = {}; return { ...previewSharing };
+    case 'editor.publish_context': if (!previewSharing.editor) throw new Error('Partage désactivé'); previewEditorContext = structuredClone(args.snapshot as Record<string, unknown>); return { published: true };
+    case 'editor.get_context': {
+      if (!previewSharing.editor) return { shared: false };
+      const value = structuredClone(previewEditorContext) as { buffers?: Record<string, unknown>[]; selection?: Record<string, unknown> };
+      if (args.includeContent !== true) { for (const buffer of value.buffers ?? []) delete buffer.content; if (value.selection) delete value.selection.text; }
+      return { ...value, shared: true, preview: true };
+    }
+
     case 'tools.config.list': return { entries: [
       { id: 'example-settings', name: args.provider === 'claude' ? 'settings.json' : 'config.toml', path: 'Exemple · configuration utilisateur', scope: 'Utilisateur', category: 'settings', editable: true, reason: '' },
       { id: 'example-skill', name: 'review', path: 'Exemple · skills/review/SKILL.md', scope: 'Projet', category: 'skills', editable: true, reason: '' },

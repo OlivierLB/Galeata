@@ -8,10 +8,10 @@ import { useState, type ReactNode } from 'react';
 import { Button } from '../ui/Controls.tsx';
 import { desktop, request } from '../../api.ts';
 
-export default function PreferencesDialog({ theme, defaultAgent, providers, onThemeChange, onAgentChange, onClose, editor, initialSection = 'general' }: {
+export default function PreferencesDialog({ theme, defaultAgent, providers, onThemeChange, onAgentChange, onClose, editor, agentSharing, initialSection = 'general' }: {
   theme: Theme; defaultAgent: Provider; providers: ProviderInfo[];
   onThemeChange: (theme: Theme) => void; onAgentChange: (provider: Provider) => void; onClose: () => void;
-  editor?: ReactNode; initialSection?: 'general' | 'editor';
+  agentSharing?: ReactNode; editor?: ReactNode; initialSection?: 'general' | 'editor';
 }) {
   const [section, setSection] = useState(initialSection);
   const [installing, setInstalling] = useState(false);
@@ -31,6 +31,7 @@ export default function PreferencesDialog({ theme, defaultAgent, providers, onTh
     }}>{(['general', 'editor'] as const).map(id => <Button key={id} role="tab" data-section={id} aria-selected={section === id} tabIndex={section === id ? 0 : -1} onClick={() => setSection(id)}>{id === 'general' ? 'Général' : 'Éditeur'}</Button>)}</div> : null}
     {section === 'editor' && editor ? <section role="tabpanel" aria-label="Éditeur">{editor}</section> : <section role="tabpanel" aria-label="Général">
     <AppearancePreferences theme={theme} onChange={onThemeChange} />
+    {agentSharing}
     {import.meta.env.DEV && desktop ? <section className="preference-section" aria-labelledby="development-title">
       <h3 id="development-title">Développement</h3>
       <Button disabled={installing} onClick={() => void installLocal()}>{installing ? 'Installation en cours…' : 'Installer la version locale'}</Button>
