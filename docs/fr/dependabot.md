@@ -1,4 +1,4 @@
-[Français](dependabot.md) · [English](../en/dependabot.md)
+[English](../en/dependabot.md) · [Français](dependabot.md) · [Español](../es/dependabot.md) · [Português (Brasil)](../pt-BR/dependabot.md) · [Deutsch](../de/dependabot.md)
 
 # Dependabot : traitement des retours
 

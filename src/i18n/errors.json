@@ -1,0 +1,1742 @@
+{
+  "PATH_OUTSIDE_THE_PROJECT": {
+    "domain": "files",
+    "key": "errorPathOutsideTheProject",
+    "en": "Path outside the project",
+    "fr": "Chemin hors du projet",
+    "de": "Weg außerhalb des Projekts",
+    "es": "Sendero fuera del proyecto",
+    "pt-BR": "Localização fora do projeto"
+  },
+  "UTF_8_PATH_REQUIRED": {
+    "domain": "editor",
+    "key": "errorUtf8PathRequired",
+    "en": "UTF-8 path required",
+    "fr": "Chemin UTF-8 requis",
+    "de": "UTF-8-Pfad erforderlich",
+    "es": "ruta UTF-8 necesaria",
+    "pt-BR": "É necessário o caminho UTF-8"
+  },
+  "REVISION_REQUIRED": {
+    "domain": "general",
+    "key": "errorRevisionRequired",
+    "en": "Revision required",
+    "fr": "Révision requise",
+    "de": "Revision erforderlich",
+    "es": "Revisión necesaria",
+    "pt-BR": "Revisão necessária"
+  },
+  "EXPECTED_BETWEEN_1_AND_100_OPERATIONS": {
+    "domain": "editor",
+    "key": "errorExpectedBetween1And100Operations",
+    "en": "Expected between 1 and 100 operations",
+    "fr": "Entre 1 et 100 opérations attendues",
+    "de": "Erwartet zwischen 1 und 100 Operationen",
+    "es": "Se espera entre 1 y 100 operaciones",
+    "pt-BR": "Operações previstas entre 1 e 100"
+  },
+  "INVALID_PLAN": {
+    "domain": "general",
+    "key": "errorInvalidPlan",
+    "en": "Invalid plan",
+    "fr": "Plan invalide",
+    "de": "Ungültiger Plan",
+    "es": "Plan inválido",
+    "pt-BR": "Plano inválido"
+  },
+  "STEP_ID_REQUIRED": {
+    "domain": "editor",
+    "key": "errorStepIdRequired",
+    "en": "Step ID required",
+    "fr": "Identifiant d’étape requis",
+    "de": "Schritt-ID erforderlich",
+    "es": "ID de paso requerido",
+    "pt-BR": "ID do passo necessário"
+  },
+  "DUPLICATE_STEP_ID": {
+    "domain": "plans",
+    "key": "errorDuplicateStepId",
+    "en": "Duplicate step ID",
+    "fr": "Identifiant d’étape dupliqué",
+    "de": "Doppelte Schritt-ID",
+    "es": "ID de paso duplicado",
+    "pt-BR": "Duplicar o ID do passo"
+  },
+  "STEP_NOT_FOUND": {
+    "domain": "general",
+    "key": "errorStepNotFound",
+    "en": "Step not found",
+    "fr": "Étape absente",
+    "de": "Stufe nicht gefunden",
+    "es": "Paso no encontrado",
+    "pt-BR": "Passo não encontrado"
+  },
+  "UNKNOWN_PLAN_OPERATION": {
+    "domain": "editor",
+    "key": "errorUnknownPlanOperation",
+    "en": "Unknown plan operation",
+    "fr": "Opération de plan inconnue",
+    "de": "Unbekannter Planeinsatz",
+    "es": "Operación del plan desconocido",
+    "pt-BR": "Operação de plano desconhecida"
+  },
+  "SESSION_REQUIRED_UP_TO_200_BYTES": {
+    "domain": "editor",
+    "key": "errorSessionRequiredUpTo200Bytes",
+    "en": "Session required (up to 200 bytes)",
+    "fr": "Session requise (200 octets maximum)",
+    "de": "Sitzung erforderlich (bis zu 200 Bytes)",
+    "es": "Período de sesiones requerido (hasta 200 bytes)",
+    "pt-BR": "Sessão necessária (até 200 bytes)"
+  },
+  "EXPECTED_BETWEEN_1_AND_100_FILES": {
+    "domain": "editor",
+    "key": "errorExpectedBetween1And100Files",
+    "en": "Expected between 1 and 100 files",
+    "fr": "Entre 1 et 100 fichiers attendus",
+    "de": "Erwartet zwischen 1 und 100 Dateien",
+    "es": "Se espera entre 1 y 100 archivos",
+    "pt-BR": "Esperado entre 1 e 100 arquivos"
+  },
+  "PATH_REQUIRED": {
+    "domain": "editor",
+    "key": "errorPathRequired",
+    "en": "Path required",
+    "fr": "Chemin requis",
+    "de": "Trasse erforderlich",
+    "es": "Camino requerido",
+    "pt-BR": "Caminho necessário"
+  },
+  "RESERVE_FILES_NOT_FOLDERS": {
+    "domain": "editor",
+    "key": "errorReserveFilesNotFolders",
+    "en": "Reserve files, not folders",
+    "fr": "Réservez des fichiers, pas des dossiers",
+    "de": "Reservedateien, keine Ordner",
+    "es": "Archivos de reserva, no carpetas",
+    "pt-BR": "Reserva arquivos, não pastas"
+  },
+  "CLAIM_ID_REQUIRED": {
+    "domain": "editor",
+    "key": "errorClaimIdRequired",
+    "en": "Claim ID required",
+    "fr": "Identifiant de réservation requis",
+    "de": "Forderungskennung",
+    "es": "ID de reclamación necesaria",
+    "pt-BR": "Identificador de pedido exigido"
+  },
+  "UNKNOWN_OR_EXPIRED_CLAIM": {
+    "domain": "editor",
+    "key": "errorUnknownOrExpiredClaim",
+    "en": "Unknown or expired claim",
+    "fr": "Réservation inconnue ou expirée",
+    "de": "Unbekannter oder abgelaufener Antrag",
+    "es": "Reclamación desconocida o caducada",
+    "pt-BR": "Reclamação desconhecida ou expirada"
+  },
+  "FILE_CLAIM_CONFLICT": {
+    "domain": "editor",
+    "key": "errorFileClaimConflict",
+    "en": "FILE_CLAIM_CONFLICT: {path} is already reserved",
+    "fr": "FILE_CLAIM_CONFLICT: {path} est déjà réservé",
+    "de": "FILE_CLAIM_CONFLICT: FILE CLAIM CONFLICT: {path} ist bereits reserviert",
+    "es": "FILE_CLAIM_CONFLICT: FILE CLAIM CONFLICT: {path} ya está reservado",
+    "pt-BR": "FILE_CLAIM_CONFLICT: FILE CLAIM CONFLICT: {path} já está reservado"
+  },
+  "MISSING_OR_EXPIRED_CLAIM_VALUE": {
+    "domain": "editor",
+    "key": "errorMissingOrExpiredClaimValue",
+    "en": "Missing or expired claim: {path}",
+    "fr": "Réservation absente ou expirée : {path}",
+    "de": "Fehlender oder abgelaufener Anspruch: {path}",
+    "es": "Reclamación desaparecida o vencida: {path}",
+    "pt-BR": "Pedido em falta ou expirado: {path}"
+  },
+  "LIMIT_OF_500_RESERVED_FILES_REACHED": {
+    "domain": "editor",
+    "key": "errorLimitOf500ReservedFilesReached",
+    "en": "Limit of 500 reserved files reached",
+    "fr": "Limite de 500 fichiers réservés atteinte",
+    "de": "Limit von 500 reservierten Dateien erreicht",
+    "es": "Límite de 500 archivos reservados alcanzados",
+    "pt-BR": "Limite de 500 arquivos reservados alcançados"
+  },
+  "DESTINATION_STEP_NOT_FOUND": {
+    "domain": "editor",
+    "key": "errorDestinationStepNotFound",
+    "en": "Destination step not found",
+    "fr": "Étape de destination absente",
+    "de": "Bestimmungsschritt nicht gefunden",
+    "es": "Paso de destino no encontrado",
+    "pt-BR": "Passo de destino não encontrado"
+  },
+  "EDITOR_CONTEXT_SHARING_IS_DISABLED": {
+    "domain": "editor",
+    "key": "errorEditorContextSharingIsDisabled",
+    "en": "Editor context sharing is disabled",
+    "fr": "Partage du contexte éditeur désactivé",
+    "de": "Editor Context Sharing ist deaktiviert",
+    "es": "El intercambio de contextos de editor es deshabilitado",
+    "pt-BR": "O compartilhamento de contexto do editor está desativado"
+  },
+  "EDITOR_CONTEXT_IS_INVALID_OR_TOO_LARGE": {
+    "domain": "editor",
+    "key": "errorEditorContextIsInvalidOrTooLarge",
+    "en": "Editor context is invalid or too large",
+    "fr": "Contexte éditeur trop volumineux ou invalide",
+    "de": "Editor-Kontext ist ungültig oder zu groß",
+    "es": "El contexto del editor es nulo o demasiado grande",
+    "pt-BR": "O contexto do editor é inválido ou muito grande"
+  },
+  "EXPECTED_BUFFERS_UP_TO_20": {
+    "domain": "editor",
+    "key": "errorExpectedBuffersUpTo20",
+    "en": "Expected buffers (up to 20)",
+    "fr": "Buffers attendus (20 maximum)",
+    "de": "Erwartete Puffer (bis zu 20)",
+    "es": "Buffers previstos (hasta 20)",
+    "pt-BR": "Valores-limite esperados (até 20)"
+  },
+  "BUFFER_IS_INVALID_OR_TOO_LARGE": {
+    "domain": "editor",
+    "key": "errorBufferIsInvalidOrTooLarge",
+    "en": "Buffer is invalid or too large",
+    "fr": "Buffer trop volumineux ou invalide",
+    "de": "Buffer ist ungültig oder zu groß",
+    "es": "El amor es inválido o demasiado grande",
+    "pt-BR": "O buffer é inválido ou muito grande"
+  },
+  "AGENT_SEMANTIC_NAVIGATION_IS_DISABLED_IN_PROJECT_PREFERENCES": {
+    "domain": "editor",
+    "key": "errorAgentSemanticNavigationIsDisabledInProjectPreferences",
+    "en": "Agent semantic navigation is disabled in project preferences",
+    "fr": "Navigation sémantique des agents désactivée dans les préférences du projet",
+    "de": "Agent Semantic Navigation ist in den Projekteinstellungen deaktiviert",
+    "es": "Agent semantic navigation is disabled in project preferences",
+    "pt-BR": "A navegação semântica do agente está desactivada nas preferências do projeto"
+  },
+  "UNSUPPORTED_LANGUAGE": {
+    "domain": "editor",
+    "key": "errorUnsupportedLanguage",
+    "en": "Unsupported language",
+    "fr": "Langage non pris en charge",
+    "de": "Nicht unterstützte Sprache",
+    "es": "Idioma no compatible",
+    "pt-BR": "Língua não suportada"
+  },
+  "TEXT_FILE_REQUIRED": {
+    "domain": "editor",
+    "key": "errorTextFileRequired",
+    "en": "Text file required",
+    "fr": "Fichier texte requis",
+    "de": "Textdatei erforderlich",
+    "es": "Archivo de texto requerido",
+    "pt-BR": "Arquivo de texto necessário"
+  },
+  "UNKNOWN_SEMANTIC_OPERATION": {
+    "domain": "editor",
+    "key": "errorUnknownSemanticOperation",
+    "en": "Unknown semantic operation",
+    "fr": "Opération sémantique inconnue",
+    "de": "Unbekannte semantische Operation",
+    "es": "Operación semántica desconocida",
+    "pt-BR": "Operação semântica desconhecida"
+  },
+  "LINE_REQUIRED": {
+    "domain": "editor",
+    "key": "errorLineRequired",
+    "en": "Line required",
+    "fr": "Ligne requise",
+    "de": "Leitung erforderlich",
+    "es": "Línea requerida",
+    "pt-BR": "Linha necessária"
+  },
+  "COLUMN_REQUIRED": {
+    "domain": "editor",
+    "key": "errorColumnRequired",
+    "en": "Column required",
+    "fr": "Colonne requise",
+    "de": "Säule erforderlich",
+    "es": "Columna requerida",
+    "pt-BR": "Coluna necessária"
+  },
+  "LINE_OUTSIDE_THE_FILE": {
+    "domain": "editor",
+    "key": "errorLineOutsideTheFile",
+    "en": "Line outside the file",
+    "fr": "Ligne hors du fichier",
+    "de": "Zeile außerhalb der Datei",
+    "es": "Línea fuera del archivo",
+    "pt-BR": "Linha fora do arquivo"
+  },
+  "COLUMN_OUTSIDE_THE_LINE": {
+    "domain": "editor",
+    "key": "errorColumnOutsideTheLine",
+    "en": "Column outside the line",
+    "fr": "Colonne hors de la ligne",
+    "de": "Spalte außerhalb der Linie",
+    "es": "Columna fuera de la línea",
+    "pt-BR": "Coluna fora da linha"
+  },
+  "PERMISSION_REVOKED_DURING_ANALYSIS": {
+    "domain": "editor",
+    "key": "errorPermissionRevokedDuringAnalysis",
+    "en": "Permission revoked during analysis",
+    "fr": "Autorisation révoquée pendant l’analyse",
+    "de": "Genehmigung während der Analyse widerrufen",
+    "es": "Permission revoked during analysis",
+    "pt-BR": "Permissão revogada durante a análise"
+  },
+  "INVALID_SESSION_ID": {
+    "domain": "agents",
+    "key": "errorInvalidSessionId",
+    "en": "Invalid session ID",
+    "fr": "Identifiant de session invalide",
+    "de": "ID der ungültigen Sitzung",
+    "es": "ID de sesión inválido",
+    "pt-BR": "ID de sessão inválido"
+  },
+  "UNKNOWN_TOOL": {
+    "domain": "integrations",
+    "key": "errorUnknownTool",
+    "en": "Unknown tool",
+    "fr": "Outil inconnu",
+    "de": "Unbekanntes Werkzeug",
+    "es": "Herramienta desconocida",
+    "pt-BR": "Ferramenta desconhecida"
+  },
+  "INPUT_TOO_LARGE": {
+    "domain": "general",
+    "key": "errorInputTooLarge",
+    "en": "Input too large",
+    "fr": "Entrée trop volumineuse",
+    "de": "Zu großer Input",
+    "es": "Entrada demasiado grande",
+    "pt-BR": "Entrada muito grande"
+  },
+  "TERMINAL_CLOSED": {
+    "domain": "general",
+    "key": "errorTerminalClosed",
+    "en": "Terminal closed",
+    "fr": "Terminal fermé",
+    "de": "Terminal geschlossen",
+    "es": "Terminal cerrado",
+    "pt-BR": "Terminal fechado"
+  },
+  "INVALID_DIMENSIONS": {
+    "domain": "general",
+    "key": "errorInvalidDimensions",
+    "en": "Invalid dimensions",
+    "fr": "Dimensions invalides",
+    "de": "Ungültige Abmessungen",
+    "es": "Medidas inválidas",
+    "pt-BR": "Dimensões inválidas"
+  },
+  "SELECT_A_FOLDER": {
+    "domain": "files",
+    "key": "errorSelectAFolder",
+    "en": "Select a folder",
+    "fr": "Sélectionnez un dossier",
+    "de": "Wählen Sie einen Ordner",
+    "es": "Seleccione una carpeta",
+    "pt-BR": "Selecione uma pasta"
+  },
+  "INVALID_PARENT": {
+    "domain": "files",
+    "key": "errorInvalidParent",
+    "en": "Invalid parent",
+    "fr": "Parent invalide",
+    "de": "Ungültiger Elternteil",
+    "es": "Padre inválido",
+    "pt-BR": "Pai inválido"
+  },
+  "INVALID_NAME": {
+    "domain": "files",
+    "key": "errorInvalidName",
+    "en": "Invalid name",
+    "fr": "Nom invalide",
+    "de": "Name des Invaliden",
+    "es": "Nombre inválido",
+    "pt-BR": "Nome inválido"
+  },
+  "SYMBOLIC_LINK_OUTSIDE_THE_PROJECT": {
+    "domain": "files",
+    "key": "errorSymbolicLinkOutsideTheProject",
+    "en": "Symbolic link outside the project",
+    "fr": "Lien symbolique hors du projet",
+    "de": "Symbolischer Link außerhalb des Projekts",
+    "es": "Enlace simbólico fuera del proyecto",
+    "pt-BR": "Ligação simbólica fora do projeto"
+  },
+  "DIRECT_ACCESS_TO_GIT_METADATA_IS_FORBIDDEN": {
+    "domain": "files",
+    "key": "errorDirectAccessToGitMetadataIsForbidden",
+    "en": "Direct access to Git metadata is forbidden",
+    "fr": "L’accès direct aux métadonnées Git est interdit",
+    "de": "Direkter Zugriff auf Git Metadaten ist verboten",
+    "es": "Se prohíbe el acceso directo a metadatos Git",
+    "pt-BR": "O acesso direto aos metadados do Git é proibido"
+  },
+  "BINARY_FILE_OR_LARGER_THAN_2_MIB_OPEN_IT_WITH_AN_APPROPRIATE_TOOL": {
+    "domain": "files",
+    "key": "errorBinaryFileOrLargerThan2MibOpenItWithAnAppropriateTool",
+    "en": "Binary file or larger than 2 MiB: open it with an appropriate tool",
+    "fr": "Fichier binaire ou supérieur à 2 Mio : ouvrez-le avec un outil adapté",
+    "de": "Binäre Datei oder größer als 2 MiB: Öffnen Sie sie mit einem geeigneten Tool",
+    "es": "Archivo binario o superior a 2 MiB: abrirlo con una herramienta adecuada",
+    "pt-BR": "Arquivo binário ou maior que 2 MiB: abri-lo com uma ferramenta apropriada"
+  },
+  "BINARY_FILE": {
+    "domain": "files",
+    "key": "errorBinaryFile",
+    "en": "Binary file",
+    "fr": "Fichier binaire",
+    "de": "Binärdatei",
+    "es": "Archivo binario",
+    "pt-BR": "Arquivo binário"
+  },
+  "NON_UTF_8_ENCODING": {
+    "domain": "files",
+    "key": "errorNonUtf8Encoding",
+    "en": "Non-UTF-8 encoding",
+    "fr": "Encodage non UTF-8",
+    "de": "Nicht-UTF-8-Kodierung",
+    "es": "Codificación no-UTF-8",
+    "pt-BR": "Codificação não- UTF-8"
+  },
+  "CANNOT_ACT_ON_THE_PROJECT_ROOT": {
+    "domain": "files",
+    "key": "errorCannotActOnTheProjectRoot",
+    "en": "Cannot act on the project root",
+    "fr": "Action interdite sur la racine",
+    "de": "Kann nicht auf die Projektwurzel reagieren",
+    "es": "No puede actuar en la raíz del proyecto",
+    "pt-BR": "Não é possível agir na raiz do projeto"
+  },
+  "FILE_LARGER_THAN_2_MIB": {
+    "domain": "files",
+    "key": "errorFileLargerThan2Mib",
+    "en": "File larger than 2 MiB",
+    "fr": "Fichier supérieur à 2 Mio",
+    "de": "Datei größer als 2 MiB",
+    "es": "Archivo más grande que 2 MiB",
+    "pt-BR": "Arquivo maior que 2 MiB"
+  },
+  "FILE_CONFLICT": {
+    "domain": "files",
+    "key": "errorFileConflict",
+    "en": "FILE_CONFLICT: the file changed on disk. Reload or compare before saving.",
+    "fr": "FILE_CONFLICT: le fichier a changé sur disque. Rechargez-le ou comparez avant de sauvegarder.",
+    "de": "FILE_CONFLICT: FILE CONFLICT: Die Datei wurde auf der Festplatte geändert. Laden oder vergleichen Sie vor dem Speichern.",
+    "es": "FILE_CONFLICT: FILE CONFLICT: el archivo cambió en disco. Recargar o comparar antes de guardar.",
+    "pt-BR": "FILE_CONFLICT: FILE  CONFLICT: o arquivo foi alterado no disco. Recarregar ou comparar antes de salvar."
+  },
+  "INVALID_SEARCH": {
+    "domain": "files",
+    "key": "errorInvalidSearch",
+    "en": "Invalid search",
+    "fr": "Recherche invalide",
+    "de": "Ungültige Suche",
+    "es": "Búsqueda inválida",
+    "pt-BR": "Pesquisa inválida"
+  },
+  "VALUE_TIMED_OUT": {
+    "domain": "files",
+    "key": "errorValueTimedOut",
+    "en": "{program}: timed out",
+    "fr": "{program}: délai dépassé",
+    "de": "{program}: timed out",
+    "es": "{program}: timed out",
+    "pt-BR": "{program}: cronometrado"
+  },
+  "VALUE_WRITE_TIMED_OUT": {
+    "domain": "files",
+    "key": "errorValueWriteTimedOut",
+    "en": "{program}: write timed out",
+    "fr": "{program}: délai d’écriture dépassé",
+    "de": "{program}: Schreiben timed out",
+    "es": "{program}: escriba timed out",
+    "pt-BR": "{program}: salvamento cronometrada"
+  },
+  "VALUE_READ_TIMED_OUT": {
+    "domain": "files",
+    "key": "errorValueReadTimedOut",
+    "en": "{program}: read timed out",
+    "fr": "{program}: délai de lecture dépassé",
+    "de": "{program}: Read timed out",
+    "es": "{program}: read timed out",
+    "pt-BR": "{program}: tempo de leitura esgotado"
+  },
+  "RESULT_TOO_LARGE_NARROW_THE_SEARCH_OR_SELECT_A_FILE": {
+    "domain": "files",
+    "key": "errorResultTooLargeNarrowTheSearchOrSelectAFile",
+    "en": "Result too large: narrow the search or select a file",
+    "fr": "Résultat trop volumineux : affinez la recherche ou sélectionnez un fichier",
+    "de": "Ergebnis zu groß: die Suche einschränken oder eine Datei auswählen",
+    "es": "Resultado demasiado grande: estrechar la búsqueda o seleccionar un archivo",
+    "pt-BR": "Resultado muito grande: estreitar a pesquisa ou selecionar um arquivo"
+  },
+  "REVISION_CONFLICT": {
+    "domain": "plans",
+    "key": "errorRevisionConflict",
+    "en": "REVISION_CONFLICT: the plan changed (revision {current}). Reload before trying again.",
+    "fr": "REVISION_CONFLICT: le plan a changé (révision {current}). Rechargez-le avant de réessayer.",
+    "de": "REVISION_CONFLICT: REVISION CONFLICT: Der Plan wurde geändert (Revision {current}). Reload vor erneutem Versuch.",
+    "es": "REVISION_CONFLICT: REVISION CONFLICT: el plan cambió (revisión {current}). Recarga antes de intentarlo de nuevo.",
+    "pt-BR": "REVISION_CONFLICT: REVISÃO CONFLICT: o plano mudou (revisão {current}). Recarregar antes de tentar novamente."
+  },
+  "A_PLAN_NEEDS_AT_LEAST_ONE_STEP": {
+    "domain": "plans",
+    "key": "errorAPlanNeedsAtLeastOneStep",
+    "en": "A plan needs at least one step",
+    "fr": "Un plan a besoin d’au moins une étape",
+    "de": "Ein Plan benötigt mindestens einen Schritt",
+    "es": "Un plan necesita al menos un paso",
+    "pt-BR": "Um plano precisa de pelo menos um passo"
+  },
+  "EVENT_TOO_LARGE": {
+    "domain": "plans",
+    "key": "errorEventTooLarge",
+    "en": "Event too large",
+    "fr": "Événement trop volumineux",
+    "de": "Event zu groß",
+    "es": "Evento demasiado grande",
+    "pt-BR": "Evento muito grande"
+  },
+  "OBJECTIVE_EXPECTED": {
+    "domain": "plans",
+    "key": "errorObjectiveExpected",
+    "en": "Objective expected",
+    "fr": "Objectif attendu",
+    "de": "Erwartetes Ziel",
+    "es": "Objetivo previsto",
+    "pt-BR": "Objectivo previsto"
+  },
+  "STEPS_EXPECTED": {
+    "domain": "general",
+    "key": "errorStepsExpected",
+    "en": "Steps expected",
+    "fr": "Étapes attendues",
+    "de": "Erwartete Schritte",
+    "es": "Medidas previstas",
+    "pt-BR": "Passos esperados"
+  },
+  "PLAN_TOO_LARGE": {
+    "domain": "plans",
+    "key": "errorPlanTooLarge",
+    "en": "Plan too large",
+    "fr": "Plan trop volumineux",
+    "de": "Plan zu groß",
+    "es": "Plan demasiado grande",
+    "pt-BR": "Plano demasiado grande"
+  },
+  "STEP_ID_EXPECTED": {
+    "domain": "plans",
+    "key": "errorStepIdExpected",
+    "en": "Step ID expected",
+    "fr": "Identifiant d’étape attendu",
+    "de": "Schritt-ID erwartet",
+    "es": "Identificación de pasos esperada",
+    "pt-BR": "ID do Passo esperado"
+  },
+  "INVALID_STEP_TITLE": {
+    "domain": "plans",
+    "key": "errorInvalidStepTitle",
+    "en": "Invalid step title",
+    "fr": "Titre d’étape invalide",
+    "de": "Titel der ungültigen Stufe",
+    "es": "Título de paso inválido",
+    "pt-BR": "Título do passo inválido"
+  },
+  "INVALID_STEP_STATUS": {
+    "domain": "plans",
+    "key": "errorInvalidStepStatus",
+    "en": "Invalid step status",
+    "fr": "État d’étape invalide",
+    "de": "Status der ungültigen Stufe",
+    "es": "Estado del paso inválido",
+    "pt-BR": "Estado do passo inválido"
+  },
+  "INVALID_STEP_METADATA": {
+    "domain": "plans",
+    "key": "errorInvalidStepMetadata",
+    "en": "Invalid step metadata",
+    "fr": "Métadonnées d’étape invalides",
+    "de": "Ungültige Stufenmetadaten",
+    "es": "Metadatos de paso inválidos",
+    "pt-BR": "Metadados de passos inválidos"
+  },
+  "RUN_NOT_FOUND": {
+    "domain": "checks",
+    "key": "errorRunNotFound",
+    "en": "Run not found",
+    "fr": "Exécution introuvable",
+    "de": "Lauf nicht gefunden",
+    "es": "No se encontró",
+    "pt-BR": "Executar não encontrado"
+  },
+  "CHECK_NOT_FOUND": {
+    "domain": "checks",
+    "key": "errorCheckNotFound",
+    "en": "Check not found",
+    "fr": "Contrôle introuvable",
+    "de": "Kontrolle nicht gefunden",
+    "es": "Check not found",
+    "pt-BR": "Verificar não encontrado"
+  },
+  "SELECTION_EXPECTED": {
+    "domain": "checks",
+    "key": "errorSelectionExpected",
+    "en": "Selection expected",
+    "fr": "Sélection attendue",
+    "de": "Auswahl erwartet",
+    "es": "Selección prevista",
+    "pt-BR": "Selecção esperada"
+  },
+  "SELECT_BETWEEN_1_AND_32_CHECKS": {
+    "domain": "checks",
+    "key": "errorSelectBetween1And32Checks",
+    "en": "Select between 1 and 32 checks",
+    "fr": "Sélectionnez entre 1 et 32 contrôles",
+    "de": "Wählen Sie zwischen 1 und 32 Prüfungen",
+    "es": "Seleccione entre 1 y 32 cheques",
+    "pt-BR": "Selecione entre 1 e 32 verificações"
+  },
+  "THE_CATALOGUE_CHANGED_REFRESH_THE_LIST": {
+    "domain": "checks",
+    "key": "errorTheCatalogueChangedRefreshTheList",
+    "en": "The catalogue changed: refresh the list",
+    "fr": "Le catalogue a changé : actualisez la liste",
+    "de": "Der Katalog geändert: Aktualisieren Sie die Liste",
+    "es": "El catálogo cambió: refrescar la lista",
+    "pt-BR": "O catálogo foi alterado: atualizar a lista"
+  },
+  "A_SELECTION_IS_ALREADY_RUNNING_IN_THIS_WINDOW": {
+    "domain": "checks",
+    "key": "errorASelectionIsAlreadyRunningInThisWindow",
+    "en": "A selection is already running in this window",
+    "fr": "Une sélection est déjà en cours dans cette fenêtre",
+    "de": "Eine Auswahl läuft bereits in diesem Fenster",
+    "es": "Una selección ya está corriendo en esta ventana",
+    "pt-BR": "Uma seleção já está sendo executada nesta janela"
+  },
+  "SERVER_INPUT_UNAVAILABLE": {
+    "domain": "editor",
+    "key": "errorServerInputUnavailable",
+    "en": "Server input unavailable",
+    "fr": "Écriture du serveur indisponible",
+    "de": "Servereingabe nicht verfügbar",
+    "es": "Entrada del servidor no disponible",
+    "pt-BR": "Indisponível a entrada do servidor"
+  },
+  "SERVER_WRITE_TIMED_OUT": {
+    "domain": "editor",
+    "key": "errorServerWriteTimedOut",
+    "en": "Server write timed out",
+    "fr": "Délai d’écriture du serveur dépassé",
+    "de": "Server schreiben timed out",
+    "es": "Servidor escribe tiempo fuera",
+    "pt-BR": "Servidor de salvamento cronometrado"
+  },
+  "LANGUAGE_SERVER_UNAVAILABLE_OR_TIMED_OUT": {
+    "domain": "editor",
+    "key": "errorLanguageServerUnavailableOrTimedOut",
+    "en": "Language server unavailable or timed out",
+    "fr": "Serveur de langage indisponible ou délai dépassé",
+    "de": "Sprachserver nicht verfügbar oder zeitversetzt",
+    "es": "Servidor de idiomas no disponible o programado",
+    "pt-BR": "Servidor de idiomas indisponível ou cronometrado"
+  },
+  "NO_SERVER_CONFIGURED_FOR_THIS_LANGUAGE": {
+    "domain": "editor",
+    "key": "errorNoServerConfiguredForThisLanguage",
+    "en": "No server configured for this language",
+    "fr": "Aucun serveur configuré pour ce langage",
+    "de": "Kein Server für diese Sprache konfiguriert",
+    "es": "No hay servidor configurado para este idioma",
+    "pt-BR": "Nenhum servidor configurado para este idioma"
+  },
+  "INVALID_BRANCH_NAME": {
+    "domain": "git",
+    "key": "errorInvalidBranchName",
+    "en": "Invalid branch name",
+    "fr": "Nom de branche invalide",
+    "de": "Name der ungültigen Branch",
+    "es": "Nombre de rama inválida",
+    "pt-BR": "Nome de branch inválido"
+  },
+  "MESSAGE_TOO_LONG": {
+    "domain": "git",
+    "key": "errorMessageTooLong",
+    "en": "Message too long",
+    "fr": "Message trop long",
+    "de": "Nachricht zu lang",
+    "es": "Mensaje demasiado largo",
+    "pt-BR": "Mensagem demasiado longa"
+  },
+  "UNKNOWN_REMOTE": {
+    "domain": "git",
+    "key": "errorUnknownRemote",
+    "en": "Unknown remote",
+    "fr": "Dépôt distant inconnu",
+    "de": "Unbekannte Fernbedienung",
+    "es": "Remoto desconocido",
+    "pt-BR": "Remoto desconhecido"
+  },
+  "CHOOSE_A_DESTINATION_BRANCH_BEFORE_MERGING": {
+    "domain": "git",
+    "key": "errorChooseADestinationBranchBeforeMerging",
+    "en": "Choose a destination branch before merging",
+    "fr": "Choisissez une branche de destination avant de fusionner",
+    "de": "Wählen Sie einen Zielzweig, bevor Sie fusionieren",
+    "es": "Elige una rama de destino antes de fusionarse",
+    "pt-BR": "Escolha um ramo de destino antes de mesclar"
+  },
+  "THIS_STASH_NO_LONGER_EXISTS_REFRESH_THE_LIST": {
+    "domain": "git",
+    "key": "errorThisStashNoLongerExistsRefreshTheList",
+    "en": "This stash no longer exists. Refresh the list.",
+    "fr": "Ce stash n’existe plus. Actualisez la liste.",
+    "de": "Dieser Stash existiert nicht mehr. Aktualisieren Sie die Liste.",
+    "es": "Este estancamiento ya no existe. Refresca la lista.",
+    "pt-BR": "Este esconderijo já não existe. Atualizar a lista."
+  },
+  "CHOOSE_A_NEW_ABSOLUTE_PATH_FOR_THE_WORKTREE": {
+    "domain": "git",
+    "key": "errorChooseANewAbsolutePathForTheWorktree",
+    "en": "Choose a new absolute path for the worktree",
+    "fr": "Choisissez un nouveau chemin absolu pour le worktree",
+    "de": "Wählen Sie einen neuen absoluten Pfad für den Worktree",
+    "es": "Elige un nuevo camino absoluto para el árbol de trabajo",
+    "pt-BR": "Escolha um novo caminho absoluto para a árvore de trabalho"
+  },
+  "UNKNOWN_GIT_ACTION": {
+    "domain": "git",
+    "key": "errorUnknownGitAction",
+    "en": "Unknown Git action",
+    "fr": "Action Git inconnue",
+    "de": "Unbekannte Git-Aktion",
+    "es": "Acción de Git desconocido",
+    "pt-BR": "Acção Git desconhecida"
+  },
+  "ONLY_HTTP_S_AND_MAILTO_LINKS_CAN_BE_OPENED": {
+    "domain": "general",
+    "key": "errorOnlyHttpSAndMailtoLinksCanBeOpened",
+    "en": "Only http(s) and mailto links can be opened",
+    "fr": "Seuls les liens http(s) et mailto peuvent être ouverts",
+    "de": "Nur http(s) und Mailto-Links können geöffnet werden",
+    "es": "Sólo se pueden abrir enlaces http(s) y mailto",
+    "pt-BR": "Só podem ser abertas as ligações http(s) e mailto"
+  },
+  "LINK_TOO_LONG": {
+    "domain": "general",
+    "key": "errorLinkTooLong",
+    "en": "Link too long",
+    "fr": "Lien trop long",
+    "de": "Link zu lang",
+    "es": "Enlace demasiado largo",
+    "pt-BR": "Ligação demasiado longa"
+  },
+  "INVALID_LINK": {
+    "domain": "general",
+    "key": "errorInvalidLink",
+    "en": "Invalid link",
+    "fr": "Lien invalide",
+    "de": "Ungültiger Link",
+    "es": "Enlace inválido",
+    "pt-BR": "Ligação inválida"
+  },
+  "COULD_NOT_OPEN_THE_LINK_XDG_OPEN_VALUE": {
+    "domain": "general",
+    "key": "errorCouldNotOpenTheLinkXdgOpenValue",
+    "en": "Could not open the link (xdg-open): {e}",
+    "fr": "Impossible d’ouvrir le lien (xdg-open) : {e}",
+    "de": "Konnte den Link nicht öffnen (xdg-open): {e}",
+    "es": "No podía abrir el enlace (xdg-open): {e}",
+    "pt-BR": "Não foi possível abrir o link (xdg- open): {e}"
+  },
+  "INVALID_CHECK_CONFIGURATION": {
+    "domain": "checks",
+    "key": "errorInvalidCheckConfiguration",
+    "en": "Invalid check configuration",
+    "fr": "Configuration de contrôle invalide",
+    "de": "Konfiguration der Ungültigkeitsprüfung",
+    "es": "Configuración de comprobación inválida",
+    "pt-BR": "Configuração da verificação inválida"
+  },
+  "THE_GALEATA_CHECKS_JSON_FILE_IS_INVALID_OR_TOO_LARGE": {
+    "domain": "checks",
+    "key": "errorTheGaleataChecksJsonFileIsInvalidOrTooLarge",
+    "en": "The .galeata/checks.json file is invalid or too large",
+    "fr": "Le fichier .galeata/checks.json est invalide ou trop volumineux",
+    "de": "Die .galeata/checks.json-Datei ist ungültig oder zu groß",
+    "es": "El archivo .galeata/checks.json es inválido o demasiado grande",
+    "pt-BR": "O arquivo .galeata/checks.json é inválido ou muito grande"
+  },
+  "INVALID_CUSTOM_CHECK_VALUE": {
+    "domain": "checks",
+    "key": "errorInvalidCustomCheckValue",
+    "en": "Invalid custom check: {e}",
+    "fr": "Contrôle personnalisé invalide : {e}",
+    "de": "Ungültige benutzerdefinierte Überprüfung: {e}",
+    "es": "Verificación personalizada inválida: {e}",
+    "pt-BR": "Verificação personalizada inválida: {e}"
+  },
+  "OPEN_A_FOLDER": {
+    "domain": "general",
+    "key": "errorOpenAFolder",
+    "en": "Open a folder",
+    "fr": "Ouvrez un dossier",
+    "de": "Ordner öffnen",
+    "es": "Abrir carpeta",
+    "pt-BR": "Abrir pasta"
+  },
+  "UNKNOWN_CONVERSATION": {
+    "domain": "general",
+    "key": "errorUnknownConversation",
+    "en": "Unknown conversation",
+    "fr": "Conversation inconnue",
+    "de": "Unbekanntes Gespräch",
+    "es": "Conversación desconocida",
+    "pt-BR": "Conversa desconhecida"
+  },
+  "CONFIGURATION_TOO_LARGE": {
+    "domain": "general",
+    "key": "errorConfigurationTooLarge",
+    "en": "Configuration too large",
+    "fr": "Configuration trop volumineuse",
+    "de": "Konfiguration zu groß",
+    "es": "Configuración demasiado grande",
+    "pt-BR": "Configuração muito grande"
+  },
+  "LIMIT_OF_64_CUSTOM_CHECKS": {
+    "domain": "general",
+    "key": "errorLimitOf64CustomChecks",
+    "en": "Limit of 64 custom checks",
+    "fr": "Limite de 64 contrôles personnalisés",
+    "de": "Limit von 64 Custom Checks",
+    "es": "Límite de 64 cheques personalizados",
+    "pt-BR": "Limite de 64 verificações personalizadas"
+  },
+  "DESTINATION_ALREADY_EXISTS": {
+    "domain": "general",
+    "key": "errorDestinationAlreadyExists",
+    "en": "Destination already exists",
+    "fr": "Destination existante",
+    "de": "Destination bereits vorhanden",
+    "es": "Destino ya existe",
+    "pt-BR": "O destino já existe"
+  },
+  "ARGUMENTS_EXPECTED": {
+    "domain": "general",
+    "key": "errorArgumentsExpected",
+    "en": "Arguments expected",
+    "fr": "Arguments attendus",
+    "de": "Erwartete Argumente",
+    "es": "Argumentos previstos",
+    "pt-BR": "Argumentos esperados"
+  },
+  "INVALID_ARGUMENT": {
+    "domain": "general",
+    "key": "errorInvalidArgument",
+    "en": "Invalid argument",
+    "fr": "Argument invalide",
+    "de": "Ungültiges Argument",
+    "es": "Invalide argument",
+    "pt-BR": "Argumento inválido"
+  },
+  "DEVELOPMENT_SOURCES_NOT_FOUND": {
+    "domain": "general",
+    "key": "errorDevelopmentSourcesNotFound",
+    "en": "Development sources not found",
+    "fr": "Sources de développement introuvables",
+    "de": "Entwicklungsquellen nicht gefunden",
+    "es": "Fuentes de desarrollo no encontradas",
+    "pt-BR": "Fontes de desenvolvimento não encontradas"
+  },
+  "INVALID_COLUMNS": {
+    "domain": "general",
+    "key": "errorInvalidColumns",
+    "en": "Invalid columns",
+    "fr": "Colonnes invalides",
+    "de": "Ungültige Spalten",
+    "es": "Columnas inválidas",
+    "pt-BR": "Colunas inválidas"
+  },
+  "INVALID_ROWS": {
+    "domain": "general",
+    "key": "errorInvalidRows",
+    "en": "Invalid rows",
+    "fr": "Lignes invalides",
+    "de": "Ungültige Zeilen",
+    "es": "Inválidas filas",
+    "pt-BR": "Linhas inválidas"
+  },
+  "ID_REQUIRED": {
+    "domain": "general",
+    "key": "errorIdRequired",
+    "en": "ID required",
+    "fr": "Identifiant requis",
+    "de": "ID erforderlich",
+    "es": "ID requerida",
+    "pt-BR": "ID necessário"
+  },
+  "UNKNOWN_OR_UNAUTHORIZED_ACTION_VALUE": {
+    "domain": "general",
+    "key": "errorUnknownOrUnauthorizedActionValue",
+    "en": "Unknown or unauthorized action: {method}",
+    "fr": "Action inconnue ou non autorisée : {method}",
+    "de": "Unbekannte oder nicht autorisierte Aktion: {method}",
+    "es": "Medidas desconocidas o no autorizadas: {method}",
+    "pt-BR": "Acção desconhecida ou não autorizada: {method}"
+  },
+  "WORKSPACE_CHANGED": {
+    "domain": "general",
+    "key": "errorWorkspaceChanged",
+    "en": "WORKSPACE_CHANGED: the workspace has changed",
+    "fr": "WORKSPACE_CHANGED: l’espace de travail a changé",
+    "de": "WORKSPACE_CHANGED: WORKSPACE CHANGED: Der Arbeitsbereich hat sich verändert",
+    "es": "WORKSPACE_CHANGED: WORKSPACE CHANGED: el espacio de trabajo ha cambiado",
+    "pt-BR": "WORKSPACE_CHANGED: ESPAÇO DE TRABALHO: O espaço de trabalho mudou"
+  },
+  "UNKNOWN_CLAUDE_MODE_VALUE": {
+    "domain": "agents",
+    "key": "errorUnknownClaudeModeValue",
+    "en": "Unknown Claude mode: {mode}",
+    "fr": "Mode Claude inconnu : {mode}",
+    "de": "Unbekannter Claude-Modus: {mode}",
+    "es": "Modo desconocido de Claude: {mode}",
+    "pt-BR": "Modo Claude desconhecido: {mode}"
+  },
+  "UNKNOWN_PROVIDER_VALUE": {
+    "domain": "agents",
+    "key": "errorUnknownProviderValue",
+    "en": "Unknown provider: {provider}",
+    "fr": "Fournisseur inconnu : {provider}",
+    "de": "Unbekannter Anbieter: {provider}",
+    "es": "proveedor desconocido: {provider}",
+    "pt-BR": "Fornecedor desconhecido: {provider}"
+  },
+  "UNKNOWN_OR_CLOSED_CONVERSATION": {
+    "domain": "agents",
+    "key": "errorUnknownOrClosedConversation",
+    "en": "Unknown or closed conversation",
+    "fr": "Conversation inconnue ou fermée",
+    "de": "Unbekanntes oder geschlossenes Gespräch",
+    "es": "Conversación desconocida o cerrada",
+    "pt-BR": "Conversa desconhecida ou fechada"
+  },
+  "INVALID_IMAGES": {
+    "domain": "agents",
+    "key": "errorInvalidImages",
+    "en": "Invalid images",
+    "fr": "Images invalides",
+    "de": "Ungültige Bilder",
+    "es": "Imágenes inválidas",
+    "pt-BR": "Imagens inválidas"
+  },
+  "UP_TO_4_IMAGES_OF_5_MB_EACH_PNG_JPEG_WEBP_OR_GIF": {
+    "domain": "agents",
+    "key": "errorUpTo4ImagesOf5MbEachPngJpegWebpOrGif",
+    "en": "Up to 4 images of 5 MB each (PNG, JPEG, WebP or GIF)",
+    "fr": "Maximum 4 images de 5 Mo (PNG, JPEG, WebP ou GIF)",
+    "de": "Bis zu 4 Bilder von je 5 MB (PNG, JPEG, WebP oder GIF)",
+    "es": "Hasta 4 imágenes de 5 MB cada una (PNG, JPEG, WebP o GIF)",
+    "pt-BR": "Até 4 imagens de 5 MB cada (PNG, JPEG, WebP ou GIF)"
+  },
+  "UNKNOWN_DECISION_VALUE": {
+    "domain": "agents",
+    "key": "errorUnknownDecisionValue",
+    "en": "Unknown decision: {decision}",
+    "fr": "Décision inconnue : {decision}",
+    "de": "Unbekannt: {decision}",
+    "es": "Decisión desconocida: {decision}",
+    "pt-BR": "Decisão desconhecida: {decision}"
+  },
+  "ANSWERS_EXPECTED": {
+    "domain": "agents",
+    "key": "errorAnswersExpected",
+    "en": "Answers expected",
+    "fr": "Réponses attendues",
+    "de": "Erwartete Antworten",
+    "es": "Respuestas esperadas",
+    "pt-BR": "Respostas esperadas"
+  },
+  "UNKNOWN_ANSWER_TYPE": {
+    "domain": "agents",
+    "key": "errorUnknownAnswerType",
+    "en": "Unknown answer type",
+    "fr": "Type de réponse inconnu",
+    "de": "Unbekannter Antworttyp",
+    "es": "Tipo de respuesta desconocido",
+    "pt-BR": "Tipo de resposta desconhecido"
+  },
+  "SYSTEM_KEYRING_VALUE": {
+    "domain": "integrations",
+    "key": "errorSystemKeyringValue",
+    "en": "System keyring: {e}",
+    "fr": "Coffre système : {e}",
+    "de": "Systemschlüsselring: {e}",
+    "es": "llavero del sistema: {e}",
+    "pt-BR": "Chaveiro do sistema: {e}"
+  },
+  "PROVIDER_REQUIRED": {
+    "domain": "integrations",
+    "key": "errorProviderRequired",
+    "en": "Provider required",
+    "fr": "Fournisseur requis",
+    "de": "Anbieter erforderlich",
+    "es": "Proveedor requerido",
+    "pt-BR": "Provedor necessário"
+  },
+  "UNKNOWN_PROVIDER": {
+    "domain": "integrations",
+    "key": "errorUnknownProvider",
+    "en": "Unknown provider",
+    "fr": "Fournisseur inconnu",
+    "de": "Unbekannter Anbieter",
+    "es": "proveedor desconocido",
+    "pt-BR": "Fornecedor desconhecido"
+  },
+  "USE_AN_HTTPS_ORIGIN_WITHOUT_A_PATH_OR_CREDENTIALS": {
+    "domain": "integrations",
+    "key": "errorUseAnHttpsOriginWithoutAPathOrCredentials",
+    "en": "Use an HTTPS origin without a path or credentials",
+    "fr": "Utilisez une origine HTTPS sans chemin ni identifiants",
+    "de": "Verwenden eines HTTPS-Ursprungs ohne Pfad oder Anmeldeinformationen",
+    "es": "Use un origen HTTPS sin un camino o credenciales",
+    "pt-BR": "Usar uma origem HTTPS sem um caminho ou credenciais"
+  },
+  "PROJECT_EXPECTED_OWNER_REPOSITORY_OR_GROUP_PROJECT": {
+    "domain": "integrations",
+    "key": "errorProjectExpectedOwnerRepositoryOrGroupProject",
+    "en": "Project expected: owner/repository or group/project",
+    "fr": "Projet attendu : propriétaire/dépôt ou groupe/projet",
+    "de": "Projekt erwartet: Eigentümer/Repository oder Gruppe/Projekt",
+    "es": "Proyecto previsto: propietario/repositorio o grupo/proyecto",
+    "pt-BR": "Projeto esperado: proprietário/repositório ou grupo/projeto"
+  },
+  "TOKEN_REQUIRED": {
+    "domain": "integrations",
+    "key": "errorTokenRequired",
+    "en": "Token required",
+    "fr": "Jeton requis",
+    "de": "Token erforderlich",
+    "es": "Token required",
+    "pt-BR": "Token necessário"
+  },
+  "COULD_NOT_SAVE_THE_TOKEN_IN_THE_SYSTEM_KEYRING_VALUE": {
+    "domain": "integrations",
+    "key": "errorCouldNotSaveTheTokenInTheSystemKeyringValue",
+    "en": "Could not save the token in the system keyring: {e}",
+    "fr": "Impossible d’enregistrer le jeton dans le coffre système : {e}",
+    "de": "Konnte das Token nicht im Systemschlüsselring speichern: {e}",
+    "es": "No se puede guardar la ficha en el llavero del sistema: {e}",
+    "pt-BR": "Não foi possível salvar o token no chaveiro do sistema: {e}"
+  },
+  "NO_CONNECTION": {
+    "domain": "integrations",
+    "key": "errorNoConnection",
+    "en": "No connection",
+    "fr": "Connexion absente",
+    "de": "Keine Verbindung",
+    "es": "Sin conexión",
+    "pt-BR": "Sem ligação"
+  },
+  "PROJECT_MISSING": {
+    "domain": "integrations",
+    "key": "errorProjectMissing",
+    "en": "Project missing",
+    "fr": "Projet absent",
+    "de": "Projekt fehlt",
+    "es": "Proyecto desaparecido",
+    "pt-BR": "Projeto em falta"
+  },
+  "COULD_NOT_READ_REMOTE_RESPONSE": {
+    "domain": "integrations",
+    "key": "errorCouldNotReadRemoteResponse",
+    "en": "Could not read remote response",
+    "fr": "Lecture distante impossible",
+    "de": "Remote Response konnte nicht gelesen werden",
+    "es": "No podía leer la respuesta remota",
+    "pt-BR": "Não foi possível ler a resposta remota"
+  },
+  "REMOTE_RESPONSE_TOO_LARGE": {
+    "domain": "integrations",
+    "key": "errorRemoteResponseTooLarge",
+    "en": "Remote response too large",
+    "fr": "Réponse distante trop volumineuse",
+    "de": "Fernreaktion zu groß",
+    "es": "Respuesta remota demasiado grande",
+    "pt-BR": "Resposta remota muito grande"
+  },
+  "INVALID_REMOTE_RESPONSE": {
+    "domain": "integrations",
+    "key": "errorInvalidRemoteResponse",
+    "en": "Invalid remote response",
+    "fr": "Réponse distante invalide",
+    "de": "Ungültige Fernreaktion",
+    "es": "Respuesta remota inválida",
+    "pt-BR": "Resposta remota inválida"
+  },
+  "TOKEN_MISSING_OR_KEYRING_LOCKED_RECONNECT_THE_SERVICE": {
+    "domain": "integrations",
+    "key": "errorTokenMissingOrKeyringLockedReconnectTheService",
+    "en": "Token missing or keyring locked. Reconnect the service.",
+    "fr": "Jeton absent ou coffre verrouillé. Reconnectez le service.",
+    "de": "Token fehlt oder Schlüsselring ist gesperrt. Verbinden Sie den Service wieder.",
+    "es": "Token perdido o llavero bloqueado. Reconecte el servicio.",
+    "pt-BR": "Falta um token ou chaveiro bloqueado. Reconectar o serviço."
+  },
+  "INVALID_REMOTE_LIST": {
+    "domain": "integrations",
+    "key": "errorInvalidRemoteList",
+    "en": "Invalid remote list",
+    "fr": "Liste distante invalide",
+    "de": "Ungültige Fernliste",
+    "es": "Lista remota inválida",
+    "pt-BR": "Lista remota inválida"
+  },
+  "KEYRING_LOCKED_OR_TOKEN_MISSING": {
+    "domain": "integrations",
+    "key": "errorKeyringLockedOrTokenMissing",
+    "en": "Keyring locked or token missing",
+    "fr": "Coffre verrouillé ou jeton absent",
+    "de": "Schlüsselring verriegelt oder Token fehlt",
+    "es": "Teclado bloqueado o token desaparecido",
+    "pt-BR": "Chaveiro bloqueado ou token faltando"
+  },
+  "REMOTE_REFERENCE_MISSING": {
+    "domain": "integrations",
+    "key": "errorRemoteReferenceMissing",
+    "en": "Remote reference missing",
+    "fr": "Référence distante absente",
+    "de": "Fernbezug fehlt",
+    "es": "Falta de referencia remota",
+    "pt-BR": "Falta a referência remota"
+  },
+  "UNKNOWN_AGENT": {
+    "domain": "integrations",
+    "key": "errorUnknownAgent",
+    "en": "Unknown agent",
+    "fr": "Agent inconnu",
+    "de": "Unbekannter Agent",
+    "es": "Unknown agent",
+    "pt-BR": "Agente desconhecido"
+  },
+  "INVALID_ARGUMENT_TYPE": {
+    "domain": "general",
+    "key": "errorInvalidArgumentType",
+    "en": "Invalid argument type",
+    "fr": "Type d’argument invalide",
+    "de": "Art des ungültigen Arguments",
+    "es": "Tipo de argumento inválido",
+    "pt-BR": "Tipo de argumento inválido"
+  },
+  "INVALID_ARGUMENT_VALUE": {
+    "domain": "general",
+    "key": "errorInvalidArgumentValue",
+    "en": "Invalid argument value",
+    "fr": "Valeur d’argument invalide",
+    "de": "Wert des ungültigen Arguments",
+    "es": "Valor de argumento inválido",
+    "pt-BR": "Valor do argumento inválido"
+  },
+  "NUMERIC_VALUE_OUT_OF_BOUNDS": {
+    "domain": "general",
+    "key": "errorNumericValueOutOfBounds",
+    "en": "Numeric value out of bounds",
+    "fr": "Valeur numérique hors limites",
+    "de": "Numerischer Wert außerhalb der Grenzen",
+    "es": "Valor numérico de los límites",
+    "pt-BR": "Valor numérico fora dos limites"
+  },
+  "ARGUMENT_LENGTH_OUT_OF_BOUNDS": {
+    "domain": "general",
+    "key": "errorArgumentLengthOutOfBounds",
+    "en": "Argument length out of bounds",
+    "fr": "Longueur d’argument hors limites",
+    "de": "Argumentlänge außerhalb der Grenzen",
+    "es": "Longitud del argumento fuera de los límites",
+    "pt-BR": "Comprimento do argumento fora dos limites"
+  },
+  "MISSING_ARGUMENT_VALUE": {
+    "domain": "general",
+    "key": "errorMissingArgumentValue",
+    "en": "Missing argument: {key}",
+    "fr": "Argument manquant : {key}",
+    "de": "Fehlendes Argument: {key}",
+    "es": "Discusión perdida: {key}",
+    "pt-BR": "argumento em falta: {key}"
+  },
+  "UNKNOWN_ARGUMENT_VALUE": {
+    "domain": "general",
+    "key": "errorUnknownArgumentValue",
+    "en": "Unknown argument: {key}",
+    "fr": "Argument inconnu : {key}",
+    "de": "Unbekanntes Argument: {key}",
+    "es": "Discusión desconocida: {key}",
+    "pt-BR": "Argumento desconhecido: {key}"
+  },
+  "ITEM_COUNT_OUT_OF_BOUNDS": {
+    "domain": "general",
+    "key": "errorItemCountOutOfBounds",
+    "en": "Item count out of bounds",
+    "fr": "Nombre d’éléments hors limites",
+    "de": "Item Count Out of Bounds",
+    "es": "El artículo cuenta de límites",
+    "pt-BR": "Contagem de itens fora dos limites"
+  },
+  "WORKSPACE_CHANGED_132": {
+    "domain": "general",
+    "key": "errorWorkspaceChanged132",
+    "en": "WORKSPACE_CHANGED: the session is bound to another folder",
+    "fr": "WORKSPACE_CHANGED: la session est liée à un autre dossier",
+    "code": "WORKSPACE_CHANGED",
+    "de": "WORKSPACE_CHANGED: WORKSPACE CHANGED: Die Sitzung ist an einen anderen Ordner gebunden",
+    "es": "WORKSPACE_CHANGED: WORKSPACE CHANGED: la sesión está ligada a otra carpeta",
+    "pt-BR": "WORKSPACE_CHANGED: WORKSPACE  CHANGED: a sessão está vinculada a outra pasta"
+  },
+  "HOME_DIRECTORY_NOT_FOUND": {
+    "domain": "integrations",
+    "key": "errorHomeDirectoryNotFound",
+    "en": "Home directory not found",
+    "fr": "Dossier utilisateur introuvable",
+    "de": "Home Verzeichnis nicht gefunden",
+    "es": "Home directory no encontrado",
+    "pt-BR": "Pasta pessoal não encontrada"
+  },
+  "FILE_LARGER_THAN_512_KIB": {
+    "domain": "integrations",
+    "key": "errorFileLargerThan512Kib",
+    "en": "File larger than 512 KiB",
+    "fr": "Fichier supérieur à 512 Kio",
+    "de": "Datei größer als 512 KiB",
+    "es": "Archivo más grande que 512 KiB",
+    "pt-BR": "Arquivo maior que 512 KiB"
+  },
+  "THIS_FILE_IS_NOT_UTF_8_TEXT": {
+    "domain": "integrations",
+    "key": "errorThisFileIsNotUtf8Text",
+    "en": "This file is not UTF-8 text",
+    "fr": "Ce fichier n’est pas un texte UTF-8",
+    "de": "Diese Datei ist kein UTF-8-Text",
+    "es": "Este archivo no es texto UTF-8",
+    "pt-BR": "Este arquivo não é texto UTF- 8"
+  },
+  "CONFIGURATION_SOURCE_NOT_FOUND": {
+    "domain": "integrations",
+    "key": "errorConfigurationSourceNotFound",
+    "en": "Configuration source not found",
+    "fr": "Source de configuration introuvable",
+    "de": "Konfigurationsquelle nicht gefunden",
+    "es": "Fuente de configuración no encontrada",
+    "pt-BR": "Fonte de configuração não encontrada"
+  },
+  "THIS_SOURCE_IS_READ_ONLY": {
+    "domain": "integrations",
+    "key": "errorThisSourceIsReadOnly",
+    "en": "This source is read only",
+    "fr": "Cette source est en consultation uniquement",
+    "de": "Diese Quelle wird nur gelesen",
+    "es": "Esta fuente sólo se lee",
+    "pt-BR": "Esta fonte é somente lida"
+  },
+  "INVALID_JSON_FIX_THE_SYNTAX_BEFORE_SAVING": {
+    "domain": "integrations",
+    "key": "errorInvalidJsonFixTheSyntaxBeforeSaving",
+    "en": "Invalid JSON: fix the syntax before saving",
+    "fr": "JSON invalide : corrigez la syntaxe avant d’enregistrer",
+    "de": "Invalid JSON: Beheben der Syntax vor dem Speichern",
+    "es": "Invalid JSON: arreglar la sintaxis antes de ahorrar",
+    "pt-BR": "JSON inválido: corrija a sintaxe antes de salvar"
+  },
+  "INVALID_TOML_FIX_THE_SYNTAX_BEFORE_SAVING": {
+    "domain": "integrations",
+    "key": "errorInvalidTomlFixTheSyntaxBeforeSaving",
+    "en": "Invalid TOML: fix the syntax before saving",
+    "fr": "TOML invalide : corrigez la syntaxe avant d’enregistrer",
+    "de": "Invalid TOML: Beheben der Syntax vor dem Speichern",
+    "es": "TOML inválido: arreglar la sintaxis antes de ahorrar",
+    "pt-BR": "TOML inválido: corrija a sintaxe antes de salvar"
+  },
+  "FILE_CONFLICT_140": {
+    "domain": "integrations",
+    "key": "errorFileConflict140",
+    "en": "FILE_CONFLICT: file changed elsewhere. Reload before saving.",
+    "fr": "FILE_CONFLICT : fichier modifié ailleurs. Rechargez avant d’enregistrer.",
+    "code": "FILE_CONFLICT",
+    "de": "FILE_CONFLICT: FILE CONFLICT: Datei an anderer Stelle geändert. Reload vor dem Speichern.",
+    "es": "FILE_CONFLICT: FILE CONFLICT: archivo cambiado en otro lugar. Recarga antes de ahorrar.",
+    "pt-BR": "FILE_CONFLICT: FILE  CONFLICT: o arquivo foi alterado em outro lugar. Recarregar antes de salvar."
+  },
+  "FILE_CONFLICT_141": {
+    "domain": "integrations",
+    "key": "errorFileConflict141",
+    "en": "FILE_CONFLICT: file changed elsewhere",
+    "fr": "FILE_CONFLICT : fichier modifié ailleurs",
+    "code": "FILE_CONFLICT",
+    "de": "FILE_CONFLICT: FILE CONFLICT: Datei an anderer Stelle geändert",
+    "es": "FILE_CONFLICT: FILE CONFLICT: archivo cambiado en otro lugar",
+    "pt-BR": "FILE_CONFLICT: FILE  CONFLICT: o arquivo foi alterado noutro local"
+  },
+  "PLAN_CHANGED": {
+    "domain": "plans",
+    "key": "noticePlanChanged",
+    "en": "Plan changed",
+    "fr": "Plan modifié",
+    "de": "Plan geändert",
+    "es": "Cambio de planes",
+    "pt-BR": "Alteração do plano"
+  },
+  "PLAN_UPDATED": {
+    "domain": "plans",
+    "key": "noticePlanUpdated",
+    "en": "Plan updated",
+    "fr": "Plan mis à jour",
+    "de": "Plan aktualisiert",
+    "es": "Plan actualizado",
+    "pt-BR": "Plano actualizado"
+  },
+  "PROGRESS_UPDATED": {
+    "domain": "plans",
+    "key": "noticeProgressUpdated",
+    "en": "Progress updated",
+    "fr": "Avancement mis à jour",
+    "de": "Aktualisierung der Fortschritte",
+    "es": "Actualización de los progresos",
+    "pt-BR": "Progresso actualizado"
+  },
+  "PLAN_PATCHED": {
+    "domain": "plans",
+    "key": "noticePlanPatched",
+    "en": "Plan updated with targeted operations",
+    "fr": "Plan modifié par opérations ciblées",
+    "de": "Plan aktualisiert mit gezielten Operationen",
+    "es": "Plan actualizado con operaciones específicas",
+    "pt-BR": "Plano actualizado com operações específicas"
+  },
+  "PLAN_RESUMED": {
+    "domain": "plans",
+    "key": "noticePlanResumed",
+    "en": "Plan resumed from history",
+    "fr": "Plan repris de l’historique",
+    "de": "Plan aus der Geschichte wieder aufgenommen",
+    "es": "Plan reanudado de la historia",
+    "pt-BR": "Plano retomado da história"
+  },
+  "PLAN_PROPOSED": {
+    "domain": "plans",
+    "key": "noticePlanProposed",
+    "en": "Plan proposed by the agent",
+    "fr": "Plan proposé par l’agent",
+    "de": "Vom Agenten vorgeschlagener Plan",
+    "es": "Plan propuesto por el agente",
+    "pt-BR": "Plano proposto pelo agente"
+  },
+  "PLAN_IMPORT_FAILED": {
+    "domain": "plans",
+    "key": "noticePlanImportFailed",
+    "en": "Could not import the proposed plan into the mission plan",
+    "fr": "Le plan proposé n’a pas pu être repris dans le plan de mission",
+    "de": "Konnte den vorgeschlagenen Plan nicht in den Missionsplan importieren",
+    "es": "No podía importar el plan propuesto en el plan de la misión",
+    "pt-BR": "Não foi possível importar o plano proposto para o plano da missão"
+  },
+  "COMMAND_EXECUTED": {
+    "domain": "checks",
+    "key": "noticeCommandExecuted",
+    "en": "Command executed by Galeata",
+    "fr": "Commande exécutée par Galeata",
+    "de": "Befehl ausgeführt von Galeata",
+    "es": "Comando ejecutado por Galeata",
+    "pt-BR": "Comando executado por Galeata"
+  },
+  "EXECUTION_FAILED": {
+    "domain": "checks",
+    "key": "noticeExecutionFailed",
+    "en": "Execution failed",
+    "fr": "Échec d’exécution",
+    "de": "Ausführung fehlgeschlagen",
+    "es": "La ejecución falló",
+    "pt-BR": "A execução falhou"
+  },
+  "WATCH_UNAVAILABLE": {
+    "domain": "general",
+    "key": "noticeWatchUnavailable",
+    "en": "File watching unavailable: refresh Git and the file tree manually",
+    "fr": "Surveillance des fichiers indisponible : actualisez Git et l’arborescence manuellement",
+    "de": "Datei ansehen nicht verfügbar: Aktualisieren Sie Git und den Dateibaum manuell",
+    "es": "Guardar archivos no disponible: refrescar Git y el árbol de archivos manualmente",
+    "pt-BR": "Observação de arquivos não disponível: atualizar o Git e a árvore de arquivos manualmente"
+  },
+  "WAIT_FOR_CHECKS": {
+    "domain": "general",
+    "key": "noticeWaitForChecks",
+    "en": "Wait for checks to finish or cancel them before switching projects",
+    "fr": "Attendez ou annulez les contrôles avant de changer de projet",
+    "de": "Warten Sie, bis die Prüfungen abgeschlossen oder abgebrochen sind, bevor Sie die Projekte wechseln",
+    "es": "Espere a que los cheques terminen o cancelen antes de cambiar los proyectos",
+    "pt-BR": "Aguarde que as verificações terminem ou as cancelem antes de mudar de projeto"
+  },
+  "CLOSE_PROCESSES": {
+    "domain": "general",
+    "key": "noticeCloseProcesses",
+    "en": "Close terminals and agent conversations before switching folders",
+    "fr": "Fermez les terminaux et conversations d’agents avant de changer de dossier",
+    "de": "Terminals und Agentengespräche schließen, bevor Ordner gewechselt werden",
+    "es": "Cerrar terminales y conversaciones de agente antes de cambiar carpetas",
+    "pt-BR": "Fechar terminais e conversas de agentes antes de mudar de pastas"
+  },
+  "REQUIRED_ARGUMENT": {
+    "domain": "general",
+    "key": "noticeRequiredArgument",
+    "en": "{key} is required",
+    "fr": "{key} requis",
+    "de": "{key} ist erforderlich",
+    "es": "{key} es necesario",
+    "pt-BR": "{key} é necessário"
+  },
+  "WEBKIT_SETTINGS": {
+    "domain": "general",
+    "key": "nativeWebkitSettings",
+    "en": "WebKit settings unavailable",
+    "fr": "Réglages WebKit indisponibles",
+    "de": "WebKit-Einstellungen nicht verfügbar",
+    "es": "Ajustes WebKit no disponibles",
+    "pt-BR": "Configuração do WebKit indisponível"
+  },
+  "TERMINALS_UNAVAILABLE": {
+    "domain": "general",
+    "key": "nativeTerminalsUnavailable",
+    "en": "Terminals cannot be accessed.",
+    "fr": "Les terminaux ne sont pas accessibles.",
+    "de": "Terminals sind nicht zugänglich.",
+    "es": "No se puede acceder a las terminales.",
+    "pt-BR": "Os terminais não podem ser acessados."
+  },
+  "TERMINAL_NOT_STOPPED": {
+    "domain": "general",
+    "key": "nativeTerminalNotStopped",
+    "en": "A terminal did not stop. Close Galeata before resuming the project.",
+    "fr": "Un terminal ne s’est pas arrêté. Fermez Galeata avant de reprendre le projet.",
+    "de": "Ein Terminal stoppte nicht. Schließen Sie Galeata, bevor Sie das Projekt wieder aufnehmen.",
+    "es": "Un terminal no paró. Cerrar Galeata antes de reanudar el proyecto.",
+    "pt-BR": "Um terminal não parou. Fechar Galeata antes de retomar o projeto."
+  },
+  "CONVERSATIONS_UNAVAILABLE": {
+    "domain": "general",
+    "key": "nativeConversationsUnavailable",
+    "en": "Conversations cannot be accessed.",
+    "fr": "Les conversations ne sont pas accessibles.",
+    "de": "Gespräche können nicht aufgerufen werden.",
+    "es": "No se puede acceder a las conversaciones.",
+    "pt-BR": "Conversas não podem ser acessadas."
+  },
+  "ACTIVITIES_NOT_STOPPED": {
+    "domain": "general",
+    "key": "nativeActivitiesNotStopped",
+    "en": "Some activities did not stop. Close Galeata before resuming the project.",
+    "fr": "Certaines activités ne se sont pas arrêtées. Fermez Galeata avant de reprendre le projet.",
+    "de": "Einige Aktivitäten hörten nicht auf. Schließen Sie Galeata, bevor Sie das Projekt wieder aufnehmen.",
+    "es": "Algunas actividades no se detuvieron. Cerrar Galeata antes de reanudar el proyecto.",
+    "pt-BR": "Algumas atividades não pararam. Fechar Galeata antes de retomar o projeto."
+  },
+  "RECOVERY_INTERRUPTED": {
+    "domain": "general",
+    "key": "nativeRecoveryInterrupted",
+    "en": "Galeata — recovery interrupted",
+    "fr": "Galeata — récupération interrompue",
+    "de": "Galeata — Erholung unterbrochen",
+    "es": "Galeata — recuperación interrumpida",
+    "pt-BR": "Galeata — recuperação interrompida"
+  },
+  "RENDERER_STOPPED": {
+    "domain": "general",
+    "key": "nativeRendererStopped",
+    "en": "Galeata — rendering engine stopped",
+    "fr": "Galeata — moteur d’affichage arrêté",
+    "de": "Galeata — Stillstand des Tierkörperbeseitigungsmotors",
+    "es": "Galeata — el motor de renderización paró",
+    "pt-BR": "Galeata — motor de renderização parado"
+  },
+  "STOP_AND_RELOAD": {
+    "domain": "general",
+    "key": "nativeStopAndReload",
+    "en": "Stop and reload",
+    "fr": "Arrêter et recharger",
+    "de": "Anhalten und erneutes Laden",
+    "es": "Parar y recargar",
+    "pt-BR": "Parar e recarregar"
+  },
+  "LEAVE_OPEN": {
+    "domain": "general",
+    "key": "nativeLeaveOpen",
+    "en": "Leave open",
+    "fr": "Laisser ouvert",
+    "de": "Offen lassen",
+    "es": "Deja abierta",
+    "pt-BR": "Deixar aberto"
+  },
+  "RECOVERY_PROMPT": {
+    "domain": "general",
+    "key": "nativeRecoveryPrompt",
+    "en": "The rendering engine stopped. You can reload the interface using software rendering to work around graphics composition issues.\n\nThis will stop running agents, terminals and checks. Saved files and conversations are preserved; unsaved items may be lost. The project will reopen and saved sessions will resume.",
+    "fr": "Le moteur d’affichage s’est arrêté. Vous pouvez recharger l’interface en rendu logiciel pour contourner les problèmes de composition graphique.\n\nCette action arrêtera les agents, les terminaux et les contrôles en cours. Les fichiers et conversations enregistrés sont conservés ; les éléments non enregistrés peuvent être perdus. Le projet sera rouvert et ses sessions enregistrées seront reprises.",
+    "de": "Der Rendering-Motor blieb stehen. Sie können die Schnittstelle mit Software-Rendering neu laden, um Grafikkompositionsprobleme zu umgehen.\n\nDadurch werden Agenten, Terminals und Schecks gestoppt. Gespeicherte Dateien und Gespräche bleiben erhalten; nicht gespeicherte Elemente können verloren gehen. Das Projekt wird wieder geöffnet und gespeicherte Sitzungen werden wieder aufgenommen.",
+    "es": "El motor de renderización se detuvo. Puede volver a cargar la interfaz utilizando la renderización de software para trabajar en torno a temas de composición gráfica.\n\nEsto dejará de funcionar a agentes, terminales y cheques. Se conservan archivos y conversaciones guardados; se pueden perder objetos no guardados. El proyecto reabrirá y reanudará las sesiones guardadas.",
+    "pt-BR": "O motor de renderização parou. Você pode recarregar a interface usando renderização de software para trabalhar em torno de problemas de composição gráfica.\n\nIsto vai parar de executar agentes, terminais e verificações. Os arquivos salvos e conversas são preservados; os itens não salvos podem ser perdidos. O projeto reabrirá e as sessões salvas serão retomadas."
+  },
+  "CHECK_TEST": {
+    "domain": "checks",
+    "key": "builtinCheckTest",
+    "en": "Tests",
+    "fr": "Tests",
+    "de": "Tests",
+    "es": "Pruebas",
+    "pt-BR": "Testes"
+  },
+  "CHECK_BUILD": {
+    "domain": "checks",
+    "key": "builtinCheckBuild",
+    "en": "Build",
+    "fr": "Compilation",
+    "de": "Bau",
+    "es": "Build",
+    "pt-BR": "Compilar"
+  },
+  "CHECK_ANALYSIS": {
+    "domain": "checks",
+    "key": "builtinCheckAnalysis",
+    "en": "Analysis",
+    "fr": "Analyse",
+    "de": "Analyse",
+    "es": "Análisis",
+    "pt-BR": "Análise"
+  },
+  "CHECK_CARGO_TEST": {
+    "domain": "checks",
+    "key": "builtinCheckCargoTest",
+    "en": "Rust tests",
+    "fr": "Tests Rust",
+    "de": "Rostprüfungen",
+    "es": "Pruebas de óxido",
+    "pt-BR": "Ensaios de rutura"
+  },
+  "CHECK_CARGO_CHECK": {
+    "domain": "checks",
+    "key": "builtinCheckCargoCheck",
+    "en": "Rust build",
+    "fr": "Compilation Rust",
+    "de": "Rostbau",
+    "es": "Rust build",
+    "pt-BR": "Compilação rust"
+  },
+  "CHECK_CARGO_CLIPPY": {
+    "domain": "checks",
+    "key": "builtinCheckCargoClippy",
+    "en": "Clippy analysis",
+    "fr": "Analyse Clippy",
+    "de": "Clippy-Analyse",
+    "es": "Análisis de Clippy",
+    "pt-BR": "Análise de clippy"
+  },
+  "CHECK_CARGO_FMT": {
+    "domain": "checks",
+    "key": "builtinCheckCargoFmt",
+    "en": "Rust formatting check",
+    "fr": "Formatage Rust (contrôle)",
+    "de": "Rustformatierungsprüfung",
+    "es": "Control de formato de óxido",
+    "pt-BR": "Verificação de formatação rust"
+  },
+  "CHECK_GO_TEST": {
+    "domain": "checks",
+    "key": "builtinCheckGoTest",
+    "en": "Go tests",
+    "fr": "Tests Go",
+    "de": "Go-Tests",
+    "es": "Pruebas.",
+    "pt-BR": "Ir testes"
+  },
+  "CHECK_GO_VET": {
+    "domain": "checks",
+    "key": "builtinCheckGoVet",
+    "en": "Go analysis",
+    "fr": "Analyse Go",
+    "de": "Go-Analyse",
+    "es": "Análisis",
+    "pt-BR": "Ir análise"
+  },
+  "CHECK_GO_BUILD": {
+    "domain": "checks",
+    "key": "builtinCheckGoBuild",
+    "en": "Go build",
+    "fr": "Compilation Go",
+    "de": "Go Build",
+    "es": "Go build",
+    "pt-BR": "Ir construir"
+  },
+  "CHECK_PYTEST": {
+    "domain": "checks",
+    "key": "builtinCheckPytest",
+    "en": "Python tests · pytest",
+    "fr": "Tests Python · pytest",
+    "de": "Python-Tests: pytest",
+    "es": "Pruebas de pitón · pytest",
+    "pt-BR": "Testes Python · pytest"
+  },
+  "CHECK_UNITTEST": {
+    "domain": "checks",
+    "key": "builtinCheckUnittest",
+    "en": "Python tests · unittest",
+    "fr": "Tests Python · unittest",
+    "de": "Python-Tests: Unittest",
+    "es": "Pruebas de pitón · prueba unitaria",
+    "pt-BR": "Testes Python · teste unitário"
+  },
+  "CHECK_MAVEN": {
+    "domain": "checks",
+    "key": "builtinCheckMaven",
+    "en": "Java tests · Maven",
+    "fr": "Tests Java · Maven",
+    "de": "Java-Tests: Maven",
+    "es": "Pruebas de Java · Maven",
+    "pt-BR": "Testes Java · Maven"
+  },
+  "CHECK_DOTNET": {
+    "domain": "checks",
+    "key": "builtinCheckDotnet",
+    "en": ".NET tests",
+    "fr": "Tests .NET",
+    "de": ".NET-Tests",
+    "es": "Pruebas .NET",
+    "pt-BR": "Testes .NET"
+  },
+  "CHECK_SCRIPT_TEST": {
+    "domain": "checks",
+    "key": "builtinCheckScriptTest",
+    "en": "Tests · {script}",
+    "fr": "Tests · {script}",
+    "de": "Tests · {script}",
+    "es": "Pruebas · {script}",
+    "pt-BR": "Testes · {script}"
+  },
+  "CHECK_SCRIPT_BUILD": {
+    "domain": "checks",
+    "key": "builtinCheckScriptBuild",
+    "en": "Build · {script}",
+    "fr": "Compilation · {script}",
+    "de": "Bauen · {script}",
+    "es": "· {script}",
+    "pt-BR": "Compilar · {script}"
+  },
+  "CHECK_SCRIPT_ANALYSIS": {
+    "domain": "checks",
+    "key": "builtinCheckScriptAnalysis",
+    "en": "Analysis · {script}",
+    "fr": "Analyse · {script}",
+    "de": "Analyse · {script}",
+    "es": "Análisis · {script}",
+    "pt-BR": "Análise · {script}"
+  },
+  "CHECK_CUSTOM": {
+    "domain": "checks",
+    "key": "builtinCheckCustom",
+    "en": "Custom configuration",
+    "fr": "Configuration personnalisée",
+    "de": "Benutzerdefinierte Konfiguration",
+    "es": "Configuración personalizada",
+    "pt-BR": "Configuração personalizada"
+  },
+  "CHECK_SCOPE": {
+    "domain": "checks",
+    "key": "builtinCheckScope",
+    "en": "Root and subprojects up to three levels deep; no program is executed during detection.",
+    "fr": "Racine et sous-projets jusqu’à trois niveaux ; aucun programme exécuté pour la détection.",
+    "de": "Root und Unterprojekte bis zu drei Ebenen tief; kein Programm wird während der Erkennung ausgeführt.",
+    "es": "Bota y subproyectos de hasta tres niveles de profundidad; ningún programa se ejecuta durante la detección.",
+    "pt-BR": "Raiz e subprojetos até três níveis profundos; nenhum programa é executado durante a detecção."
+  },
+  "RUN_INTERRUPTED": {
+    "domain": "checks",
+    "key": "runInterrupted",
+    "en": "Previous session interrupted",
+    "fr": "Session précédente interrompue",
+    "de": "Vorherige Sitzung unterbrochen",
+    "es": "Sesión anterior interrumpida",
+    "pt-BR": "Sessão anterior interrompida"
+  },
+  "RUN_WAITING": {
+    "domain": "checks",
+    "key": "runWaiting",
+    "en": "Waiting for the shared slot across windows",
+    "fr": "En attente du créneau commun aux fenêtres",
+    "de": "Warten auf den gemeinsamen Slot über Fenster",
+    "es": "Esperando la ranura compartida a través de ventanas",
+    "pt-BR": "À espera do espaço partilhado nas janelas"
+  },
+  "RUN_CANCELLED_BEFORE": {
+    "domain": "checks",
+    "key": "runCancelledBefore",
+    "en": "Cancelled before execution",
+    "fr": "Annulé avant exécution",
+    "de": "Abgesagt vor Ausführung",
+    "es": "Cancelado antes de la ejecución",
+    "pt-BR": "Cancelado antes da execução"
+  },
+  "RUN_CANCELLED": {
+    "domain": "checks",
+    "key": "runCancelled",
+    "en": "Run cancelled",
+    "fr": "Exécution annulée",
+    "de": "Laufende abgesagt",
+    "es": "Corre cancelada",
+    "pt-BR": "Executar cancelado"
+  },
+  "RUN_TIMEOUT": {
+    "domain": "checks",
+    "key": "runTimeout",
+    "en": "Timed out",
+    "fr": "Délai dépassé",
+    "de": "Zeitüberschreitung",
+    "es": "Tiempo de espera agotado",
+    "pt-BR": "Tempo limite excedido"
+  },
+  "RUN_OUTPUT_LIMIT": {
+    "domain": "checks",
+    "key": "runOutputLimit",
+    "en": "Output exceeds 8 MiB: run stopped",
+    "fr": "Sortie supérieure à 8 Mio : exécution arrêtée",
+    "de": "Output überschreitet 8 MiB: run stop",
+    "es": "Salidas superiores a 8 MiB: ejecución parada",
+    "pt-BR": "Saída superior a 8 MiB: execução interrompida"
+  },
+  "RUN_MONITOR_FAILED": {
+    "domain": "checks",
+    "key": "runMonitorFailed",
+    "en": "Could not monitor the process",
+    "fr": "Impossible de suivre le processus",
+    "de": "konnte den Prozess nicht überwachen",
+    "es": "No podía monitorear el proceso",
+    "pt-BR": "Não foi possível monitorar o processo"
+  },
+  "RUN_TAIL": {
+    "domain": "checks",
+    "key": "runTail",
+    "en": "End of output retained (16 KiB)",
+    "fr": "Fin de sortie conservée (16 Kio)",
+    "de": "Ende der Produktion beibehalten (16 KiB)",
+    "es": "Fin de la producción retenida (16 KiB)",
+    "pt-BR": "Fim da saída retida (16 KiB)"
+  },
+  "RUN_START_FAILED": {
+    "domain": "checks",
+    "key": "runStartFailed",
+    "en": "Could not start {program}: {error}",
+    "fr": "Impossible de lancer {program} : {error}",
+    "de": "{program} konnte nicht gestartet werden: {error}",
+    "es": "No se puede iniciar {program}: {error}",
+    "pt-BR": "Incapaz de iniciar o {program}: {error}"
+  }
+}

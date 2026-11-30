@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('shared variables update controls, icons, tree spacing and canvas typography readers', async ({ page }) => {
   await page.goto('/');

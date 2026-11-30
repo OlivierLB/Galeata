@@ -131,7 +131,10 @@ fn branch_ref(w: &Workspace, name: &str, remote: bool) -> Result<String> {
 
 fn new_branch(w: &Workspace, name: &str) -> Result<()> {
     if name.starts_with('-') {
-        return Err("Nom de branche invalide".into());
+        return Err(crate::error::AppError::message(
+            "INVALID_BRANCH_NAME",
+            serde_json::json!({}),
+        ));
     }
     git(w, &["check-ref-format", &format!("refs/heads/{name}")])?;
     Ok(())
@@ -200,7 +203,10 @@ pub fn mutate(w: &Workspace, action: &str, a: &Value) -> Result<Value> {
         "commit" => {
             let message = get("message")?;
             if message.len() > 10_000 {
-                return Err("Message trop long".into());
+                return Err(crate::error::AppError::message(
+                    "MESSAGE_TOO_LONG",
+                    serde_json::json!({}),
+                ));
             }
             git(w, &["commit", "-m", message])?;
         }
@@ -213,7 +219,10 @@ pub fn mutate(w: &Workspace, action: &str, a: &Value) -> Result<Value> {
         "push" => {
             if let Some(remote) = a["remote"].as_str() {
                 if !git(w, &["remote"])?.lines().any(|name| name == remote) {
-                    return Err("Dépôt distant inconnu".into());
+                    return Err(crate::error::AppError::message(
+                        "UNKNOWN_REMOTE",
+                        serde_json::json!({}),
+                    ));
                 }
                 let branch = git(w, &["symbolic-ref", "--short", "-q", "HEAD"])?;
                 git(w, &["push", "--set-upstream", "--", remote, branch.trim()])?;
@@ -249,7 +258,10 @@ pub fn mutate(w: &Workspace, action: &str, a: &Value) -> Result<Value> {
         "merge" => {
             let reference = branch_ref(w, get("name")?, a["remote"] == true)?;
             if git(w, &["symbolic-ref", "-q", "HEAD"]).is_err() {
-                return Err("Choisissez une branche de destination avant de fusionner".into());
+                return Err(crate::error::AppError::message(
+                    "CHOOSE_A_DESTINATION_BRANCH_BEFORE_MERGING",
+                    serde_json::json!({}),
+                ));
             }
             git(w, &["merge", "--no-edit", "--", &reference])?;
         }
@@ -262,9 +274,12 @@ pub fn mutate(w: &Workspace, action: &str, a: &Value) -> Result<Value> {
         "stash" => {
             let message = a["message"]
                 .as_str()
-                .unwrap_or("Modifications mises de côté depuis Galeata");
+                .unwrap_or("Changes stashed from Galeata");
             if message.len() > 10_000 {
-                return Err("Message trop long".into());
+                return Err(crate::error::AppError::message(
+                    "MESSAGE_TOO_LONG",
+                    serde_json::json!({}),
+                ));
             }
             git(w, &["stash", "push", "--include-untracked", "-m", message])?;
         }
@@ -276,7 +291,10 @@ pub fn mutate(w: &Workspace, action: &str, a: &Value) -> Result<Value> {
                 .as_array()
                 .and_then(|items| items.iter().find(|item| item["oid"].as_str() == Some(oid)))
                 .and_then(|item| item["id"].as_str())
-                .ok_or("Ce stash n’existe plus. Actualisez la liste.")?;
+                .ok_or(crate::error::AppError::message(
+                    "THIS_STASH_NO_LONGER_EXISTS_REFRESH_THE_LIST",
+                    serde_json::json!({}),
+                ))?;
             let command = if action == "stashPop" { "pop" } else { "apply" };
             git(w, &["stash", command, "--index", "--", stash])?;
         }
@@ -286,11 +304,19 @@ pub fn mutate(w: &Workspace, action: &str, a: &Value) -> Result<Value> {
             let path = get("path")?;
             let target = std::path::Path::new(path);
             if !target.is_absolute() || target.exists() {
-                return Err("Choisissez un nouveau chemin absolu pour le worktree".into());
+                return Err(crate::error::AppError::message(
+                    "CHOOSE_A_NEW_ABSOLUTE_PATH_FOR_THE_WORKTREE",
+                    serde_json::json!({}),
+                ));
             }
             git(w, &["worktree", "add", "-b", name, "--", path, "HEAD"])?;
         }
-        _ => return Err("Action Git inconnue".into()),
+        _ => {
+            return Err(crate::error::AppError::message(
+                "UNKNOWN_GIT_ACTION",
+                serde_json::json!({}),
+            ))
+        }
     }
     status(w)
 }

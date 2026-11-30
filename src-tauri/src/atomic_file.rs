@@ -4,7 +4,7 @@ use std::{fs, io::Write, path::Path};
 
 pub fn replace(target: &Path, content: &[u8], validate: impl FnOnce() -> Result<()>) -> Result<()> {
     let temp = target.with_file_name(format!(".galeata-{}.tmp", uuid::Uuid::new_v4()));
-    let result = (|| {
+    let result = (|| -> Result<()> {
         let mut file = fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -19,7 +19,7 @@ pub fn replace(target: &Path, content: &[u8], validate: impl FnOnce() -> Result<
         file.write_all(content).map_err(|e| e.to_string())?;
         file.sync_all().map_err(|e| e.to_string())?;
         validate()?;
-        fs::rename(&temp, target).map_err(|e| e.to_string())
+        fs::rename(&temp, target).map_err(|e| e.to_string().into())
     })();
     if result.is_err() {
         let _ = fs::remove_file(temp);
@@ -56,7 +56,10 @@ mod tests {
             fs::write(&target, "external").unwrap();
             Err("FILE_CONFLICT".into())
         });
-        assert_eq!(result.unwrap_err(), "FILE_CONFLICT");
+        assert_eq!(
+            result.unwrap_err().details.as_deref(),
+            Some("FILE_CONFLICT")
+        );
         assert_eq!(fs::read_to_string(&target).unwrap(), "external");
         assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
     }

@@ -54,9 +54,20 @@ impl Inventory {
                 .to_string_lossy()
                 .into_owned()
         };
-        self.entries.push(Entry { id: format!("{:x}", Sha256::digest(path.as_os_str().as_encoded_bytes())), name, path,
-            scope: scope.into(), category: category.into(), editable,
-            reason: if editable { String::new() } else { "Fichier fourni par un plugin, intégré ou lié hors de son dossier : consultation uniquement.".into() } });
+        self.entries.push(Entry {
+            id: format!("{:x}", Sha256::digest(path.as_os_str().as_encoded_bytes())),
+            name,
+            path,
+            scope: scope.into(),
+            category: category.into(),
+            editable,
+            reason: if editable {
+                String::new()
+            } else {
+                "File supplied by a plugin, built in or linked outside its folder: read only."
+                    .into()
+            },
+        });
     }
     fn scan(&mut self, root: &Path, scope: &str, category: &str, bundled: bool) {
         let Ok(boundary) = root.canonicalize() else {
@@ -129,7 +140,10 @@ impl Inventory {
 }
 fn discover(w: &Workspace, provider: &str, home: &Path, user: &Path) -> Result<Inventory> {
     if !matches!(provider, "codex" | "claude") {
-        return Err("Outil inconnu".into());
+        return Err(crate::error::AppError::message(
+            "UNKNOWN_TOOL",
+            serde_json::json!({}),
+        ));
     }
     let mut inventory = Inventory {
         entries: vec![],
@@ -147,7 +161,7 @@ fn discover(w: &Workspace, provider: &str, home: &Path, user: &Path) -> Result<I
     } else {
         "CLAUDE.md"
     };
-    for (root, scope) in [(local.as_path(), "Projet"), (user, "Utilisateur")] {
+    for (root, scope) in [(local.as_path(), "project"), (user, "user")] {
         inventory.add(root.join(settings), scope, "settings", true);
         if provider == "claude" {
             inventory.add(root.join("settings.local.json"), scope, "settings", true);
@@ -158,11 +172,11 @@ fn discover(w: &Workspace, provider: &str, home: &Path, user: &Path) -> Result<I
             inventory.scan(&root.join(category), scope, category, false);
         }
     }
-    inventory.add(w.root.join(instructions), "Projet", "instructions", true);
+    inventory.add(w.root.join(instructions), "project", "instructions", true);
     if provider == "codex" {
         inventory.add(
             w.root.join("AGENTS.override.md"),
-            "Projet",
+            "project",
             "instructions",
             true,
         );
@@ -170,35 +184,40 @@ fn discover(w: &Workspace, provider: &str, home: &Path, user: &Path) -> Result<I
     if provider == "claude" {
         inventory.add(
             w.root.join("CLAUDE.local.md"),
-            "Projet",
+            "project",
             "instructions",
             true,
         );
-        inventory.add(w.root.join(".mcp.json"), "Projet", "mcp", true);
+        inventory.add(w.root.join(".mcp.json"), "project", "mcp", true);
     }
     for (root, scope) in [
-        (w.root.join(".agents/skills"), "Projet · partagé"),
-        (home.join(".agents/skills"), "Utilisateur · partagé"),
+        (w.root.join(".agents/skills"), "project-shared"),
+        (home.join(".agents/skills"), "user-shared"),
     ] {
         inventory.scan(&root, scope, "skills", false);
     }
-    inventory.scan(
-        &user.join("plugins/cache"),
-        "Plugin installé",
-        "plugins",
-        true,
-    );
+    inventory.scan(&user.join("plugins/cache"), "plugin", "plugins", true);
     inventory
         .entries
         .sort_by(|a, b| (&a.scope, &a.category, &a.name).cmp(&(&b.scope, &b.category, &b.name)));
     Ok(inventory)
 }
 fn inventory(w: &Workspace, provider: &str) -> Result<Inventory> {
-    let home = PathBuf::from(std::env::var_os("HOME").ok_or("Dossier utilisateur introuvable")?);
+    let home = PathBuf::from(
+        std::env::var_os("HOME").ok_or(crate::error::AppError::message(
+            "HOME_DIRECTORY_NOT_FOUND",
+            serde_json::json!({}),
+        ))?,
+    );
     let user = match provider {
         "claude" => sessions::claude_directory(),
         "codex" => sessions::codex_directory(),
-        _ => return Err("Outil inconnu".into()),
+        _ => {
+            return Err(crate::error::AppError::message(
+                "UNKNOWN_TOOL",
+                serde_json::json!({}),
+            ))
+        }
     };
     discover(w, provider, &home, &user)
 }
@@ -216,10 +235,15 @@ fn read(path: &Path) -> Result<Value> {
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
     if bytes.len() > MAX_BYTES {
-        return Err("Fichier supérieur à 512 Kio".into());
+        return Err(crate::error::AppError::message(
+            "FILE_LARGER_THAN_512_KIB",
+            serde_json::json!({}),
+        ));
     }
     let stamp = format!("{:x}", Sha256::digest(&bytes));
-    let content = String::from_utf8(bytes).map_err(|_| "Ce fichier n’est pas un texte UTF-8")?;
+    let content = String::from_utf8(bytes).map_err(|_| {
+        crate::error::AppError::message("THIS_FILE_IS_NOT_UTF_8_TEXT", serde_json::json!({}))
+    })?;
     Ok(json!({"content":content,"stamp":stamp}))
 }
 fn find(w: &Workspace, provider: &str, id: &str) -> Result<Entry> {
@@ -227,36 +251,56 @@ fn find(w: &Workspace, provider: &str, id: &str) -> Result<Entry> {
         .entries
         .into_iter()
         .find(|entry| entry.id == id)
-        .ok_or("Source de configuration introuvable".into())
+        .ok_or(crate::error::AppError::message(
+            "CONFIGURATION_SOURCE_NOT_FOUND",
+            serde_json::json!({}),
+        ))
 }
 pub fn load(w: &Workspace, provider: &str, id: &str) -> Result<Value> {
     read(&find(w, provider, id)?.path)
 }
 fn save(entry: &Entry, content: &str, stamp: &str) -> Result<Value> {
     if !entry.editable {
-        return Err("Cette source est en consultation uniquement".into());
+        return Err(crate::error::AppError::message(
+            "THIS_SOURCE_IS_READ_ONLY",
+            serde_json::json!({}),
+        ));
     }
     if content.len() > MAX_BYTES {
-        return Err("Fichier supérieur à 512 Kio".into());
+        return Err(crate::error::AppError::message(
+            "FILE_LARGER_THAN_512_KIB",
+            serde_json::json!({}),
+        ));
     }
     if entry.path.extension().and_then(|p| p.to_str()) == Some("json") {
-        serde_json::from_str::<Value>(content)
-            .map_err(|_| "JSON invalide : corrigez la syntaxe avant d’enregistrer")?;
+        serde_json::from_str::<Value>(content).map_err(|_| {
+            crate::error::AppError::message(
+                "INVALID_JSON_FIX_THE_SYNTAX_BEFORE_SAVING",
+                serde_json::json!({}),
+            )
+        })?;
     }
     if entry.path.extension().and_then(|p| p.to_str()) == Some("toml") {
-        content
-            .parse::<toml::Value>()
-            .map_err(|_| "TOML invalide : corrigez la syntaxe avant d’enregistrer")?;
+        content.parse::<toml::Value>().map_err(|_| {
+            crate::error::AppError::message(
+                "INVALID_TOML_FIX_THE_SYNTAX_BEFORE_SAVING",
+                serde_json::json!({}),
+            )
+        })?;
     }
     let target = entry.path.canonicalize().map_err(|e| e.to_string())?;
     if read(&target)?["stamp"].as_str() != Some(stamp) {
-        return Err(
-            "FILE_CONFLICT : fichier modifié ailleurs. Rechargez avant d’enregistrer.".into(),
-        );
+        return Err(crate::error::AppError::message(
+            "FILE_CONFLICT_140",
+            serde_json::json!({}),
+        ));
     }
     crate::atomic_file::replace(&target, content.as_bytes(), || {
         if read(&target)?["stamp"].as_str() != Some(stamp) {
-            return Err("FILE_CONFLICT : fichier modifié ailleurs".into());
+            return Err(crate::error::AppError::message(
+                "FILE_CONFLICT_141",
+                serde_json::json!({}),
+            ));
         }
         Ok(())
     })?;

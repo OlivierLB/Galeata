@@ -18,8 +18,16 @@ PIPELINE_VERSION = 1
 ROOT = Path(__file__).resolve().parent.parent
 NOTICE = (
     "> Automatically translated from French with Argos Translate. "
-    "The French version is the reference; the application interface is currently in French.\n\n"
+    "The French version is the editorial source. The application defaults to English; "
+    "French is available in Preferences.\n\n"
 )
+LANGUAGES = {"en": "English", "fr": "Français", "es": "Español", "pt-BR": "Português (Brasil)", "de": "Deutsch"}
+NOTICES = {
+    "en": NOTICE,
+    "es": "> Traducción automática con Argos Translate. La fuente editorial es la versión francesa. La aplicación utiliza inglés por defecto; puedes cambiar el idioma en Preferencias.\n\n",
+    "pt-BR": "> Tradução automática com Argos Translate. A fonte editorial é a versão francesa. O aplicativo usa inglês por padrão; você pode alterar o idioma nas Preferências.\n\n",
+    "de": "> Automatisch mit Argos Translate übersetzt. Die französische Fassung ist die redaktionelle Quelle. Die Anwendung startet auf Englisch; die Sprache lässt sich in den Einstellungen ändern.\n\n",
+}
 # Order matters: a code span, comment, image or destination is indivisible.
 PROTECTED = re.compile(
     r"(?P<code>(?P<ticks>`+)(?!`)[\s\S]*?(?<!`)(?P=ticks)(?!`))"
@@ -51,11 +59,26 @@ def slug(text):
 
 
 def navigation(name, lang):
-    return (f"[Français]({name}) · [English](../en/{name})" if lang == "fr"
-            else f"[Français](../fr/{name}) · [English]({name})")
+    return " · ".join(f"[{label}]({name if locale == lang else f'../{locale}/{name}'})" for locale, label in LANGUAGES.items())
 
 
-def translate_markdown(source, translate, glossary=None):
+def brazilian_portuguese(text):
+    words = {
+        "ficheiro": "arquivo", "ficheiros": "arquivos", "utilizador": "usuário", "utilizadores": "usuários",
+        "ecrã": "tela", "ecrãs": "telas", "projecto": "projeto", "projectos": "projetos",
+        "acção": "ação", "acções": "ações", "actividade": "atividade", "actividades": "atividades",
+        "partilhar": "compartilhar", "partilha": "compartilhamento", "definições": "configurações",
+        "gravar": "salvar", "gravação": "salvamento", "guardar": "salvar", "guardado": "salvo",
+        "guardados": "salvos", "controlo": "controle", "controlos": "controles", "antevisão": "prévia",
+    }
+    def replace(match):
+        original = match[0]
+        replacement = words[original.lower()]
+        return replacement.capitalize() if original[0].isupper() else replacement
+    return re.sub(r"\b(?:" + "|".join(words) + r")\b", replace, text, flags=re.IGNORECASE)
+
+
+def translate_markdown(source, translate, glossary=None, anchors=True, postprocess=lambda text: text):
     """Translate prose fragments while retaining original Markdown bytes."""
     glossary = glossary or {}
     terms = sorted(glossary.get("terms", {}), key=len, reverse=True)
@@ -81,6 +104,7 @@ def translate_markdown(source, translate, glossary=None):
             translated = translate(core)
         if not translated or "\n" in translated or "\r" in translated:
             raise ValueError(f"Invalid translation for {core!r}")
+        translated = postprocess(translated)
         # A translation must never introduce executable HTML or Markdown links.
         translated = re.sub(r"([\\`*_[\]<>|])", r"\\\1", translated.strip())
         return prefix + translated + suffix
@@ -120,7 +144,7 @@ def translate_markdown(source, translate, glossary=None):
             continue
         # Preserve source heading anchors for links into translated pages.
         heading = re.match(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$", line)
-        if heading:
+        if heading and anchors:
             base = slug(heading[1])
             count = heading_counts.get(base, 0)
             heading_counts[base] = count + 1
@@ -140,7 +164,8 @@ def translate_markdown(source, translate, glossary=None):
 def load_backend(config, cache_dir):
     """Install one verified model in an isolated cache, never in user settings."""
     model = config["model"]
-    archive = cache_dir / "fr-en.argosmodel"
+    from_code, to_code = model.get("from", "fr"), model.get("to", "en")
+    archive = cache_dir / f"{from_code}-{to_code}.argosmodel"
     cache_dir.mkdir(parents=True, exist_ok=True)
     if not archive.exists() or digest(archive.read_bytes()) != model["sha256"]:
         temporary = archive.with_suffix(".download")
@@ -153,7 +178,7 @@ def load_backend(config, cache_dir):
             temporary.replace(archive)
         finally:
             temporary.unlink(missing_ok=True)
-    os.environ["ARGOS_PACKAGES_DIR"] = str(cache_dir / model["sha256"] / "packages")
+    os.environ["ARGOS_PACKAGES_DIR"] = str(cache_dir / "packages")
     os.environ["ARGOS_DEVICE_TYPE"] = "cpu"
     os.environ["ARGOS_CHUNK_TYPE"] = "STANZA"
     os.environ["ARGOS_MODEL_PROVIDER"] = "OPENNMT"
@@ -164,18 +189,23 @@ def load_backend(config, cache_dir):
     import torch
     torch.set_num_threads(2)
     packages = argostranslate.package.get_installed_packages()
-    if not any(p.from_code == "fr" and p.to_code == "en" for p in packages):
+    if not any(p.from_code == from_code and p.to_code == to_code for p in packages):
         argostranslate.package.install_from_path(archive)
-    translation = argostranslate.translate.get_translation_from_codes("fr", "en")
+    translation = argostranslate.translate.get_translation_from_codes(from_code, to_code)
     return translation.translate
 
 
-def generate(root=ROOT, check=False, backend_factory=load_backend):
+def generate(root=ROOT, check=False, backend_factory=load_backend, locale="en"):
     docs = root / "docs"
     config = json.loads((docs / "translation.json").read_text())
+    if locale == "en":
+        config = {key: value for key, value in config.items() if key != "targets"}
+    else:
+        # Translate generated English while keeping technical terms invariant.
+        config = {"model": config["targets"][locale]["model"], "glossary": {"terms": {value: value for value in config["glossary"]["terms"].values()}}}
     engine = digest(json_text({"version": PIPELINE_VERSION, "config": config,
                               "requirements": (root / "scripts/requirements-docs.txt").read_text()}))
-    cache_file = docs / "translation-cache.json"
+    cache_file = docs / ("translation-cache.json" if locale == "en" else f"translation-cache-{locale}.json")
     old = json.loads(cache_file.read_text()) if cache_file.exists() else {}
     segments = old.get("segments", {}) if old.get("engine") == engine else {}
     used, pages, outputs = {}, {}, {}
@@ -194,22 +224,27 @@ def generate(root=ROOT, check=False, backend_factory=load_backend):
         used[key] = segments[key]
         return segments[key]
 
-    for path in sorted((docs / "fr").glob("*.md")):
+    source_locale = "fr" if locale == "en" else "en"
+    for path in sorted((docs / source_locale).glob("*.md")):
         name = path.name
         source = path.read_text()
         # Navigation is generated independently to avoid translating language names.
-        nav = navigation(name, "fr") + "\n\n"
+        nav = navigation(name, source_locale) + "\n\n"
         if not source.startswith(nav):
             raise ValueError(f"Missing language navigation: {path}")
-        content = navigation(name, "en") + "\n\n" + NOTICE
-        content += translate_markdown(source[len(nav):], translate, config["glossary"])
-        outputs[docs / "en" / name] = content
+        body = source[len(nav):]
+        if source_locale == "en" and body.startswith(NOTICE):
+            body = body[len(NOTICE):]
+        content = navigation(name, locale) + "\n\n" + NOTICES[locale]
+        content += translate_markdown(body, translate, config["glossary"], anchors=locale == "en",
+                                      postprocess=brazilian_portuguese if locale == "pt-BR" else lambda text: text)
+        outputs[docs / locale / name] = content
         pages[name] = {"source": digest(source), "translation": digest(content)}
-        print(f"{'Check' if check else 'Translate'}: {name}", flush=True)
+        print(f"{'Check' if check else 'Translate'} {locale}: {name}", flush=True)
     if not pages:
-        raise ValueError("No French documentation found")
+        raise ValueError(f"No {source_locale} documentation found")
     outputs[cache_file] = json_text({"engine": engine, "pages": pages, "segments": used})
-    obsolete = set((docs / "en").glob("*.md")) - set(outputs)
+    obsolete = set((docs / locale).glob("*.md")) - set(outputs)
     if check:
         stale = [str(path.relative_to(root)) for path, text in outputs.items()
                  if not path.exists() or path.read_text() != text]
@@ -231,9 +266,13 @@ def generate(root=ROOT, check=False, backend_factory=load_backend):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verify generated docs without a model or network")
+    parser.add_argument("--locale", choices=["all", "en", "es", "pt-BR", "de"], default="all")
     args = parser.parse_args()
     try:
-        generate(check=args.check)
+        config = json.loads((ROOT / "docs/translation.json").read_text())
+        targets = ["en", *config.get("targets", {})] if args.locale == "all" else [args.locale]
+        for locale in targets:
+            generate(check=args.check, locale=locale)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         print(str(error), file=sys.stderr)
         sys.exit(1)

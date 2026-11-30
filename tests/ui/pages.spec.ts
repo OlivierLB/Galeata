@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test('chaque destination possède sa page et les fichiers restent ouverts', async ({ page }) => {
   await page.goto('/');

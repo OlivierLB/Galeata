@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 for (const theme of ['paper', 'night']) {
   test(`navigation counters remain readable through 999 in ${theme}`, async ({ page }) => {

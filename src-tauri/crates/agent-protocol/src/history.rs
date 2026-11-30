@@ -175,7 +175,7 @@ pub(crate) fn finish(mut events: Vec<AgentEvent>) -> Vec<AgentEvent> {
             .map(|item_id| AgentEvent::ToolCompleted {
                 item_id,
                 ok: false,
-                output: Some("Sans résultat enregistré (session interrompue).".to_owned()),
+                output: Some("No saved result (session interrupted).".to_owned()),
             }),
     );
     events

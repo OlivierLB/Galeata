@@ -11,15 +11,28 @@ fn encode(value: &str) -> String {
         .replace('+', "%20")
 }
 fn credential(w: &Workspace) -> Result<keyring::Entry> {
-    keyring::Entry::new("dev.olivierlb.galeata", &w.id).map_err(|e| format!("Coffre système : {e}"))
+    keyring::Entry::new("dev.olivierlb.galeata", &w.id).map_err(|e| {
+        crate::error::AppError::message(
+            "SYSTEM_KEYRING_VALUE",
+            serde_json::json!({"e": e.to_string()}),
+        )
+    })
 }
 pub fn connection(store: &Store, w: &Workspace) -> Result<Value> {
     store.preference(&w.id, "remote")
 }
 pub fn connect(store: &Store, w: &Workspace, args: &Value) -> Result<Value> {
-    let provider = args["provider"].as_str().ok_or("Fournisseur requis")?;
+    let provider = args["provider"]
+        .as_str()
+        .ok_or(crate::error::AppError::message(
+            "PROVIDER_REQUIRED",
+            serde_json::json!({}),
+        ))?;
     if !matches!(provider, "github" | "gitlab") {
-        return Err("Fournisseur inconnu".into());
+        return Err(crate::error::AppError::message(
+            "UNKNOWN_PROVIDER",
+            serde_json::json!({}),
+        ));
     }
     let host = args["host"]
         .as_str()
@@ -38,7 +51,10 @@ pub fn connect(store: &Store, w: &Workspace, args: &Value) -> Result<Value> {
         || url.fragment().is_some()
         || url.path() != "/"
     {
-        return Err("Utilisez une origine HTTPS sans chemin ni identifiants".into());
+        return Err(crate::error::AppError::message(
+            "USE_AN_HTTPS_ORIGIN_WITHOUT_A_PATH_OR_CREDENTIALS",
+            serde_json::json!({}),
+        ));
     }
     let project = args["project"]
         .as_str()
@@ -47,16 +63,25 @@ pub fn connect(store: &Store, w: &Workspace, args: &Value) -> Result<Value> {
                 && p.len() < 512
                 && !p.split('/').any(|s| s.is_empty() || s == ".." || s == ".")
         })
-        .ok_or("Projet attendu : propriétaire/dépôt ou groupe/projet")?;
+        .ok_or(crate::error::AppError::message(
+            "PROJECT_EXPECTED_OWNER_REPOSITORY_OR_GROUP_PROJECT",
+            serde_json::json!({}),
+        ))?;
     let token = args["token"]
         .as_str()
         .filter(|s| !s.trim().is_empty())
-        .ok_or("Jeton requis")?;
+        .ok_or(crate::error::AppError::message(
+            "TOKEN_REQUIRED",
+            serde_json::json!({}),
+        ))?;
     let config = json!({"provider":provider,"host":host,"project":project,"connected":true});
     api(&config, token, "")?;
-    credential(w)?
-        .set_password(token)
-        .map_err(|e| format!("Impossible d’enregistrer le jeton dans le coffre système : {e}"))?;
+    credential(w)?.set_password(token).map_err(|e| {
+        crate::error::AppError::message(
+            "COULD_NOT_SAVE_THE_TOKEN_IN_THE_SYSTEM_KEYRING_VALUE",
+            serde_json::json!({"e": e.to_string()}),
+        )
+    })?;
     store.set_preference(&w.id, "remote", &config)?;
     Ok(config)
 }
@@ -66,8 +91,18 @@ pub fn disconnect(store: &Store, w: &Workspace) -> Result<Value> {
     Ok(Value::Null)
 }
 fn api(config: &Value, token: &str, suffix: &str) -> Result<Value> {
-    let host = config["host"].as_str().ok_or("Connexion absente")?;
-    let project = config["project"].as_str().ok_or("Projet absent")?;
+    let host = config["host"]
+        .as_str()
+        .ok_or(crate::error::AppError::message(
+            "NO_CONNECTION",
+            serde_json::json!({}),
+        ))?;
+    let project = config["project"]
+        .as_str()
+        .ok_or(crate::error::AppError::message(
+            "PROJECT_MISSING",
+            serde_json::json!({}),
+        ))?;
     let base = if config["provider"] == "github" {
         let parts = project.split('/').map(encode).collect::<Vec<_>>().join("/");
         format!("{host}/repos/{parts}")
@@ -88,10 +123,10 @@ fn api(config: &Value, token: &str, suffix: &str) -> Result<Value> {
         req.set("PRIVATE-TOKEN", token)
     };
     let response = req.call().map_err(|e| match e {
-        ureq::Error::Status(code, _) => format!(
-            "Service distant : HTTP {code}. Vérifiez la connexion et les permissions du jeton."
-        ),
-        _ => "Service distant inaccessible (réseau, certificat ou délai)".into(),
+        ureq::Error::Status(code, _) => {
+            format!("Remote service: HTTP {code}. Check the connection and token permissions.")
+        }
+        _ => "Remote service unavailable (network, certificate or timeout)".into(),
     })?;
     use std::io::Read;
     let mut bytes = Vec::new();
@@ -99,17 +134,27 @@ fn api(config: &Value, token: &str, suffix: &str) -> Result<Value> {
         .into_reader()
         .take(4 * 1024 * 1024 + 1)
         .read_to_end(&mut bytes)
-        .map_err(|_| "Lecture distante impossible")?;
+        .map_err(|_| {
+            crate::error::AppError::message("COULD_NOT_READ_REMOTE_RESPONSE", serde_json::json!({}))
+        })?;
     if bytes.len() > 4 * 1024 * 1024 {
-        return Err("Réponse distante trop volumineuse".into());
+        return Err(crate::error::AppError::message(
+            "REMOTE_RESPONSE_TOO_LARGE",
+            serde_json::json!({}),
+        ));
     }
-    serde_json::from_slice(&bytes).map_err(|_| "Réponse distante invalide".into())
+    serde_json::from_slice(&bytes).map_err(|_| {
+        crate::error::AppError::message("INVALID_REMOTE_RESPONSE", serde_json::json!({}))
+    })
 }
 pub fn list(store: &Store, w: &Workspace) -> Result<Value> {
     let config = connection(store, w)?;
-    let token = credential(w)?
-        .get_password()
-        .map_err(|_| "Jeton absent ou coffre verrouillé. Reconnectez le service.".to_string())?;
+    let token = credential(w)?.get_password().map_err(|_| {
+        crate::error::AppError::message(
+            "TOKEN_MISSING_OR_KEYRING_LOCKED_RECONNECT_THE_SERVICE",
+            serde_json::json!({}),
+        )
+    })?;
     let github = config["provider"] == "github";
     let response = api(
         &config,
@@ -120,27 +165,30 @@ pub fn list(store: &Store, w: &Workspace) -> Result<Value> {
             "/merge_requests?state=opened&per_page=50"
         },
     )?;
-    Ok(json!(response.as_array().ok_or("Liste distante invalide")?.iter().map(|v|json!({"id":if github{&v["number"]}else{&v["iid"]},"title":v["title"],"url":if github{&v["html_url"]}else{&v["web_url"]},"state":v["state"],"source":if github{&v["head"]["ref"]}else{&v["source_branch"]},"target":if github{&v["base"]["ref"]}else{&v["target_branch"]}})).collect::<Vec<_>>()))
+    Ok(json!(response.as_array().ok_or(crate::error::AppError::message("INVALID_REMOTE_LIST", serde_json::json!({})))?.iter().map(|v|json!({"id":if github{&v["number"]}else{&v["iid"]},"title":v["title"],"url":if github{&v["html_url"]}else{&v["web_url"]},"state":v["state"],"source":if github{&v["head"]["ref"]}else{&v["source_branch"]},"target":if github{&v["base"]["ref"]}else{&v["target_branch"]}})).collect::<Vec<_>>()))
 }
 pub fn detail(store: &Store, w: &Workspace, id: u64) -> Result<Value> {
     let config = connection(store, w)?;
-    let token = credential(w)?
-        .get_password()
-        .map_err(|_| "Coffre verrouillé ou jeton absent")?;
+    let token = credential(w)?.get_password().map_err(|_| {
+        crate::error::AppError::message("KEYRING_LOCKED_OR_TOKEN_MISSING", serde_json::json!({}))
+    })?;
     let github = config["provider"] == "github";
     if github {
         let files = api(&config, &token, &format!("/pulls/{id}/files?per_page=100"))?;
         let pr = api(&config, &token, &format!("/pulls/{id}"))?;
         let sha = pr["head"]["sha"]
             .as_str()
-            .ok_or("Référence distante absente")?;
+            .ok_or(crate::error::AppError::message(
+                "REMOTE_REFERENCE_MISSING",
+                serde_json::json!({}),
+            ))?;
         let checks = api(
             &config,
             &token,
             &format!("/commits/{}/check-runs?per_page=100", encode(sha)),
         )?;
         Ok(
-            json!({"changes":files.as_array().unwrap_or(&vec![]).iter().map(|v|json!({"path":v["filename"],"patch":v["patch"].as_str().unwrap_or("Diff indisponible (binaire ou limite du fournisseur)")})).collect::<Vec<_>>(),"checks":checks["check_runs"].as_array().unwrap_or(&vec![]).iter().map(|v|json!({"name":v["name"],"status":v["conclusion"].as_str().unwrap_or(v["status"].as_str().unwrap_or("unknown")),"url":v["html_url"]})).collect::<Vec<_>>()}),
+            json!({"changes":files.as_array().unwrap_or(&vec![]).iter().map(|v|json!({"path":v["filename"],"patch":v["patch"].as_str().unwrap_or("Diff unavailable (binary or provider limit)")})).collect::<Vec<_>>(),"checks":checks["check_runs"].as_array().unwrap_or(&vec![]).iter().map(|v|json!({"name":v["name"],"status":v["conclusion"].as_str().unwrap_or(v["status"].as_str().unwrap_or("unknown")),"url":v["html_url"]})).collect::<Vec<_>>()}),
         )
     } else {
         let files = api(

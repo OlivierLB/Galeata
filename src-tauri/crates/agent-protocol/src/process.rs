@@ -85,15 +85,9 @@ impl Agent {
         }
         let mut child = command
             .spawn()
-            .map_err(|e| format!("Impossible de lancer {} : {e}", launch.program))?;
-        let stdout = child
-            .stdout
-            .take()
-            .ok_or("stdout de l’agent indisponible")?;
-        let stderr = child
-            .stderr
-            .take()
-            .ok_or("stderr de l’agent indisponible")?;
+            .map_err(|e| format!("Could not start {}: {e}", launch.program))?;
+        let stdout = child.stdout.take().ok_or("Agent stdout unavailable")?;
+        let stderr = child.stderr.take().ok_or("Agent stderr unavailable")?;
         let stdin = child.stdin.take();
         let start = protocol.start();
         let inner = Arc::new(Inner {
@@ -219,7 +213,7 @@ impl Agent {
         if self.is_alive() {
             Ok(())
         } else {
-            Err("L’agent est arrêté : relancez la conversation".into())
+            Err("The agent has stopped: restart the conversation".into())
         }
     }
 
@@ -244,7 +238,7 @@ impl Agent {
             return Ok(());
         }
         let mut guard = self.inner.stdin.lock().map_err(|e| e.to_string())?;
-        let stdin = guard.as_mut().ok_or("Entrée de l’agent fermée")?;
+        let stdin = guard.as_mut().ok_or("Agent input closed")?;
         let mut buffer = Vec::with_capacity(lines.iter().map(|l| l.len() + 1).sum());
         for line in lines {
             buffer.extend_from_slice(line.as_bytes());
@@ -253,7 +247,7 @@ impl Agent {
         stdin
             .write_all(&buffer)
             .and_then(|_| stdin.flush())
-            .map_err(|e| format!("Écriture vers l’agent impossible : {e}"))
+            .map_err(|e| format!("Could not write to the agent: {e}"))
     }
 
     fn read_loop(self, stdout: impl Read, max_line: usize, stderr_tail: Arc<Mutex<Vec<u8>>>) {
@@ -267,7 +261,7 @@ impl Agent {
                 Ok(read) => read,
                 Err(error) => {
                     batch.push(AgentEvent::Error {
-                        message: format!("Lecture de l’agent interrompue : {error}"),
+                        message: format!("Agent read interrupted: {error}"),
                     });
                     break;
                 }
@@ -275,9 +269,7 @@ impl Agent {
             match read {
                 LineRead::Eof => break,
                 LineRead::TooLong(size) => batch.push(AgentEvent::Notice {
-                    message: format!(
-                        "Message de l’agent ignoré : {size} octets dépassent la limite"
-                    ),
+                    message: format!("Agent message ignored: {size} bytes exceed the limit"),
                 }),
                 LineRead::Line => {
                     let text = String::from_utf8_lossy(&line);

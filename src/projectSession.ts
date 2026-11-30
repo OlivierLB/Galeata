@@ -1,3 +1,4 @@
+import { t } from './i18n/index.ts';
 import { agentStore } from './agents/store.ts';
 import { closeAgent, startAgent } from './agents/api.ts';
 import type { Provider } from './agents/types.ts';
@@ -55,7 +56,7 @@ export async function restoreProjectConversations(id: string, onError: (error: u
       for (const text of Array.isArray(entry.queue) ? entry.queue : [])
         if (typeof text === 'string') agentStore.enqueue(newId, text);
       if (entry.sessionId && !agentStore.get(newId)?.sessionId) agentStore.apply(newId, [{ type: 'session', sessionId: entry.sessionId, model: null }]);
-    } catch (error) { failed.push(entry); onError(`Reprise de ${entry.provider} impossible : ${String(error)}`); }
+    } catch (error) { failed.push(entry); onError(t('general', 'couldNotResumeValueValue', { p0: String(entry.provider), p1: String(String(error)) })); }
   }
   try {
     const names = JSON.parse(localStorage.getItem('galeata:conversation-names') ?? '{}');
@@ -87,7 +88,7 @@ export async function restoreProjectConversations(id: string, onError: (error: u
         draft: agentStore.getDraft(conversation.id), mode: conversation.mode,
         queue: conversation.queuedMessages.map(message => message.text),
       })).concat(failed) });
-    } catch (error) { onError(`Sauvegarde de la reprise impossible : ${String(error)}`); }
+    } catch (error) { onError(t('general', 'couldNotSaveSessionStateValue', { p0: String(String(error)) })); }
   };
   const schedule = () => { clearTimeout(timer); timer = setTimeout(flush, 400); };
   const unsubscribe = agentStore.subscribe(schedule);

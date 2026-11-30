@@ -11,16 +11,16 @@ const { openWorkspace, request, desktop, setActiveWorkspace } = await import('..
 
 test('l’aperçu n’a pas de capacités locales et exige un espace ouvert', async () => {
   assert.equal(desktop, false);
-  await assert.rejects(request('plan.get'), /Ouvrez un dossier/);
+  await assert.rejects(request('plan.get'), /Open a folder/);
   await openWorkspace();
-  await assert.rejects(request('terminal.start', { kind: 'shell' }), /application de bureau/);
+  await assert.rejects(request('terminal.start', { kind: 'shell' }), /desktop application/);
   await assert.rejects(
     request('workspace.write', { path: '/etc/passwd', content: 'bad' }),
-    /application de bureau/,
+    /desktop application/,
   );
   await assert.rejects(
     request('remote.connect', { token: 'not-a-real-token' }),
-    /application de bureau/,
+    /desktop application/,
   );
 });
 test('l’arborescence et la recherche conduisent à un vrai buffer d’exemple', async () => {

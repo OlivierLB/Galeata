@@ -11,6 +11,13 @@ SPEC.loader.exec_module(docs)
 
 
 class TranslationTests(unittest.TestCase):
+    def test_navigation_presents_english_first_with_french_available(self):
+        self.assertTrue(docs.navigation('git.md', 'en').startswith('[English](git.md) · [Français](../fr/git.md)'))
+        self.assertTrue(docs.navigation('git.md', 'fr').startswith('[English](../en/git.md) · [Français](git.md)'))
+        for locale in ['es', 'pt-BR', 'de']:
+            self.assertIn(f'(../{locale}/git.md)', docs.navigation('git.md', 'en'))
+            self.assertIn(f'[{docs.LANGUAGES[locale]}](git.md)', docs.navigation('git.md', locale))
+
     def test_markdown_keeps_code_destinations_images_and_html(self):
         source = '''# Bonjour
 
@@ -64,6 +71,15 @@ commentaire -->
         result = docs.translate_markdown('Bonjour Galeata\n', lambda text: 'BAD',
                                          {'terms': {'Galeata': 'Galeata'}, 'phrases': {'Bonjour': 'Hello'}})
         self.assertEqual(result, 'Hello Galeata\n')
+
+    def test_brazilian_wording_preserves_technical_literals_and_existing_anchors(self):
+        source = '<a id="fichiers"></a>\n# Files\n\n`ficheiro` [File](ficheiro.md)\n'
+        result = docs.translate_markdown(source, lambda text: 'Ficheiros do utilizador', anchors=False,
+                                         postprocess=docs.brazilian_portuguese)
+        self.assertIn('# Arquivos do usuário', result)
+        self.assertIn('`ficheiro`', result)
+        self.assertIn('(ficheiro.md)', result)
+        self.assertEqual(result.count('<a id='), 1)
 
     def test_incremental_cache_check_tamper_detection_and_deletion(self):
         with tempfile.TemporaryDirectory() as directory:

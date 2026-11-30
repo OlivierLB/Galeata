@@ -1,3 +1,8 @@
+import { agentErrorEvent } from '../i18n/errors.ts';
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { t, storedMessage } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Button, TextArea } from './ui/Controls.tsx';
 import ChatMessage from './ChatMessage.tsx';
 import { ChoicePicker } from './ChoicePicker.tsx';
@@ -12,6 +17,7 @@ import {
   setAgentModel,
 } from '../agents/api.ts';
 import { agentModes } from '../agents/preferences.ts';
+import { approvalLabel } from '../agents/approvalLabel.ts';
 import { PlanCard, QuestionCard, type RequestActions } from './AgentRequests.tsx';
 import type { Approval, ChatItem, Conversation, Decision, Provider } from '../agents/types.ts';
 import { providerNames } from '../agents/types.ts';
@@ -20,21 +26,21 @@ import { Icon } from './Icon.tsx';
 import { AgentComposer } from './AgentComposer.tsx';
 
 const toolLabels: Record<string, string> = {
-  command: 'Commande',
-  fileRead: 'Lecture',
-  fileEdit: 'Modification',
-  search: 'Recherche',
-  web: 'Web',
+  get command() { return t('agents', 'command'); },
+  get fileRead() { return t('agents', 'read'); },
+  get fileEdit() { return t('agents', 'edit'); },
+  get search() { return t('agents', 'search'); },
+  get web() { return t('agents', 'web'); },
   mcp: 'MCP',
-  agent: 'Sous-agent',
-  other: 'Outil',
+  get agent() { return t('agents', 'subagent'); },
+  get other() { return t('agents', 'tool'); },
 };
 const stateLabels: Record<string, string> = {
-  starting: 'Démarrage…',
-  idle: 'Prêt',
-  working: 'Travaille…',
-  waitingApproval: 'Attend votre accord',
-  exited: 'Arrêté',
+  get starting() { return t('agents', 'starting2'); },
+  get idle() { return t('agents', 'ready'); },
+  get working() { return t('agents', 'working'); },
+  get waitingApproval() { return t('agents', 'awaitingYourApproval'); },
+  get exited() { return t('agents', 'stopped'); },
 };
 
 interface Actions {
@@ -51,43 +57,44 @@ const ItemView = memo(function ItemView({
   item: ChatItem;
   actions: ItemActions;
 }) {
-  if (item.kind === 'plan') return <PlanCard item={item} actions={actions} />;
-  if (item.kind === 'question') return <QuestionCard item={item} actions={actions} />;
+  useLocale('agents');
+  if (item.kind === 'plan') return <LanguageDomain domain="agents"><PlanCard item={item} actions={actions} /></LanguageDomain>;
+  if (item.kind === 'question') return <LanguageDomain domain="agents"><QuestionCard item={item} actions={actions} /></LanguageDomain>;
   if (item.kind === 'user')
     return (
-      <ChatMessage side="user" createdAt={item.createdAt}>{item.text}{item.images?.map((src, index) => <img className="chat-image" key={index} src={src} alt={`Image jointe ${index + 1}`} />)}</ChatMessage>
+      <LanguageDomain domain="agents"><ChatMessage side="user" createdAt={item.createdAt}>{item.text}{item.images?.map((src, index) => <img className="chat-image" key={index} src={src} alt={t('agents', 'attachedImageValue', { p0: String(index + 1) })} />)}</ChatMessage></LanguageDomain>
     );
   if (item.kind === 'assistant')
     return (
-      <ChatMessage side="assistant" createdAt={item.createdAt}>
+      <LanguageDomain domain="agents"><ChatMessage side="assistant" createdAt={item.createdAt}>
         {item.streaming ? (
           <div className="chat-streaming">{item.text}</div>
         ) : (
           <Markdown text={item.text} onOpenFile={actions.onOpenFile} />
         )}
-      </ChatMessage>
+      </ChatMessage></LanguageDomain>
     );
   if (item.kind === 'reasoning')
     return (
-      <details className="chat-item chat-reasoning">
-        <summary>Raisonnement</summary>
+      <LanguageDomain domain="agents"><details lang={localeFor('agents')} data-language-domain="agents" className="chat-item chat-reasoning">
+        <summary>{t('agents', 'reasoning')}</summary>
         <div className="chat-streaming">{item.text}</div>
-      </details>
+      </details></LanguageDomain>
     );
   if (item.kind === 'notice' || item.kind === 'error')
     return (
-      <div
+      <LanguageDomain domain="agents"><div lang={localeFor('agents')} data-language-domain="agents"
         className={`chat-item chat-${item.kind}`}
         role={item.kind === 'error' ? 'alert' : undefined}
       >
         <Icon name={item.kind === 'error' ? 'warning' : 'spark'} size={13} />
-        <span>{item.text}</span>
-      </div>
+        <span>{storedMessage(item.text, item.messageRef)}</span>
+      </div></LanguageDomain>
     );
   const status = item.running ? 'running' : item.ok === false ? 'failed' : 'done';
   const relativePath = item.path && !item.path.startsWith('/') ? item.path : null;
   return (
-    <details
+    <LanguageDomain domain="agents"><details lang={localeFor('agents')} data-language-domain="agents"
       className={`chat-item chat-tool tool-${status}`}
       open={item.tool === 'command' && item.running}
     >
@@ -95,7 +102,7 @@ const ItemView = memo(function ItemView({
         <span className={`tool-dot ${status}`} />
         <span className="tool-kind">{toolLabels[item.tool ?? 'other']}</span>
         <span className="tool-title">{item.title || item.path || ''}</span>
-        {item.createdAt ? <time className="chat-time" dateTime={new Date(item.createdAt).toISOString()} title={new Date(item.createdAt).toLocaleString('fr-FR')}>{new Date(item.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</time> : null}
+        {item.createdAt ? <time className="chat-time" dateTime={new Date(item.createdAt).toISOString()} title={new Date(item.createdAt).toLocaleString(localeFor('agents'))}>{new Date(item.createdAt).toLocaleTimeString(localeFor('agents'), { hour: '2-digit', minute: '2-digit' })}</time> : null}
         {relativePath ? (
           <span className="tool-actions">
             <Button
@@ -104,9 +111,7 @@ const ItemView = memo(function ItemView({
                 event.preventDefault();
                 actions.onOpenFile(relativePath);
               }}
-            >
-              Ouvrir
-            </Button>
+            > {t('agents', 'open')} </Button>
             {item.tool === 'fileEdit' ? (
               <Button
                 className="text-button"
@@ -114,9 +119,7 @@ const ItemView = memo(function ItemView({
                   event.preventDefault();
                   actions.onShowDiff(relativePath);
                 }}
-              >
-                Diff
-              </Button>
+              > {t('agents', 'diff')} </Button>
             ) : null}
           </span>
         ) : null}
@@ -138,7 +141,7 @@ const ItemView = memo(function ItemView({
         </ul>
       ) : null}
       {item.output ? <pre className="tool-output">{item.output}</pre> : null}
-    </details>
+    </details></LanguageDomain>
   );
 });
 
@@ -157,13 +160,15 @@ function ApprovalCard({
   provider: Provider;
   mode?: string;
 }) {
+  useLocale('agents');
+
   const [busy, setBusy] = useState(false);
   const [refusing, setRefusing] = useState(false);
   const [reason, setReason] = useState('');
   const run = (action: Promise<unknown>) => {
     setBusy(true);
     void action
-      .catch((error) => agentStore.apply(id, [{ type: 'error', message: String(error) }]))
+      .catch((error) => agentStore.apply(id, [agentErrorEvent(error)]))
       .finally(() => setBusy(false));
   };
   const decide = (decision: Decision) => run(respondToAgent(id, approval.requestId, decision));
@@ -172,13 +177,13 @@ function ApprovalCard({
   const name = providerNames[provider];
   const what =
     approval.kind === 'command'
-      ? `${name} veut exécuter une commande`
+      ? t('agents', 'valueWantsToRunACommand', { p0: String(name) })
       : approval.kind === 'fileChange'
-        ? `${name} veut modifier ${approval.title.includes(',') ? 'des fichiers' : 'un fichier'}`
-        : `${name} veut utiliser ${approval.title}`;
+        ? t('agents', approval.title.includes(',') ? 'editManyFiles' : 'editOneFile', { name })
+        : t('agents', 'valueWantsToUseValue', { p0: String(name), p1: String(approval.title) });
   const offerAuto = agentModes[provider].some((m) => m.id === 'auto') && mode !== 'auto';
   return (
-    <section className="chat-item approval-card" aria-label="Autorisation demandée">
+    <LanguageDomain domain="agents"><section lang={localeFor('agents')} data-language-domain="agents" className="chat-item approval-card" aria-label={t('agents', 'approvalRequested')}>
       <header>
         <Icon name="warning" size={14} />
         <strong>{what}</strong>
@@ -193,7 +198,7 @@ function ApprovalCard({
       ) : null}
       {approval.detail ? (
         <details className="approval-detail" open={approval.detail.length < 1200}>
-          <summary>{approval.kind === 'fileChange' ? 'Contenu' : 'Détails'}</summary>
+          <summary>{approval.kind === 'fileChange' ? t('agents', 'contents') : t('agents', 'details')}</summary>
           <pre>{approval.detail}</pre>
         </details>
       ) : null}
@@ -202,8 +207,8 @@ function ApprovalCard({
           <TextArea
             autoFocus
             rows={2}
-            aria-label="Que doit faire l’agent à la place ?"
-            placeholder="Que doit faire l’agent à la place ? (optionnel)"
+            aria-label={t('agents', 'whatShouldTheAgentDoInstead')}
+            placeholder={t('agents', 'whatShouldTheAgentDoInsteadOptional')}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             onKeyDown={(event) => {
@@ -213,61 +218,55 @@ function ApprovalCard({
               }
             }}
           />
-          <Button variant="danger" disabled={busy} onClick={refuse}>
-            Refuser
-          </Button>
-          <Button className="text-button" onClick={() => setRefusing(false)}>
-            Annuler
-          </Button>
+          <Button variant="danger" disabled={busy} onClick={refuse}> {t('agents', 'deny')} </Button>
+          <Button className="text-button" onClick={() => setRefusing(false)}> {t('agents', 'cancel')} </Button>
         </div>
       ) : (
         <div className="approval-actions">
           <Button variant="primary" disabled={busy} onClick={() => decide('allow')}>
-            <Icon name="check" size={14} /> Autoriser
-          </Button>
+            <Icon name="check" size={14} /> {t('agents', 'allow')} </Button>
           {approval.always ? (
             <Button
               className="text-button"
               disabled={busy}
               onClick={() => decide('allowForSession')}
             >
-              {approval.always}
+              {approvalLabel(approval)}
             </Button>
           ) : null}
-          <Button className="text-button danger" disabled={busy} onClick={() => setRefusing(true)}>
-            Refuser…
-          </Button>
+          <Button className="text-button danger" disabled={busy} onClick={() => setRefusing(true)}> {t('agents', 'deny2')} </Button>
         </div>
       )}
       {offerAuto ? (
-        <p className="approval-hint">
-          Trop de demandes ?{' '}
+        <p className="approval-hint"> {t('agents', 'tooManyPrompts')}{' '}
           <Button
             className="text-button"
             onClick={() =>
               void setAgentMode(id, 'auto').catch((error) =>
-                agentStore.apply(id, [{ type: 'error', message: String(error) }]),
+                agentStore.apply(id, [agentErrorEvent(error)]),
               )
             }
-          >
-            Passer cette conversation en mode Auto
-          </Button>
-          {provider === 'claude' ? ' (votre mode habituel du terminal)' : ''}
+          > {t('agents', 'switchThisConversationToAutoMode')} </Button>
+          {provider === 'claude' ? t('agents', 'yourUsualTerminalMode') : ''}
         </p>
       ) : null}
-    </section>
+    </section></LanguageDomain>
   );
 }
 
 /** Permission mode of a conversation; Shift+Tab in the composer cycles it. */
 function ModeSwitch({ id, provider, mode }: { id: string; provider: Provider; mode?: string }) {
-  return <ChoicePicker label="Mode d’autorisation" title="Changer de mode (Maj+Tab)"
-    value={mode} options={agentModes[provider]} fallback="Mode"
+  useLocale('agents');
+
+  return <LanguageDomain domain="agents"><ChoicePicker label={t('agents', 'approvalMode')} title={t('agents', 'changeModeShiftTab')}
+    value={mode} options={agentModes[provider]} fallback={t('agents', 'mode')}
     onChange={next => { void setAgentMode(id, next).catch(error =>
-      agentStore.apply(id, [{ type: 'error', message: String(error) }])); }} />;
+      agentStore.apply(id, [agentErrorEvent(error)])); }} /></LanguageDomain>;
 }
 
 function ModelSwitch({ conversation }: { conversation: Conversation }) {
+  useLocale('agents');
+
   const [changing, setChanging] = useState(false);
   const { id, provider, model, models, state, busy } = conversation;
   const selected =
@@ -275,17 +274,17 @@ function ModelSwitch({ conversation }: { conversation: Conversation }) {
     models.find((option) => option.resolvedModel === model) ??
     (!model ? models.find((option) => option.id === 'default') : undefined);
   const value = selected?.id ?? model ?? '';
-  return <ChoicePicker className="model-choice" label={`Modèle ${providerNames[provider]}`}
-    title={selected?.description || 'Modèle utilisé pour le prochain message'}
+  return <LanguageDomain domain="agents"><ChoicePicker className="model-choice" label={t('agents', 'modelValue', { p0: String(providerNames[provider]) })}
+    title={selected?.description || t('agents', 'modelForTheNextMessage')}
     value={value} options={models.map(option => ({ ...option, hint: option.description }))}
-    fallback={model || (state === 'starting' ? 'Chargement…' : 'Modèle actuel')}
+    fallback={model || (state === 'starting' ? t('agents', 'loading') : t('agents', 'currentModel'))}
     disabled={changing || busy || state !== 'idle' || !models.length}
     onChange={next => {
       setChanging(true);
       void setAgentModel(id, next)
-        .catch(error => agentStore.apply(id, [{ type: 'error', message: String(error) }]))
+        .catch(error => agentStore.apply(id, [agentErrorEvent(error)]))
         .finally(() => setChanging(false));
-    }} />;
+    }} /></LanguageDomain>;
 }
 
 export default function AgentChat({
@@ -293,6 +292,8 @@ export default function AgentChat({
   showTools = true,
   ...actions
 }: { id: string; showTools?: boolean } & Actions) {
+  useLocale('agents');
+
   const conversation = useSyncExternalStore(agentStore.subscribe, () => agentStore.get(id));
   const scroller = useRef<HTMLDivElement>(null);
   const [historyWindow, setHistoryWindow] = useState({ id, count: 100 });
@@ -313,20 +314,20 @@ export default function AgentChat({
         void (async () => {
           if (answer.kind === 'plan' && answer.approve) {
             await setAgentMode(id, 'default');
-            await sendToAgent(id, 'Mets en œuvre ce plan.');
+            await sendToAgent(id, t('agents', 'implementThisPlan'));
           }
           agentStore.markAnswered(id, item.id, status, summary);
-        })().catch(error => agentStore.apply(id, [{ type: 'error', message: String(error) }]));
+        })().catch(error => agentStore.apply(id, [agentErrorEvent(error)]));
         return;
       }
       void answerAgent(id, item.requestId ?? item.id, answer, status, summary).catch((error) =>
-        agentStore.apply(id, [{ type: 'error', message: String(error) }]),
+        agentStore.apply(id, [agentErrorEvent(error)]),
       );
     },
     onSend: (text) => {
       stick.current = true;
       void sendToAgent(id, text).catch((error) =>
-        agentStore.apply(id, [{ type: 'error', message: String(error) }]),
+        agentStore.apply(id, [agentErrorEvent(error)]),
       );
     },
   }));
@@ -351,9 +352,9 @@ export default function AgentChat({
 
   if (!conversation) return null;
   return (
-    <section
+    <LanguageDomain domain="agents"><section lang={localeFor('agents')} data-language-domain="agents"
       className="agent-chat"
-      aria-label={`Conversation ${providerNames[conversation.provider]}`}
+      aria-label={t('agents', 'conversationValue', { p0: String(providerNames[conversation.provider]) })}
     >
       <div
         className="chat-scroll"
@@ -375,16 +376,10 @@ export default function AgentChat({
           {!conversation.items.length ? (
             <div className="chat-empty">
               <span className="eyebrow">{providerNames[conversation.provider].toUpperCase()}</span>
-              <h2>Que voulez-vous construire ?</h2>
-              <p>
-                L’agent travaille dans ce projet. Les commandes et modifications sensibles vous
-                seront demandées ici.
-              </p>
+              <h2>{t('agents', 'whatWouldYouLikeToBuild')}</h2>
+              <p> {t('agents', 'theAgentWorksInThisProjectApprovalForSensitiveCommandsAnd')} </p>
               {conversation.demo ? (
-                <p className="muted">
-                  Démonstration : une vraie session enregistrée est rejouée, aucun agent n’est
-                  lancé.
-                </p>
+                <p className="muted"> {t('agents', 'demoARecordedSessionIsReplayedNoAgentIsStarted')} </p>
               ) : null}
             </div>
           ) : null}
@@ -392,7 +387,7 @@ export default function AgentChat({
             <Button className="text-button" onClick={() => {
               stick.current = false;
               setHistoryWindow({ id, count: visibleCount + 100 });
-            }}>Afficher 100 éléments précédents</Button>
+            }}>{t('agents', 'show100EarlierItems')}</Button>
           ) : null}
           {conversation.items.filter((item, index) =>
             index >= conversation.items.length - visibleCount || item.status === 'pending',
@@ -426,11 +421,9 @@ export default function AgentChat({
           {conversation.costUsd ? ` · ${conversation.costUsd.toFixed(2)} $` : ''}
         </span>
         {conversation.busy ? (
-          <Button className="text-button" onClick={() => void interruptAgent(id)}>
-            Interrompre
-          </Button>
+          <Button className="text-button" onClick={() => void interruptAgent(id)}> {t('agents', 'interrupt')} </Button>
         ) : null}
       </AgentComposer>
-    </section>
+    </section></LanguageDomain>
   );
 }

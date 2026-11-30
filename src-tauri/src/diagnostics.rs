@@ -155,20 +155,20 @@ fn operation_name(method: &str) -> &'static str {
     }
 }
 fn error_code(error: &str) -> &'static str {
-    if error.starts_with("Action inconnue ou non autorisée : ") {
+    if error.starts_with("UNKNOWN_OR_UNAUTHORIZED_ACTION") {
         return "UNKNOWN_OR_UNAUTHORIZED";
     }
-    if error.starts_with("REVISION_CONFLICT:") || error.starts_with("FILE_CONFLICT:") {
+    if error.starts_with("REVISION_CONFLICT") || error.starts_with("FILE_CONFLICT") {
         return "CONFLICT";
     }
     match error {
-        "Ouvrez un dossier" => "WORKSPACE_REQUIRED",
-        "Chemin hors du projet"
-        | "Lien symbolique hors du projet"
-        | "L’accès direct aux métadonnées Git est interdit"
-        | "Action interdite sur la racine" => "ACCESS_DENIED",
-        "Révision requise" | "Arguments attendus" | "Argument invalide" | "Plan invalide"
-        | "Recherche invalide" => "INVALID_ARGUMENT",
+        "OPEN_A_FOLDER" => "WORKSPACE_REQUIRED",
+        "PATH_OUTSIDE_THE_PROJECT"
+        | "SYMBOLIC_LINK_OUTSIDE_THE_PROJECT"
+        | "DIRECT_ACCESS_TO_GIT_METADATA_IS_FORBIDDEN"
+        | "CANNOT_ACT_ON_THE_PROJECT_ROOT" => "ACCESS_DENIED",
+        "REVISION_REQUIRED" | "ARGUMENTS_EXPECTED" | "INVALID_ARGUMENT" | "INVALID_PLAN"
+        | "INVALID_SEARCH" => "INVALID_ARGUMENT",
         _ => "UNCLASSIFIED",
     }
 }
@@ -212,7 +212,7 @@ mod tests {
         assert_eq!(operation_name("secret\nforged"), "request.unknown");
         assert_eq!(error_code("/private/secret token=value"), "UNCLASSIFIED");
         assert_eq!(error_code("FILE_CONFLICT: private payload"), "CONFLICT");
-        assert_eq!(error_code("Ouvrez un dossier"), "WORKSPACE_REQUIRED");
+        assert_eq!(error_code("OPEN_A_FOLDER"), "WORKSPACE_REQUIRED");
         let mut span = Span::new("unknown");
         span.complete(Ok(()));
         assert!(span.ok);

@@ -1,3 +1,5 @@
+import { useDomain } from '../i18n/react.tsx';
+import { sharedText } from '../i18n/index.ts';
 import { Button } from './ui/Controls.tsx';
 import { Icon } from './Icon.tsx';
 import { useEffect, useRef } from 'react';
@@ -24,10 +26,12 @@ export function ChoiceGroup({ label, value, options, onChange, className = '', a
   </div>;
 }
 
-export function ChoicePicker({ label, title, value, options, fallback = 'Choisir', disabled, onChange, className = '', actionMenu = false }: {
+export function ChoicePicker({ label, title, value, options, fallback, disabled, onChange, className = '', actionMenu = false }: {
   label: string; title?: string; value?: string; options: readonly Choice[]; fallback?: string;
   disabled?: boolean; onChange: (value: string) => void; className?: string; actionMenu?: boolean;
 }) {
+  const domain = useDomain();
+
   const picker = useRef<HTMLDetailsElement>(null);
   const trigger = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -45,7 +49,7 @@ export function ChoicePicker({ label, title, value, options, fallback = 'Choisir
     }}>
     <summary ref={trigger} aria-label={label} aria-disabled={disabled || undefined} title={title}
       onClick={event => { if (disabled) event.preventDefault(); }}>
-      {options.find(option => option.id === value)?.label ?? fallback}<Icon name="arrow-single-down" size={12} />
+      {options.find(option => option.id === value)?.label ?? fallback ?? sharedText(domain, 'choose')}<Icon name="arrow-single-down" size={12} />
     </summary>
     <ChoiceGroup className="mode-switch" label={label} value={value} actionMenu={actionMenu}
       options={options.map(option => ({ ...option, disabled: disabled || option.disabled }))}

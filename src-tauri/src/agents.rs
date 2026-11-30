@@ -39,7 +39,10 @@ pub fn start(
     if let Some(id) = resume {
         // Session/thread ids are UUID-like; never pass free text as an argument.
         if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
-            return Err("Identifiant de session invalide".into());
+            return Err(crate::error::AppError::message(
+                "INVALID_SESSION_ID",
+                serde_json::json!({}),
+            ));
         }
     }
     let id = uuid::Uuid::new_v4().to_string();
@@ -107,7 +110,10 @@ pub fn start(
             }
             if let Some(mode) = mode {
                 if !CLAUDE_MODES.contains(&mode) {
-                    return Err(format!("Mode Claude inconnu : {mode}"));
+                    return Err(crate::error::AppError::message(
+                        "UNKNOWN_CLAUDE_MODE_VALUE",
+                        serde_json::json!({"mode": mode.to_string()}),
+                    ));
                 }
                 args.push("--permission-mode".into());
                 args.push(mode.into());
@@ -144,7 +150,12 @@ pub fn start(
             }
             (Launch::new("codex", args, &w.root), Box::new(codex))
         }
-        _ => return Err(format!("Fournisseur inconnu : {provider}")),
+        _ => {
+            return Err(crate::error::AppError::message(
+                "UNKNOWN_PROVIDER_VALUE",
+                serde_json::json!({"provider": provider.to_string()}),
+            ))
+        }
     };
     // Claude does not replay a resumed session in structured mode: read its
     // transcript and send it first (Codex returns it in `thread/resume`).
@@ -169,7 +180,7 @@ pub fn start(
             None => {
                 let _ = app.emit(
                     "agent:events",
-                    json!({"agentId":id,"events":[{"type":"notice","message":"Historique introuvable : la conversation reprend sans afficher les messages précédents."}]}),
+                    json!({"agentId":id,"events":[{"type":"notice","message":"History not found: resuming the conversation without displaying earlier messages."}]}),
                 );
             }
         }
@@ -198,9 +209,7 @@ pub fn start(
             let _ = event_app.emit("agent:events", json!({"agentId":agent_id,"events":events}));
         }),
     )
-    .map_err(|e| {
-        format!("{e}. Vérifiez que {provider} est installé et accessible depuis Galeata.")
-    })?;
+    .map_err(|e| format!("{e}. Check that {provider} is installed and accessible from Galeata."))?;
     agents.lock().map_err(|e| e.to_string())?.insert(
         id.clone(),
         Running {
@@ -219,7 +228,10 @@ fn with_agent<T>(agents: &Agents, id: &str, f: impl FnOnce(&Agent) -> Result<T>)
         .map_err(|e| e.to_string())?
         .get(id)
         .map(|running| running.agent.clone())
-        .ok_or("Conversation inconnue ou fermée")?;
+        .ok_or(crate::error::AppError::message(
+            "UNKNOWN_OR_CLOSED_CONVERSATION",
+            serde_json::json!({}),
+        ))?;
     f(&agent)
 }
 
@@ -227,7 +239,8 @@ pub fn send(agents: &Agents, id: &str, text: &str, images: &Value) -> Result<Val
     let images: Vec<String> = if images.is_null() {
         Vec::new()
     } else {
-        serde_json::from_value(images.clone()).map_err(|_| "Images invalides")?
+        serde_json::from_value(images.clone())
+            .map_err(|_| crate::error::AppError::message("INVALID_IMAGES", serde_json::json!({})))?
     };
     if images.len() > 4
         || images.iter().any(|image| {
@@ -242,9 +255,12 @@ pub fn send(agents: &Agents, id: &str, text: &str, images: &Value) -> Result<Val
                 .any(|prefix| image.starts_with(prefix))
         })
     {
-        return Err("Maximum 4 images de 5 Mo (PNG, JPEG, WebP ou GIF)".into());
+        return Err(crate::error::AppError::message(
+            "UP_TO_4_IMAGES_OF_5_MB_EACH_PNG_JPEG_WEBP_OR_GIF",
+            serde_json::json!({}),
+        ));
     }
-    with_agent(agents, id, |agent| agent.send_images(&format!("{text}\n\n[Galeata : après ce message, lisez plan.get, ajoutez les nouvelles tâches sans doublons et préservez les tâches terminées. Actualisez plan.update_step au début et à la fin de chaque tâche, avant votre réponse finale.]"), &images)).map(|_| Value::Null)
+    with_agent(agents, id, |agent| Ok(agent.send_images(&format!("{text}\n\n[Galeata : après ce message, lisez plan.get, ajoutez les nouvelles tâches sans doublons et préservez les tâches terminées. Actualisez plan.update_step au début et à la fin de chaque tâche, avant votre réponse finale.]"), &images)?)).map(|_| Value::Null)
 }
 
 pub fn respond(agents: &Agents, id: &str, request: &str, decision: &str) -> Result<Value> {
@@ -252,9 +268,14 @@ pub fn respond(agents: &Agents, id: &str, request: &str, decision: &str) -> Resu
         "allow" => Decision::Allow,
         "allowForSession" => Decision::AllowForSession,
         "deny" => Decision::Deny,
-        _ => return Err(format!("Décision inconnue : {decision}")),
+        _ => {
+            return Err(crate::error::AppError::message(
+                "UNKNOWN_DECISION_VALUE",
+                serde_json::json!({"decision": decision.to_string()}),
+            ))
+        }
     };
-    with_agent(agents, id, |agent| agent.respond(request, decision)).map(|_| Value::Null)
+    with_agent(agents, id, |agent| Ok(agent.respond(request, decision)?)).map(|_| Value::Null)
 }
 
 /// `{kind:"plan", approve, acceptEdits, feedback?}` or
@@ -272,7 +293,10 @@ pub fn answer(agents: &Agents, id: &str, request: &str, answer: &Value) -> Resul
         Some("questions") => Answer::Questions(
             answer["answers"]
                 .as_array()
-                .ok_or("Réponses attendues")?
+                .ok_or(crate::error::AppError::message(
+                    "ANSWERS_EXPECTED",
+                    serde_json::json!({}),
+                ))?
                 .iter()
                 .map(|a| {
                     let values = a["values"]
@@ -286,26 +310,31 @@ pub fn answer(agents: &Agents, id: &str, request: &str, answer: &Value) -> Resul
                 })
                 .collect(),
         ),
-        _ => return Err("Type de réponse inconnu".into()),
+        _ => {
+            return Err(crate::error::AppError::message(
+                "UNKNOWN_ANSWER_TYPE",
+                serde_json::json!({}),
+            ))
+        }
     };
-    with_agent(agents, id, |agent| agent.answer(request, answer)).map(|_| Value::Null)
+    with_agent(agents, id, |agent| Ok(agent.answer(request, answer)?)).map(|_| Value::Null)
 }
 
 pub fn set_mode(agents: &Agents, id: &str, mode: &str) -> Result<Value> {
-    with_agent(agents, id, |agent| agent.set_mode(mode)).map(|_| Value::Null)
+    with_agent(agents, id, |agent| Ok(agent.set_mode(mode)?)).map(|_| Value::Null)
 }
 pub fn models(agents: &Agents, id: &str) -> Result<Value> {
-    with_agent(agents, id, |agent| agent.models()).map(|_| Value::Null)
+    with_agent(agents, id, |agent| Ok(agent.models()?)).map(|_| Value::Null)
 }
 pub fn compact(agents: &Agents, id: &str) -> Result<Value> {
-    with_agent(agents, id, |agent| agent.compact()).map(|_| Value::Null)
+    with_agent(agents, id, |agent| Ok(agent.compact()?)).map(|_| Value::Null)
 }
 pub fn set_model(agents: &Agents, id: &str, model: &str) -> Result<Value> {
-    with_agent(agents, id, |agent| agent.set_model(model)).map(|_| Value::Null)
+    with_agent(agents, id, |agent| Ok(agent.set_model(model)?)).map(|_| Value::Null)
 }
 
 pub fn interrupt(agents: &Agents, id: &str) -> Result<Value> {
-    with_agent(agents, id, |agent| agent.interrupt()).map(|_| Value::Null)
+    with_agent(agents, id, |agent| Ok(agent.interrupt()?)).map(|_| Value::Null)
 }
 
 /// Stops the process (if running) and forgets the conversation.
@@ -437,9 +466,9 @@ fn sync_proposed_plan(
             historical.then_some(proposed_at.unwrap_or("")),
             if historical { "galeata" } else { author },
             if historical {
-                "Plan repris de l’historique"
+                crate::error::StoredMessage::localized("PLAN_RESUMED", json!({}))
             } else {
-                "Plan proposé par l’agent"
+                crate::error::StoredMessage::localized("PLAN_PROPOSED", json!({}))
             },
         );
         match saved {
@@ -451,7 +480,7 @@ fn sync_proposed_plan(
                     workspace,
                     "capability",
                     "galeata",
-                    "Le plan proposé n’a pas pu être repris dans le plan de mission",
+                    crate::error::StoredMessage::localized("PLAN_IMPORT_FAILED", json!({})),
                     json!({"reason":error}),
                 );
             }

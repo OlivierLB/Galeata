@@ -19,6 +19,12 @@ pub struct Check {
     pub origin: String,
     #[serde(default)]
     pub category: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name_message: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category_message: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin_message: Option<Value>,
 }
 fn default_timeout() -> u64 {
     600
@@ -40,7 +46,10 @@ pub fn validate(w: &Workspace, check: &Check) -> Result<()> {
         || !(1..=3600).contains(&check.timeout)
         || !w.resolve(&check.cwd, false)?.is_dir()
     {
-        return Err("Configuration de contrôle invalide".into());
+        return Err(crate::error::AppError::message(
+            "INVALID_CHECK_CONFIGURATION",
+            serde_json::json!({}),
+        ));
     }
     Ok(())
 }
@@ -135,6 +144,30 @@ fn directories(root: &Path) -> Vec<String> {
     result
 }
 
+fn builtin_name_message(program: &str, key: &str, category: &str) -> Option<Value> {
+    let script = key.strip_prefix("script:");
+    let code = if script.is_some() {
+        format!("CHECK_SCRIPT_{}", category.to_uppercase())
+    } else {
+        match (program, key) {
+            ("cargo", "test") => "CHECK_CARGO_TEST",
+            ("cargo", "check") => "CHECK_CARGO_CHECK",
+            ("cargo", "clippy") => "CHECK_CARGO_CLIPPY",
+            ("cargo", "fmt") => "CHECK_CARGO_FMT",
+            ("go", "test") => "CHECK_GO_TEST",
+            ("go", "vet") => "CHECK_GO_VET",
+            ("go", "build") => "CHECK_GO_BUILD",
+            (_, "pytest") => "CHECK_PYTEST",
+            (_, "unittest") => "CHECK_UNITTEST",
+            (_, "maven") => "CHECK_MAVEN",
+            (_, "dotnet") => "CHECK_DOTNET",
+            _ => return None,
+        }
+        .to_owned()
+    };
+    crate::error::StoredMessage::localized(&code, json!({"script":script.unwrap_or("")})).reference
+}
+
 pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
     let mut checks = BTreeMap::new();
     for cwd in directories(&w.root) {
@@ -165,6 +198,13 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
                         .to_string_lossy()
                         .into_owned(),
                     category: category.into(),
+                    name_message: builtin_name_message(program, key, category),
+                    category_message: crate::error::StoredMessage::localized(
+                        &format!("CHECK_{}", category.to_uppercase()),
+                        json!({}),
+                    )
+                    .reference,
+                    origin_message: None,
                 },
             );
         };
@@ -183,14 +223,14 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
                         continue;
                     }
                     let category = if name == "test" || name.starts_with("test:") {
-                        "Tests"
+                        "test"
                     } else if name == "build" || name.starts_with("build:") {
-                        "Compilation"
+                        "build"
                     } else if ["check", "lint", "typecheck"]
                         .iter()
                         .any(|prefix| name == prefix || name.starts_with(&format!("{prefix}:")))
                     {
-                        "Analyse"
+                        "analysis"
                     } else {
                         continue;
                     };
@@ -207,14 +247,10 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
         }
         if directory.join("Cargo.toml").is_file() {
             for (key, name, args) in [
-                ("test", "Tests Rust", vec!["test", "--locked"]),
-                ("check", "Compilation Rust", vec!["check", "--locked"]),
-                ("clippy", "Analyse Clippy", vec!["clippy", "--locked"]),
-                (
-                    "fmt",
-                    "Formatage Rust (contrôle)",
-                    vec!["fmt", "--", "--check"],
-                ),
+                ("test", "Rust tests", vec!["test", "--locked"]),
+                ("check", "Rust build", vec!["check", "--locked"]),
+                ("clippy", "Clippy analysis", vec!["clippy", "--locked"]),
+                ("fmt", "Rust formatting check", vec!["fmt", "--", "--check"]),
             ] {
                 add(
                     key,
@@ -222,15 +258,15 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
                     "cargo",
                     args.into_iter().map(str::to_owned).collect(),
                     "Cargo.toml",
-                    if key == "test" { "Tests" } else { "Analyse" },
+                    if key == "test" { "test" } else { "analysis" },
                 );
             }
         }
         if directory.join("go.mod").is_file() {
             for (key, name) in [
-                ("test", "Tests Go"),
-                ("vet", "Analyse Go"),
-                ("build", "Compilation Go"),
+                ("test", "Go tests"),
+                ("vet", "Go analysis"),
+                ("build", "Go build"),
             ] {
                 add(
                     key,
@@ -238,7 +274,7 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
                     "go",
                     vec![key.into(), "./...".into()],
                     "go.mod",
-                    if key == "test" { "Tests" } else { "Analyse" },
+                    if key == "test" { "test" } else { "analysis" },
                 );
             }
         }
@@ -264,11 +300,11 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
         if let Some(file) = pytest {
             add(
                 "pytest",
-                "Tests Python · pytest",
+                "Python tests · pytest",
                 &python,
                 vec!["-m".into(), "pytest".into()],
                 file,
-                "Tests",
+                "test",
             );
         } else if directory.join("tests").is_dir()
             && directory.join("tests").read_dir().is_ok_and(|mut entries| {
@@ -282,7 +318,7 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
         {
             add(
                 "unittest",
-                "Tests Python · unittest",
+                "Python tests · unittest",
                 &python,
                 vec![
                     "-m".into(),
@@ -292,7 +328,7 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
                     "tests".into(),
                 ],
                 "tests",
-                "Tests",
+                "test",
             );
         }
         if let Some(composer) = read_json(&directory.join("composer.json"), &w.root) {
@@ -308,7 +344,7 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
                         "composer",
                         vec!["run-script".into(), name.clone()],
                         "composer.json",
-                        "Tests",
+                        "test",
                     );
                 }
             }
@@ -321,11 +357,11 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
             };
             add(
                 "maven",
-                "Tests Java · Maven",
+                "Java tests · Maven",
                 &program,
                 vec!["test".into()],
                 "pom.xml",
-                "Tests",
+                "test",
             );
         }
         if let Ok(entries) = directory.read_dir() {
@@ -337,11 +373,11 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
             }) {
                 add(
                     "dotnet",
-                    "Tests .NET",
+                    ".NET tests",
                     "dotnet",
                     vec!["test".into(), "--no-restore".into()],
                     "*.csproj / *.sln",
-                    "Tests",
+                    "test",
                 );
             }
         }
@@ -349,18 +385,28 @@ pub fn discover(w: &Workspace, configuration: &Value) -> Result<Vec<Check>> {
     // Explicit project definitions and local overrides win over detection.
     let project = if w.root.join(".galeata/checks.json").exists() {
         let path = w.resolve(".galeata/checks.json", false)?;
-        read_json(&path, &w.root)
-            .ok_or("Le fichier .galeata/checks.json est invalide ou trop volumineux")?
+        read_json(&path, &w.root).ok_or(crate::error::AppError::message(
+            "THE_GALEATA_CHECKS_JSON_FILE_IS_INVALID_OR_TOO_LARGE",
+            serde_json::json!({}),
+        ))?
     } else {
         Value::Null
     };
     for source in [project, configuration.clone()] {
         if let Some(custom) = source["custom"].as_array() {
             for item in custom.iter().take(64) {
-                let mut check: Check = serde_json::from_value(item.clone())
-                    .map_err(|e| format!("Contrôle personnalisé invalide : {e}"))?;
+                let mut check: Check = serde_json::from_value(item.clone()).map_err(|e| {
+                    crate::error::AppError::message(
+                        "INVALID_CUSTOM_CHECK_VALUE",
+                        serde_json::json!({"e": e.to_string()}),
+                    )
+                })?;
                 validate(w, &check)?;
-                check.origin = "Configuration personnalisée".into();
+                check.origin = "Custom configuration".into();
+                check.name_message = None;
+                check.category_message = None;
+                check.origin_message =
+                    crate::error::StoredMessage::localized("CHECK_CUSTOM", json!({})).reference;
                 checks.insert(check.id.clone(), check);
             }
         }
@@ -394,7 +440,7 @@ pub fn catalogue(w: &Workspace, configuration: &Value) -> Result<Value> {
         } else { check.program.clone() };
         let ready = available(&program);
         json!({"available":ready,"definition":check})
-    }).collect::<Vec<_>>(), "configuration":configuration, "scope":"Racine et sous-projets jusqu’à trois niveaux ; aucun programme exécuté pour la détection."}),
+    }).collect::<Vec<_>>(), "configuration":configuration, "scope":"Root and subprojects up to three levels deep; no program is executed during detection.","scopeMessage":crate::error::StoredMessage::localized("CHECK_SCOPE",json!({})).reference}),
     )
 }
 

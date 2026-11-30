@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.ts';
+import type { MessageReference } from '../i18n/index.ts';
 // Mirror of galeata-agent-protocol's `AgentEvent` (src-tauri/crates/agent-protocol/src/event.rs).
 // `Option` fields arrive as `null`.
 
@@ -76,6 +78,8 @@ export type AgentEvent =
       detail: string | null;
       description: string | null;
       always: string | null;
+      alwaysSuggestions?: Record<string, unknown>[] | null;
+      alwaysMessage?: MessageReference | null;
     }
   | { type: 'mode'; mode: string }
   | { type: 'planProposal'; requestId: string; plan: string; path: string | null }
@@ -83,8 +87,8 @@ export type AgentEvent =
   | { type: 'question'; requestId: string; questions: Question[] }
   | { type: 'approvalResolved'; requestId: string }
   | { type: 'usage'; inputTokens: number; outputTokens: number; contextWindow: number | null }
-  | { type: 'notice'; message: string }
-  | { type: 'error'; message: string }
+  | { type: 'notice'; message: string; messageRef?: MessageReference }
+  | { type: 'error'; message: string; messageRef?: MessageReference }
   | { type: 'exited'; code: number | null; stderr: string | null };
 
 export interface ChatItem {
@@ -93,6 +97,7 @@ export interface ChatItem {
   images?: string[];
   kind: 'user' | 'assistant' | 'reasoning' | 'tool' | 'notice' | 'error' | 'plan' | 'question';
   text: string;
+  messageRef?: MessageReference;
   streaming?: boolean;
   tool?: ToolKind;
   title?: string;
@@ -116,6 +121,8 @@ export interface Approval {
   detail: string | null;
   description: string | null;
   always: string | null;
+  alwaysSuggestions?: Record<string, unknown>[] | null;
+  alwaysMessage?: MessageReference | null;
 }
 
 export interface Conversation {
@@ -140,6 +147,6 @@ export interface Conversation {
 }
 
 export const providerNames: Record<Provider, string> = {
-  claude: 'Claude Code',
-  codex: 'Codex',
+  get claude() { return t('agents', 'claudeCode'); },
+  get codex() { return t('agents', 'codex'); },
 };

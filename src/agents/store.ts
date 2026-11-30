@@ -1,3 +1,5 @@
+import { LocalizedError } from '../i18n/errors.ts';
+import { messageReference } from '../i18n/index.ts';
 // Conversation store kept outside React state.
 //
 // Performance: events arrive in batches from the desktop process; each batch
@@ -48,10 +50,10 @@ export class AgentStore {
 
   enqueue(id: string, text: string) {
     const conversation = this.get(id);
-    if (!conversation || conversation.state === 'exited') throw new Error('Conversation terminée');
+    if (!conversation || conversation.state === 'exited') throw new LocalizedError(messageReference('agents', 'conversationFinished'));
     if (!text.trim()) return;
     if (conversation.queuedMessages.length >= 100)
-      throw new Error('La file contient déjà 100 messages.');
+      throw new LocalizedError(messageReference('agents', 'theQueueAlreadyContains100Messages'));
     const message = { id: `queued-${++this.sequence}`, text: text.trim() };
     this.conversations.set(id, {
       ...conversation,
@@ -80,7 +82,7 @@ export class AgentStore {
   /** Reserve the turn before IPC: an idle event cannot overtake the send request. */
   sending(id: string) {
     const conversation = this.get(id);
-    if (!conversation || conversation.state === 'exited') throw new Error('Conversation terminée');
+    if (!conversation || conversation.state === 'exited') throw new LocalizedError(messageReference('agents', 'conversationFinished'));
     this.conversations.set(id, { ...conversation, busy: true });
     this.changed();
   }
@@ -132,7 +134,7 @@ export class AgentStore {
           });
           this.sendFailed(id);
           this.apply(id, [
-            { type: 'error', message: `Envoi de la file impossible : ${String(reason)}` },
+            { type: 'error', message: '', messageRef: messageReference('agents', 'couldNotSendTheQueueValue', { p0: String(reason) }) },
           ]);
         })
         .finally(() => {
@@ -290,9 +292,9 @@ export class AgentStore {
           if (event.status !== 'completed') next.queuePaused = true;
           next.costUsd += event.costUsd ?? 0;
           if (event.status === 'failed')
-            push({ kind: 'error', text: event.error ?? 'Le tour a échoué.' });
+            push({ kind: 'error', text: event.error ?? messageReference('agents', 'theTurnFailed').fallback, messageRef: event.error ? undefined : messageReference('agents', 'theTurnFailed') });
           else if (event.status === 'interrupted')
-            push({ kind: 'notice', text: 'Tour interrompu.' });
+            push({ kind: 'notice', text: messageReference('agents', 'turnInterrupted').fallback, messageRef: messageReference('agents', 'turnInterrupted') });
           break;
         case 'userMessage':
           upsert(
@@ -381,6 +383,8 @@ export class AgentStore {
               detail: event.detail,
               description: event.description,
               always: event.always,
+              alwaysSuggestions: event.alwaysSuggestions,
+              alwaysMessage: event.alwaysMessage,
             },
           ];
           break;
@@ -439,11 +443,11 @@ export class AgentStore {
           };
           break;
         case 'notice':
-          push({ kind: 'notice', text: event.message });
+          push({ kind: 'notice', text: event.message, messageRef: event.messageRef });
           break;
         case 'error':
           next.queuePaused = true;
-          push({ kind: 'error', text: event.message });
+          push({ kind: 'error', text: event.message, messageRef: event.messageRef });
           break;
         case 'exited':
           next.state = 'exited';
@@ -451,11 +455,14 @@ export class AgentStore {
           next.queuePaused = true;
           next.approvals = [];
           next.exit = { code: event.code, stderr: event.stderr };
-          if (event.code !== 0 && event.code !== null)
+          if (event.code !== 0 && event.code !== null) {
+            const message = messageReference('agents', 'theAgentStoppedCodeValueValue', { p0: String(event.code), p1: String(event.stderr ? `\n${event.stderr}` : '') });
             push({
               kind: 'error',
-              text: `L’agent s’est arrêté (code ${event.code}).${event.stderr ? `\n${event.stderr}` : ''}`,
+              text: message.fallback,
+              messageRef: message,
             });
+          }
           break;
       }
     }

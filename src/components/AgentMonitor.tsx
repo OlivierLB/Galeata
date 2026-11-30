@@ -1,3 +1,7 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Button } from './ui/Controls.tsx';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { agentStore } from '../agents/store.ts';
@@ -30,8 +34,8 @@ function reportedAgents(output?: string) {
   try {
     const agents: unknown = JSON.parse(output ?? '{}').agents;
     if (!agents || typeof agents !== 'object' || Array.isArray(agents)) return [];
-    const labels: Record<string, string> = { running: 'Travaille', completed: 'Terminé', errored: 'En erreur',
-      interrupted: 'Interrompu', shutdown: 'Arrêté', notFound: 'Introuvable', pendingInit: 'Démarrage' };
+    const labels: Record<string, string> = { running: t('agents', 'working2'), completed: t('agents', 'finished'), errored: t('agents', 'error'),
+      interrupted: t('agents', 'interrupted'), shutdown: t('agents', 'stopped'), notFound: t('agents', 'notFound'), pendingInit: t('agents', 'starting') };
     return Object.entries(agents).slice(0, 32).map(([id, value]) => {
       const state = value && typeof value === 'object' ? value as Record<string, unknown> : {};
       const status = typeof state.status === 'string' ? state.status : 'inconnu';
@@ -60,6 +64,8 @@ export default function AgentMonitor({ events, plan, onConversation, onOpen, onD
   onOpen: (path: string) => void; onDiff: (path: string) => void;
   onError: (reason: unknown) => void;
 }) {
+  useLocale('agents');
+
   const conversations = useSyncExternalStore(agentStore.subscribe, monitorSnapshot);
   const missions = useMemo(() => latestMissions(events), [events]);
   const [filter, setFilter] = useState('active');
@@ -70,15 +76,15 @@ export default function AgentMonitor({ events, plan, onConversation, onOpen, onD
     .filter(item => item.kind === 'tool' && item.tool === 'agent').slice(-8)
     .map(item => ({ conversation, item })));
   const visible = missions.filter(event => filter === 'all' || event.data.status !== 'done');
-  return <details className="agent-monitor" open>
-    <summary>Suivi des agents <span>{active} {active === 1 ? 'mission active' : 'missions actives'} · {blocked} {blocked === 1 ? 'blocage' : 'blocages'} · {delegations.length} {delegations.length === 1 ? 'appel de délégation' : 'appels de délégation'}</span></summary>
+  return <LanguageDomain domain="agents"><details lang={localeFor('agents')} data-language-domain="agents" className="agent-monitor" open>
+    <summary>{t('agents', 'agentMonitor')} <span>{active} {active === 1 ? t('agents', 'activeMission') : t('agents', 'activeMissions')} · {blocked} {blocked === 1 ? 'blocage' : 'blocages'} · {delegations.length} {delegations.length === 1 ? t('agents', 'delegationCall') : t('agents', 'delegationCalls')}</span></summary>
     <div className="agent-monitor-body">
       <div className="agent-monitor-toolbar">
-        <Button className="text-button" aria-pressed={filter === 'active'} onClick={() => setFilter('active')}>En cours et bloqués</Button>
-        <Button className="text-button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Inclure les terminés</Button>
-        <small>États déclarés par les agents · dernière mise à jour indiquée sur chaque mission</small>
+        <Button className="text-button" aria-pressed={filter === 'active'} onClick={() => setFilter('active')}>{t('agents', 'runningAndBlocked')}</Button>
+        <Button className="text-button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>{t('agents', 'includeFinished')}</Button>
+        <small>{t('agents', 'statusReportedByAgentsLastUpdateShownOnEachMission')}</small>
       </div>
-      {!visible.length ? <p className="muted">Aucune mission déclarée en cours. Les délégations visibles sont affichées ci-dessous.</p> : null}
+      {!visible.length ? <p className="muted">{t('agents', 'noDeclaredMissionsRunningVisibleDelegationsAreShownBelow')}</p> : null}
       {visible.map(event => {
         const id = String(event.data.sessionId);
         const parent = conversations.find(conversation => conversation.sessionId === id || conversation.id === id ||
@@ -89,35 +95,35 @@ export default function AgentMonitor({ events, plan, onConversation, onOpen, onD
         const history = events.filter(candidate => candidate.kind === 'activity' && candidate.data.sessionId === id)
           .sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
         return <article className="agent-mission" key={id} data-status={String(event.data.status)}>
-          <div className="agent-mission-heading"><strong>{event.message}</strong><span>{event.data.status === 'blocked' ? 'Bloqué' : event.data.status === 'running' ? 'En cours' : event.data.status === 'done' ? 'Terminé' : 'État inconnu'}</span></div>
-          <div className="event-meta">Session {id.slice(0, 12)}{event.data.parentId ? ` · Parent ${String(event.data.parentId).slice(0, 12)}` : ''} · {relativeTime(event.createdAt)} <time title={new Date(event.createdAt).toLocaleString('fr-FR')}>{new Date(event.createdAt).toLocaleTimeString('fr-FR')}</time></div>
+          <div className="agent-mission-heading"><strong>{event.message}</strong><span>{event.data.status === 'blocked' ? t('agents', 'blocked') : event.data.status === 'running' ? t('agents', 'running') : event.data.status === 'done' ? t('agents', 'finished') : t('agents', 'unknownStatus')}</span></div>
+          <div className="event-meta">{t('agents', 'session')} {id.slice(0, 12)}{event.data.parentId ? ` · Parent ${String(event.data.parentId).slice(0, 12)}` : ''} · {relativeTime(event.createdAt, 'agents')} <time title={new Date(event.createdAt).toLocaleString(localeFor('agents'))}>{new Date(event.createdAt).toLocaleTimeString(localeFor('agents'))}</time></div>
           {event.data.status !== 'done' && Date.now() - event.createdAt > 15 * 60_000 ?
-            <p className="muted">Déclaration ancienne : état à confirmer auprès du pilote.</p> : null}
-          {step ? <p>Étape : {step.title}</p> : null}
-          {parentMission ? <p>Rattaché à : {parentMission.message}</p> : null}
+            <p className="muted">{t('agents', 'oldReportConfirmTheStatusWithTheLeadAgent')}</p> : null}
+          {step ? <p>{t('agents', 'step')} {step.title}</p> : null}
+          {parentMission ? <p>{t('agents', 'attachedTo')} {parentMission.message}</p> : null}
           <div className="agent-mission-actions">
-            {parent ? <Button className="text-button" onClick={() => onConversation(parent.id)}>Ouvrir la conversation pilote</Button> : <small>Conversation pilote non reliée</small>}
+            {parent ? <Button className="text-button" onClick={() => onConversation(parent.id)}>{t('agents', 'openLeadConversation')}</Button> : <small>{t('agents', 'leadConversationNotLinked')}</small>}
             {parent && parent.busy && parent.state !== 'exited' ? <Button className="text-button" disabled={!!stopping}
-              onClick={() => { setStopping(parent.id); void interruptAgent(parent.id).catch(onError).finally(() => setStopping('')); }}>Interrompre la conversation pilote</Button> : null}
+              onClick={() => { setStopping(parent.id); void interruptAgent(parent.id).catch(onError).finally(() => setStopping('')); }}>{t('agents', 'interruptLeadConversation')}</Button> : null}
           </div>
-          {files.length ? <details><summary>{files.length} {files.length === 1 ? 'fichier concerné' : 'fichiers concernés'}</summary>
-            {files.map(path => <div className="agent-mission-actions" key={path}><Button className="text-button" onClick={() => onOpen(path)}>{path}</Button><Button className="text-button" onClick={() => onDiff(path)}>Voir le diff</Button></div>)}
+          {files.length ? <details><summary>{files.length} {files.length === 1 ? t('agents', 'affectedFile') : t('agents', 'affectedFiles')}</summary>
+            {files.map(path => <div className="agent-mission-actions" key={path}><Button className="text-button" onClick={() => onOpen(path)}>{path}</Button><Button className="text-button" onClick={() => onDiff(path)}>{t('agents', 'viewDiff')}</Button></div>)}
           </details> : null}
-          <details><summary>Dernières mises à jour</summary>{history.map(item => <p key={item.id}>{new Date(item.createdAt).toLocaleTimeString('fr-FR')} · {item.message}</p>)}</details>
+          <details><summary>{t('agents', 'latestUpdates')}</summary>{history.map(item => <p key={item.id}>{new Date(item.createdAt).toLocaleTimeString(localeFor('agents'))} · {item.message}</p>)}</details>
         </article>;
       })}
-      {delegations.length ? <div className="agent-delegations"><h3>Appels de délégation</h3>
-        <p className="muted">La fin d’un appel ne garantit pas que le sous-agent est arrêté. Le suivi détaillé dépend des informations transmises par l’agent pilote.</p>
+      {delegations.length ? <div className="agent-delegations"><h3>{t('agents', 'delegationCalls2')}</h3>
+        <p className="muted">{t('agents', 'aCompletedCallDoesNotGuaranteeTheSubagentHasStoppedDetailed')}</p>
         {delegations.map(({ conversation, item }) => <article className="agent-mission" key={`${conversation.id}:${item.id}`}>
-          <div className="agent-mission-heading"><strong>{item.title || 'Délégation'}</strong><span>{item.running ? 'Appel en cours' : item.ok === false ? 'Appel en échec' : 'Appel terminé'}</span></div>
-          <Button className="text-button" onClick={() => onConversation(conversation.id)}>Voir dans {providerNames[conversation.provider]}</Button>
+          <div className="agent-mission-heading"><strong>{item.title || t('agents', 'delegation')}</strong><span>{item.running ? t('agents', 'callRunning') : item.ok === false ? t('agents', 'callFailed') : t('agents', 'callFinished')}</span></div>
+          <Button className="text-button" onClick={() => onConversation(conversation.id)}>{t('agents', 'viewIn')} {providerNames[conversation.provider]}</Button>
           {reportedAgents(item.output).map(agent => <div key={agent.id} className="agent-reported-state">
-            <strong>{agent.id.slice(0, 12)}</strong> · {agent.status} <small>(dernier état transmis)</small>
-            {agent.message ? <details><summary>Résultat du sous-agent</summary><p>{agent.message}</p></details> : null}
+            <strong>{agent.id.slice(0, 12)}</strong> · {agent.status} <small>{t('agents', 'lastReportedStatus')}</small>
+            {agent.message ? <details><summary>{t('agents', 'subagentResult')}</summary><p>{agent.message}</p></details> : null}
           </div>)}
-          {item.output ? <details><summary>Voir le compte rendu transmis</summary><pre>{item.output}</pre></details> : null}
+          {item.output ? <details><summary>{t('agents', 'viewReportedResult')}</summary><pre>{item.output}</pre></details> : null}
         </article>)}
       </div> : null}
     </div>
-  </details>;
+  </details></LanguageDomain>;
 }

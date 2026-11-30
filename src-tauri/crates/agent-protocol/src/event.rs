@@ -94,6 +94,10 @@ pub enum AgentEvent {
         description: Option<String>,
         /// Exact scope of "always allow", when the agent offers one.
         always: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        always_suggestions: Option<Vec<serde_json::Value>>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        always_message: Option<serde_json::Value>,
     },
     /// Current permission mode (`default`, `acceptEdits`, `auto`, `plan`…).
     Mode {

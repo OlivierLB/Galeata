@@ -1,3 +1,9 @@
+import { LanguageDomain } from './i18n/react.tsx';
+import { localeFor } from './i18n/index.ts';
+import { errorMessage, LocalizedError } from './i18n/errors.ts';
+import { type DisplayMessage, messageReference, renderMessage } from './i18n/index.ts';
+import { t } from './i18n/index.ts';
+import { useLocale } from './i18n/react.tsx';
 import AgentSharingPreferences from './components/preferences/AgentSharingPreferences.tsx';
 import { useEditorSharing } from './useEditorSharing.ts';
 import EditorPreferencesPanel from './components/preferences/EditorPreferences.tsx';
@@ -74,19 +80,23 @@ interface TerminalTab {
   exited?: boolean;
 }
 const panelNames: Record<Panel, string> = {
-  files: 'Explorateur',
-  git: 'Contrôle de source',
-  agents: 'Agents & sessions',
-  tools: 'Outils IA',
+  get files() { return t('files', 'explorer'); },
+  get git() { return t('git', 'sourceControl'); },
+  get agents() { return t('agents', 'agentsSessions'); },
+  get tools() { return t('integrations', 'aiTools'); },
 };
 const navigation: { id: Panel; icon: string; label: string }[] = [
-  { id: 'files', icon: 'files', label: 'Fichiers' },
-  { id: 'git', icon: 'git', label: 'Git' },
-  { id: 'agents', icon: 'agents', label: 'Agents et sessions' },
-  { id: 'tools', icon: 'settings', label: 'Outils IA' },
+  { id: 'files', icon: 'files', get label() { return t('files', 'files'); } },
+  { id: 'git', icon: 'git', get label() { return t('git', 'git'); } },
+  { id: 'agents', icon: 'agents', get label() { return t('agents', 'agentsAndSessions'); } },
+  { id: 'tools', icon: 'settings', get label() { return t('integrations', 'aiTools'); } },
 ];
 
 export default function App() {
+  useLocale('general'); useLocale('preferences'); useLocale('files'); useLocale('editor'); useLocale('git'); useLocale('agents'); useLocale('plans'); useLocale('checks'); useLocale('pages'); useLocale('integrations');
+
+useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('plans'); useLocale('git'); useLocale('general');
+
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [panel, setPanel] = useState<Panel>('agents');
@@ -161,7 +171,7 @@ export default function App() {
   const [bottom, setBottom] = useState<Bottom>('terminal');
   const [terminals, setTerminals] = useState<TerminalTab[]>([]);
   const [terminalKey, setTerminalKey] = useState('');
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState<DisplayMessage>('');
   const [autoSave, setAutoSave] = useState(true);
   const autoSaveRef = useRef(autoSave); autoSaveRef.current = autoSave;
   const [editorPreferences, setEditorPreferences] = useState<EditorPreferences>(defaultEditorPreferences);
@@ -172,19 +182,19 @@ export default function App() {
     const saved = workspace ? readProjectSession(workspace.id).editor : undefined;
     setSplitFile(saved?.splitFile ?? ''); setPinnedFiles(saved?.pinnedFiles ?? []);
   }, [workspace?.id]);
-  const [editorPreferenceError, setEditorPreferenceError] = useState('');
+  const [editorPreferenceError, setEditorPreferenceError] = useState<DisplayMessage>('');
   function updateEditorPreferences(patch: Partial<EditorPreferences>) {
     const next = { ...editorPreferences, ...patch };
     try {
       if (workspace) localStorage.setItem(`galeata:editor-preferences:${workspace.id}`, JSON.stringify(next));
       setEditorPreferences(next); setEditorPreferenceError(''); return true;
-    } catch { setEditorPreferenceError('Impossible d’enregistrer ces réglages. Libérez de l’espace et réessayez.'); return false; }
+    } catch { setEditorPreferenceError(messageReference('preferences', 'couldNotSaveTheseSettingsFreeUpSomeSpaceAndTry')); return false; }
   }
   function updateAutoSave(enabled: boolean) {
     try {
       if (workspace) localStorage.setItem(`galeata:autosave:${workspace.id}`, String(enabled));
       setAutoSave(enabled); setEditorPreferenceError(''); return true;
-    } catch { setEditorPreferenceError('Impossible d’enregistrer le mode de sauvegarde.'); return false; }
+    } catch { setEditorPreferenceError(messageReference('preferences', 'couldNotSaveTheSaveMode')); return false; }
   }
   function openEditorPreferences() { setPreferencesSection('editor'); setPreferencesOpen(true); }
 
@@ -192,7 +202,7 @@ export default function App() {
   const [editorReady, setEditorReady] = useState(false);
   const orphanDrafts = useRef<FileDraft[]>([]);
   const [saveStates, setSaveStates] = useState<Record<string, 'saving' | 'error' | undefined>>({});
-  const [draftError, setDraftError] = useState('');
+  const [draftError, setDraftError] = useState<DisplayMessage>('');
   const [persistedDrafts, setPersistedDrafts] = useState<Record<string, string>>({});
   const [languageInfo, setLanguageInfo] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -208,7 +218,7 @@ export default function App() {
   const pendingSaves = useRef(new Map<string, Promise<void>>());
   const failedSaves = useRef(new Map<string, string>());
 
-  const [busy, setBusy] = useState('');
+  const [busy, setBusy] = useState<DisplayMessage>('');
   const [dialog, setDialog] = useState<DialogSpec | null>(null);
   const [editPreview, setEditPreview] = useState<{ title: string; files: ProposedFileEdit[]; workspaceId: string } | null>(null);
   const [symbols, setSymbols] = useState<{ name: string; path: string; line: number }[]>([]);
@@ -239,7 +249,7 @@ export default function App() {
   const activeFile = tabs.find((file) => file.path === active);
   const agentSharing = useEditorSharing(workspace, tabs, active);
   const error = useCallback(
-    (value: unknown) => setToast(String(value).replace(/^Error: /, '')),
+    (value: unknown) => setToast(errorMessage(value)),
     [],
   );
 
@@ -334,42 +344,42 @@ export default function App() {
     const grouped = new Map<string, TextEdit[]>();
     for (const [uri, changes] of Object.entries(edit.changes ?? {})) grouped.set(projectPath(uri, expected.root), changes);
     for (const change of edit.documentChanges ?? []) {
-      if (change.kind || !change.textDocument || !change.edits) throw new Error('Cette action contient une opération de fichier non prise en charge.');
+      if (change.kind || !change.textDocument || !change.edits) throw new LocalizedError(messageReference('editor', 'thisActionContainsAnUnsupportedFileOperation'));
       const path = projectPath(change.textDocument.uri, expected.root);
       grouped.set(path, [...(grouped.get(path) ?? []), ...change.edits]);
     }
-    if (grouped.size > 100) throw new Error('Limite de 100 fichiers par aperçu.');
+    if (grouped.size > 100) throw new LocalizedError(messageReference('editor', 'aPreviewCanContainUpTo100Files'));
     const files: ProposedFileEdit[] = [];
     let size = 0;
     for (const [path, edits] of grouped) {
       const disk = await request<{ content: string; stamp: string }>('workspace.read', { path });
       const tab = tabsRef.current.find(file => file.path === path);
-      if (tab?.external || (tab && tab.stamp !== disk.stamp)) throw new Error(`Le fichier ${path} a changé sur disque.`);
+      if (tab?.external || (tab && tab.stamp !== disk.stamp)) throw new LocalizedError(messageReference('editor', 'fileValueHasChangedOnDisk', { p0: String(path) }));
       const before = tab?.content ?? disk.content;
-      if (snapshots[path] !== undefined && snapshots[path] !== before) throw new Error(`${path} a changé pendant la préparation des changements.`);
+      if (snapshots[path] !== undefined && snapshots[path] !== before) throw new LocalizedError(messageReference('editor', 'valueChangedWhilePreparingTheChanges', { p0: String(path) }));
       const sourceStamp = Object.entries(edit._galeataStamps ?? {}).find(([uri]) => projectPath(uri, expected.root) === path)?.[1];
-      if (sourceStamp && sourceStamp !== disk.stamp) throw new Error(`${path} a changé depuis la réponse du serveur.`);
+      if (sourceStamp && sourceStamp !== disk.stamp) throw new LocalizedError(messageReference('editor', 'valueHasChangedSinceTheServerResponse', { p0: String(path) }));
       const after = applyTextEdits(before, edits);
       size += before.length + after.length;
-      if (size > 8 * 1024 * 1024) throw new Error('Aperçu trop volumineux.');
+      if (size > 8 * 1024 * 1024) throw new LocalizedError(messageReference('editor', 'previewIsTooLarge'));
       if (before !== after) files.push({ path, before, after, stamp: disk.stamp });
     }
     if (getActiveWorkspace()?.id !== expected.id) return;
-    if (!files.length) { setToast('Aucun changement à appliquer.'); return; }
+    if (!files.length) { setToast(messageReference('editor', 'noChangesToApply')); return; }
     setEditPreview({ title, files, workspaceId: expected.id });
   }
   async function applyProposedEdits(files: ProposedFileEdit[]) {
-    if (!editPreview || getActiveWorkspace()?.id !== editPreview.workspaceId) throw new Error('Le projet a changé.');
+    if (!editPreview || getActiveWorkspace()?.id !== editPreview.workspaceId) throw new LocalizedError(messageReference('editor', 'theProjectHasChanged'));
     const expected = editPreview.workspaceId;
     const editor = await import('./components/EditorSurface.tsx');
-    if (getActiveWorkspace()?.id !== expected) throw new Error('Le projet a changé.');
+    if (getActiveWorkspace()?.id !== expected) throw new LocalizedError(messageReference('editor', 'theProjectHasChanged'));
     const disks = await Promise.all(files.map(file => request<{ content: string; stamp: string }>('workspace.read', { path: file.path })));
-    if (getActiveWorkspace()?.id !== expected) throw new Error('Le projet a changé.');
+    if (getActiveWorkspace()?.id !== expected) throw new LocalizedError(messageReference('editor', 'theProjectHasChanged'));
     for (let index = 0; index < files.length; index++) {
       const file = files[index], disk = disks[index];
       const current = tabsRef.current.find(tab => tab.path === file.path);
       if (disk.stamp !== file.stamp || (current?.content ?? disk.content) !== file.before)
-        throw new Error(`${file.path} a changé depuis l’aperçu. Recommencez l’action.`);
+        throw new LocalizedError(messageReference('editor', 'valueHasChangedSinceThePreviewRunTheActionAgain', { p0: String(file.path) }));
     }
     const next = [...tabsRef.current];
     files.forEach((file, index) => {
@@ -390,7 +400,7 @@ export default function App() {
       const page: { items: SearchHit[]; nextOffset: number | null } = await request('workspace.search_text', { query, offset });
       page.items.forEach(hit => paths.add(hit.path));
       offset = page.nextOffset;
-      if (offset !== null && offset > 10000) throw new Error('Trop de résultats : précisez la recherche.');
+      if (offset !== null && offset > 10000) throw new LocalizedError(messageReference('files', 'tooManyResultsNarrowYourSearch'));
       if (getActiveWorkspace()?.id !== expected) return;
     }
     const patterns = (value: string) => value.split(';').map(pattern => pattern.trim()).filter(Boolean);
@@ -401,15 +411,15 @@ export default function App() {
       if ((includes.length && !includes.some(pattern => globMatches(path, pattern))) || excludes.some(pattern => globMatches(path, pattern))) continue;
       const disk = await request<{ content: string; stamp: string }>('workspace.read', { path });
       const tab = tabsRef.current.find(file => file.path === path);
-      if (tab?.external || (tab && tab.stamp !== disk.stamp)) throw new Error(`${path} a changé sur disque.`);
+      if (tab?.external || (tab && tab.stamp !== disk.stamp)) throw new LocalizedError(messageReference('files', 'valueHasChangedOnDisk', { p0: String(path) }));
       const before = tab?.content ?? disk.content, after = before.split(query).join(replacement);
       size += before.length + after.length;
-      if (files.length >= 100 || size > 8 * 1024 * 1024) throw new Error('Remplacement trop volumineux : précisez les filtres.');
+      if (files.length >= 100 || size > 8 * 1024 * 1024) throw new LocalizedError(messageReference('files', 'replacementIsTooLargeNarrowTheFilters'));
       if (before !== after) files.push({ path, before, after, stamp: disk.stamp });
     }
     if (getActiveWorkspace()?.id !== expected) return;
-    if (files.length) setEditPreview({ title: 'Remplacer dans le projet', files, workspaceId: expected });
-    else setToast('Aucun changement dans les fichiers sélectionnés.');
+    if (files.length) setEditPreview({ title: t('files', 'replaceInProject'), files, workspaceId: expected });
+    else setToast(messageReference('files', 'noChangesInTheSelectedFiles'));
   }
   useEffect(() => {
     const edit = (event: Event) => {
@@ -431,8 +441,8 @@ export default function App() {
     };
     const codeActions = (event: Event) => {
       const detail = (event as CustomEvent<{ actions: { title: string }[]; apply: (index: number) => Promise<void> }>).detail;
-      if (!detail.actions.length) { setToast('Aucune correction proposée pour cette sélection.'); return; }
-      setDialog({ title: 'Choisir une correction', fields: [{ name: 'action', label: 'Correction', options: detail.actions.map((action, index) => ({ value: String(index), label: action.title })) }], submit: 'Voir les changements', onSubmit: async values => detail.apply(Number(values.action)) });
+      if (!detail.actions.length) { setToast(messageReference('files', 'noFixesAvailableForThisSelection')); return; }
+      setDialog({ title: messageReference('files', 'chooseAFix'), fields: [{ name: 'action', label: messageReference('files', 'fix'), options: detail.actions.map((action, index) => ({ value: String(index), label: action.title })) }], submit: messageReference('files', 'viewChanges'), onSubmit: async values => detail.apply(Number(values.action)) });
     };
     window.addEventListener('galeata:cursor-position', cursor);
     window.addEventListener('galeata:query-symbols', querySymbols);
@@ -496,7 +506,7 @@ export default function App() {
         } catch (e) { error(e); return; }
       }
       setEditorReady(false);
-      setBusy('Ouverture du projet…');
+      setBusy(messageReference('general', 'openingProject'));
       try {
         const result = await openWorkspace(path);
         if (!result) { setEditorReady(true); return; }
@@ -725,7 +735,7 @@ export default function App() {
     if (pending) { await pending; return saveFile(path, automatic); }
     let file = tabsRef.current.find(file => file.path === path);
     if (!file || file.content === file.savedContent) return;
-    if (file.external) throw new Error('Comparez ou rechargez le fichier avant de l’enregistrer.');
+    if (file.external) throw new LocalizedError(messageReference('editor', 'compareOrReloadTheFileBeforeSavingIt'));
     let retry = false;
     const operation = (async () => {
       setSaveStates(previous => ({ ...previous, [key]: 'saving' }));
@@ -738,14 +748,14 @@ export default function App() {
         }
         const config = desktop ? await loadEditorConfig(path, async relative => (await request<{ content: string }>('workspace.read', { path: relative })).content) : {};
         content = normalizeSavedText(content, config);
-        if (getActiveWorkspace()?.id !== workspaceId) throw new Error('Le projet a changé pendant l’enregistrement.');
+        if (getActiveWorkspace()?.id !== workspaceId) throw new LocalizedError(messageReference('editor', 'theProjectChangedWhileSaving'));
         const latest = tabsRef.current.find(current => current.path === path);
-        if (latest?.external) throw new Error('Le fichier a changé sur disque : comparez les versions avant d’enregistrer.');
+        if (latest?.external) throw new LocalizedError(messageReference('editor', 'theFileHasChangedOnDiskCompareTheVersionsBeforeSaving'));
         if (!latest) return;
         if (latest.content !== snapshot.content || latest.stamp !== snapshot.stamp) { retry = true; return; }
         if (content !== snapshot.content) {
           const editor = await import('./components/EditorSurface.tsx');
-          if (getActiveWorkspace()?.id !== workspaceId) throw new Error('Le projet a changé pendant l’enregistrement.');
+          if (getActiveWorkspace()?.id !== workspaceId) throw new LocalizedError(messageReference('editor', 'theProjectChangedWhileSaving'));
           const current = tabsRef.current.find(file => file.path === path);
           if (!current || current.content !== snapshot.content || current.stamp !== snapshot.stamp || current.external) { retry = true; return; }
           editor.applyFileChanges(workspaceId, workspace!.root, [{ path, before: snapshot.content, after: content }]);
@@ -792,7 +802,7 @@ export default function App() {
           [...orphanDrafts.current, ...draftSnapshot(tabs)]));
         setPersistedDrafts(Object.fromEntries(tabs.filter(file => file.content !== file.savedContent).map(file => [file.path, file.content])));
         setDraftError('');
-      } catch { setDraftError('Le brouillon local n’a pas pu être conservé.'); }
+      } catch { setDraftError(messageReference('editor', 'couldNotKeepTheLocalDraft')); }
     };
     const timer = setTimeout(flush, 300);
     window.addEventListener('pagehide', flush);
@@ -818,19 +828,19 @@ export default function App() {
     const file = tabs.find((file) => file.path === path);
     if (file && file.content !== file.savedContent)
       setDialog({
-        title: 'Fermer le fichier',
-        description: `Des modifications de ${path} ne sont pas enregistrées.`,
+        title: messageReference('editor', 'closeFile'),
+        description: messageReference('editor', 'changesToValueHaveNotBeenSaved', { p0: String(path) }),
         fields: [
           {
             name: 'action',
-            label: 'Action',
+            label: messageReference('editor', 'action'),
             options: [
-              { value: 'save', label: 'Enregistrer puis fermer' },
-              { value: 'discard', label: 'Abandonner les modifications' },
+              { value: 'save', label: messageReference('editor', 'saveAndClose') },
+              { value: 'discard', label: messageReference('editor', 'discardChanges') },
             ],
           },
         ],
-        submit: 'Fermer le fichier',
+        submit: messageReference('editor', 'closeFile'),
         onSubmit: async (values) => {
           if (values.action === 'save') await saveFile(path);
           removeTab(path);
@@ -862,12 +872,12 @@ export default function App() {
       .getAll()
       .find((c) => c.id === mascotAgent);
     if (!conversation) {
-      setToast('Reprenez la conversation de ce plan pour que l’agent fasse le point.');
+      setToast(messageReference('plans', 'resumeThisPlanSConversationSoTheAgentCanReportProgress'));
       return;
     }
     void sendToAgent(
       conversation.id,
-      'Fais le point sur l’avancement du plan : indique dans Galeata l’état réel de chaque étape (plan.update_step) d’après ce qui a déjà été fait, sans rien refaire.',
+      t('plans', 'reportThePlanSProgressUseGaleataToIndicateTheActual'),
     ).catch(error);
   }
 
@@ -884,12 +894,12 @@ export default function App() {
   }
   function editObjective() {
     setDialog({
-      title: 'Objectif de la mission',
-      description: 'Ce cap reste sous votre contrôle. Les agents peuvent proposer son évolution.',
+      title: messageReference('plans', 'missionObjective'),
+      description: messageReference('plans', 'youControlThisDirectionAgentsCanProposeChangesToIt'),
       fields: [
         {
           name: 'objective',
-          label: 'Objectif',
+          label: messageReference('plans', 'objective'),
           type: 'textarea',
           value: plan.objective,
           required: true,
@@ -901,36 +911,36 @@ export default function App() {
   function fileAction(action: 'create' | 'rename' | 'delete', directory = false) {
     if (action !== 'create' && !active) return;
     if (action !== 'create' && activeFile?.content !== activeFile?.savedContent) {
-      error('Enregistrez le fichier avant cette action.');
+      error(t('files', 'saveTheFileBeforeThisAction'));
       return;
     }
     setDialog({
       title:
         action === 'create'
           ? directory
-            ? 'Nouveau dossier'
-            : 'Nouveau fichier'
+            ? messageReference('files', 'newFolder')
+            : messageReference('files', 'newFile')
           : action === 'rename'
-            ? 'Renommer le fichier'
-            : 'Supprimer le fichier',
+            ? messageReference('files', 'renameFile')
+            : messageReference('files', 'deleteFile'),
       description:
         action === 'delete'
-          ? `Supprimer définitivement ${active} ?`
-          : 'Indiquez un chemin relatif au projet. Le dossier parent doit exister.',
+          ? messageReference('files', 'permanentlyDeleteValue', { p0: String(active) })
+          : messageReference('files', 'enterAPathRelativeToTheProjectTheParentFolderMust'),
       fields:
         action === 'delete'
           ? []
           : [
               {
                 name: 'path',
-                label: 'Chemin',
+                label: messageReference('files', 'path'),
                 value: action === 'rename' ? active : '',
-                placeholder: 'src/nouveau-fichier.ts',
+                placeholder: messageReference('files', 'srcNewFileTs'),
                 required: true,
               },
             ],
       danger: action === 'delete',
-      submit: action === 'delete' ? 'Supprimer' : 'Enregistrer',
+      submit: action === 'delete' ? messageReference('files', 'delete') : messageReference('files', 'save'),
       onSubmit: async (values) => {
         if (action === 'create')
           await request('workspace.create', { path: values.path, directory });
@@ -974,21 +984,21 @@ export default function App() {
       setTerminalKey(terminals.find((tab) => tab.launch.key !== key)?.launch.key ?? '');
   }
   async function mutateGit(action: string, args: Record<string, unknown> = {}) {
-    if (gitRunning.current) throw new Error('Une opération Git est déjà en cours.');
+    if (gitRunning.current) throw new LocalizedError(messageReference('git', 'aGitOperationIsAlreadyRunning'));
     const changesFiles = ['branch', 'switch', 'merge', 'mergeAbort', 'mergeContinue', 'stash', 'stashPop', 'stashApply', 'pull'].includes(action);
     if (changesFiles && tabsRef.current.some((file) => file.content !== file.savedContent)) {
-      const message = 'Enregistrez ou fermez vos onglets modifiés avant cette opération Git.';
+      const message = t('git', 'saveOrCloseYourModifiedTabsBeforeThisGitOperation');
       error(message);
       throw new Error(message);
     }
     const expected = getActiveWorkspace()?.id;
     gitRunning.current = true;
-    setBusy(`Git · ${action}…`);
+    setBusy(messageReference('git', 'gitValue', { p0: String(action) }));
     try {
       const result = await request<GitStatus>('git.mutate', { action, ...args });
       if (getActiveWorkspace()?.id === expected) {
         setGit(result);
-        setToast(action === 'fetch' ? 'Références distantes actualisées.' : action === 'push' ? 'Commits publiés.' : 'Opération Git terminée.');
+        setToast(action === 'fetch' ? messageReference('git', 'remoteReferencesRefreshed') : action === 'push' ? messageReference('git', 'commitsPushed') : messageReference('git', 'gitOperationCompleted'));
       }
     } catch (e) {
       if (getActiveWorkspace()?.id === expected) error(e);
@@ -1019,24 +1029,24 @@ export default function App() {
     setDialog({
       title:
         action === 'branch'
-          ? 'Créer une branche'
+          ? messageReference('git', 'createBranch')
           : action === 'switch'
-            ? 'Changer de branche'
-            : 'Créer un worktree',
+            ? messageReference('git', 'switchBranch')
+            : messageReference('git', 'createWorktree'),
       fields: [
-        { name: 'name', label: 'Branche', required: true, placeholder: 'feature/ma-mission' },
+        { name: 'name', label: messageReference('git', 'branch'), required: true, placeholder: messageReference('git', 'featureMyTask') },
         ...(action === 'worktree'
           ? [
               {
                 name: 'path',
-                label: 'Nouveau dossier (chemin absolu)',
+                label: messageReference('git', 'newFolderAbsolutePath'),
                 required: true,
-                placeholder: '/home/vous/projets/ma-mission',
+                placeholder: messageReference('git', 'homeYouProjectsMyTask'),
               },
             ]
           : []),
       ],
-      submit: 'Continuer',
+      submit: messageReference('git', 'continue'),
       onSubmit: async (values) => mutateGit(action, values),
     });
   }
@@ -1169,19 +1179,19 @@ export default function App() {
           if (!tabsRef.current.some((file) => file.content !== file.savedContent)) return;
           event.preventDefault();
           setDialog({
-            title: 'Fermer Galeata',
-            description: 'Certains fichiers contiennent des modifications non enregistrées.',
+            title: messageReference('general', 'closeGaleata'),
+            description: messageReference('general', 'someFilesContainUnsavedChanges'),
             fields: [
               {
                 name: 'action',
-                label: 'Action',
+                label: messageReference('general', 'action'),
                 options: [
-                  { value: 'save', label: 'Tout enregistrer puis quitter' },
-                  { value: 'discard', label: 'Abandonner les modifications et quitter' },
+                  { value: 'save', label: messageReference('general', 'saveAllAndQuit') },
+                  { value: 'discard', label: messageReference('general', 'discardChangesAndQuit') },
                 ],
               },
             ],
-            submit: 'Quitter',
+            submit: messageReference('general', 'quit'),
             onSubmit: async (values) => {
               if (values.action === 'save')
                 for (const file of tabsRef.current) await saveFile(file.path);
@@ -1203,7 +1213,7 @@ export default function App() {
   function runVerification() { setChecksOpen(true); }
   async function acceptProposal(event: Activity) {
     if (event.data.baseRevision !== plan.revision) {
-      error('Le plan a évolué depuis cette proposition. Demandez une proposition actualisée.');
+      error(t('plans', 'thePlanHasChangedSinceThisProposalRequestAnUpdatedProposal'));
       return;
     }
     const steps = Array.isArray(event.data.steps)
@@ -1245,7 +1255,7 @@ export default function App() {
   const codeArea = (
     <>
       <div className="editor-tabs">
-        <div className="tab-list" role="tablist" aria-label="Fichiers ouverts">
+        <div className="tab-list" role="tablist" aria-label={t('editor', 'openFiles')}>
           {(reviewing ? [] : [...tabs].sort((a,b) => Number(pinnedFiles.includes(b.path)) - Number(pinnedFiles.includes(a.path)))).map((file) => (
             <div
               key={file.path}
@@ -1265,12 +1275,12 @@ export default function App() {
                   <Icon name={/\.(tsx?|rs|json|css|html)$/.test(file.path) ? "file-code" : "files"} size={14} />
                 </span>
                 {file.path.split('/').pop()}
-                {pinnedFiles.includes(file.path) ? " · épinglé" : ""}
+                {pinnedFiles.includes(file.path) ? t('editor', 'pinned') : ""}
                 {file.content !== file.savedContent ? <span className="dirty-dot" /> : null}
               </Button>
               <Button
                 className="tab-close"
-                aria-label={`Fermer ${file.path}`}
+                aria-label={t('editor', 'closeValue', { p0: String(file.path) })}
                 onClick={() => closeTab(file.path)}
               >
                 <Icon name="close" size={12} />
@@ -1281,38 +1291,38 @@ export default function App() {
             <div className="editor-tab active">
               <Button role="tab" aria-selected="true">
                 <Icon name="git" size={13} />
-                {diff.path.split('/').pop()} · {diff.staged ? 'indexé' : 'diff'}
+                {diff.path.split('/').pop()} · {diff.staged ? t('editor', 'staged') : 'diff'}
                 {diff.editable && activeFile?.path === diff.path && activeFile.content !== activeFile.savedContent ? <span className="dirty-dot" /> : null}
               </Button>
               <Button
                 className="tab-close"
-                aria-label="Fermer le diff"
+                aria-label={t('editor', 'closeDiff')}
                 onClick={() => setDiff(null)}
               >
                 <Icon name="close" size={12} />
               </Button>
             </div>
           ) : null}
-          {!tabs.length && !diff ? <span className="empty-tab">Bienvenue dans Galeata</span> : null}
+          {!tabs.length && !diff ? <span className="empty-tab">{t('editor', 'welcomeToGaleata')}</span> : null}
         </div>
         <div className="editor-tab-actions">
-          <ChoicePicker actionMenu className="editor-file-actions" label="Actions du fichier" fallback="Fichier" options={[
-            { id: 'split', label: 'Afficher ce fichier à côté' },
-            ...(splitFile ? [{ id: 'close-split', label: 'Fermer la deuxième vue' }] : []),
-            { id: 'pin', label: pinnedFiles.includes(active) ? 'Désépingler le fichier' : 'Épingler le fichier' },
-            { id: 'rename', label: 'Renommer le fichier' },
-            { id: 'delete', label: 'Supprimer le fichier', danger: true },
+          <ChoicePicker actionMenu className="editor-file-actions" label={t('editor', 'fileActions')} fallback={t('editor', 'file')} options={[
+            { id: 'split', label: t('editor', 'openThisFileSideBySide') },
+            ...(splitFile ? [{ id: 'close-split', label: t('editor', 'closeSecondView') }] : []),
+            { id: 'pin', label: pinnedFiles.includes(active) ? t('editor', 'unpinFile') : t('editor', 'pinFile') },
+            { id: 'rename', label: t('editor', 'renameFile') },
+            { id: 'delete', label: t('editor', 'deleteFile'), danger: true },
           ]} disabled={!activeFile || !!diff} onChange={action => {
             if (action === 'split') setSplitFile(active);
             else if (action === 'close-split') setSplitFile('');
             else if (action === 'pin') setPinnedFiles(files => files.includes(active) ? files.filter(path => path !== active) : [...files, active]);
             else fileAction(action as 'rename' | 'delete');
           }} />
-          <Button variant="icon" title="Préférences de l’éditeur" aria-label="Préférences de l’éditeur" onClick={openEditorPreferences}><Icon name="settings" size={14} /></Button>
+          <Button variant="icon" title={t('editor', 'editorPreferences')} aria-label={t('editor', 'editorPreferences')} onClick={openEditorPreferences}><Icon name="settings" size={14} /></Button>
           <Button
             variant="icon"
-            title="Enregistrer le fichier"
-            aria-label="Enregistrer le fichier"
+            title={t('editor', 'saveFile')}
+            aria-label={t('editor', 'saveFile')}
             disabled={!desktop || !activeFile || (!!diff && !editorDiff?.editable)}
             onClick={() => void saveFile(active).catch(() => {})}
           >
@@ -1336,7 +1346,7 @@ export default function App() {
           {activeFile?.external && !diff ? (
             <div className="conflict-banner">
               <Icon name="warning" size={15} />
-              <span>Ce fichier a changé sur disque. Vos modifications sont conservées.</span>
+              <span>{t('editor', 'thisFileHasChangedOnDiskYourChangesArePreserved')}</span>
               <Button className="text-button" onClick={() => {
                 const expected = workspace?.id;
                 void Promise.resolve(pendingSaves.current.get(`${expected}:${active}`)).catch(() => {}).then(() => request<{ content: string; stamp: string }>('workspace.read', { path: active })).then(disk => {
@@ -1344,7 +1354,7 @@ export default function App() {
                   failedSaves.current.delete(`${expected}:${active}`);
                   setTabs(files => files.map(file => file.path === active ? { ...file, savedContent: disk.content, stamp: disk.stamp, external: false } : file));
                 }).catch(error);
-              }}>Conserver mes changements</Button>
+              }}>{t('editor', 'keepMyChanges')}</Button>
               <Button
                 className="text-button"
                 onClick={() => {
@@ -1362,17 +1372,15 @@ export default function App() {
                     )
                     .catch(error);
                 }}
-              >
-                Comparer
-              </Button>
+              > {t('editor', 'compare')} </Button>
               <Button
                 className="text-button"
                 onClick={() =>
                   setDialog({
-                    title: 'Recharger le fichier',
-                    description: 'Abandonner vos modifications et charger la version du disque ?',
+                    title: messageReference('editor', 'reloadFile'),
+                    description: messageReference('editor', 'discardYourChangesAndLoadTheVersionOnDisk'),
                     fields: [],
-                    submit: 'Recharger',
+                    submit: messageReference('editor', 'reload'),
                     danger: true,
                     onSubmit: async () => {
                       const result = await request<{ content: string; stamp: string }>(
@@ -1395,13 +1403,11 @@ export default function App() {
                     },
                   })
                 }
-              >
-                Recharger
-              </Button>
+              > {t('editor', 'reload')} </Button>
             </div>
           ) : null}
           <div className="editor-split">
-          <Suspense fallback={<div className="loading-editor">Préparation de l’éditeur…</div>}>
+          <Suspense fallback={<div className="loading-editor">{t('editor', 'preparingEditor')}</div>}>
             <EditorSurface
               key={`${workspace?.id}:${displayFile.path}:${diff ? 'diff' : 'edit'}:${diff?.original ?? ''}`}
               preferences={editorPreferences}
@@ -1431,7 +1437,7 @@ export default function App() {
           </Suspense> : null}
           </div>
           <EditorStatus file={displayFile} editable={!diff || !!editorDiff?.editable} native={desktop} autoSave={autoSave}
-            phase={saveStates[`${workspace?.id}:${displayFile.path}`] === 'error' && failedSaves.current.get(`${workspace?.id}:${displayFile.path}`) !== displayFile.content ? undefined : saveStates[`${workspace?.id}:${displayFile.path}`]} localDraftSaved={persistedDrafts[displayFile.path] === displayFile.content} draftError={draftError}
+            phase={saveStates[`${workspace?.id}:${displayFile.path}`] === 'error' && failedSaves.current.get(`${workspace?.id}:${displayFile.path}`) !== displayFile.content ? undefined : saveStates[`${workspace?.id}:${displayFile.path}`]} localDraftSaved={persistedDrafts[displayFile.path] === displayFile.content} draftError={renderMessage(draftError)}
             onPreferences={openEditorPreferences} onRetry={() => void saveFile(displayFile.path).catch(() => {})}
             onLanguage={language => setTabs(files => files.map(file => file.path === displayFile.path ? { ...file, language } : file))} />
         </>
@@ -1440,19 +1446,16 @@ export default function App() {
           <Icon name={reviewing ? 'git' : 'files'} size={28} />
           {reviewing ? (
             <>
-              <p>
-                Choisissez un fichier modifié dans Contrôle de source pour relire ses changements.
-              </p>
+              <p> {t('git', 'chooseAModifiedFileInSourceControlToReviewItsChanges')} </p>
               {git.files.length ? (
-                <Button variant="primary" onClick={() => void showDiff(git.files[0].path)}>
-                  Relire {git.files[0].path}
+                <Button variant="primary" onClick={() => void showDiff(git.files[0].path)}> {t('general', 'review')} {git.files[0].path}
                 </Button>
               ) : (
-                <p className="muted">Aucun changement local.</p>
+                <p className="muted">{t('git', 'noLocalChanges')}</p>
               )}
             </>
           ) : (
-            <p>Ouvrez un fichier depuis l’explorateur ou depuis une conversation.</p>
+            <p>{t('editor', 'openAFileFromTheExplorerOrAConversation')}</p>
           )}
         </div>
       )}
@@ -1460,36 +1463,35 @@ export default function App() {
   );
 
   return (
-    <div className="app-shell">
+    <LanguageDomain domain="general"><div lang={localeFor('general')} data-language-domain="general" className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <img src={theme === 'night' ? '/galeata-logo-night.svg' : '/galeata-logo.svg'} alt="Galeata" />
+          <img src={theme === 'night' ? '/galeata-logo-night.svg' : '/galeata-logo.svg'} alt={t('general', 'galeata')} />
         </div>
         <div className="topbar-divider" />
-        <Button className="workspace-picker" title={workspace ? "Ouvrir un projet dans une nouvelle fenêtre" : "Ouvrir un projet"} onClick={openFolder}>
+        <Button className="workspace-picker" title={workspace ? t('general', 'openAProjectInANewWindow') : t('general', 'openAProject')} onClick={openFolder}>
           <Icon name="folder" size={15} />
-          <span>{workspace?.name ?? 'Ouvrir un projet'}</span>
+          <span>{workspace?.name ?? t('general', 'openAProject')}</span>
           <Icon name="chevron" size={12} className="rotated" />
         </Button>
         <Button className="command-trigger" onClick={() => { setSymbolVisible(false); setPaletteQuery(''); setPalette(true); }}>
           <Icon name="search" size={14} />
-          <span>Rechercher un fichier ou une action…</span>
-          <kbd>Ctrl P</kbd>
+          <span>{t('general', 'searchForAFileOrAction')}</span>
+          <kbd>{t('general', 'ctrlP')}</kbd>
         </Button>
         <div className="topbar-actions">
           {!desktop ? (
-            <span className="preview-badge">APERÇU INTERFACE</span>
+            <span className="preview-badge">{t('general', 'interfacePreview')}</span>
           ) : (
             <span className="local-badge">
-              <span className="status-dot" /> Local
-            </span>
+              <span className="status-dot" /> {t('general', 'local')} </span>
           )}
 
 
         </div>
       </header>
       <main className="workspace-layout" ref={layoutRef}>
-        <nav className="activity-rail" aria-label="Navigation principale">
+        <nav className="activity-rail" aria-label={t('general', 'mainNavigation')}>
           <div>
             {navigation.map((item, index) => (
               <Button
@@ -1502,9 +1504,9 @@ export default function App() {
               >
                 <span className="rail-index" aria-hidden="true">0{index + 1}</span>
                 <Icon name={item.icon} size={19} />
-                <span className="rail-label" aria-hidden="true">{item.id === 'agents' ? 'Agents' : item.label}</span>
+                <span className="rail-label" aria-hidden="true">{item.id === 'agents' ? t('agents', 'agents') : item.label}</span>
                 {item.id === 'git' && git.files.length ? (
-                  <CountBadge count={git.files.length} label="fichiers modifiés" placement="navigation" />
+                  <CountBadge count={git.files.length} label={t('git', 'modifiedFiles')} placement="navigation" />
                 ) : item.id === 'agents' ? (
                   <AgentCountBadge events={activities} />
                 ) : null}
@@ -1514,8 +1516,8 @@ export default function App() {
           <div>
             <Button
               className="rail-button"
-              title="Historique"
-              aria-label="Historique"
+              title={t('plans', 'history')}
+              aria-label={t('plans', 'history')}
               onClick={() => {
                 setBottom('activity');
                 setBottomVisible(true);
@@ -1525,8 +1527,8 @@ export default function App() {
             </Button>
             <Button
               className={`rail-button ${preferencesOpen ? 'active' : ''}`}
-              aria-label="Préférences"
-              title="Préférences"
+              aria-label={t('preferences', 'preferences')}
+              title={t('preferences', 'preferences')}
               onClick={openPreferences}
             >
               <Icon name="settings" size={21} />
@@ -1540,8 +1542,8 @@ export default function App() {
             <span>{panelNames[panel]}</span>
             <Button
               variant="icon"
-              aria-label="Actualiser"
-              title="Actualiser"
+              aria-label={t('general', 'refresh')}
+              title={t('general', 'refresh')}
               disabled={!workspace}
               onClick={() => {
                 void refresh();
@@ -1554,10 +1556,8 @@ export default function App() {
           {!workspace ? (
             <div className="sidebar-empty">
               <Icon name="folder" size={25} />
-              <p>Votre prochain projet commence ici.</p>
-              <Button className="button small" onClick={openFolder}>
-                Ouvrir un dossier
-              </Button>
+              <p>{t('files', 'yourNextProjectStartsHere')}</p>
+              <Button className="button small" onClick={openFolder}> {t('files', 'openAFolder')} </Button>
             </div>
           ) : (
             <>
@@ -1571,25 +1571,25 @@ export default function App() {
                     <div>
                       <Button
                         variant="icon"
-                        title="Nouveau fichier"
-                        aria-label="Nouveau fichier"
+                        title={t('files', 'newFile')}
+                        aria-label={t('files', 'newFile')}
                         onClick={() => fileAction('create')}
                       >
                         <Icon name="plus" size={14} />
                       </Button>
                       <Button
                         variant="icon"
-                        title="Nouveau dossier"
-                        aria-label="Nouveau dossier"
+                        title={t('files', 'newFolder')}
+                        aria-label={t('files', 'newFolder')}
                         onClick={() => fileAction('create', true)}
                       >
                         <Icon name="folder" size={14} />
                       </Button>
                     </div>
                   </div>
-                  <div className="file-tools" role="group" aria-label="Outils des fichiers">
-                    <Button className="text-button" aria-pressed={!fileSearchVisible} onClick={() => setFileSearchVisible(false)}><Icon name="folder" size={14} /> Arborescence</Button>
-                    <Button className="text-button" aria-pressed={fileSearchVisible} title="Rechercher dans les fichiers (Ctrl+Shift+F)" onClick={openProjectSearch}><Icon name="search" size={14} /> Rechercher</Button>
+                  <div className="file-tools" role="group" aria-label={t('files', 'fileTools')}>
+                    <Button className="text-button" aria-pressed={!fileSearchVisible} onClick={() => setFileSearchVisible(false)}><Icon name="folder" size={14} /> {t('files', 'fileTree')}</Button>
+                    <Button className="text-button" aria-pressed={fileSearchVisible} title={t('files', 'searchInFilesCtrlShiftF')} onClick={openProjectSearch}><Icon name="search" size={14} /> {t('files', 'search')}</Button>
                   </div>
                   <div className="file-search-panel" hidden={!fileSearchVisible}><FileSearch query={query} hits={hits} searching={searching}
                     onReplace={(query, replacement, include, exclude) => void previewReplacement(query, replacement, include, exclude).catch(error)}
@@ -1615,15 +1615,15 @@ export default function App() {
                           <Icon name="branch" size={15} />
                           {git.branch}
                         </span>
-                        <CountBadge count={git.files.length} label="fichiers modifiés" />
+                        <CountBadge count={git.files.length} label={t('git', 'modifiedFiles')} />
                       </div>
-                      <Button className="sidebar-action" onClick={() => setGitManager('branches')}><Icon name="branch" size={15} /> Branches et synchronisation</Button>
-                      <Button className="sidebar-action" onClick={() => setGitManager('stashes')}><Icon name="history" size={15} /> Mettre de côté / restaurer</Button>
-                      {git.merging || git.files.some((file) => file.conflicted) ? <div className="git-notice"><strong>{git.merging ? 'Fusion en cours' : 'Conflits à résoudre'}</strong><p>Corrigez les fichiers en conflit, puis indexez-les.</p><Button className="text-button" onClick={() => setGitManager('branches')}>Suivre la résolution</Button></div> : null}
+                      <Button className="sidebar-action" onClick={() => setGitManager('branches')}><Icon name="branch" size={15} /> {t('git', 'branchesAndSynchronization')}</Button>
+                      <Button className="sidebar-action" onClick={() => setGitManager('stashes')}><Icon name="history" size={15} /> {t('git', 'stashRestore')}</Button>
+                      {git.merging || git.files.some((file) => file.conflicted) ? <div className="git-notice"><strong>{git.merging ? t('git', 'mergeInProgress') : t('git', 'conflictsToResolve')}</strong><p>{t('git', 'fixTheConflictingFilesThenStageThem')}</p><Button className="text-button" onClick={() => setGitManager('branches')}>{t('git', 'trackResolution')}</Button></div> : null}
                       <TextArea
                         className="commit-input"
-                        aria-label="Message de commit"
-                        placeholder="Décrire les changements…"
+                        aria-label={t('git', 'commitMessage')}
+                        placeholder={t('git', 'describeTheChanges')}
                         rows={3}
                         value={commitMessage}
                         onChange={(event) => setCommitMessage(event.target.value)}
@@ -1637,18 +1637,16 @@ export default function App() {
                             .catch(() => {})
                         }
                       >
-                        <Icon name="check" size={15} />
-                        Créer le commit
-                      </Button>
+                        <Icon name="check" size={15} /> {t('git', 'createCommit')} </Button>
                       <div className="section-line">
-                        <h3>Changements</h3>
-                        <CountBadge count={git.files.length} label="fichiers modifiés" />
+                        <h3>{t('git', 'changes')}</h3>
+                        <CountBadge count={git.files.length} label={t('git', 'modifiedFiles')} />
                       </div>
                       {git.files.map((file) => (
                         <div className="git-file" key={file.path}>
                           <Button
                             className="truncate"
-                            title={`Diff non indexé : ${file.path}`}
+                            title={t('git', 'unstagedDiffValue', { p0: String(file.path) })}
                             onClick={() => void showDiff(file.path, false)}
                           >
                             <span className={`git-status-letter ${file.conflicted ? 'conflicted' : ''}`}>
@@ -1660,16 +1658,16 @@ export default function App() {
                             <>
                               <Button
                                 variant="icon"
-                                title="Voir le diff indexé"
-                                aria-label={`Diff indexé ${file.path}`}
+                                title={t('git', 'viewStagedDiff')}
+                                aria-label={t('git', 'stagedDiffValue', { p0: String(file.path) })}
                                 onClick={() => void showDiff(file.path, true)}
                               >
                                 <Icon name="files" size={13} />
                               </Button>
                               <Button
                                 variant="icon"
-                                title="Désindexer"
-                                aria-label={`Désindexer ${file.path}`}
+                                title={t('git', 'unstage')}
+                                aria-label={t('git', 'unstageValue', { p0: String(file.path) })}
                                 onClick={() =>
                                   void mutateGit('unstage', { path: file.path }).catch(() => {})
                                 }
@@ -1680,8 +1678,8 @@ export default function App() {
                           ) : null}
                           <Button
                             variant="icon"
-                            title="Indexer"
-                            aria-label={`Indexer ${file.path}`}
+                            title={t('git', 'stage')}
+                            aria-label={t('git', 'stageValue', { p0: String(file.path) })}
                             onClick={() =>
                               void mutateGit('stage', { path: file.path }).catch(() => {})
                             }
@@ -1693,47 +1691,39 @@ export default function App() {
                       {!git.files.length ? (
                         <div className="empty-state compact">
                           <Icon name="check" size={24} />
-                          <p>Aucun changement local.</p>
+                          <p>{t('git', 'noLocalChanges')}</p>
                         </div>
                       ) : null}
                       <div className="section-line">
-                        <h3>Branches & isolation</h3>
+                        <h3>{t('git', 'branchesIsolation')}</h3>
                       </div>
                       <Button className="sidebar-action" onClick={() => setGitManager('branches')}>
-                        <Icon name="branch" size={15} />
-                        Créer une branche
-                      </Button>
+                        <Icon name="branch" size={15} /> {t('git', 'createBranch')} </Button>
                       <Button className="sidebar-action" onClick={() => gitDialog('worktree')}>
-                        <Icon name="folder" size={15} />
-                        Créer un worktree
-                      </Button>
+                        <Icon name="folder" size={15} /> {t('git', 'createWorktree')} </Button>
                       <Button
                         className="sidebar-action"
                         onClick={() => {
                           void request<string>('git.worktrees')
                             .then((text) =>
                               setDialog({
-                                title: 'Worktrees du projet',
+                                title: messageReference('git', 'projectWorktrees'),
                                 description: text,
                                 fields: [],
-                                submit: 'Fermer',
+                                submit: messageReference('git', 'close'),
                                 onSubmit: async () => {},
                               }),
                             )
                             .catch(error);
                         }}
                       >
-                        <Icon name="files" size={15} />
-                        Voir les worktrees
-                      </Button>
+                        <Icon name="files" size={15} /> {t('git', 'viewWorktrees')} </Button>
                     </>
                   ) : (
                     <div className="empty-state compact">
                       <Icon name="git" size={28} />
-                      <p>Ce dossier n’est pas un dépôt Git.</p>
-                      <span className="muted">
-                        Initialisez-le depuis le terminal pour activer le suivi.
-                      </span>
+                      <p>{t('git', 'thisFolderIsNotAGitRepository')}</p>
+                      <span className="muted"> {t('git', 'initializeItFromTheTerminalToEnableTracking')} </span>
                     </div>
                   )}
                 </div>
@@ -1742,7 +1732,7 @@ export default function App() {
           )}
         </aside>
         <Splitter
-          label="Largeur du panneau latéral"
+          label={t('general', 'sidebarWidth')}
           orientation="vertical"
           size={sidebarWidth}
           bounds={sidebarBounds}
@@ -1758,7 +1748,7 @@ export default function App() {
           onReset={() => setSidebarWidth(sidebarDefault)}
         />
         </> : null}
-        <section className="central-workspace" aria-label="Espace de travail" ref={centralRef}>
+        <section className="central-workspace" aria-label={t('general', 'workspace')} ref={centralRef}>
           {workspace && toolsVisited ? <div className="tools-layer" hidden={panel !== 'tools'}><ToolConfiguration key={workspace.id} onConnect={provider => launchAgent(`${provider}-login`)} /></div> : null}
           {workspace ? (
             <div className="agent-layer" hidden={!agentPage}>
@@ -1779,21 +1769,21 @@ export default function App() {
             </div>
           ) : null}
           {filesPage ? (
-            <section className="review-area files-area" aria-label="Fichiers du projet">
+            <section className="review-area files-area" aria-label={t('files', 'projectFiles')}>
               {activeFile ? codeArea : <FilesHome workspace={workspace} git={git}
                 onFind={() => { setSymbolVisible(false); setPaletteQuery(''); setPalette(true); }}
                 onCreate={() => fileAction('create')} onOpen={(path) => void openFile(path)} />}
             </section>
           ) : null}
           {reviewing ? (
-            <section className="review-area" aria-label="Relecture du code">
+            <section className="review-area" aria-label={t('general', 'codeReview')}>
               <GitToolbar git={git} busy={!!busy} onManage={setGitManager}
                 onMutate={(action) => void mutateGit(action).catch(() => {})} />
               {diff ? <>
                 <div className="diff-page-toolbar">
-                  <Button className="text-button" onClick={() => setDiff(null)}><Icon name="git" size={15} /> Vue d’ensemble</Button>
-                  <span>{diff.staged ? 'HEAD → Index' : 'Index → Fichier de travail'}</span>
-                  <Button className="text-button" onClick={() => { navigate('files'); void openFile(diff.path); }}>Ouvrir le fichier <Icon name="arrow" size={14} /></Button>
+                  <Button className="text-button" onClick={() => setDiff(null)}><Icon name="git" size={15} /> {t('general', 'overview')}</Button>
+                  <span>{diff.staged ? 'HEAD → Index' : t('editor', 'indexWorkingFile')}</span>
+                  <Button className="text-button" onClick={() => { navigate('files'); void openFile(diff.path); }}>{t('general', 'openFile')} <Icon name="arrow" size={14} /></Button>
                 </div>
                 {codeArea}
               </> : <GitOverview git={git} onDiff={(path, staged) => void showDiff(path, staged)} onRefresh={() => void refresh()}
@@ -1805,21 +1795,14 @@ export default function App() {
               <div className="welcome-emblem">
                 <Icon name="spark" size={48} />
               </div>
-              <span className="eyebrow">VOTRE CODE. VOS AGENTS. UNE VISION CLAIRE.</span>
-              <h1>
-                Gardez le fil.
-                <br />
-                <span>Construisez la suite.</span>
+              <span className="eyebrow">{t('general', 'yourCodeYourAgentsAClearView')}</span>
+              <h1> {t('general', 'stayOnTrack')} <br />
+                <span>{t('general', 'buildWhatSNext')}</span>
               </h1>
-              <p>
-                Un espace pour vos fichiers, vos agents et le plan qui les relie. Reprenez
-                exactement là où vous en étiez.
-              </p>
+              <p> {t('general', 'aWorkspaceForYourFilesYourAgentsAndThePlanThat')} </p>
               <div className="welcome-actions">
                 <Button variant="primary" onClick={openFolder}>
-                  <Icon name="folder" size={16} />
-                  Ouvrir un dossier
-                  <Icon name="arrow" size={15} />
+                  <Icon name="folder" size={16} /> {t('general', 'openAFolder')} <Icon name="arrow" size={15} />
                 </Button>
                 {desktop && localStorage.getItem('galeata:last-workspace') ? (
                   <Button
@@ -1829,30 +1812,22 @@ export default function App() {
                         localStorage.getItem('galeata:last-workspace') ?? undefined,
                       )
                     }
-                  >
-                    Reprendre le dernier projet
-                  </Button>
+                  > {t('general', 'resumeLastProject')} </Button>
                 ) : null}
               </div>
               <div className="welcome-features">
                 <span>
-                  <Icon name="plan" size={16} />
-                  Un plan vivant
-                </span>
+                  <Icon name="plan" size={16} /> {t('general', 'aLivingPlan')} </span>
                 <span>
-                  <Icon name="agents" size={16} />
-                  Vos outils habituels
-                </span>
+                  <Icon name="agents" size={16} /> {t('general', 'yourFamiliarTools')} </span>
                 <span>
-                  <Icon name="git" size={16} />
-                  Des changements lisibles
-                </span>
+                  <Icon name="git" size={16} /> {t('general', 'changesYouCanReview')} </span>
               </div>
             </div>
           )}
           {bottomVisible ? (
             <Splitter
-              label="Hauteur du panneau inférieur"
+              label={t('general', 'bottomPanelHeight')}
               orientation="horizontal"
               size={bottomHeight}
               bounds={bottomBounds}
@@ -1868,16 +1843,16 @@ export default function App() {
           {bottomVisible ? (
             <section
               className="bottom-panel"
-              aria-label="Terminal et activité"
+              aria-label={t('general', 'terminalAndActivity')}
               style={{ height: bottomHeight }}
             >
               <div className="bottom-heading">
-                <div className="bottom-tabs" role="tablist" aria-label="Outils du projet">
+                <div className="bottom-tabs" role="tablist" aria-label={t('general', 'projectTools')}>
                   {(
                     [
-                      { id: 'terminal', label: 'Terminal', icon: 'terminal' },
-                      { id: 'activity', label: 'Activité', icon: 'history' },
-                      { id: 'checks', label: 'Vérifications', icon: 'check' },
+                      { id: 'terminal', label: t('general', 'terminal'), icon: 'terminal' },
+                      { id: 'activity', label: t('plans', 'activity'), icon: 'history' },
+                      { id: 'checks', label: t('checks', 'verifications'), icon: 'check' },
                     ] as const
                   ).map((item) => (
                     <Button
@@ -1890,7 +1865,7 @@ export default function App() {
                       <Icon name={item.icon} size={13} />
                       {item.label}
                       {item.id === 'activity' && activities.length ? (
-                        <CountBadge count={activities.length} label="activités" />
+                        <CountBadge count={activities.length} label={t('plans', 'activities')} />
                       ) : null}
                     </Button>
                   ))}
@@ -1898,8 +1873,8 @@ export default function App() {
                 <div>
                   <Button
                     variant="icon"
-                    title="Nouveau terminal"
-                    aria-label="Nouveau terminal"
+                    title={t('general', 'newTerminal')}
+                    aria-label={t('general', 'newTerminal')}
                     disabled={!workspace || !desktop}
                     onClick={() => launchAgent('shell')}
                   >
@@ -1907,8 +1882,8 @@ export default function App() {
                   </Button>
                   <Button
                     variant="icon"
-                    title="Masquer le terminal"
-                    aria-label="Masquer le terminal"
+                    title={t('general', 'hideTerminal')}
+                    aria-label={t('general', 'hideTerminal')}
                     onClick={() => setBottomVisible(false)}
                   >
                     <Icon name="close" size={14} />
@@ -1927,10 +1902,10 @@ export default function App() {
                           <Button onClick={() => setTerminalKey(tab.launch.key)}>
                             <span className={`status-dot ${tab.exited ? 'idle' : ''}`} />
                             {tab.launch.kind}
-                            {tab.exited ? ' · terminé' : ''}
+                            {tab.exited ? t('general', 'finished') : ''}
                           </Button>
                           <Button
-                            aria-label={`Fermer le terminal ${tab.launch.kind}`}
+                            aria-label={t('general', 'closeTerminalValue', { p0: String(tab.launch.kind) })}
                             onClick={() => closeTerminal(tab.launch.key)}
                           >
                             <Icon name="close" size={11} />
@@ -1944,7 +1919,7 @@ export default function App() {
                         key={tab.launch.key}
                         hidden={terminalKey !== tab.launch.key}
                       >
-                        <Suspense fallback={<p className="muted">Préparation du terminal…</p>}>
+                        <Suspense fallback={<p className="muted">{t('general', 'preparingTerminal')}</p>}>
                           <TerminalView
                             launch={tab.launch}
                             onReady={terminalReady}
@@ -1961,16 +1936,15 @@ export default function App() {
                       <Icon name="chevron" size={14} className="prompt-symbol" />
                       <span>
                         {!desktop
-                          ? 'Aperçu de l’interface · aucun processus local connecté.'
+                          ? t('general', 'interfacePreviewNoLocalProcessConnected')
                           : workspace
-                            ? 'Un terminal, votre shell, votre projet.'
-                            : 'Ouvrez un projet pour utiliser le terminal.'}
+                            ? t('general', 'aTerminalYourShellYourProject')
+                            : t('general', 'openAProjectToUseTheTerminal')}
                       </span>
                       <span className="terminal-cursor" />
                     </div>
                     {workspace && desktop ? (
-                      <Button className="text-button" onClick={() => launchAgent('shell')}>
-                        Ouvrir un terminal <Icon name="plus" size={13} />
+                      <Button className="text-button" onClick={() => launchAgent('shell')}> {t('general', 'openATerminal')} <Icon name="plus" size={13} />
                       </Button>
                     ) : null}
                   </div>
@@ -1985,10 +1959,10 @@ export default function App() {
                   onDiff={(path) => void showDiff(path)}
                   onProposal={(event) =>
                     setDialog({
-                      title: 'Accepter la proposition',
-                      description: `${event.message}\n\nNouvel objectif : ${String(event.data.objective ?? '')}`,
+                      title: messageReference('plans', 'acceptProposal'),
+                      description: messageReference('plans', 'valueNewObjectiveValue', { p0: String(event.message), p1: String(String(event.data.objective ?? '')) }),
                       fields: [],
-                      submit: 'Appliquer au plan',
+                      submit: messageReference('plans', 'applyToPlan'),
                       onSubmit: async () => acceptProposal(event),
                     })
                   }
@@ -1999,7 +1973,7 @@ export default function App() {
         </section>
         {planShown ? (
           <Splitter
-            label="Largeur du plan"
+            label={t('general', 'planWidth')}
             orientation="vertical"
             size={planWidth}
             bounds={planBounds}
@@ -2030,7 +2004,7 @@ export default function App() {
       </main>
       {checksOpen && workspace ? <ChecksDialog key={workspace.id} workspaceId={workspace.id}
         dirty={tabs.some(file => file.content !== file.savedContent)} onClose={() => setChecksOpen(false)} /> : null}
-      {preferencesOpen ? <PreferencesDialog agentSharing={workspace ? <AgentSharingPreferences project={workspace.name} value={agentSharing.settings} onChange={agentSharing.update} error={agentSharing.error} saving={agentSharing.saving} /> : undefined} initialSection={preferencesSection} editor={workspace ? <EditorPreferencesPanel project={workspace.name} value={editorPreferences} autoSave={autoSave} language={activeFile?.language} languageInfo={activeFile ? languageInfo[activeFile.language] : undefined} error={editorPreferenceError} onChange={updateEditorPreferences} onAutoSave={updateAutoSave} /> : undefined} theme={theme} defaultAgent={defaultAgent} providers={providers}
+      {preferencesOpen ? <PreferencesDialog agentSharing={workspace ? <AgentSharingPreferences project={workspace.name} value={agentSharing.settings} onChange={agentSharing.update} error={renderMessage(agentSharing.error)} saving={agentSharing.saving} /> : undefined} initialSection={preferencesSection} editor={workspace ? <EditorPreferencesPanel project={workspace.name} value={editorPreferences} autoSave={autoSave} language={activeFile?.language} languageInfo={activeFile ? languageInfo[activeFile.language] : undefined} error={renderMessage(editorPreferenceError)} onChange={updateEditorPreferences} onAutoSave={updateAutoSave} /> : undefined} theme={theme} defaultAgent={defaultAgent} providers={providers}
         onThemeChange={value => { applyTheme(value); setTheme(value); }}
         onAgentChange={value => { writeDefaultAgent(value); setDefaultAgent(value); }}
         onClose={() => setPreferencesOpen(false)} /> : null}
@@ -2040,32 +2014,32 @@ export default function App() {
       <footer className="statusbar">
         <div>
           {git.isRepo ? (
-            <Button aria-label={`Gérer les branches : ${git.branch}`} title="Changer de branche, fusionner et gérer les stash" onClick={() => setGitManager('branches')}>
+            <Button aria-label={t('git', 'manageBranchesValue', { p0: String(git.branch) })} title={t('git', 'switchBranchesMergeAndManageStashes')} onClick={() => setGitManager('branches')}>
               <Icon name="branch" size={12} />
               {git.branch}
             </Button>
           ) : (
             <span>
               <Icon name="folder" size={12} />
-              {workspace ? 'Dossier local' : 'Aucun projet'}
+              {workspace ? t('general', 'localFolder') : t('general', 'noProject')}
             </span>
           )}
           <ChecksStatusButton workspaceId={workspace?.id} open={checksOpen} onClick={runVerification} />
         </div>
         <div>
           <span className="status-message">
-            {busy ||
-              (desktop ? 'Tout reste sur votre machine' : 'Démonstration · fichiers d’exemple')}
+            {(busy ? renderMessage(busy) : '') ||
+              (desktop ? t('general', 'everythingStaysOnYourMachine') : t('general', 'demoSampleFiles'))}
           </span>
           {activeFile && panel !== 'files' ? (
             <>
-              <span>UTF-8</span>
+              <span>{t('general', 'utf8')}</span>
               <span>{activeFile.language}</span>
             </>
           ) : null}
           <Button
-            aria-label="Afficher le terminal"
-            title="Afficher le terminal"
+            aria-label={t('general', 'showTerminal')}
+            title={t('general', 'showTerminal')}
             onClick={() => setBottomVisible((value) => !value)}
           >
             <Icon name="terminal" size={13} />
@@ -2076,10 +2050,10 @@ export default function App() {
       {toast ? (
         <div className="toast" role="alert">
           <Icon name="warning" size={18} />
-          <span>{toast}</span>
+          <span>{renderMessage(toast)}</span>
           <Button
             variant="icon"
-            aria-label="Fermer le message"
+            aria-label={t('general', 'dismissMessage')}
             onClick={() => setToast('')}
           >
             <Icon name="close" size={15} />
@@ -2087,14 +2061,14 @@ export default function App() {
         </div>
       ) : null}
       {editPreview ? <EditPreview title={editPreview.title} files={editPreview.files} onApply={applyProposedEdits} onClose={() => setEditPreview(null)} /> : null}
-      {dialog ? <Dialog key={dialog.title} spec={dialog} onClose={() => setDialog(null)} /> : null}
+      {dialog ? <Dialog key={typeof dialog.title === 'string' ? dialog.title : dialog.title.key} spec={dialog} onClose={() => setDialog(null)} /> : null}
       {palette ? (
         <div className="palette-backdrop" onClick={() => setPalette(false)}>
           <section
             className="palette"
             role="dialog"
             aria-modal="true"
-            aria-label="Fichiers et actions"
+            aria-label={t('general', 'filesAndActions')}
             onClick={(event) => event.stopPropagation()}
             onKeyDown={(event) => {
               if (event.key === 'Escape') setPalette(false);
@@ -2114,16 +2088,16 @@ export default function App() {
               <Icon name="search" />
               <TextInput
                 autoFocus
-                aria-label="Fichier ou action"
-                placeholder={symbolVisible ? 'Rechercher un symbole…' : 'Rechercher un fichier ou choisir une action…'}
+                aria-label={t('general', 'fileOrAction')}
+                placeholder={symbolVisible ? t('editor', 'searchSymbols') : t('general', 'searchForAFileOrChooseAnAction')}
                 value={paletteQuery}
                 onChange={(event) => setPaletteQuery(event.target.value)}
               />
-              <kbd>Esc</kbd>
+              <kbd>{t('general', 'esc')}</kbd>
             </div>
             <div className="palette-results">
               {symbolVisible ? (
-                <>{!symbols.length ? <p className="muted">{symbolSearch.current && !paletteQuery.trim() ? 'Rechercher un symbole par son nom…' : 'Aucun symbole disponible.'}</p> : null}{symbols.filter(symbol => symbol.name.toLocaleLowerCase().includes(paletteQuery.toLocaleLowerCase())).map((symbol, index) => <Button key={`${symbol.path}:${symbol.line}:${index}`} onClick={() => { void openFile(symbol.path, symbol.line); setPalette(false); }}>
+                <>{!symbols.length ? <p className="muted">{symbolSearch.current && !paletteQuery.trim() ? t('editor', 'searchForASymbolByName') : t('editor', 'noSymbolsAvailable')}</p> : null}{symbols.filter(symbol => symbol.name.toLocaleLowerCase().includes(paletteQuery.toLocaleLowerCase())).map((symbol, index) => <Button key={`${symbol.path}:${symbol.line}:${index}`} onClick={() => { void openFile(symbol.path, symbol.line); setPalette(false); }}>
                   <Icon name="file-code" size={15} />{symbol.name}<small>{symbol.path}:{symbol.line}</small>
                 </Button>)}</>
               ) : paletteQuery ? (
@@ -2144,8 +2118,8 @@ export default function App() {
               ) : (
                 <>
                   {activeFile ? <>
-                    <Button onClick={() => { setPalette(false); window.dispatchEvent(new CustomEvent('galeata:editor-command', { detail: { command: 'structure', path: active } })); }}>Aller à un symbole dans le fichier · Ctrl+Shift+O</Button>
-                    <Button onClick={() => { setPalette(false); window.dispatchEvent(new CustomEvent('galeata:editor-command', { detail: { command: 'project-symbols', path: active } })); }}>Rechercher un symbole du projet · Ctrl+T</Button>
+                    <Button onClick={() => { setPalette(false); window.dispatchEvent(new CustomEvent('galeata:editor-command', { detail: { command: 'structure', path: active } })); }}>{t('editor', 'goToSymbolInFileCtrlShiftO')}</Button>
+                    <Button onClick={() => { setPalette(false); window.dispatchEvent(new CustomEvent('galeata:editor-command', { detail: { command: 'project-symbols', path: active } })); }}>{t('editor', 'searchProjectSymbolsCtrlT')}</Button>
                   </> : null}
                   <Button
                     onClick={() => {
@@ -2154,7 +2128,7 @@ export default function App() {
                     }}
                   >
                     <Icon name="folder" size={16} />
-                    {workspace ? "Ouvrir un projet dans une nouvelle fenêtre" : "Ouvrir un dossier"}
+                    {workspace ? t('general', 'openAProjectInANewWindow') : t('general', 'openAFolder')}
                   </Button>
                   <Button
                     disabled={!workspace}
@@ -2163,9 +2137,7 @@ export default function App() {
                       fileAction('create');
                     }}
                   >
-                    <Icon name="plus" size={16} />
-                    Créer un fichier
-                  </Button>
+                    <Icon name="plus" size={16} /> {t('files', 'createFile')} </Button>
                   <Button
                     disabled={!workspace || !desktop}
                     onClick={() => {
@@ -2173,31 +2145,26 @@ export default function App() {
                       launchAgent('shell');
                     }}
                   >
-                    <Icon name="terminal" size={16} />
-                    Ouvrir un terminal
-                  </Button>
+                    <Icon name="terminal" size={16} /> {t('general', 'openATerminal')} </Button>
                   <Button
                     onClick={() => {
                       setPalette(false);
                       setPanel('agents');
                     }}
                   >
-                    <Icon name="agents" size={16} />
-                    Voir les agents et les sessions
-                  </Button>
+                    <Icon name="agents" size={16} /> {t('agents', 'viewAgentsAndSessions')} </Button>
 
                 </>
               )}
               {paletteQuery && !paletteHits.length ? (
-                <p className="muted">Aucun fichier trouvé.</p>
+                <p className="muted">{t('files', 'noFilesFound')}</p>
               ) : null}
             </div>
-            <div className="palette-footer">
-              Recherche dans le projet ouvert <kbd>Ctrl P</kbd>
+            <div className="palette-footer"> {t('files', 'searchInTheOpenProject')} <kbd>{t('general', 'ctrlP')}</kbd>
             </div>
           </section>
         </div>
       ) : null}
-    </div>
+    </div></LanguageDomain>
   );
 }

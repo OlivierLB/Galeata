@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { readPreference, writePreference } from '../storage.ts';
 import type { Provider } from './types.ts';
 
@@ -39,47 +40,47 @@ export const agentModes: Record<
   claude: [
     {
       id: 'plan',
-      label: 'Plan',
-      hint: 'Lecture seule : Claude explore et propose un plan avant d’agir',
+      get label() { return t('agents', 'plan'); },
+      get hint() { return t('agents', 'readOnlyClaudeExploresAndProposesAPlanBeforeActing'); },
     },
     {
       id: 'default',
-      label: 'Demander',
-      hint: 'Demande avant toute action que vos règles ne couvrent pas',
+      get label() { return t('agents', 'ask'); },
+      get hint() { return t('agents', 'askBeforeAnyActionNotCoveredByYourRules'); },
     },
     {
       id: 'acceptEdits',
-      label: 'Modifs auto',
-      hint: 'Accepte les modifications de fichiers, demande pour les commandes',
+      get label() { return t('agents', 'autoEdits'); },
+      get hint() { return t('agents', 'acceptFileEditsAskBeforeCommands'); },
     },
     {
       id: 'auto',
-      label: 'Auto',
-      hint: 'Claude décide seul des actions sans risque et demande pour le reste (votre mode habituel du terminal)',
+      get label() { return t('agents', 'auto'); },
+      get hint() { return t('agents', 'claudeHandlesSafeActionsAndAsksAboutTheRestYourUsual'); },
     },
     {
       id: 'bypassPermissions',
-      label: 'Sans limite',
-      hint: 'Aucune demande : Claude exécute tout, y compris les commandes risquées. À réserver aux environnements jetables.',
+      get label() { return t('agents', 'noLimits'); },
+      get hint() { return t('agents', 'noPromptsClaudeExecutesEverythingIncludingRiskyCommandsUseOnlyIn'); },
       danger: true,
     },
   ],
   codex: [
     {
       id: 'plan',
-      label: 'Plan',
-      hint: 'Codex explore et prépare un plan en mode Plan natif, avant toute modification',
+      get label() { return t('agents', 'plan'); },
+      get hint() { return t('agents', 'codexExploresAndPreparesAPlanInNativePlanModeBefore'); },
     },
-    { id: 'default', label: 'Demander', hint: 'Demande avant toute commande qui n’est pas sûre' },
+    { id: 'default', get label() { return t('agents', 'ask'); }, get hint() { return t('agents', 'askBeforeAnyCommandThatIsNotSafe'); } },
     {
       id: 'auto',
-      label: 'Auto',
-      hint: 'Agit seul dans le projet, demande seulement pour en sortir',
+      get label() { return t('agents', 'auto'); },
+      get hint() { return t('agents', 'actWithinTheProjectAskBeforeGoingOutsideIt'); },
     },
     {
       id: 'bypassPermissions',
-      label: 'Accès complet',
-      hint: 'Aucune demande et aucun bac à sable : Codex a accès à toute la machine. À réserver aux environnements jetables.',
+      get label() { return t('agents', 'fullAccess'); },
+      get hint() { return t('agents', 'noPromptsAndNoSandboxCodexCanAccessTheEntireMachine'); },
       danger: true,
     },
   ],

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('new messages follow after inactivity but preserve a recent manual scroll', async ({ page }) => {
   await page.goto('/');

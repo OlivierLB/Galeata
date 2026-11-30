@@ -156,7 +156,7 @@ impl Codex {
                 Call::Other(name) => name,
             };
             let message = format!(
-                "Codex a refusé {method} : {}",
+                "Codex rejected {method}: {}",
                 error["message"].as_str().unwrap_or("erreur inconnue")
             );
             if matches!(call, Call::Models) {
@@ -502,10 +502,10 @@ impl Codex {
                                 .join(" ")
                         })
                     })
-                    .unwrap_or_else(|| "Commande".to_owned()),
+                    .unwrap_or_else(|| "Command".to_owned()),
                 None,
                 params["reason"].as_str().map(str::to_owned),
-                "Toujours autoriser cette commande dans cette conversation",
+                "Always allow this command in this conversation",
             )),
             "item/fileChange/requestApproval" | "applyPatchApproval" => {
                 let item = params["itemId"].as_str().unwrap_or_default();
@@ -513,13 +513,13 @@ impl Codex {
                     .file_items
                     .get(item)
                     .cloned()
-                    .unwrap_or_else(|| ("Modification de fichiers".to_owned(), String::new()));
+                    .unwrap_or_else(|| ("File edits".to_owned(), String::new()));
                 Some((
                     ApprovalKind::FileChange,
                     title,
                     (!diff.is_empty()).then_some(diff),
                     params["reason"].as_str().map(str::to_owned),
-                    "Toujours autoriser ces fichiers dans cette conversation",
+                    "Always allow these files in this conversation",
                 ))
             }
             _ => None,
@@ -528,11 +528,11 @@ impl Codex {
             // Unsupported request types are refused explicitly so the agent never hangs.
             out.writes.push(
                 json!({"jsonrpc":"2.0","id":id,"error":{"code":-32601,
-                    "message":format!("Galeata ne gère pas encore {method}")}})
+                    "message":format!("Galeata does not support {method} yet")}})
                 .to_string(),
             );
             out.events.push(AgentEvent::Notice {
-                message: format!("Demande Codex non prise en charge par Galeata : {method}"),
+                message: format!("Codex request not supported by Galeata: {method}"),
             });
             return;
         };
@@ -545,6 +545,8 @@ impl Codex {
             detail,
             description,
             always: Some(always.to_owned()),
+            always_suggestions: None,
+            always_message: Some(json!({"domain":"agents","key":if kind == ApprovalKind::Command {"alwaysCommandConversation"} else {"alwaysFilesConversation"},"fallback":always})),
         });
         self.set_state(AgentState::WaitingApproval, out);
     }
@@ -573,7 +575,7 @@ impl Codex {
             out.events.push(AgentEvent::ToolOutput {
                 item_id: params.item_id.into_owned(),
                 text: if *sent >= MAX_TOOL_OUTPUT {
-                    format!("{}\n… [sortie tronquée en direct]", params.delta)
+                    format!("{}\n… [live output truncated]", params.delta)
                 } else {
                     params.delta.into_owned()
                 },
@@ -648,7 +650,7 @@ impl Codex {
             "error" => {
                 let message = params["error"]["message"]
                     .as_str()
-                    .unwrap_or("Erreur Codex")
+                    .unwrap_or("Codex error")
                     .to_owned();
                 out.events
                     .push(if params["willRetry"].as_bool() == Some(true) {
@@ -731,9 +733,10 @@ impl Protocol for Codex {
     }
 
     fn respond(&mut self, request_id: &str, decision: Decision) -> Result<Output, String> {
-        let id = self.approvals.remove(request_id).ok_or_else(|| {
-            format!("Demande d’autorisation inconnue ou déjà traitée : {request_id}")
-        })?;
+        let id = self
+            .approvals
+            .remove(request_id)
+            .ok_or_else(|| format!("Unknown or already handled approval request: {request_id}"))?;
         let decision = match decision {
             Decision::Allow => "accept",
             Decision::AllowForSession => "acceptForSession",
@@ -753,7 +756,7 @@ impl Protocol for Codex {
 
     fn set_mode(&mut self, mode: &str) -> Result<Output, String> {
         if !CODEX_MODES.contains(&mode) {
-            return Err(format!("Mode non disponible avec Codex : {mode}"));
+            return Err(format!("Mode unavailable with Codex: {mode}"));
         }
         // Applied from the next turn (turn/start carries the approval policy).
         self.mode = mode.to_owned();
@@ -775,12 +778,12 @@ impl Protocol for Codex {
             return Ok(out);
         }
         let Answer::Questions(answers) = answer else {
-            return Err("Codex ne demande pas de validation de plan : envoyez un message.".into());
+            return Err("Codex does not request plan approval: send a message.".into());
         };
         let id = self
             .approvals
             .remove(request_id)
-            .ok_or_else(|| format!("Demande inconnue ou déjà traitée : {request_id}"))?;
+            .ok_or_else(|| format!("Unknown or already handled request: {request_id}"))?;
         // ToolRequestUserInputResponse: {answers: {<question id>: {answers: [..]}}}
         let answers = answers
             .into_iter()
@@ -815,10 +818,10 @@ impl Protocol for Codex {
 
     fn set_model(&mut self, model: &str) -> Result<Output, String> {
         if self.state != AgentState::Idle || self.turn_requested || self.turn.is_some() {
-            return Err("Attendez la fin du tour pour changer de modèle".into());
+            return Err("Wait for the turn to finish before changing models".into());
         }
         if !self.models.iter().any(|available| available.id == model) {
-            return Err("Modèle Codex indisponible dans cette conversation".into());
+            return Err("Codex model unavailable in this conversation".into());
         }
         self.model = Some(model.to_owned());
         Ok(Output {
@@ -845,17 +848,14 @@ impl Protocol for Codex {
 
     fn compact(&mut self) -> Result<Output, String> {
         if self.state != AgentState::Idle || self.turn_requested || self.turn.is_some() {
-            return Err("Attendez la fin du tour pour compacter la conversation".into());
+            return Err("Wait for the turn to finish before compacting the conversation".into());
         }
-        let thread = self
-            .thread
-            .clone()
-            .ok_or("Conversation en cours de démarrage")?;
+        let thread = self.thread.clone().ok_or("Conversation is starting")?;
         let mut out = Output::default();
         self.turn_requested = true;
         out.events.push(AgentEvent::TurnStarted);
         out.events.push(AgentEvent::Notice {
-            message: "Compaction du contexte…".into(),
+            message: "Compacting context…".into(),
         });
         self.set_state(AgentState::Working, &mut out);
         self.call(
@@ -898,7 +898,7 @@ fn command_title(item: &Value) -> String {
             (!commands.is_empty()).then(|| commands.join(" && "))
         })
         .or_else(|| item["command"].as_str().map(str::to_owned))
-        .unwrap_or_else(|| "Commande".to_owned())
+        .unwrap_or_else(|| "Command".to_owned())
 }
 
 fn changed_paths(item: &Value, cwd: &str) -> Vec<String> {

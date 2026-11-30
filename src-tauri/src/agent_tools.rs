@@ -12,47 +12,73 @@ fn agent_path(w: &Workspace, path: &str, create: bool) -> Result<std::path::Path
     Workspace::validate_relative(
         resolved
             .strip_prefix(&w.root)
-            .map_err(|_| "Chemin hors du projet")?
+            .map_err(|_| {
+                crate::error::AppError::message("PATH_OUTSIDE_THE_PROJECT", serde_json::json!({}))
+            })?
             .to_str()
-            .ok_or("Chemin UTF-8 requis")?,
+            .ok_or(crate::error::AppError::message(
+                "UTF_8_PATH_REQUIRED",
+                serde_json::json!({}),
+            ))?,
     )?;
     Ok(resolved)
 }
 
 impl Store {
     pub fn patch_plan(&self, scope: &str, args: &Value, author: &str) -> Result<Value> {
-        let revision = args["revision"].as_u64().ok_or("Révision requise")?;
+        let revision = args["revision"]
+            .as_u64()
+            .ok_or(crate::error::AppError::message(
+                "REVISION_REQUIRED",
+                serde_json::json!({}),
+            ))?;
         let mut plan = self.plan(scope)?;
         if plan["revision"] != revision {
-            return Err("REVISION_CONFLICT: relisez le plan".into());
+            return Err(crate::error::AppError::message(
+                "REVISION_CONFLICT",
+                json!({"current":plan["revision"]}),
+            ));
         }
         let operations = args["operations"]
             .as_array()
             .filter(|v| !v.is_empty() && v.len() <= 100)
-            .ok_or("Entre 1 et 100 opérations attendues")?;
+            .ok_or(crate::error::AppError::message(
+                "EXPECTED_BETWEEN_1_AND_100_OPERATIONS",
+                serde_json::json!({}),
+            ))?;
         if let Some(value) = args.get("objective") {
             plan["objective"] = value.clone();
         }
         if let Some(value) = args.get("document") {
             plan["document"] = value.clone();
         }
-        let steps = plan["steps"].as_array_mut().ok_or("Plan invalide")?;
+        let steps = plan["steps"]
+            .as_array_mut()
+            .ok_or(crate::error::AppError::message(
+                "INVALID_PLAN",
+                serde_json::json!({}),
+            ))?;
         for operation in operations {
-            let id = operation["id"]
-                .as_str()
-                .filter(|s| !s.is_empty())
-                .ok_or("Identifiant d’étape requis")?;
+            let id = operation["id"].as_str().filter(|s| !s.is_empty()).ok_or(
+                crate::error::AppError::message("STEP_ID_REQUIRED", serde_json::json!({})),
+            )?;
             let found = steps.iter().position(|s| s["id"] == id);
             match operation["op"].as_str() {
                 Some("add") => {
                     if found.is_some() {
-                        return Err("Identifiant d’étape dupliqué".into());
+                        return Err(crate::error::AppError::message(
+                            "DUPLICATE_STEP_ID",
+                            serde_json::json!({}),
+                        ));
                     }
                     let index = insertion_index(steps, operation)?;
                     steps.insert(index, json!({"id":id,"title":operation["title"],"status":operation.get("status").cloned().unwrap_or(json!("pending")),"note":operation.get("note").cloned().unwrap_or(json!("")),"author":author,"updatedAt":now()}));
                 }
                 Some("update") => {
-                    let step = &mut steps[found.ok_or("Étape absente")?];
+                    let step = &mut steps[found.ok_or(crate::error::AppError::message(
+                        "STEP_NOT_FOUND",
+                        serde_json::json!({}),
+                    ))?];
                     for key in ["title", "status", "note"] {
                         if let Some(value) = operation.get(key) {
                             step[key] = value.clone();
@@ -62,14 +88,25 @@ impl Store {
                     step["updatedAt"] = json!(now());
                 }
                 Some("move") => {
-                    let step = steps.remove(found.ok_or("Étape absente")?);
+                    let step = steps.remove(found.ok_or(crate::error::AppError::message(
+                        "STEP_NOT_FOUND",
+                        serde_json::json!({}),
+                    ))?);
                     let index = insertion_index(steps, operation)?;
                     steps.insert(index, step);
                 }
                 Some("remove") => {
-                    steps.remove(found.ok_or("Étape absente")?);
+                    steps.remove(found.ok_or(crate::error::AppError::message(
+                        "STEP_NOT_FOUND",
+                        serde_json::json!({}),
+                    ))?);
                 }
-                _ => return Err("Opération de plan inconnue".into()),
+                _ => {
+                    return Err(crate::error::AppError::message(
+                        "UNKNOWN_PLAN_OPERATION",
+                        serde_json::json!({}),
+                    ))
+                }
             }
         }
         if let Some(body) = plan.as_object_mut() {
@@ -81,7 +118,7 @@ impl Store {
             revision,
             plan,
             author,
-            "Plan modifié par opérations ciblées",
+            crate::error::StoredMessage::localized("PLAN_PATCHED", json!({})),
         )
     }
 
@@ -139,20 +176,40 @@ impl Store {
         let session = args["sessionId"]
             .as_str()
             .filter(|s| !s.is_empty() && s.len() <= 200)
-            .ok_or("Session requise (200 octets maximum)")?;
+            .ok_or(crate::error::AppError::message(
+                "SESSION_REQUIRED_UP_TO_200_BYTES",
+                serde_json::json!({}),
+            ))?;
         let paths = args["paths"]
             .as_array()
             .filter(|p| !p.is_empty() && p.len() <= 100)
-            .ok_or("Entre 1 et 100 fichiers attendus")?;
+            .ok_or(crate::error::AppError::message(
+                "EXPECTED_BETWEEN_1_AND_100_FILES",
+                serde_json::json!({}),
+            ))?;
         let mut normalized = HashSet::new();
         for path in paths {
-            let resolved = w.resolve(path.as_str().ok_or("Chemin requis")?, true)?;
+            let resolved = w.resolve(
+                path.as_str().ok_or(crate::error::AppError::message(
+                    "PATH_REQUIRED",
+                    serde_json::json!({}),
+                ))?,
+                true,
+            )?;
             if resolved.is_dir() {
-                return Err("Réservez des fichiers, pas des dossiers".into());
+                return Err(crate::error::AppError::message(
+                    "RESERVE_FILES_NOT_FOLDERS",
+                    serde_json::json!({}),
+                ));
             }
             let relative = resolved
                 .strip_prefix(&w.root)
-                .map_err(|_| "Chemin hors du projet")?
+                .map_err(|_| {
+                    crate::error::AppError::message(
+                        "PATH_OUTSIDE_THE_PROJECT",
+                        serde_json::json!({}),
+                    )
+                })?
                 .to_string_lossy()
                 .to_string();
             Workspace::validate_relative(&relative)?;
@@ -160,7 +217,10 @@ impl Store {
         }
         let supplied = args["claimId"].as_str();
         if release && supplied.is_none() {
-            return Err("Identifiant de réservation requis".into());
+            return Err(crate::error::AppError::message(
+                "CLAIM_ID_REQUIRED",
+                serde_json::json!({}),
+            ));
         }
         let claim = supplied
             .map(str::to_owned)
@@ -175,7 +235,10 @@ impl Store {
         if let Some(token) = supplied {
             let owned: u64=tx.query_row("SELECT COUNT(*) FROM file_claims WHERE workspace=?1 AND scope=?2 AND session=?3 AND claim=?4",params![w.id,scope,session,token],|r|r.get(0)).map_err(|e|e.to_string())?;
             if owned == 0 {
-                return Err("Réservation inconnue ou expirée".into());
+                return Err(crate::error::AppError::message(
+                    "UNKNOWN_OR_EXPIRED_CLAIM",
+                    serde_json::json!({}),
+                ));
             }
         }
         for path in &normalized {
@@ -195,12 +258,20 @@ impl Store {
                     if supplied == Some(token.as_str())
                         && owner_scope == scope
                         && owner_session == session => {}
-                Ok(_) => return Err(format!("FILE_CLAIM_CONFLICT: {path} est déjà réservé")),
+                Ok(_) => {
+                    return Err(crate::error::AppError::message(
+                        "FILE_CLAIM_CONFLICT",
+                        serde_json::json!({"path": path.to_string()}),
+                    ))
+                }
                 Err(rusqlite::Error::QueryReturnedNoRows) if !release => {}
                 Err(rusqlite::Error::QueryReturnedNoRows) => {
-                    return Err(format!("Réservation absente ou expirée : {path}"))
+                    return Err(crate::error::AppError::message(
+                        "MISSING_OR_EXPIRED_CLAIM_VALUE",
+                        serde_json::json!({"path": path.to_string()}),
+                    ))
                 }
-                Err(e) => return Err(e.to_string()),
+                Err(e) => return Err(e.to_string().into()),
             }
         }
         for path in &normalized {
@@ -222,7 +293,10 @@ impl Store {
             )
             .map_err(|e| e.to_string())?;
         if count > 500 {
-            return Err("Limite de 500 fichiers réservés atteinte".into());
+            return Err(crate::error::AppError::message(
+                "LIMIT_OF_500_RESERVED_FILES_REACHED",
+                serde_json::json!({}),
+            ));
         }
         tx.commit().map_err(|e| e.to_string())?;
         let mut paths: Vec<_> = normalized.into_iter().collect();
@@ -234,10 +308,15 @@ impl Store {
 }
 fn insertion_index(steps: &[Value], operation: &Value) -> Result<usize> {
     match operation["beforeId"].as_str() {
-        Some(id) => steps
-            .iter()
-            .position(|s| s["id"] == id)
-            .ok_or("Étape de destination absente".into()),
+        Some(id) => {
+            steps
+                .iter()
+                .position(|s| s["id"] == id)
+                .ok_or(crate::error::AppError::message(
+                    "DESTINATION_STEP_NOT_FOUND",
+                    serde_json::json!({}),
+                ))
+        }
         None => Ok(steps.len()),
     }
 }
@@ -274,23 +353,44 @@ pub fn editor_get(state: &State, w: &Workspace, content: bool) -> Result<Value> 
 }
 pub fn editor_publish(state: &State, w: &Workspace, args: &Value) -> Result<Value> {
     if state.store.preference(&w.id, "agent-sharing")?["editor"] != true {
-        return Err("Partage du contexte éditeur désactivé".into());
+        return Err(crate::error::AppError::message(
+            "EDITOR_CONTEXT_SHARING_IS_DISABLED",
+            serde_json::json!({}),
+        ));
     }
     let mut snapshot = args["snapshot"].clone();
     if !snapshot.is_object() || snapshot.to_string().len() > 256 * 1024 {
-        return Err("Contexte éditeur trop volumineux ou invalide".into());
+        return Err(crate::error::AppError::message(
+            "EDITOR_CONTEXT_IS_INVALID_OR_TOO_LARGE",
+            serde_json::json!({}),
+        ));
     }
     let buffers = snapshot["buffers"]
         .as_array()
         .filter(|b| b.len() <= 20)
-        .ok_or("Buffers attendus (20 maximum)")?;
+        .ok_or(crate::error::AppError::message(
+            "EXPECTED_BUFFERS_UP_TO_20",
+            serde_json::json!({}),
+        ))?;
     for buffer in buffers {
-        agent_path(w, buffer["path"].as_str().ok_or("Chemin requis")?, true)?;
+        agent_path(
+            w,
+            buffer["path"]
+                .as_str()
+                .ok_or(crate::error::AppError::message(
+                    "PATH_REQUIRED",
+                    serde_json::json!({}),
+                ))?,
+            true,
+        )?;
         if !buffer.is_object()
             || !buffer["content"].is_string()
             || buffer["content"].as_str().unwrap().len() > 64 * 1024
         {
-            return Err("Buffer trop volumineux ou invalide".into());
+            return Err(crate::error::AppError::message(
+                "BUFFER_IS_INVALID_OR_TOO_LARGE",
+                serde_json::json!({}),
+            ));
         }
     }
     if let Some(path) = snapshot["activePath"].as_str() {
@@ -303,13 +403,22 @@ pub fn editor_publish(state: &State, w: &Workspace, args: &Value) -> Result<Valu
 }
 pub fn code_query(state: &State, w: &Workspace, method: &str, args: &Value) -> Result<Value> {
     if state.store.preference(&w.id, "agent-sharing")?["semantic"] != true {
-        return Err(
-            "Navigation sémantique des agents désactivée dans les préférences du projet".into(),
-        );
+        return Err(crate::error::AppError::message(
+            "AGENT_SEMANTIC_NAVIGATION_IS_DISABLED_IN_PROJECT_PREFERENCES",
+            serde_json::json!({}),
+        ));
     }
-    let path = args["path"].as_str().ok_or("Chemin requis")?;
+    let path = args["path"]
+        .as_str()
+        .ok_or(crate::error::AppError::message(
+            "PATH_REQUIRED",
+            serde_json::json!({}),
+        ))?;
     agent_path(w, path, false)?;
-    let language = language_for(path).ok_or("Langage non pris en charge")?;
+    let language = language_for(path).ok_or(crate::error::AppError::message(
+        "UNSUPPORTED_LANGUAGE",
+        serde_json::json!({}),
+    ))?;
     let shared = editor_get(state, w, true)?;
     let buffer = shared["buffers"].as_array().and_then(|b| {
         b.iter()
@@ -324,7 +433,10 @@ pub fn code_query(state: &State, w: &Workspace, method: &str, args: &Value) -> R
         (
             w.read(path)?["content"]
                 .as_str()
-                .ok_or("Fichier texte requis")?
+                .ok_or(crate::error::AppError::message(
+                    "TEXT_FILE_REQUIRED",
+                    serde_json::json!({}),
+                ))?
                 .to_owned(),
             "disk",
         )
@@ -335,7 +447,12 @@ pub fn code_query(state: &State, w: &Workspace, method: &str, args: &Value) -> R
         "code.diagnostics" => "diagnostics",
         "code.symbols" if args["query"].is_string() => "workspace/symbol",
         "code.symbols" => "textDocument/documentSymbol",
-        _ => return Err("Opération sémantique inconnue".into()),
+        _ => {
+            return Err(crate::error::AppError::message(
+                "UNKNOWN_SEMANTIC_OPERATION",
+                serde_json::json!({}),
+            ))
+        }
     };
     let mut params = match method {
         "code.symbols" if args["query"].is_string() => json!({"query":args["query"]}),
@@ -345,20 +462,35 @@ pub fn code_query(state: &State, w: &Workspace, method: &str, args: &Value) -> R
         _ => json!({}),
     };
     if matches!(method, "code.definition" | "code.references") {
-        let line = args["line"]
-            .as_u64()
-            .filter(|l| *l > 0)
-            .ok_or("Ligne requise")?;
-        let column = args["column"]
-            .as_u64()
-            .filter(|c| *c > 0)
-            .ok_or("Colonne requise")?;
-        let text = content
-            .split('\n')
-            .nth((line - 1) as usize)
-            .ok_or("Ligne hors du fichier")?;
+        let line =
+            args["line"]
+                .as_u64()
+                .filter(|l| *l > 0)
+                .ok_or(crate::error::AppError::message(
+                    "LINE_REQUIRED",
+                    serde_json::json!({}),
+                ))?;
+        let column =
+            args["column"]
+                .as_u64()
+                .filter(|c| *c > 0)
+                .ok_or(crate::error::AppError::message(
+                    "COLUMN_REQUIRED",
+                    serde_json::json!({}),
+                ))?;
+        let text =
+            content
+                .split('\n')
+                .nth((line - 1) as usize)
+                .ok_or(crate::error::AppError::message(
+                    "LINE_OUTSIDE_THE_FILE",
+                    serde_json::json!({}),
+                ))?;
         if column - 1 > text.encode_utf16().count() as u64 {
-            return Err("Colonne hors de la ligne".into());
+            return Err(crate::error::AppError::message(
+                "COLUMN_OUTSIDE_THE_LINE",
+                serde_json::json!({}),
+            ));
         }
         params["position"] = json!({"line":line-1,"character":column-1});
     }
@@ -368,7 +500,10 @@ pub fn code_query(state: &State, w: &Workspace, method: &str, args: &Value) -> R
     )?;
     let settings = state.store.preference(&w.id, "agent-sharing")?;
     if settings["semantic"] != true || (source == "editor" && settings["editor"] != true) {
-        return Err("Autorisation révoquée pendant l’analyse".into());
+        return Err(crate::error::AppError::message(
+            "PERMISSION_REVOKED_DURING_ANALYSIS",
+            serde_json::json!({}),
+        ));
     }
     let mut items = vec![];
     let values: &[Value] = if let Some(values) = raw.as_array() {

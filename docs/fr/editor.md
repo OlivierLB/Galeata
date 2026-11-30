@@ -1,4 +1,4 @@
-[Français](editor.md) · [English](../en/editor.md)
+[English](../en/editor.md) · [Français](editor.md) · [Español](../es/editor.md) · [Português (Brasil)](../pt-BR/editor.md) · [Deutsch](../de/editor.md)
 
 # Écrire et naviguer dans le code
 

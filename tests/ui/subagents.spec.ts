@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('composer opens conversation-scoped subagent tabs with complete prompts and live states', async ({ page }) => {
   await page.goto('/');

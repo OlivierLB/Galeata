@@ -13,6 +13,10 @@
 - Exécutées :
 - Non exécutées et raison :
 
+- [ ] Textes ajoutés ou modifiés disponibles en EN, FR, ES, PT-BR et DE, avec les mêmes clés et paramètres ; ou sans objet, expliqué ci-dessus.
+- [ ] Libellés allemands longs et affichage étroit vérifiés pour les écrans modifiés ; ou sans objet, expliqué ci-dessus.
+- [ ] Guides traduits et caches régénérés si les sources documentaires changent ; `npm run i18n:check` et `npm run docs:check-translations` réussissent.
+
 ## Risques et déploiement
 
 <!-- Describe known risks, compatibility, migrations and rollout/rollback actions when applicable. Otherwise write "Sans objet" with a short reason. -->

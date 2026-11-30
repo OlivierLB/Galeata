@@ -1,3 +1,7 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Text, Button, TextInput } from './ui/Controls.tsx';
 import type { Activity, Plan } from '../types.ts';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -54,6 +58,8 @@ export default function AgentWorkspace({
   onRefreshProviders: () => void;
   onActiveChange: (id: string) => void;
 }) {
+  useLocale('agents');
+
   const conversations = useSyncExternalStore(agentStore.subscribe, agentStore.getAll);
   const { active, select: setActive } = useConversationLayout(conversations.map(c => c.id), workspaceId, onError);
   useEffect(() => { onActiveChange(active); }, [active, onActiveChange]);
@@ -114,14 +120,14 @@ export default function AgentWorkspace({
     }
   }
   const newLabel = !desktop
-    ? 'Nouvelle conversation de démonstration'
+    ? t('agents', 'newDemoConversation')
     : agent
-      ? `Nouvelle conversation (${providerNames[agent]})`
-      : 'Aucun agent disponible';
+      ? t('agents', 'newConversationValue', { p0: String(providerNames[agent]) })
+      : t('agents', 'noAgentsAvailable');
 
   return (
-    <div className="agent-workspace">
-      <div className="agent-tabs" role="tablist" aria-label="Conversations">
+    <LanguageDomain domain="agents"><div lang={localeFor('agents')} data-language-domain="agents" className="agent-workspace">
+      <div className="agent-tabs" role="tablist" aria-label={t('agents', 'conversations')}>
         {conversations.map((conversation) => (
           <div
             key={conversation.id}
@@ -144,7 +150,7 @@ export default function AgentWorkspace({
               role="tab"
               aria-selected={conversation.id === active}
               onDoubleClick={() => { setRenaming(conversation.id); setDraftName(label(conversation.id)); }}
-              title={`${label(conversation.id)} · ${providerNames[conversation.provider]} · Double-cliquer pour renommer`}
+              title={t('agents', 'valueValueDoubleClickToRename', { p0: String(label(conversation.id)), p1: String(providerNames[conversation.provider]) })}
               onClick={() => {
                 setActive(conversation.id);
               }}
@@ -152,16 +158,16 @@ export default function AgentWorkspace({
               <span className={`status-dot state-${conversation.state}`} />
               <span className="conversation-name">{label(conversation.id)}</span>
             </Button>
-            {renaming === conversation.id ? <TextInput autoFocus aria-label="Nom de la conversation"
+            {renaming === conversation.id ? <TextInput autoFocus aria-label={t('agents', 'conversationName')}
               value={draftName} maxLength={80} onChange={event => setDraftName(event.target.value)}
               onBlur={() => rename(conversation.id)} onKeyDown={event => {
                 if (event.key === 'Enter') rename(conversation.id);
                 if (event.key === 'Escape') setRenaming('');
-              }} /> : <Button className="tab-close" aria-label={`Renommer ${label(conversation.id)}`}
+              }} /> : <Button className="tab-close" aria-label={t('agents', 'renameValue', { p0: String(label(conversation.id)) })}
               onClick={() => { setRenaming(conversation.id); setDraftName(label(conversation.id)); }}>✎</Button>}
             <Button
               className="tab-close"
-              aria-label={`Fermer la conversation ${label(conversation.id)}`}
+              aria-label={t('agents', 'closeConversationValue', { p0: String(label(conversation.id)) })}
               onClick={() => void closeAgent(conversation.id).catch(onError)}
             >
               <Icon name="close" size={12} />
@@ -170,8 +176,8 @@ export default function AgentWorkspace({
         ))}
         <Button
           className="icon-button agent-new"
-          title="Nouvelle conversation"
-          aria-label="Nouvelle conversation"
+          title={t('agents', 'newConversation')}
+          aria-label={t('agents', 'newConversation')}
           onClick={() => setActive('')}
         >
           <Icon name="plus" size={16} />
@@ -182,14 +188,12 @@ export default function AgentWorkspace({
               className={`agent-view-toggle ${!showTools ? 'active' : ''}`}
               title={
                 showTools
-                  ? 'Masquer les commandes, outils et raisonnements'
-                  : 'Réafficher les commandes, outils et raisonnements'
+                  ? t('agents', 'hideCommandsToolsAndReasoning')
+                  : t('agents', 'showCommandsToolsAndReasoningAgain')
               }
               aria-pressed={!showTools}
               onClick={() => setShowTools((value) => !value)}
-            >
-              Texte uniquement
-            </Button>
+            > {t('agents', 'textOnly')} </Button>
 
           </div>
         ) : null}
@@ -202,7 +206,7 @@ export default function AgentWorkspace({
         </div>
       ) : (
         <div className="agent-home">
-          <span className="eyebrow">VOS AGENTS AU CENTRE</span>
+          <span className="eyebrow">{t('agents', 'yourAgentsAtTheCenter')}</span>
           {agent || !desktop ? (
             <>
               <Button
@@ -214,22 +218,15 @@ export default function AgentWorkspace({
                 {newLabel}
               </Button>
               {desktop ? (
-                <Button className="text-button" onClick={onOpenPreferences}>
-                  Agent par défaut : {providerNames[defaultAgent]}
-                  {agent !== defaultAgent ? ' (non disponible)' : ''} · modifier
-                </Button>
+                <Button className="text-button" onClick={onOpenPreferences}> {t('agents', 'defaultAgent')} {providerNames[defaultAgent]}
+                  {agent !== defaultAgent ? t('agents', 'unavailable') : ''} {t('agents', 'change')} </Button>
               ) : (
-                <Text tone="muted" className="small-copy">
-                  L’aperçu navigateur rejoue une vraie conversation enregistrée.
-                </Text>
+                <Text tone="muted" className="small-copy"> {t('agents', 'theBrowserPreviewReplaysARecordedConversation')} </Text>
               )}
             </>
           ) : (
             <div className="agent-onboarding">
-              <p>
-                Galeata a besoin de Claude Code ou de Codex : un seul suffit. Installez-en un,
-                connectez-vous une fois dans un terminal, puis revenez ici.
-              </p>
+              <p> {t('agents', 'galeataNeedsClaudeCodeOrCodexEitherOneIsEnoughInstall')} </p>
               {(['claude', 'codex'] as Provider[]).map((provider) => (
                 <div className="install-line" key={provider}>
                   <strong>{providerNames[provider]}</strong>
@@ -237,30 +234,26 @@ export default function AgentWorkspace({
                   <Button
                     className="text-button"
                     onClick={() => void navigator.clipboard?.writeText(install[provider].command)}
-                  >
-                    Copier
-                  </Button>
+                  > {t('agents', 'copy')} </Button>
                   <span className="muted">{install[provider].docs}</span>
                 </div>
               ))}
               <Button variant="primary" onClick={onRefreshProviders}>
-                <Icon name="refresh" size={14} /> Détecter à nouveau
-              </Button>
+                <Icon name="refresh" size={14} /> {t('agents', 'detectAgain')} </Button>
             </div>
           )}
           {problems.length ? (
             <div className="agent-problems" role="status">
               {problems.map((p) => (
                 <p key={p.id}>
-                  <strong>{providerNames[p.id as Provider] ?? p.id}</strong> installé mais
-                  impossible à lancer : <code>{p.error}</code>
+                  <strong>{providerNames[p.id as Provider] ?? p.id}</strong> {t('agents', 'installedButCouldNotStart')} <code>{p.error}</code>
                 </p>
               ))}
             </div>
           ) : null}
           {sessions.length ? (
             <div className="agent-resume">
-              <h3>Reprendre une session</h3>
+              <h3>{t('agents', 'resumeASession')}</h3>
               {sessions.slice(0, 8).map((session) => {
                 const provider = session.provider as Provider;
                 const ready = available.includes(provider);
@@ -271,8 +264,8 @@ export default function AgentWorkspace({
                       disabled={!ready || starting}
                       title={
                         ready
-                          ? 'Reprendre cette conversation'
-                          : `${providerNames[provider]} n’est pas disponible`
+                          ? t('agents', 'resumeThisConversation')
+                          : t('agents', 'valueIsNotAvailable', { p0: String(providerNames[provider]) })
                       }
                       onClick={() => void start(provider, session.id)}
                     >
@@ -289,13 +282,13 @@ export default function AgentWorkspace({
                           </>
                         ) : null}
                         {' · '}
-                        {relativeTime(session.modifiedAt)}
+                        {relativeTime(session.modifiedAt, 'agents')}
                       </span>
                     </Button>
                     <Button
                       variant="icon"
-                      title="Reprendre dans le terminal"
-                      aria-label={`Reprendre ${session.title} dans le terminal`}
+                      title={t('agents', 'resumeInTerminal')}
+                      aria-label={t('agents', 'resumeValueInTerminal', { p0: String(session.title) })}
                       disabled={!ready}
                       onClick={() => onOpenTerminal(provider, session.id)}
                     >
@@ -309,6 +302,6 @@ export default function AgentWorkspace({
         </div>
       )}
 
-    </div>
+    </div></LanguageDomain>
   );
 }

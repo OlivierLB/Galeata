@@ -1,3 +1,5 @@
+import { errorMessage } from '../i18n/errors.ts';
+import { type DisplayMessage } from '../i18n/index.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { request, subscribe } from '../api.ts';
 import type { CheckRun } from './types.ts';
@@ -5,7 +7,7 @@ import type { CheckRun } from './types.ts';
 /** Event-driven snapshots, with a trailing refresh so fast exits cannot be lost. */
 export function useCheckRuns(workspaceId?: string, enabled = true, includeHistory = true) {
   const [runs, setRuns] = useState<CheckRun[]>([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<DisplayMessage>('');
   const loader = useRef<(history?: boolean) => Promise<void>>(async () => {});
   useEffect(() => {
     setRuns([]);
@@ -29,7 +31,7 @@ export function useCheckRuns(workspaceId?: string, enabled = true, includeHistor
             if (disposed) break;
             setError('');
             setRuns(previous => refresh ? value : [...value, ...previous.filter(old => !value.some(run => run.id === old.id))].slice(0, 8));
-          } catch (reason) { if (!disposed) setError(String(reason)); }
+          } catch (reason) { if (!disposed) setError(errorMessage(reason, 'checks')); }
         }
       })().finally(() => { pending = null; });
       return pending;
@@ -40,7 +42,7 @@ export function useCheckRuns(workspaceId?: string, enabled = true, includeHistor
       void subscribe<{ workspaceId: string }>(name, event => {
         if (event.workspaceId === workspaceId) void load();
       }).then(clean => { if (disposed) clean(); else cleanups.push(clean); })
-        .catch(reason => { if (!disposed) setError(String(reason)); });
+        .catch(reason => { if (!disposed) setError(errorMessage(reason, 'checks')); });
     }
     return () => { disposed = true; loader.current = async () => {}; cleanups.forEach(clean => clean()); };
   }, [workspaceId, enabled, includeHistory]);

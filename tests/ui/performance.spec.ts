@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('long conversations mount only recent items and keep older messages accessible', async ({ page }) => {
   await page.goto('/');

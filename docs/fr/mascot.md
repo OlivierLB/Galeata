@@ -1,4 +1,4 @@
-[Français](mascot.md) · [English](../en/mascot.md)
+[English](../en/mascot.md) · [Français](mascot.md) · [Español](../es/mascot.md) · [Português (Brasil)](../pt-BR/mascot.md) · [Deutsch](../de/mascot.md)
 
 # Mascotte tortue
 

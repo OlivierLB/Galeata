@@ -1,9 +1,11 @@
+import { t } from '../i18n/index.ts';
+import type { DisplayMessage } from '../i18n/index.ts';
 import type { AgentEvent, ToolKind } from '../agents/types.ts';
 import { reactions, type AnimationName, type MascotAction } from './animations.ts';
 
 export interface MascotSnapshot {
   animation: AnimationName;
-  label: string;
+  label: DisplayMessage;
 }
 type Delay = (callback: () => void, ms: number) => () => void;
 type AgentMood = {
@@ -13,17 +15,17 @@ type AgentMood = {
   requests: Map<string, MascotSnapshot>;
 };
 type Pulse = { snapshot: MascotSnapshot; cancel: () => void; action?: MascotAction };
-const idle: MascotSnapshot = { animation: 'idle', label: 'Prête à aider' };
-const thinking: MascotSnapshot = { animation: 'thinking', label: 'Je réfléchis…' };
-const responding: MascotSnapshot = { animation: 'responding', label: 'Je réponds…' };
-const working: MascotSnapshot = { animation: 'working', label: 'Au travail !' };
-const waiting: MascotSnapshot = { animation: 'waiting', label: 'À toi de jouer' };
-const writing: MascotSnapshot = { animation: 'responding', label: 'L’IA modifie un fichier' };
-const exploring: MascotSnapshot = { animation: 'thinking', label: 'L’IA explore le projet' };
-const question: MascotSnapshot = { animation: 'waiting', label: 'Une IA attend ta réponse' };
-const approval: MascotSnapshot = { animation: 'waiting', label: 'Une IA attend ton autorisation' };
-const proposal: MascotSnapshot = { animation: 'waiting', label: 'Un plan attend ta validation' };
-const success: MascotSnapshot = { animation: 'success', label: 'Opération terminée' };
+const idle: MascotSnapshot = { animation: 'idle', get label() { return t('general', 'readyToHelp'); } };
+const thinking: MascotSnapshot = { animation: 'thinking', get label() { return t('general', 'thinking'); } };
+const responding: MascotSnapshot = { animation: 'responding', get label() { return t('general', 'replying'); } };
+const working: MascotSnapshot = { animation: 'working', get label() { return t('general', 'atWork'); } };
+const waiting: MascotSnapshot = { animation: 'waiting', get label() { return t('general', 'yourTurn'); } };
+const writing: MascotSnapshot = { animation: 'responding', get label() { return t('general', 'aiEditingAFile'); } };
+const exploring: MascotSnapshot = { animation: 'thinking', get label() { return t('general', 'aiExploringTheProject'); } };
+const question: MascotSnapshot = { animation: 'waiting', get label() { return t('general', 'anAiIsWaitingForYourAnswer'); } };
+const approval: MascotSnapshot = { animation: 'waiting', get label() { return t('general', 'anAiIsWaitingForApproval'); } };
+const proposal: MascotSnapshot = { animation: 'waiting', get label() { return t('general', 'aPlanIsAwaitingYourApproval'); } };
+const success: MascotSnapshot = { animation: 'success', get label() { return t('general', 'operationCompleted'); } };
 const delay: Delay = (callback, ms) => {
   const timer = setTimeout(callback, ms);
   return () => clearTimeout(timer);
@@ -208,7 +210,7 @@ export class MascotStore {
           mood.tools.clear();
           mood.requests.clear();
           if (event.status === 'completed')
-            this.pulse(id, { animation: 'success', label: 'Réponse terminée' }, 2400);
+            this.pulse(id, { animation: 'success', label: t('general', 'responseCompleted') }, 2400);
           else if (event.status === 'failed')
             this.pulse(id, reactions.error, reactions.error.duration);
           break;
@@ -225,7 +227,7 @@ export class MascotStore {
           break;
         case 'state':
           if (event.state === 'starting')
-            mood.base = { animation: 'thinking', label: 'Démarrage…' };
+            mood.base = { animation: 'thinking', label: t('general', 'starting') };
           else if (event.state === 'waitingApproval' && mood.active && !mood.requests.size)
             mood.base = waiting;
           else if (event.state === 'working' && mood.base.animation === 'waiting')

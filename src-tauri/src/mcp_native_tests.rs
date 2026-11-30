@@ -287,7 +287,7 @@ fn native_mcp_socket_exercises_all_tools_and_access_boundaries() {
             state
                 .dispatch(app.handle(), name, json!({}), true)
                 .unwrap_err()
-                .starts_with("Action inconnue ou non autorisée : "),
+                .starts_with("Unknown or unauthorized action: "),
             "{name}"
         );
     }

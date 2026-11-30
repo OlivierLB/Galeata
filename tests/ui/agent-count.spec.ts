@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('navigation counts active agents and drops completed subagents', async ({ page }) => {
   await page.goto('/');

@@ -1,4 +1,4 @@
-[Français](privacy.md) · [English](../en/privacy.md)
+[English](../en/privacy.md) · [Français](privacy.md) · [Español](../es/privacy.md) · [Português (Brasil)](../pt-BR/privacy.md) · [Deutsch](../de/privacy.md)
 
 # Politique de confidentialité
 

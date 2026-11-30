@@ -38,7 +38,9 @@ pub fn start(
     socket: &Path,
 ) -> Result<Value> {
     if let Some(id) = session {
-        uuid::Uuid::parse_str(id).map_err(|_| "Identifiant de session invalide")?;
+        uuid::Uuid::parse_str(id).map_err(|_| {
+            crate::error::AppError::message("INVALID_SESSION_ID", serde_json::json!({}))
+        })?;
     }
     let mut command = match kind {
         "shell" => {
@@ -58,7 +60,12 @@ pub fn start(
             c.args(["auth", "login"]);
             c
         }
-        _ => return Err("Outil inconnu".into()),
+        _ => {
+            return Err(crate::error::AppError::message(
+                "UNKNOWN_TOOL",
+                serde_json::json!({}),
+            ))
+        }
     };
     let bridge = bridge_path(&app)?;
     let bridge_available = bridge.is_file();
@@ -170,24 +177,36 @@ fn pump(
 }
 pub fn input(terminals: &Terminals, id: &str, data: &str) -> Result<()> {
     if data.len() > 65536 {
-        return Err("Entrée trop volumineuse".into());
+        return Err(crate::error::AppError::message(
+            "INPUT_TOO_LARGE",
+            serde_json::json!({}),
+        ));
     }
     let mut map = terminals.lock().map_err(|e| e.to_string())?;
-    let term = map.get_mut(id).ok_or("Terminal fermé")?;
+    let term = map.get_mut(id).ok_or(crate::error::AppError::message(
+        "TERMINAL_CLOSED",
+        serde_json::json!({}),
+    ))?;
     term.writer
         .write_all(data.as_bytes())
         .map_err(|e| e.to_string())?;
-    term.writer.flush().map_err(|e| e.to_string())
+    Ok(term.writer.flush().map_err(|e| e.to_string())?)
 }
 pub fn resize(terminals: &Terminals, id: &str, cols: u16, rows: u16) -> Result<()> {
     if cols == 0 || rows == 0 || cols > 1000 || rows > 1000 {
-        return Err("Dimensions invalides".into());
+        return Err(crate::error::AppError::message(
+            "INVALID_DIMENSIONS",
+            serde_json::json!({}),
+        ));
     }
-    terminals
+    Ok(terminals
         .lock()
         .map_err(|e| e.to_string())?
         .get(id)
-        .ok_or("Terminal fermé")?
+        .ok_or(crate::error::AppError::message(
+            "TERMINAL_CLOSED",
+            serde_json::json!({}),
+        ))?
         .master
         .resize(PtySize {
             rows,
@@ -195,7 +214,7 @@ pub fn resize(terminals: &Terminals, id: &str, cols: u16, rows: u16) -> Result<(
             pixel_width: 0,
             pixel_height: 0,
         })
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?)
 }
 pub fn close(terminals: &Terminals, id: &str) -> Result<()> {
     if let Some(mut term) = terminals.lock().map_err(|e| e.to_string())?.remove(id) {

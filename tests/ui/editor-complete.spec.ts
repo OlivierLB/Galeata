@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures.ts';
 import { readFileSync } from 'node:fs';
 const samples = JSON.parse(readFileSync(new URL('../fixtures/language-samples.json', import.meta.url), 'utf8')) as { language: string; path: string; code: string }[];
 async function editor(page: Page) {
@@ -128,7 +128,7 @@ test('global replacement previews selected files and applies into undoable buffe
 test('workspace edits reject a stale buffer instead of overwriting it', async ({ page }) => {
   await editor(page);
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('galeata:workspace-edit', { detail: {
-    title: 'Correction contrôlée', edit: { changes: { 'file:///aperçu/galeata/src/App.tsx': [{ range: { start: { line: 0, character: 24 }, end: { line: 0, character: 27 } }, newText: 'Renamed' }] } },
+    title: 'Correction contrôlée', edit: { changes: { 'file:///preview/galeata/src/App.tsx': [{ range: { start: { line: 0, character: 24 }, end: { line: 0, character: 27 } }, newText: 'Renamed' }] } },
   } })));
   const preview = page.getByRole('dialog', { name: 'Correction contrôlée' });
   await expect(preview).toBeVisible();
@@ -209,7 +209,7 @@ test('formatting keeps native TypeScript, JSON, CSS and HTML tools usable withou
       const { formatOpenFile } = await import('/src/components/EditorSurface.tsx');
       const { defaultEditorPreferences } = await import('/src/editorPreferences.ts');
       await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-      return formatOpenFile('preview:src/App.tsx', fixture.code, { path: 'src/App.tsx', language: fixture.language, content: fixture.code, savedContent: fixture.code, stamp: 'fixture' }, '/aperçu/galeata', defaultEditorPreferences);
+      return formatOpenFile('preview:src/App.tsx', fixture.code, { path: 'src/App.tsx', language: fixture.language, content: fixture.code, savedContent: fixture.code, stamp: 'fixture' }, '/preview/galeata', defaultEditorPreferences);
     }, fixture);
     expect(formatted, fixture.language).toContain(fixture.expected);
   }

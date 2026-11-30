@@ -1,3 +1,3 @@
-# Documentation déplacée / Documentation moved
+# Documentation moved
 
-[Français](fr/git.md) · [English](en/git.md)
+[English](en/git.md) · [Français](fr/git.md) · [Español](es/git.md) · [Português (Brasil)](pt-BR/git.md) · [Deutsch](de/git.md)

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, relative, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { marked } from 'marked';
+import { locales } from '../src/i18n/locales.ts';
 
 export function headingSlug(text) {
   return text.replace(/[<>]/g, '').trim().toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replaceAll(' ', '-');
@@ -32,20 +33,20 @@ export function inspectMarkdown(text) {
 export function checkDocs(root, translations = false) {
   root = resolve(root);
   const docs = resolve(root, 'docs');
-  const names = (lang) => readdirSync(resolve(docs, lang)).filter((name) => name.endsWith('.md')).sort();
+  const names = (lang) => existsSync(resolve(docs, lang)) ? readdirSync(resolve(docs, lang)).filter((name) => name.endsWith('.md')).sort() : [];
   const french = names('fr');
-  const english = names('en');
+  const translatedLocales = locales.filter(locale => locale !== 'fr' && (locale === 'en' || existsSync(resolve(docs, locale))));
   const paths = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CLAUDE.md',
     ...readdirSync(docs).filter((name) => name.endsWith('.md')).map((name) => `docs/${name}`),
     ...french.map((name) => `docs/fr/${name}`),
-    ...(translations ? english.map((name) => `docs/en/${name}`) : [])];
+    ...(translations ? translatedLocales.flatMap(locale => names(locale).map((name) => `docs/${locale}/${name}`)) : [])];
   const errors = [];
   const parsed = new Map();
   const inspect = (path) => {
     if (!parsed.has(path)) parsed.set(path, inspectMarkdown(readFileSync(path, 'utf8')));
     return parsed.get(path);
   };
-  if (translations && JSON.stringify(french) !== JSON.stringify(english)) errors.push('French and English page lists differ');
+  if (translations) for (const locale of translatedLocales) if (JSON.stringify(french) !== JSON.stringify(names(locale))) errors.push(`French and ${locale} page lists differ`);
   for (const name of paths) {
     const path = resolve(root, name);
     const page = inspect(path);
@@ -57,7 +58,7 @@ export function checkDocs(root, translations = false) {
         target = resolve(dirname(path), decodeURIComponent(targetPath || ''));
         if (!targetPath) target = path;
         // Source PRs may leave English stale until the publication workflow runs.
-        if (!translations && relative(root, target).startsWith('docs/en/')) target = target.replace(/\/docs\/en\//, '/docs/fr/');
+        if (!translations) for (const locale of locales.filter(locale => locale !== 'fr')) if (relative(root, target).startsWith(`docs/${locale}/`)) target = target.replace(`/docs/${locale}/`, '/docs/fr/');
         if (relative(root, target).startsWith('..')) throw new Error('outside repository');
         if (!existsSync(target)) throw new Error('missing target');
         if (fragment && extname(target) === '.md' && statSync(target).isFile()
@@ -68,11 +69,11 @@ export function checkDocs(root, translations = false) {
     }
   }
   if (translations) {
-    for (const name of french) {
+    for (const locale of translatedLocales) for (const name of french) {
       const fr = inspect(resolve(docs, 'fr', name));
-      const enPath = resolve(docs, 'en', name);
+      const enPath = resolve(docs, locale, name);
       if (existsSync(enPath) && JSON.stringify(fr.code) !== JSON.stringify(inspect(enPath).code)) {
-        errors.push(`${name}: translated code blocks or inline code differ`);
+        errors.push(`${locale}/${name}: translated code blocks or inline code differ`);
       }
     }
   }

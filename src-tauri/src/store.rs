@@ -5,7 +5,7 @@ use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 use uuid::Uuid;
 
-pub type Result<T> = std::result::Result<T, String>;
+pub type Result<T> = std::result::Result<T, Box<crate::error::AppError>>;
 pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -47,8 +47,9 @@ impl Store {
             )
             .optional()
             .map_err(|e| e.to_string())?;
-        body.map(|v| serde_json::from_str(&v).map_err(|e| e.to_string()))
-            .unwrap_or_else(|| Ok(json!({"revision":0,"objective":"","steps":[]})))
+        Ok(body
+            .map(|v| serde_json::from_str(&v).map_err(|e| e.to_string()))
+            .unwrap_or_else(|| Ok(json!({"revision":0,"objective":"","steps":[]})))?)
     }
     pub fn save_check_run(&self, id: &str, workspace: &str, body: &Value) -> Result<()> {
         let mut db = self.0.lock().map_err(|e| e.to_string())?;
@@ -56,7 +57,7 @@ impl Store {
         transaction.execute("INSERT INTO check_runs(id,workspace,updated_at,body) VALUES(?1,?2,?3,?4) ON CONFLICT(id) DO UPDATE SET updated_at=excluded.updated_at,body=excluded.body",
             params![id, workspace, now(), body.to_string()]).map_err(|e| e.to_string())?;
         transaction.execute("DELETE FROM check_runs WHERE workspace=?1 AND id NOT IN (SELECT id FROM check_runs WHERE workspace=?1 ORDER BY updated_at DESC,rowid DESC LIMIT 8)", [workspace]).map_err(|e| e.to_string())?;
-        transaction.commit().map_err(|e| e.to_string())
+        Ok(transaction.commit().map_err(|e| e.to_string())?)
     }
     pub fn check_runs(&self, workspace: &str) -> Result<Value> {
         let db = self.0.lock().map_err(|e| e.to_string())?;
@@ -79,8 +80,9 @@ impl Store {
         expected: u64,
         mut body: Value,
         author: &str,
-        message: &str,
+        message: impl Into<crate::error::StoredMessage>,
     ) -> Result<Value> {
+        let message = message.into();
         validate_plan(&body)?;
         let mut db = self.0.lock().map_err(|e| e.to_string())?;
         let tx = db.transaction().map_err(|e| e.to_string())?;
@@ -94,19 +96,26 @@ impl Store {
             .map_err(|e| e.to_string())?
             .unwrap_or(0);
         if expected != current {
-            return Err(format!("REVISION_CONFLICT: le plan a changé (révision {current}). Rechargez-le avant de réessayer."));
+            return Err(crate::error::AppError::message(
+                "REVISION_CONFLICT",
+                serde_json::json!({"current": current.to_string()}),
+            ));
         }
         body["revision"] = json!(current + 1);
         tx.execute("INSERT INTO plans VALUES (?1,?2,?3) ON CONFLICT(workspace) DO UPDATE SET revision=excluded.revision, body=excluded.body", params![workspace, current + 1, body.to_string()]).map_err(|e| e.to_string())?;
+        let mut event_data = body.clone();
+        if let Some(reference) = message.reference {
+            event_data["_message"] = reference;
+        }
         tx.execute(
             "INSERT INTO events VALUES (?1,?2,'plan',?3,?4,?5,?6)",
             params![
                 Uuid::new_v4().to_string(),
                 workspace,
                 author,
-                message,
+                message.text,
                 now(),
-                body.to_string()
+                event_data.to_string()
             ],
         )
         .map_err(|e| e.to_string())?;
@@ -124,7 +133,7 @@ impl Store {
         objective: &str,
         steps: &[PlanStepInput],
         author: &str,
-        message: &str,
+        message: impl Into<crate::error::StoredMessage>,
     ) -> Result<Value> {
         self.set_plan_document(
             workspace, expected, objective, steps, None, None, author, message,
@@ -144,7 +153,7 @@ impl Store {
         document: Option<&str>,
         untracked_since: Option<&str>,
         author: &str,
-        message: &str,
+        message: impl Into<crate::error::StoredMessage>,
     ) -> Result<Value> {
         let current = self.plan(workspace)?;
         let revision = current["revision"].as_u64().unwrap_or(0);
@@ -192,7 +201,10 @@ impl Store {
             }
         }
         if steps.is_empty() {
-            return Err("Un plan a besoin d’au moins une étape".into());
+            return Err(crate::error::AppError::message(
+                "A_PLAN_NEEDS_AT_LEAST_ONE_STEP",
+                serde_json::json!({}),
+            ));
         }
         let mut body = json!({"objective": objective.trim(), "steps": steps});
         let document = document.map(str::to_owned).or_else(|| {
@@ -223,11 +235,19 @@ impl Store {
         workspace: &str,
         kind: &str,
         author: &str,
-        message: &str,
-        data: Value,
+        message: impl Into<crate::error::StoredMessage>,
+        mut data: Value,
     ) -> Result<Value> {
+        let message = message.into();
+        if let Some(reference) = message.reference {
+            data["_message"] = reference;
+        }
+        let message = message.text;
         if message.len() > 16_384 || data.to_string().len() > 131_072 {
-            return Err("Événement trop volumineux".into());
+            return Err(crate::error::AppError::message(
+                "EVENT_TOO_LARGE",
+                serde_json::json!({}),
+            ));
         }
         let event = json!({"id":Uuid::new_v4().to_string(),"kind":kind,"author":author,"message":message,"createdAt":now(),"data":data});
         self.0
@@ -278,37 +298,58 @@ impl Store {
 }
 
 fn validate_plan(body: &Value) -> Result<()> {
-    let objective = body["objective"].as_str().ok_or("Objectif attendu")?;
-    let steps = body["steps"].as_array().ok_or("Étapes attendues")?;
+    let objective = body["objective"]
+        .as_str()
+        .ok_or(crate::error::AppError::message(
+            "OBJECTIVE_EXPECTED",
+            serde_json::json!({}),
+        ))?;
+    let steps = body["steps"]
+        .as_array()
+        .ok_or(crate::error::AppError::message(
+            "STEPS_EXPECTED",
+            serde_json::json!({}),
+        ))?;
     if objective.len() > 16_384
         || steps.len() > 500
         || body["document"]
             .as_str()
             .is_some_and(|d| d.len() > 512 * 1024)
     {
-        return Err("Plan trop volumineux".into());
+        return Err(crate::error::AppError::message(
+            "PLAN_TOO_LARGE",
+            serde_json::json!({}),
+        ));
     }
     let mut ids = std::collections::HashSet::new();
     for step in steps {
-        let id = step["id"]
-            .as_str()
-            .filter(|s| !s.is_empty())
-            .ok_or("Identifiant d’étape attendu")?;
+        let id = step["id"].as_str().filter(|s| !s.is_empty()).ok_or(
+            crate::error::AppError::message("STEP_ID_EXPECTED", serde_json::json!({})),
+        )?;
         if !ids.insert(id) {
-            return Err("Identifiant d’étape dupliqué".into());
+            return Err(crate::error::AppError::message(
+                "DUPLICATE_STEP_ID",
+                serde_json::json!({}),
+            ));
         }
         if step["title"]
             .as_str()
             .filter(|s| !s.trim().is_empty() && s.len() <= 1000)
             .is_none()
         {
-            return Err("Titre d’étape invalide".into());
+            return Err(crate::error::AppError::message(
+                "INVALID_STEP_TITLE",
+                serde_json::json!({}),
+            ));
         }
         if !matches!(
             step["status"].as_str(),
             Some("pending" | "in_progress" | "blocked" | "done")
         ) {
-            return Err("État d’étape invalide".into());
+            return Err(crate::error::AppError::message(
+                "INVALID_STEP_STATUS",
+                serde_json::json!({}),
+            ));
         }
         if step["note"]
             .as_str()
@@ -317,7 +358,10 @@ fn validate_plan(body: &Value) -> Result<()> {
             || step["author"].as_str().filter(|s| s.len() <= 200).is_none()
             || step["updatedAt"].as_u64().is_none()
         {
-            return Err("Métadonnées d’étape invalides".into());
+            return Err(crate::error::AppError::message(
+                "INVALID_STEP_METADATA",
+                serde_json::json!({}),
+            ));
         }
     }
     Ok(())
@@ -468,5 +512,30 @@ mod tests {
     fn rejects_duplicate_steps() {
         let s = json!({"id":"a","title":"A","status":"pending","note":"","author":"test","updatedAt":0});
         assert!(validate_plan(&json!({"objective":"","steps":[s.clone(),s]})).is_err());
+    }
+
+    #[test]
+    fn localized_events_persist_references_and_plain_user_messages_remain_plain() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("messages.sqlite");
+        let store = Store::open(&path).unwrap();
+        store
+            .record(
+                "w",
+                "activity",
+                "galeata",
+                crate::error::StoredMessage::localized("PLAN_UPDATED", json!({})),
+                json!({}),
+            )
+            .unwrap();
+        store
+            .record("w", "activity", "user", "Plan updated", json!({}))
+            .unwrap();
+        drop(store);
+        let store = Store::open(&path).unwrap();
+        let events = store.events("w").unwrap();
+        assert!(events[0]["data"].get("_message").is_none());
+        assert_eq!(events[1]["message"], "Plan updated");
+        assert_eq!(events[1]["data"]["_message"]["domain"], "plans");
     }
 }

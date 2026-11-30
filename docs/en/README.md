@@ -1,6 +1,6 @@
-[Français](../fr/README.md) · [English](README.md)
+[English](README.md) · [Français](../fr/README.md) · [Español](../es/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Deutsch](../de/README.md)
 
-> Automatically translated from French with Argos Translate. The French version is the reference; the application interface is currently in French.
+> Automatically translated from French with Argos Translate. The French version is the editorial source. The application defaults to English; French is available in Preferences.
 
 <a id="galeata"></a>
 
@@ -9,6 +9,8 @@
 A local IDE to develop with your agents: files, code, terminal, Git, live plan and resume sessions in the same space.
 
 **Version 0.1.0 under development. Linux only for this first release.** The compilation, testing and Debian package are validated in the CI. Interactive testing and account connections are still required; see [verification status](validation.md).
+
+The interface starts in English. French, Spanish, Brazilian Portuguese, German and domain exceptions are available in the preferences. README and wiki present English documentation first; the French version remains accessible by language links.
 
 <a id="documentation"></a>
 
@@ -28,6 +30,7 @@ A local IDE to develop with your agents: files, code, terminal, Git, live plan a
 - [Maintenance of dependencies](dependabot.md)
 - [Contribute](contributing.md)
 - [Security](security.md)
+- [Privacy Policy](privacy.md)
 - [Translation of documentation](translation.md)
 
 <a id="fonctions-de-cette-version"></a>
@@ -49,6 +52,7 @@ A local IDE to develop with your agents: files, code, terminal, Git, live plan a
 - `Tab` place the draft in the line of conversation, Codex Like Claude. Messages start one by one after the complete end of the previous round, including in another tab; if the agent is already at rest, the first part immediately. A pending authorization or question blocks the shipment. Failure or interruption pauses the line; you can take it back or remove a message. `Entrée` keep the immediate shipment. The line remains in memory as long as the conversation is open.
 - [Turtle mascot](mascot.md) animated at the bottom of the navigation bar: reflection, writing, tools, waiting and celebrations, with pause and respect for the reduction of animations.
 - Button « Texte uniquement » to hide and re-display commands, tools and reasoning; the choice is stored and applications for authorisation remain accessible.
+- MCP : consultation of controls and handoffs, permission-shared editor context, plan-targeted operations, cooperative file reservations and project-authorized semantic navigation. See [contract MCP](mcp.md).
 - Activity and subagents reported via MCP ; historical metadata when available; handoffs and reporting of files claimed by several agents.
 - Restore open files, palette `Ctrl P`, backup `Ctrl S`, terminal panel with Ctrl and serious accent key.
 

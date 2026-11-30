@@ -58,14 +58,14 @@ jobs:
           npm run docs:translate
           npm run docs:check
           npm run docs:check-translations
-      - name: Commit generated English documentation
+      - name: Commit generated documentation
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- docs/en docs/translation-cache.json
+          git add -- docs/en docs/es docs/pt-BR docs/de docs/translation-cache*.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit --quiet -m 'docs: update automatic English translations'
+              commit --quiet -m 'docs: update automatic translations'
             gh auth setup-git
             # A concurrent change to main rejects this push; never force it.
             git push --quiet origin HEAD:main

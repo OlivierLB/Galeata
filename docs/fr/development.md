@@ -1,4 +1,4 @@
-[Français](development.md) · [English](../en/development.md)
+[English](../en/development.md) · [Français](development.md) · [Español](../es/development.md) · [Português (Brasil)](../pt-BR/development.md) · [Deutsch](../de/development.md)
 
 # Développer et compiler
 

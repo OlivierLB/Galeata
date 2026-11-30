@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import { memo, useMemo, type MouseEvent } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
@@ -51,7 +52,7 @@ export const Markdown = memo(function Markdown({
     if (!code || code.closest('pre') || code.dataset.file !== undefined) return;
     const isFile = fileReference(code.textContent, getActiveWorkspace()?.root) !== null;
     code.dataset.file = String(isFile);
-    if (isFile) code.title = 'Ctrl+clic pour ouvrir dans Fichiers';
+    if (isFile) code.title = t('general', 'ctrlClickToOpenInFiles');
   };
   return (
     <div className="markdown" onClick={follow} onMouseOver={hint} dangerouslySetInnerHTML={{ __html: html }} />

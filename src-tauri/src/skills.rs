@@ -15,7 +15,12 @@ pub fn list(w: &Workspace, provider: &str) -> Result<Value> {
             w.root.join(".codex/skills"),
             sessions::codex_directory().join("skills"),
         ]),
-        _ => return Err("Agent inconnu".into()),
+        _ => {
+            return Err(crate::error::AppError::message(
+                "UNKNOWN_AGENT",
+                serde_json::json!({}),
+            ))
+        }
     }
     Ok(discover(roots))
 }

@@ -13,13 +13,22 @@ pub fn validate(url: &str) -> Result<&str> {
         || lower.starts_with("http://")
         || lower.starts_with("mailto:");
     if !allowed {
-        return Err("Seuls les liens http(s) et mailto peuvent être ouverts".into());
+        return Err(crate::error::AppError::message(
+            "ONLY_HTTP_S_AND_MAILTO_LINKS_CAN_BE_OPENED",
+            serde_json::json!({}),
+        ));
     }
     if url.len() > MAX_URL_LEN {
-        return Err("Lien trop long".into());
+        return Err(crate::error::AppError::message(
+            "LINK_TOO_LONG",
+            serde_json::json!({}),
+        ));
     }
     if url.chars().any(|c| c.is_whitespace() || c.is_control()) {
-        return Err("Lien invalide".into());
+        return Err(crate::error::AppError::message(
+            "INVALID_LINK",
+            serde_json::json!({}),
+        ));
     }
     Ok(url)
 }
@@ -42,9 +51,12 @@ pub fn open_url(url: &str) -> Result<()> {
         use std::os::unix::process::CommandExt;
         command.process_group(0);
     }
-    let mut child = command
-        .spawn()
-        .map_err(|e| format!("Impossible d’ouvrir le lien (xdg-open) : {e}"))?;
+    let mut child = command.spawn().map_err(|e| {
+        crate::error::AppError::message(
+            "COULD_NOT_OPEN_THE_LINK_XDG_OPEN_VALUE",
+            serde_json::json!({"e": e.to_string()}),
+        )
+    })?;
     std::thread::spawn(move || {
         let _ = child.wait();
     });

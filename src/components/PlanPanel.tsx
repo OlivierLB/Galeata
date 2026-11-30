@@ -1,3 +1,7 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Button, TextInput } from './ui/Controls.tsx';
 import { useMemo, useState, type MouseEvent } from 'react';
 import { nextStatus, progress, relativeTime, statusLabels } from '../domain.ts';
@@ -7,17 +11,17 @@ import { planSections } from '../planDocument.ts';
 
 /** Who last touched the plan, in words. */
 function authorName(author: string): string {
-  if (author === 'vous') return 'Vous';
-  if (author === 'agent:claude') return 'Claude Code';
-  if (author === 'agent:codex') return 'Codex';
-  if (author.startsWith('agent')) return 'L’agent';
+  if (author === 'vous') return t('plans', 'you');
+  if (author === 'agent:claude') return t('plans', 'claudeCode');
+  if (author === 'agent:codex') return t('plans', 'codex');
+  if (author.startsWith('agent')) return t('plans', 'theAgent');
   return author;
 }
 
 function StepIcon({ status }: { status: Step['status'] }) {
-  if (status === 'done') return <Icon name="check" size={12} />;
-  if (status === 'blocked') return <Icon name="warning" size={12} />;
-  if (status === 'in_progress') return <span className="active-step-dot" />;
+  if (status === 'done') return <LanguageDomain domain="plans"><Icon name="check" size={12} /></LanguageDomain>;
+  if (status === 'blocked') return <LanguageDomain domain="plans"><Icon name="warning" size={12} /></LanguageDomain>;
+  if (status === 'in_progress') return <LanguageDomain domain="plans"><span lang={localeFor('plans')} data-language-domain="plans" className="active-step-dot" /></LanguageDomain>;
   return null;
 }
 
@@ -45,6 +49,8 @@ export default function PlanPanel({
   onAskProgress?: () => void;
   width?: number;
 }) {
+  useLocale('plans');
+
   // A plan taken from an older conversation: Galeata never saw it being carried
   // out, so it shows no progress rather than a false "0 / n".
   const untracked = plan.tracked === false;
@@ -90,17 +96,16 @@ export default function PlanPanel({
     setAdding(false);
   }
   return (
-    <aside className="plan-panel progress-panel" aria-label="Plan" style={{ width }}>
+    <LanguageDomain domain="plans"><aside lang={localeFor('plans')} data-language-domain="plans" className="plan-panel progress-panel" aria-label={t('plans', 'plan')} style={{ width }}>
       <div className="panel-heading">
         <span className="heading-with-icon">
-          <Icon name="plan" size={16} /> Plan
-        </span>
+          <Icon name="plan" size={16} /> {t('plans', 'plan')} </span>
         <span className="panel-heading-actions">
           <Button
             variant="icon"
             onClick={onHistory}
-            title="Historique des changements du plan"
-            aria-label="Historique du plan"
+            title={t('plans', 'planChangeHistory')}
+            aria-label={t('plans', 'planHistory')}
           >
             <Icon name="history" size={15} />
           </Button>
@@ -108,30 +113,28 @@ export default function PlanPanel({
       </div>
       <div className="plan-scroll">
         <header className="progress-goal">
-          <h2>{plan.objective || 'Aucune tâche en cours'}</h2>
+          <h2>{plan.objective || t('plans', 'noActiveTask')}</h2>
           <Button
             className="icon-button goal-edit"
             onClick={onEdit}
-            aria-label="Modifier l’objectif"
-            title="Modifier l’objectif"
+            aria-label={t('plans', 'editObjective')}
+            title={t('plans', 'editObjective')}
           >
             <Icon name="edit" size={13} />
           </Button>
           {untracked ? (
-            <p className="progress-source">
-              Repris d’une conversation
-              {plan.proposedAt && !Number.isNaN(Date.parse(plan.proposedAt))
-                ? ` · plan proposé le ${new Date(plan.proposedAt).toLocaleString('fr-FR', {
+            <p className="progress-source"> {t('plans', 'resumedFromAConversation')} {plan.proposedAt && !Number.isNaN(Date.parse(plan.proposedAt))
+                ? t('plans', 'planProposedOnValue', { p0: String(new Date(plan.proposedAt).toLocaleString(localeFor('plans'), {
                     day: 'numeric',
                     month: 'short',
                     hour: '2-digit',
                     minute: '2-digit',
-                  })}`
+                  })) })
                 : ''}
             </p>
           ) : latest ? (
             <p className="progress-source">
-              {authorName(latest.author)} · mis à jour {relativeTime(latest.updatedAt)}
+              {authorName(latest.author)} {t('plans', 'updated')} {relativeTime(latest.updatedAt)}
             </p>
           ) : null}
         </header>
@@ -139,22 +142,18 @@ export default function PlanPanel({
         {plan.steps.length ? (
           <>
             {untracked ? (
-              <section className="progress-unknown" aria-label="Avancement non suivi">
+              <section className="progress-unknown" aria-label={t('plans', 'progressNotTracked')}>
                 <p>
-                  <strong>Avancement non suivi.</strong> Ce plan vient d’une conversation reprise :
-                  Galeata n’a pas vu le travail se faire. L’agent indiquera l’état réel des étapes à
-                  votre prochain message.
-                </p>
+                  <strong>{t('plans', 'progressNotTracked2')}</strong> {t('plans', 'thisPlanComesFromAResumedConversationGaleataDidNotObserve')} </p>
                 {onAskProgress ? (
                   <Button className="text-button" onClick={onAskProgress}>
-                    <Icon name="refresh" size={13} /> Faire le point maintenant
-                  </Button>
+                    <Icon name="refresh" size={13} /> {t('plans', 'reportProgressNow')} </Button>
                 ) : null}
               </section>
             ) : (
               <div
                 className="progress-count"
-                aria-label={`${done} étapes sur ${plan.steps.length} terminées`}
+                aria-label={t('plans', 'valueOfValueStepsCompleted', { p0: String(done), p1: String(plan.steps.length) })}
               >
                 <div className="progress-track">
                   <div style={{ width: `${progress(plan)}%` }} />
@@ -165,10 +164,9 @@ export default function PlanPanel({
               </div>
             )}
             {current ? (
-              <section className="current-step" aria-label="Étape en cours">
+              <section className="current-step" aria-label={t('plans', 'currentStep')}>
                 <span className="current-label">
-                  <span className="active-step-dot" /> En cours
-                </span>
+                  <span className="active-step-dot" /> {t('plans', 'inProgress')} </span>
                 <strong>{current.title}</strong>
                 {current.note ? <p>{current.note}</p> : null}
               </section>
@@ -182,26 +180,26 @@ export default function PlanPanel({
                     <section
                       key={section.step.id}
                       className={`doc-step ${untracked ? 'unknown' : section.step.status}`}
-                      aria-label={`Étape : ${section.step.title}`}
+                      aria-label={t('plans', 'stepValue', { p0: String(section.step.title) })}
                     >
                       <div className="doc-step-heading">
                         <Button
                           className={`step-check ${untracked ? 'unknown' : section.step.status}`}
                           title={
                             untracked
-                              ? 'État inconnu · cliquer pour l’indiquer'
-                              : `${statusLabels[section.step.status]} · cliquer pour changer`
+                              ? t('plans', 'unknownStatusClickToSetIt')
+                              : t('plans', 'valueClickToChange', { p0: String(statusLabels[section.step.status]) })
                           }
-                          aria-label={`${section.step.title} : ${untracked ? 'état inconnu' : statusLabels[section.step.status]}`}
+                          aria-label={`${section.step.title} : ${untracked ? t('plans', 'unknownStatus') : statusLabels[section.step.status]}`}
                           onClick={() => onStep(section.step, nextStatus(section.step.status))}
                         >
                           {untracked ? <Icon name="question" size={12} /> : <StepIcon status={section.step.status} />}
                         </Button>
                         <h3>{section.step.title}</h3>
                         {untracked ? null : section.step.status === 'in_progress' ? (
-                          <span className="doc-step-badge">En cours</span>
+                          <span className="doc-step-badge">{t('plans', 'inProgress')}</span>
                         ) : section.step.status === 'blocked' ? (
-                          <span className="doc-step-badge blocked">Bloquée</span>
+                          <span className="doc-step-badge blocked">{t('plans', 'blocked')}</span>
                         ) : null}
                       </div>
                       {section.step.note ? (
@@ -220,10 +218,10 @@ export default function PlanPanel({
                     className={`step-check ${untracked ? 'unknown' : step.status}`}
                     title={
                       untracked
-                        ? 'État inconnu · cliquer pour l’indiquer'
-                        : `${statusLabels[step.status]} · cliquer pour changer`
+                        ? t('plans', 'unknownStatusClickToSetIt')
+                        : t('plans', 'valueClickToChange', { p0: String(statusLabels[step.status]) })
                     }
-                    aria-label={`${step.title} : ${untracked ? 'état inconnu' : statusLabels[step.status]}`}
+                    aria-label={`${step.title} : ${untracked ? t('plans', 'unknownStatus') : statusLabels[step.status]}`}
                     onClick={() => onStep(step, nextStatus(step.status))}
                   >
                     {untracked ? <Icon name="question" size={12} /> : <StepIcon status={step.status} />}
@@ -238,8 +236,8 @@ export default function PlanPanel({
                   {step.status === 'in_progress' ? (
                     <Button
                       className="icon-button step-block"
-                      title="Signaler un blocage"
-                      aria-label={`Signaler un blocage : ${step.title}`}
+                      title={t('plans', 'reportABlocker')}
+                      aria-label={t('plans', 'reportABlockerValue', { p0: String(step.title) })}
                       onClick={() => onStep(step, 'blocked')}
                     >
                       <Icon name="warning" size={13} />
@@ -251,10 +249,7 @@ export default function PlanPanel({
           </>
         ) : (
           <div className="empty-plan">
-            <p>
-              Le plan apparaîtra ici dès que l’agent en proposera un ou commencera une tâche. Il le
-              tient à jour à chaque étape.
-            </p>
+            <p> {t('plans', 'thePlanWillAppearHereWhenTheAgentProposesOneOr')} </p>
           </div>
         )}
 
@@ -267,33 +262,27 @@ export default function PlanPanel({
             }}
           >
             <TextInput
-              aria-label="Nouvelle étape"
+              aria-label={t('plans', 'newStep')}
               autoFocus
-              placeholder="Étape à ajouter…"
+              placeholder={t('plans', 'stepToAdd')}
               value={newStep}
               maxLength={1000}
               onChange={(event) => setNewStep(event.target.value)}
             />
             <div>
-              <Button type="button" className="text-button" onClick={() => setAdding(false)}>
-                Annuler
-              </Button>
-              <Button className="button small" disabled={!newStep.trim()}>
-                Ajouter
-              </Button>
+              <Button type="button" className="text-button" onClick={() => setAdding(false)}> {t('plans', 'cancel')} </Button>
+              <Button className="button small" disabled={!newStep.trim()}> {t('plans', 'add')} </Button>
             </div>
           </form>
         ) : (
           <Button className="add-step" onClick={() => setAdding(true)}>
-            <Icon name="plus" size={14} /> Ajouter une étape
-          </Button>
+            <Icon name="plus" size={14} /> {t('plans', 'addAStep')} </Button>
         )}
         {verifications.length ? (
           <Button className="text-button progress-checks" onClick={onHistory}>
-            <Icon name="check" size={13} /> {verifications.length} vérification(s) enregistrée(s)
-          </Button>
+            <Icon name="check" size={13} /> {verifications.length} {t('plans', 'recordedVerificationS')} </Button>
         ) : null}
       </div>
-    </aside>
+    </aside></LanguageDomain>
   );
 }

@@ -1,30 +1,31 @@
+import { messageReference, type DisplayMessage } from '../i18n/index.ts';
 import { mascot, type MascotSnapshot, type MascotStore } from './store.ts';
 
 type RequestReaction = { start: MascotSnapshot; completed: MascotSnapshot };
-const gitLabels: Record<string, [string, string]> = {
-  fetch: ['Récupération des branches distantes…', 'Références Git actualisées'],
-  pull: ['Mise à jour de la branche…', 'Branche mise à jour'],
-  push: ['Publication des commits…', 'Commits publiés'],
-  commit: ['Création du commit…', 'Commit créé'],
-  branch: ['Création d’une branche…', 'Nouvelle branche activée'],
-  switch: ['Changement de branche…', 'Branche activée'],
-  merge: ['Fusion des branches…', 'Fusion terminée'],
-  mergeAbort: ['Annulation de la fusion…', 'Fusion annulée'],
-  mergeContinue: ['Finalisation de la fusion…', 'Fusion terminée'],
-  stash: ['Mise de côté des modifications…', 'Modifications mises de côté'],
-  stashApply: ['Application du stash…', 'Stash appliqué et conservé'],
-  stashPop: ['Restauration du stash…', 'Stash restauré'],
-  stage: ['Indexation du fichier…', 'Fichier indexé'],
-  unstage: ['Retrait du fichier de l’index…', 'Fichier désindexé'],
-  worktree: ['Création d’un worktree…', 'Worktree créé'],
-};
+function gitLabels(): Record<string, [DisplayMessage, DisplayMessage]> { return {
+  fetch: [messageReference('git', 'fetchingRemoteBranches'), messageReference('git', 'gitReferencesRefreshed')],
+  pull: [messageReference('git', 'updatingBranch'), messageReference('git', 'branchUpdated')],
+  push: [messageReference('git', 'pushingCommits'), messageReference('git', 'commitsPushed2')],
+  commit: [messageReference('git', 'creatingCommit'), messageReference('git', 'commitCreated')],
+  branch: [messageReference('git', 'creatingBranch'), messageReference('git', 'newBranchCheckedOut')],
+  switch: [messageReference('git', 'switchingBranch'), messageReference('git', 'branchCheckedOut')],
+  merge: [messageReference('git', 'mergingBranches'), messageReference('git', 'mergeCompleted')],
+  mergeAbort: [messageReference('git', 'abortingMerge'), messageReference('git', 'mergeAborted')],
+  mergeContinue: [messageReference('git', 'completingMerge'), messageReference('git', 'mergeCompleted')],
+  stash: [messageReference('git', 'stashingChanges'), messageReference('git', 'changesStashed')],
+  stashApply: [messageReference('git', 'applyingStash'), messageReference('git', 'stashAppliedAndKept')],
+  stashPop: [messageReference('git', 'restoringStash'), messageReference('git', 'stashRestored')],
+  stage: [messageReference('git', 'stagingFile'), messageReference('git', 'fileStaged')],
+  unstage: [messageReference('git', 'removingFileFromIndex'), messageReference('git', 'fileUnstaged')],
+  worktree: [messageReference('git', 'creatingWorktree'), messageReference('git', 'worktreeCreated')],
+}; }
 
 function reactionFor(method: string, args: Record<string, unknown>): RequestReaction | undefined {
   if (method === 'git.mutate') {
     const action = String(args.action);
-    const [start, completed] = gitLabels[action] ?? [
-      'Commande Git en cours…',
-      'Commande Git terminée',
+    const [start, completed] = gitLabels()[action] ?? [
+      messageReference('git', 'gitCommandRunning'),
+      messageReference('git', 'gitCommandCompleted'),
     ];
     return {
       start: { animation: 'working', label: start },
@@ -34,14 +35,14 @@ function reactionFor(method: string, args: Record<string, unknown>): RequestReac
       },
     };
   }
-  const files: Record<string, [string, string]> = {
-    'workspace.write': ['Enregistrement du fichier…', 'Fichier enregistré'],
+  const files: Record<string, [DisplayMessage, DisplayMessage]> = {
+    'workspace.write': [messageReference('general', 'savingFile'), messageReference('general', 'fileSaved')],
     'workspace.create': [
-      args.directory ? 'Création du dossier…' : 'Création du fichier…',
-      args.directory ? 'Dossier créé' : 'Fichier créé',
+      args.directory ? messageReference('general', 'creatingFolder') : messageReference('general', 'creatingFile'),
+      args.directory ? messageReference('general', 'folderCreated') : messageReference('general', 'fileCreated'),
     ],
-    'workspace.rename': ['Renommage du fichier…', 'Fichier renommé'],
-    'workspace.delete': ['Suppression du fichier…', 'Fichier supprimé'],
+    'workspace.rename': [messageReference('general', 'renamingFile'), messageReference('general', 'fileRenamed')],
+    'workspace.delete': [messageReference('general', 'deletingFile'), messageReference('general', 'fileDeleted')],
   };
   if (files[method])
     return {
@@ -50,23 +51,23 @@ function reactionFor(method: string, args: Record<string, unknown>): RequestReac
     };
   if (method === 'workspace.search_files' || method === 'workspace.search_text')
     return {
-      start: { animation: 'thinking', label: 'Recherche dans le projet…' },
-      completed: { animation: 'idle', label: 'Résultats de recherche prêts' },
+      start: { animation: 'thinking', label: messageReference('general', 'searchingProject') },
+      completed: { animation: 'idle', label: messageReference('general', 'searchResultsReady') },
     };
   if (method === 'git.diff')
     return {
-      start: { animation: 'thinking', label: 'Lecture des différences…' },
-      completed: { animation: 'idle', label: 'Comparaison prête' },
+      start: { animation: 'thinking', label: messageReference('general', 'readingDifferences') },
+      completed: { animation: 'idle', label: messageReference('general', 'comparisonReady') },
     };
   if (method === 'verification.run')
     return {
-      start: { animation: 'working', label: 'Vérification en cours…' },
-      completed: { animation: 'success', label: 'Vérification réussie' },
+      start: { animation: 'working', label: messageReference('general', 'verificationRunning') },
+      completed: { animation: 'success', label: messageReference('general', 'verificationPassed') },
     };
   if (method === 'terminal.start')
     return {
-      start: { animation: 'working', label: 'Ouverture du terminal…' },
-      completed: { animation: 'success', label: 'Terminal ouvert' },
+      start: { animation: 'working', label: messageReference('general', 'openingTerminal') },
+      completed: { animation: 'success', label: messageReference('general', 'terminalOpened') },
     };
   // Background polling (status, overview, file reads, preferences…) stays quiet.
 }

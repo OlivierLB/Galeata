@@ -1,4 +1,4 @@
-[Français](installation.md) · [English](../en/installation.md)
+[English](../en/installation.md) · [Français](installation.md) · [Español](../es/installation.md) · [Português (Brasil)](../pt-BR/installation.md) · [Deutsch](../de/installation.md)
 
 # Installer Galeata
 

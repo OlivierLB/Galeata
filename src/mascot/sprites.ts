@@ -1,3 +1,5 @@
+import { LocalizedError } from '../i18n/errors.ts';
+import { messageReference } from '../i18n/index.ts';
 import { animations, type AnimationName } from './animations.ts';
 
 export const FRAME_WIDTH = 192;
@@ -27,7 +29,7 @@ function prepare(image: HTMLImageElement, columns: number): HTMLCanvasElement {
   source.width = columns * 160;
   source.height = Math.round(image.height * source.width / image.width);
   const context = source.getContext('2d', { willReadFrequently: true });
-  if (!context) throw new Error('Canvas indisponible');
+  if (!context) throw new LocalizedError(messageReference('general', 'canvasUnavailable'));
   context.drawImage(image, 0, 0, source.width, source.height);
   const pixels = context.getImageData(0, 0, source.width, source.height);
   keyCyan(pixels.data);
@@ -67,7 +69,7 @@ function prepare(image: HTMLImageElement, columns: number): HTMLCanvasElement {
   }
   const main = components.map((component, index) => ({ ...component, label: index + 1 }))
     .sort((a, b) => b.area - a.area).slice(0, columns).sort((a, b) => a.left - b.left);
-  if (main.length !== columns) throw new Error('Planches de la mascotte incomplètes');
+  if (main.length !== columns) throw new LocalizedError(messageReference('general', 'incompleteMascotSpriteSheets'));
   const groups = new Int16Array(components.length + 1);
   const boxes = main.map((component) => ({ ...component }));
   components.forEach((component, index) => {
@@ -92,7 +94,7 @@ function prepare(image: HTMLImageElement, columns: number): HTMLCanvasElement {
   atlas.width = columns * FRAME_WIDTH;
   atlas.height = FRAME_HEIGHT;
   const output = atlas.getContext('2d');
-  if (!output) throw new Error('Canvas indisponible');
+  if (!output) throw new LocalizedError(messageReference('general', 'canvasUnavailable'));
   for (let frame = 0; frame < columns; frame++) {
     const box = boxes[frame];
     const frameWidth = box.right - box.left + 1;
@@ -100,7 +102,7 @@ function prepare(image: HTMLImageElement, columns: number): HTMLCanvasElement {
     scratch.width = frameWidth;
     scratch.height = frameHeight;
     const scratchContext = scratch.getContext('2d');
-    if (!scratchContext) throw new Error('Canvas indisponible');
+    if (!scratchContext) throw new LocalizedError(messageReference('general', 'canvasUnavailable'));
     const cropped = scratchContext.createImageData(frameWidth, frameHeight);
     for (let y = 0; y < frameHeight; y++) {
       for (let x = 0; x < frameWidth; x++) {
@@ -131,7 +133,7 @@ export function spriteAtlas(animation: AnimationName): Promise<HTMLCanvasElement
         try { resolve(prepare(image, definition.columns)); }
         catch (error) { reject(error); }
       };
-      image.onerror = () => reject(new Error('Image de la mascotte indisponible'));
+      image.onerror = () => reject(new LocalizedError(messageReference('general', 'mascotImageUnavailable')));
       image.src = `/mascot/turtle/${definition.file}`;
     });
     cache.set(definition.file, pending);

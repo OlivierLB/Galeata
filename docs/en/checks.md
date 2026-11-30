@@ -1,6 +1,6 @@
-[Français](../fr/checks.md) · [English](checks.md)
+[English](checks.md) · [Français](../fr/checks.md) · [Español](../es/checks.md) · [Português (Brasil)](../pt-BR/checks.md) · [Deutsch](../de/checks.md)
 
-> Automatically translated from French with Argos Translate. The French version is the reference; the application interface is currently in French.
+> Automatically translated from French with Argos Translate. The French version is the editorial source. The application defaults to English; French is available in Preferences.
 
 <a id="tests-et-contrôles"></a>
 

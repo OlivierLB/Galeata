@@ -22,7 +22,7 @@ test('les fichiers inconnus restent éditables en texte brut', () => {
   assert.equal(languageFor('some/custom.extension'), 'plaintext');
 });
 test('un horodatage futur ne produit pas un âge négatif', () => {
-  assert.equal(relativeTime(Date.now() + 100000), 'à l’instant');
+  assert.equal(relativeTime(Date.now() + 100000), 'just now');
 });
 test('une taille de panneau reste dans ses bornes et ignore une valeur corrompue', () => {
   const bounds = { min: 180, max: 640 };

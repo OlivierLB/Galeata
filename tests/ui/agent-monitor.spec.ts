@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('missions show latest status, hierarchy, files and delegation reports', async ({ page }) => {
   await page.goto('/');

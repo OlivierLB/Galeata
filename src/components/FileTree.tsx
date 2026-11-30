@@ -1,3 +1,7 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Button } from './ui/Controls.tsx';
 import { useEffect, useState } from 'react';
 import { readProjectSession, saveProjectSession } from '../projectSession.ts';
@@ -18,6 +22,8 @@ export function FileTree({
   onOpen: (path: string) => void;
   onError: (error: unknown) => void;
 }) {
+  useLocale('files');
+
   const [expanded, setExpanded] = useState<Set<string>>(() => {
     const saved = readProjectSession(workspaceId).expanded;
     return new Set(Array.isArray(saved) ? saved.filter(path => typeof path === 'string') : ['src']);
@@ -29,7 +35,7 @@ export function FileTree({
     return next;
   });
   return (
-    <div className="file-tree" role="tree" aria-label="Fichiers du projet">
+    <LanguageDomain domain="files"><div lang={localeFor('files')} data-language-domain="files" className="file-tree" role="tree" aria-label={t('files', 'projectFiles')}>
       <Directory
         key={workspaceId}
         expanded={expanded} onToggle={toggle}
@@ -40,7 +46,7 @@ export function FileTree({
         onOpen={onOpen}
         onError={onError}
       />
-    </div>
+    </div></LanguageDomain>
   );
 }
 function Directory({
@@ -60,6 +66,8 @@ function Directory({
   onOpen: (path: string) => void;
   onError: (error: unknown) => void;
 }) {
+  useLocale('files');
+
   const [entries, setEntries] = useState<Entry[]>([]);
   const [nextOffset, setNextOffset] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -96,8 +104,8 @@ function Directory({
     }
   }
   return (
-    <>
-      {loading && !entries.length ? <p className="muted tree-loading">Chargement…</p> : null}
+    <LanguageDomain domain="files"><>
+      {loading && !entries.length ? <p className="muted tree-loading">{t('files', 'loading')}</p> : null}
       {entries.map((entry) => (
         <div key={entry.path} role="none">
           <Button
@@ -150,10 +158,8 @@ function Directory({
         </div>
       ))}
       {nextOffset !== null ? (
-        <Button className="text-button" onClick={() => void more()}>
-          Charger la suite
-        </Button>
+        <Button className="text-button" onClick={() => void more()}> {t('files', 'loadMore')} </Button>
       ) : null}
-    </>
+    </></LanguageDomain>
   );
 }

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test('le gestionnaire Git conserve sa liste et sa hauteur pendant les actualisations', async ({
   page,

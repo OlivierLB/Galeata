@@ -695,7 +695,7 @@ fn approvals_explain_why_and_the_real_scope_of_always() {
     assert_eq!(detail.as_deref(), Some("galeata"));
     assert_eq!(
         always.as_deref(),
-        Some("Accepter toutes les modifications de fichiers dans cette conversation")
+        Some("Accept all file edits in this conversation")
     );
     let mut claude = Claude::new("/w");
     let out = claude.handle_line(
@@ -714,7 +714,7 @@ fn approvals_explain_why_and_the_real_scope_of_always() {
             assert_eq!(description.as_deref(), Some("Lancer les tests"));
             assert_eq!(
                 always.as_deref(),
-                Some("Toujours autoriser Bash(npm test:*) dans ce projet (sur ce poste)")
+                Some("Always allow Bash(npm test:*) in this project (on this device)")
             );
         }
         other => panic!("{other:?}"),

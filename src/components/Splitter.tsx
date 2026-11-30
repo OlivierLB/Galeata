@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { useCallback, useEffect, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { clampSize, type PanelBounds } from '../domain.ts';
 
@@ -47,6 +49,8 @@ export default function Splitter({
   onResize: (size: number) => void;
   onReset: () => void;
 }) {
+  useLocale('general');
+
   const [dragging, setDragging] = useState(false);
   function start(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
@@ -94,7 +98,7 @@ export default function Splitter({
       aria-valuemin={bounds.min}
       aria-valuemax={bounds.max}
       tabIndex={0}
-      title={`${label} : glisser pour redimensionner, double-clic pour réinitialiser`}
+      title={t('general', 'valueDragToResizeDoubleClickToReset', { p0: String(label) })}
       onPointerDown={start}
       onDoubleClick={onReset}
       onKeyDown={key}
