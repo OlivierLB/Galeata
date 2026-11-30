@@ -1,3 +1,5 @@
+import AgentSharingPreferences from './components/preferences/AgentSharingPreferences.tsx';
+import { useEditorSharing } from './useEditorSharing.ts';
 import EditorPreferencesPanel from './components/preferences/EditorPreferences.tsx';
 import EditorStatus from './components/EditorStatus.tsx';
 import { ChoicePicker } from './components/ChoicePicker.tsx';
@@ -235,6 +237,7 @@ export default function App() {
   const [paletteQuery, setPaletteQuery] = useState('');
   const [paletteHits, setPaletteHits] = useState<SearchHit[]>([]);
   const activeFile = tabs.find((file) => file.path === active);
+  const agentSharing = useEditorSharing(workspace, tabs, active);
   const error = useCallback(
     (value: unknown) => setToast(String(value).replace(/^Error: /, '')),
     [],
@@ -2027,7 +2030,7 @@ export default function App() {
       </main>
       {checksOpen && workspace ? <ChecksDialog key={workspace.id} workspaceId={workspace.id}
         dirty={tabs.some(file => file.content !== file.savedContent)} onClose={() => setChecksOpen(false)} /> : null}
-      {preferencesOpen ? <PreferencesDialog initialSection={preferencesSection} editor={workspace ? <EditorPreferencesPanel project={workspace.name} value={editorPreferences} autoSave={autoSave} language={activeFile?.language} languageInfo={activeFile ? languageInfo[activeFile.language] : undefined} error={editorPreferenceError} onChange={updateEditorPreferences} onAutoSave={updateAutoSave} /> : undefined} theme={theme} defaultAgent={defaultAgent} providers={providers}
+      {preferencesOpen ? <PreferencesDialog agentSharing={workspace ? <AgentSharingPreferences project={workspace.name} value={agentSharing.settings} onChange={agentSharing.update} error={agentSharing.error} saving={agentSharing.saving} /> : undefined} initialSection={preferencesSection} editor={workspace ? <EditorPreferencesPanel project={workspace.name} value={editorPreferences} autoSave={autoSave} language={activeFile?.language} languageInfo={activeFile ? languageInfo[activeFile.language] : undefined} error={editorPreferenceError} onChange={updateEditorPreferences} onAutoSave={updateAutoSave} /> : undefined} theme={theme} defaultAgent={defaultAgent} providers={providers}
         onThemeChange={value => { applyTheme(value); setTheme(value); }}
         onAgentChange={value => { writeDefaultAgent(value); setDefaultAgent(value); }}
         onClose={() => setPreferencesOpen(false)} /> : null}

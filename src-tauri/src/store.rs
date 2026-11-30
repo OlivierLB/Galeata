@@ -29,9 +29,12 @@ impl Store {
           CREATE TABLE IF NOT EXISTS plans (workspace TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL);
           CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, workspace TEXT NOT NULL, kind TEXT NOT NULL, author TEXT NOT NULL, message TEXT NOT NULL, created_at INTEGER NOT NULL, data TEXT NOT NULL);
           CREATE INDEX IF NOT EXISTS events_workspace ON events(workspace, created_at DESC);
+          CREATE INDEX IF NOT EXISTS events_context ON events(COALESCE(json_extract(data,'$.conversationScope'),workspace),kind,created_at DESC);
           CREATE TABLE IF NOT EXISTS preferences (workspace TEXT NOT NULL, key TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(workspace,key));
           CREATE TABLE IF NOT EXISTS check_runs (id TEXT PRIMARY KEY, workspace TEXT NOT NULL, updated_at INTEGER NOT NULL, body TEXT NOT NULL);
-          CREATE INDEX IF NOT EXISTS check_runs_workspace ON check_runs(workspace, updated_at DESC);").map_err(|e| e.to_string())?;
+          CREATE INDEX IF NOT EXISTS check_runs_workspace ON check_runs(workspace, updated_at DESC);
+          CREATE TABLE IF NOT EXISTS file_claims (workspace TEXT NOT NULL,path TEXT NOT NULL,scope TEXT NOT NULL,session TEXT NOT NULL,claim TEXT NOT NULL,expires INTEGER NOT NULL,PRIMARY KEY(workspace,path));
+          CREATE INDEX IF NOT EXISTS file_claims_expiry ON file_claims(expires);").map_err(|e| e.to_string())?;
         Ok(Self(Mutex::new(connection)))
     }
     pub fn plan(&self, workspace: &str) -> Result<Value> {

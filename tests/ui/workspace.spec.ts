@@ -453,3 +453,28 @@ test('un plan repris d’une conversation n’affiche pas un faux avancement', a
   await expect(plan.getByRole('region', { name: 'Avancement non suivi' })).toHaveCount(0);
   await expect(plan).toContainText('0 / 2');
 });
+
+
+test('le contexte éditeur reste privé puis se partage et se révoque depuis les préférences', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Fichiers', exact: true }).click();
+  await page.getByRole('treeitem', { name: /README.md/ }).click();
+  const getContext = () => page.evaluate(async () => {
+    const modulePath = '/src/api.ts'; const api = await import(modulePath);
+    return api.request('editor.get_context', { includeContent: true });
+  });
+  expect((await getContext()).shared).toBe(false);
+  await page.getByRole('button', { name: 'Préférences', exact: true }).click();
+  const sharing = page.getByRole('checkbox', { name: 'Partager le contexte éditeur avec les agents' });
+  const semantic = page.getByRole('checkbox', { name: 'Autoriser la navigation sémantique des agents' });
+  await expect(sharing).not.toBeChecked(); await expect(semantic).not.toBeChecked();
+  await sharing.check();
+  await expect.poll(async () => (await getContext()).buffers?.[0]?.path).toBe('README.md');
+  await page.getByRole('button', { name: 'Fermer les préférences', exact: true }).click();
+  await page.locator('.monaco-editor .view-lines').first().click();
+  await page.keyboard.press('Control+End'); await page.keyboard.type('UNSAVED-MCP-CONTEXT');
+  await expect.poll(async () => (await getContext()).buffers?.find((b: any) => b.path === 'README.md')?.content).toContain('UNSAVED-MCP-CONTEXT');
+  await page.getByRole('button', { name: 'Préférences', exact: true }).click();
+  await sharing.uncheck();
+  await expect.poll(async () => (await getContext()).shared).toBe(false);
+});

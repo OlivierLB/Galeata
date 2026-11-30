@@ -1,3 +1,4 @@
+import { textPrefix } from '../editorSharing.ts';
 import type { EditorPreferences } from '../editorPreferences.ts';
 import { readUiNumber } from '../uiTokens.ts';
 import { installAdditionalLanguages } from '../editorLanguages.ts';
@@ -206,6 +207,19 @@ export default function EditorSurface({
         editorRef.current = editor.getModifiedEditor();
         if (retainedModified?.view) editorRef.current.restoreViewState(retainedModified.view);
       }
+      const modifiedEditor = editor.getModifiedEditor();
+      const publishSelection = () => {
+        if (!diff.editable) return;
+        const selected = modifiedEditor.getSelection(); if (!selected) return;
+        window.dispatchEvent(new CustomEvent('galeata:editor-context', { detail: {
+          workspaceId: modelKey.slice(0, modelKey.indexOf(':')), path: file.path,
+          startLine: selected.startLineNumber, startColumn: selected.startColumn,
+          endLine: selected.endLineNumber, endColumn: selected.endColumn,
+          text: textPrefix(modified.getValueInRange(selected), 4000),
+        } }));
+      };
+      const selectionListener = modifiedEditor.onDidChangeCursorSelection(publishSelection);
+      const focusListener = modifiedEditor.onDidFocusEditorText(publishSelection);
       const listener = diff.editable
         ? modified.onDidChangeContent(() => changeRef.current(modified.getValue()))
         : null;
@@ -214,7 +228,7 @@ export default function EditorSurface({
           .getModifiedEditor()
           .addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => saveRef.current());
       return () => {
-        listener?.dispose();
+        listener?.dispose(); selectionListener.dispose(); focusListener.dispose();
         if (diff.editable) {
           const entry = retained.get(modelKey);
           if (entry) entry.view = editor.getModifiedEditor().saveViewState();
@@ -238,7 +252,17 @@ export default function EditorSurface({
     });
     if (!focusedEditor) focusedEditor = editor;
     const cursorListener = editor.onDidChangeCursorPosition(event => window.dispatchEvent(new CustomEvent('galeata:cursor-position', { detail: { path: file.path, line: event.position.lineNumber, column: event.position.column } })));
-    const focusListener = editor.onDidFocusEditorText(() => { focusedEditor = editor; });
+    const shareSelection = () => {
+      const selected = editor.getSelection(); if (!selected) return;
+      window.dispatchEvent(new CustomEvent('galeata:editor-context', { detail: {
+        workspaceId: modelKey.slice(0, modelKey.indexOf(':')), path: file.path,
+        startLine: selected.startLineNumber, startColumn: selected.startColumn,
+        endLine: selected.endLineNumber, endColumn: selected.endColumn,
+        text: textPrefix(model.getValueInRange(selected), 4000),
+      } }));
+    };
+    const selectionListener = editor.onDidChangeCursorSelection(shareSelection);
+    const focusListener = editor.onDidFocusEditorText(() => { focusedEditor = editor; shareSelection(); });
     const commandListener = (event: Event) => {
       const detail = (event as CustomEvent<{ command: string; path: string }>).detail;
       if (detail.path !== file.path || (focusedEditor?.getModel() === model && focusedEditor !== editor)) return;
@@ -282,7 +306,7 @@ export default function EditorSurface({
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => saveRef.current());
     return () => {
       click.dispose();
-      listener.dispose(); focusListener.dispose(); cursorListener.dispose(); importClick.dispose(); contextualActions.forEach(action => action.dispose());
+      listener.dispose(); focusListener.dispose(); selectionListener.dispose(); cursorListener.dispose(); importClick.dispose(); contextualActions.forEach(action => action.dispose());
       if (focusedEditor === editor) focusedEditor = null;
       window.removeEventListener('galeata:editor-command', commandListener);
       clearInterval(diagnosticsTimer);

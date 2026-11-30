@@ -22,3 +22,14 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
     | CARGO_HOME=/usr/local/cargo sh -s -- -y --profile minimal --no-modify-path -c rustfmt -c clippy \
     && chmod -R a+rX /usr/local/rustup /usr/local/cargo \
     && rustc --version
+
+# Native MCP tests use an isolated display and D-Bus session, never the host desktop.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends xvfb xauth dbus \
+    && rm -rf /var/lib/apt/lists/*
+
+# D-Bus requires a passwd entry for the non-root UID used by docker run.
+ARG GALEATA_BUILD_UID=1000
+ARG GALEATA_BUILD_GID=1000
+RUN if ! getent group "$GALEATA_BUILD_GID" >/dev/null; then groupadd -g "$GALEATA_BUILD_GID" galeata-build; fi \
+    && if ! getent passwd "$GALEATA_BUILD_UID" >/dev/null; then useradd -M -u "$GALEATA_BUILD_UID" -g "$GALEATA_BUILD_GID" galeata-build; fi

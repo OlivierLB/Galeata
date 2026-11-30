@@ -26,7 +26,10 @@ command -v docker >/dev/null 2>&1 || {
 }
 
 step "Image de compilation ($image)"
-docker build -q -t "$image" -f "$root/scripts/docker/Dockerfile.build" "$root/scripts/docker"
+docker build -q -t "$image" \
+    --build-arg "GALEATA_BUILD_UID=$(id -u)" \
+    --build-arg "GALEATA_BUILD_GID=$(id -g)" \
+    -f "$root/scripts/docker/Dockerfile.build" "$root/scripts/docker"
 
 mkdir -p "$cache/cargo" "$cache/home"
 in_container() {
@@ -57,7 +60,8 @@ if [ "${1:-}" = "check" ]; then
     in_container '[ -d dist ] || { npm ci --no-audit --no-fund && npm run build; }
         cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
         cargo clippy --locked --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings
-        cargo test --locked --manifest-path src-tauri/Cargo.toml --workspace'
+        cargo test --locked --manifest-path src-tauri/Cargo.toml --workspace
+        timeout 60 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_mcp_socket -- --ignored --test-threads=1'
     step "Vérification réussie"
     exit 0
 fi

@@ -1,3 +1,4 @@
+mod agent_tools;
 mod agents;
 mod atomic_file;
 mod check_runner;
@@ -31,6 +32,7 @@ use tauri::{Emitter, Manager};
 use workspace::Workspace;
 
 pub struct State {
+    pub editor_context: Mutex<Value>,
     pub workspace: Mutex<Option<Workspace>>,
     pub store: Store,
     pub terminals: terminal::Terminals,
@@ -129,7 +131,7 @@ impl State {
                 Ok(Value::Null)
             }
             "checks.start" if !agent => check_runner::start(app, &w, &args),
-            "checks.status" if !agent => self.checks.status(
+            "checks.status" => self.checks.status(
                 &w.id,
                 if args["refresh"] == false {
                     vec![]
@@ -137,7 +139,7 @@ impl State {
                     check_runner::history(self, &w.id)
                 },
             ),
-            "checks.output" if !agent => self.checks.output(
+            "checks.output" => self.checks.output(
                 &w.id,
                 required(&args, "id")?,
                 required(&args, "checkId")?,
@@ -242,6 +244,52 @@ impl State {
                 args["offset"].as_u64().unwrap_or(0) as usize,
             ),
             "plan.get" => self.store.plan(&plan_scope),
+            "plan.patch" => {
+                let result = self.store.patch_plan(&plan_scope, &args, author)?;
+                let _ = app.emit("plan:changed", json!({"workspaceId":w.id}));
+                Ok(result)
+            }
+            "activity.list_claims" => self.store.claims(&w.id),
+            "activity.claim_files" | "activity.release_files" => {
+                let result = self.store.change_claims(
+                    &w,
+                    &plan_scope,
+                    &args,
+                    method == "activity.release_files",
+                )?;
+                let _ = app.emit("activity:changed", json!({"workspaceId":w.id}));
+                Ok(result)
+            }
+            "session.get_handoff" => {
+                let mut query = args.clone();
+                query["limit"] = json!(1);
+                let result =
+                    self.store
+                        .scoped_events(&w.id, &plan_scope, &query, Some("handoff"))?;
+                Ok(result["items"]
+                    .as_array()
+                    .and_then(|items| items.first())
+                    .cloned()
+                    .unwrap_or(Value::Null))
+            }
+            "editor.sharing.get" if !agent => self.store.preference(&w.id, "agent-sharing"),
+            "editor.sharing.set" if !agent => {
+                let settings = json!({"editor":args["editor"].as_bool().unwrap_or(false),"semantic":args["semantic"].as_bool().unwrap_or(false)});
+                self.store
+                    .set_preference(&w.id, "agent-sharing", &settings)?;
+                if settings["semantic"] != true || settings["editor"] != true {
+                    language::stop_agent_servers(&w.id);
+                }
+                *self.editor_context.lock().map_err(|e| e.to_string())? = Value::Null;
+                Ok(settings)
+            }
+            "editor.publish_context" if !agent => agent_tools::editor_publish(self, &w, &args),
+            "editor.get_context" => {
+                agent_tools::editor_get(self, &w, args["includeContent"] == true)
+            }
+            "code.symbols" | "code.definition" | "code.references" | "code.diagnostics" => {
+                agent_tools::code_query(self, &w, method, &args)
+            }
             "plan.save" if !agent => {
                 let result = self.store.update_plan(
                     &plan_scope,
@@ -328,6 +376,9 @@ impl State {
                 Ok(event)
             }
             "activity.list" => {
+                if agent {
+                    return self.store.scoped_events(&w.id, &plan_scope, &args, None);
+                }
                 let mut events = self.store.events(&w.id)?;
                 if args["conversationId"].is_string() {
                     if let Some(items) = events.as_array_mut() {
@@ -696,6 +747,7 @@ pub fn run() {
             }
             let socket = directory.join(format!("mcp-{}.sock", std::process::id()));
             let state = Arc::new(State {
+                editor_context: Mutex::new(Value::Null),
                 workspace: Mutex::new(None),
                 store: Store::open(&directory.join("galeata.sqlite"))
                     .map_err(std::io::Error::other)?,
