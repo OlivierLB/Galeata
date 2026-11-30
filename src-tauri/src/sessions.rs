@@ -69,7 +69,7 @@ pub fn discover(w: &Workspace) -> Result<Value> {
     collect(&claude.join("projects"), 4, &mut files);
     // Cache filesystem metadata once instead of re-reading it on every comparison.
     files.sort_by_cached_key(|p| std::cmp::Reverse(p.metadata().and_then(|m| m.modified()).ok()));
-    let codex_names = codex_names(&codex.join("session_index.jsonl"));
+    let codex_names = codex_names(&codex, w);
     let mut sessions = vec![];
     for path in files.iter().take(3000) {
         if let Some(session) = parse(path, w, &codex_names) {
@@ -82,8 +82,47 @@ pub fn discover(w: &Workspace) -> Result<Value> {
     Ok(json!(sessions))
 }
 
+/// Explicit names take precedence over generated titles and first messages.
+fn codex_names(directory: &Path, w: &Workspace) -> HashMap<String, String> {
+    let mut names = codex_index_names(&directory.join("session_index.jsonl"));
+    // Codex app-server sessions are not necessarily written to session_index.jsonl.
+    // Read its state without creating a database or changing the CLI's data.
+    let Ok(connection) = rusqlite::Connection::open_with_flags(
+        directory.join("state_5.sqlite"),
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
+    ) else {
+        return names;
+    };
+    let _ = connection.busy_timeout(Duration::from_millis(100));
+    // Older Codex schemas only have a title, newer ones also store explicit names.
+    let query = "SELECT id, title, name FROM threads WHERE cwd = ?1";
+    let Ok(mut statement) = connection
+        .prepare(query)
+        .or_else(|_| connection.prepare("SELECT id, title, NULL FROM threads WHERE cwd = ?1"))
+    else {
+        return names;
+    };
+    let Ok(rows) = statement.query_map([w.root.to_string_lossy().as_ref()], |row| {
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, Option<String>>(1)?,
+            row.get::<_, Option<String>>(2)?,
+        ))
+    }) else {
+        return names;
+    };
+    for (id, title, name) in rows.flatten() {
+        if let Some(name) = name.filter(|name| !name.trim().is_empty()) {
+            names.insert(id, name.trim().to_owned());
+        } else if let Some(title) = title.filter(|title| !title.trim().is_empty()) {
+            names.entry(id).or_insert_with(|| title.trim().to_owned());
+        }
+    }
+    names
+}
+
 /// Thread names given in Codex (`/rename` or generated), most recent wins.
-fn codex_names(index: &Path) -> HashMap<String, String> {
+fn codex_index_names(index: &Path) -> HashMap<String, String> {
     let mut names = HashMap::new();
     let Ok(file) = fs::File::open(index) else {
         return names;
@@ -112,9 +151,20 @@ fn codex_names(index: &Path) -> HashMap<String, String> {
 /// Text of a message the user typed, if this line is one.
 fn user_text<'a>(v: &'a Value, provider: &str) -> Option<&'a str> {
     if provider == "codex" {
-        return (v["payload"]["type"] == "user_message")
-            .then(|| v["payload"]["message"].as_str())
-            .flatten();
+        let payload = &v["payload"];
+        if payload["type"] == "user_message" {
+            return payload["message"].as_str();
+        }
+        if v["type"] == "response_item" && payload["type"] == "message" && payload["role"] == "user"
+        {
+            return payload["content"].as_array().and_then(|blocks| {
+                blocks
+                    .iter()
+                    .filter_map(|block| block["text"].as_str())
+                    .find(|text| session_title(text).is_some())
+            });
+        }
+        return None;
     }
     if v["type"] != "user" || v["isMeta"] == true || v["isSidechain"] == true {
         return None;
@@ -232,7 +282,10 @@ fn parse(path: &Path, w: &Workspace, codex_names: &HashMap<String, String>) -> O
 /// user turns (`<local-command-caveat>`, `<command-name>`, hook output…).
 fn session_title(message: &str) -> Option<String> {
     let text = message.trim_start();
-    if text.starts_with('<') || text.starts_with("Caveat:") {
+    if text.starts_with('<')
+        || text.starts_with("Caveat:")
+        || text.starts_with("# AGENTS.md instructions")
+    {
         return None;
     }
     let line = text.lines().find(|l| !l.trim().is_empty())?;
@@ -320,5 +373,90 @@ mod title_tests {
             session_title("\n\nCorrige le header\nensuite le footer").as_deref(),
             Some("Corrige le header")
         );
+        assert_eq!(session_title("# AGENTS.md instructions for /project"), None);
+    }
+
+    #[test]
+    fn codex_state_titles_complement_the_index_and_preserve_explicit_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let w = Workspace::open(dir.path().to_str().unwrap()).unwrap();
+        let index = dir.path().join("session_index.jsonl");
+        fs::write(
+            &index,
+            "{\"id\":\"indexed\",\"thread_name\":\"Old name\"}\n\
+             {\"id\":\"indexed\",\"thread_name\":\"Renamed session\"}\n",
+        )
+        .unwrap();
+        // A missing state database must not be created during discovery.
+        assert_eq!(codex_names(dir.path(), &w)["indexed"], "Renamed session");
+        let database = dir.path().join("state_5.sqlite");
+        assert!(!database.exists());
+        let connection = rusqlite::Connection::open(&database).unwrap();
+        connection
+            .execute_batch("CREATE TABLE threads (id TEXT, title TEXT, cwd TEXT)")
+            .unwrap();
+        for (id, title, cwd) in [
+            ("indexed", "Original prompt", w.root.to_str().unwrap()),
+            ("app-server", "Generated title", w.root.to_str().unwrap()),
+            ("empty", "  ", w.root.to_str().unwrap()),
+            ("other-project", "Private title", "/another-project"),
+        ] {
+            connection
+                .execute("INSERT INTO threads VALUES (?1, ?2, ?3)", [id, title, cwd])
+                .unwrap();
+        }
+        let names = codex_names(dir.path(), &w);
+        assert_eq!(names.len(), 2);
+        assert_eq!(names["indexed"], "Renamed session");
+        assert_eq!(names["app-server"], "Generated title");
+        connection
+            .execute_batch(
+                "ALTER TABLE threads ADD COLUMN name TEXT;
+                 UPDATE threads SET name = 'Latest name' WHERE id = 'indexed';",
+            )
+            .unwrap();
+        assert_eq!(codex_names(dir.path(), &w)["indexed"], "Latest name");
+        drop(connection);
+        fs::write(&database, "unreadable state").unwrap();
+        assert_eq!(codex_names(dir.path(), &w)["indexed"], "Renamed session");
+    }
+
+    #[test]
+    fn codex_response_items_supply_a_title_without_a_state_database() {
+        let dir = tempfile::tempdir().unwrap();
+        let w = Workspace::open(dir.path().to_str().unwrap()).unwrap();
+        let path = dir.path().join("session.jsonl");
+        let records = [
+            json!({"type":"session_meta", "payload":{
+                "id":"01a20c96-648a-7f13-90e0-faebe8096c41", "cwd":w.root
+            }}),
+            json!({"type":"response_item", "payload":{
+                "type":"message", "role":"user", "content":[
+                    {"type":"input_text", "text":"# AGENTS.md instructions for /project"},
+                    {"type":"input_text", "text":"<environment_context>technical context</environment_context>"}
+                ]
+            }}),
+            json!({"type":"response_item", "payload":{
+                "type":"message", "role":"assistant", "content":[
+                    {"type":"output_text", "text":"Assistant response"}
+                ]
+            }}),
+            json!({"type":"response_item", "payload":{
+                "type":"message", "role":"user", "content":[
+                    {"type":"input_text", "text":"<environment_context>technical context</environment_context>"},
+                    {"type":"input_text", "text":"Corrige les noms des sessions\nAvec les titres Codex"}
+                ]
+            }}),
+            json!({"type":"response_item", "payload":{
+                "type":"message", "role":"user", "content":[
+                    {"type":"input_text", "text":"Ajoute un test"}
+                ]
+            }}),
+        ];
+        fs::write(&path, records.map(|record| record.to_string()).join("\n")).unwrap();
+        let session = parse(&path, &w, &HashMap::new()).unwrap();
+        assert_eq!(session["title"], "Corrige les noms des sessions");
+        assert_eq!(session["description"], "Ajoute un test");
+        assert_eq!(session["named"], false);
     }
 }
