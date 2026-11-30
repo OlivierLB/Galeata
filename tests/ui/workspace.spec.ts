@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 for (const provider of ['claude', 'codex'] as const) {
   test(`select the ${provider} model independently for each AI conversation`, async ({ page }) => {

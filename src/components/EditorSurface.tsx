@@ -1,3 +1,6 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { textPrefix } from '../editorSharing.ts';
 import type { EditorPreferences } from '../editorPreferences.ts';
 import { readUiNumber } from '../uiTokens.ts';
@@ -151,10 +154,13 @@ export default function EditorSurface({
   column?: number;
   revealRequest?: number;
 }) {
+  const editorLocale = useLocale('editor');
+
   const container = useRef<HTMLDivElement>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const markersRef = useRef<ChangeMarker[]>([]);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
+  const refreshActions = useRef<(() => void) | null>(null);
   const changeRef = useRef(onChange);
   const saveRef = useRef(onSave);
   changeRef.current = onChange;
@@ -234,6 +240,7 @@ export default function EditorSurface({
           if (entry) entry.view = editor.getModifiedEditor().saveViewState();
         }
         editorRef.current = null;
+        refreshActions.current = null;
         editor.dispose();
         original.dispose();
         if (!diff.editable) modified.dispose();
@@ -286,13 +293,19 @@ export default function EditorSurface({
       }
       void p;
     };
-    const contextualActions = [
-      { command: 'structure', label: 'Aller à un symbole dans le fichier…', key: monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyO, group: 'navigation' },
-      { command: 'project-symbols', label: 'Rechercher un symbole du projet…', key: monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyT, group: 'navigation' },
-      { command: 'organize-imports', label: 'Organiser les imports', key: monaco.KeyMod.Alt | monaco.KeyMod.Shift | monaco.KeyCode.KeyO, group: '1_modification' },
+    let contextualActions: monaco.IDisposable[] = [];
+    const registerContextualActions = () => {
+      contextualActions.forEach(action => action.dispose());
+      contextualActions = [
+      { command: 'structure', label: t('editor', 'goToSymbolInFile'), key: monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyO, group: 'navigation' },
+      { command: 'project-symbols', label: t('editor', 'searchProjectSymbols'), key: monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyT, group: 'navigation' },
+      { command: 'organize-imports', label: t('editor', 'organizeImports'), key: monaco.KeyMod.Alt | monaco.KeyMod.Shift | monaco.KeyCode.KeyO, group: '1_modification' },
     ].map(action => editor.addAction({ id: `galeata.${action.command}`, label: action.label, keybindings: [action.key], contextMenuGroupId: action.group,
       run: () => commandListener(new CustomEvent('galeata:editor-command', { detail: { command: action.command, path: file.path } })),
     }));
+    };
+    refreshActions.current = registerContextualActions;
+    registerContextualActions();
     window.addEventListener('galeata:editor-command', commandListener);
     if (previous?.view) editor.restoreViewState(previous.view);
     const listener = model.onDidChangeContent(() => changeRef.current(model.getValue()));
@@ -314,17 +327,19 @@ export default function EditorSurface({
       if (entry) entry.view = editor.saveViewState();
       editor.dispose();
       editorRef.current = null;
+      refreshActions.current = null;
     };
     // The parent keys this component by workspace, file and edit/diff mode.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => { refreshActions.current?.(); }, [editorLocale]);
   useEffect(() => {
     const editor = editorRef.current;
     editor?.updateOptions({ fontSize: preferences.fontSize, wordWrap: preferences.wordWrap, fontFamily: preferences.fontFamily });
     const actionIds = { definition: 'editor.action.revealDefinition', rename: 'editor.action.rename', format: 'editor.action.formatDocument', completion: 'editor.action.triggerSuggest' };
     const bindings = editor ? Object.entries(preferences.shortcuts).map(([key, value]) => {
       const binding = shortcutBinding(value);
-      return editor.addAction({ id: `galeata.shortcut.${key}`, label: ({ definition: 'Aller à la définition', rename: 'Renommer le symbole', format: 'Formater le document', completion: 'Compléter le code' } as Record<string, string>)[key], keybindings: binding ? [binding] : [], run: async () => { await editor.getAction(actionIds[key as keyof typeof actionIds])?.run(); } });
+      return editor.addAction({ id: `galeata.shortcut.${key}`, label: ({ definition: t('editor', 'goToDefinition'), rename: t('editor', 'renameSymbol'), format: t('editor', 'formatDocument'), completion: t('editor', 'completeCode') } as Record<string, string>)[key], keybindings: binding ? [binding] : [], run: async () => { await editor.getAction(actionIds[key as keyof typeof actionIds])?.run(); } });
     }) : [];
     editorRef.current?.getModel()?.updateOptions({ tabSize: preferences.tabSize });
     let disposed = false;
@@ -334,7 +349,7 @@ export default function EditorSurface({
       editorRef.current?.getModel()?.updateOptions({ tabSize: Number.isFinite(size) && size > 0 && size <= 16 ? size : preferences.tabSize, insertSpaces: config.indent_style !== 'tab' });
     });
     return () => { disposed = true; bindings.forEach(binding => binding.dispose()); };
-  }, [preferences]);
+  }, [preferences, editorLocale]);
   useEffect(() => {
     const editor = editorRef.current;
     if (editor && file.content !== editor.getValue()) editor.setValue(file.content);
@@ -360,16 +375,16 @@ export default function EditorSurface({
           marker.end = Math.min(marker.end, lastLine);
         }
         markersRef.current = markers;
-        const labels = { added: 'Code ajouté', modified: 'Code modifié', deleted: 'Code supprimé' };
+        const labels = { added: t('editor', 'addedCode'), modified: t('editor', 'modifiedCode'), deleted: t('editor', 'deletedCode') };
         decorations?.set(markers.map(marker => ({
           range: new monaco.Range(marker.line, 1, marker.end, 1),
           options: { glyphMarginClassName: `change-marker change-${marker.kind}`,
-            glyphMarginHoverMessage: { value: `${labels[marker.kind]} — cliquer pour le détail` } },
+            glyphMarginHoverMessage: { value: t('editor', 'valueClickForDetails', { p0: String(labels[marker.kind]) }) } },
         })));
       }).catch(() => { /* A non-Git file has no comparison baseline. */ });
     }, 250);
     return () => { disposed = true; clearTimeout(timer); decorations?.clear(); };
-  }, [file.path, file.content, diff]);
+  }, [file.path, file.content, diff, editorLocale]);
   useEffect(() => {
     if (line && editorRef.current) {
       editorRef.current.revealLineInCenter(line);
@@ -377,6 +392,6 @@ export default function EditorSurface({
       editorRef.current.focus();
     }
   }, [line, column, revealRequest]);
-  return <><div className="editor-surface" ref={container} aria-label={`Éditeur ${file.path}`} />
-    {detail !== null ? <ModalDialog className="editor-change-detail" title="Détail de la modification" closeLabel="Fermer le détail" onClose={() => setDetail(null)}><pre>{detail}</pre></ModalDialog> : null}</>;
+  return <LanguageDomain domain="editor"><><div className="editor-surface" ref={container} aria-label={t('editor', 'editorValue', { p0: String(file.path) })} />
+    {detail !== null ? <ModalDialog className="editor-change-detail" title={t('editor', 'changeDetails')} closeLabel={t('editor', 'closeDetails')} onClose={() => setDetail(null)}><pre>{detail}</pre></ModalDialog> : null}</></LanguageDomain>;
 }

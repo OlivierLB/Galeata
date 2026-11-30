@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 for (const provider of ['claude', 'codex']) {
   test(`${provider}: image-only messages preview, remove and send attachments`, async ({ page }) => {

@@ -1,3 +1,3 @@
-# Documentation déplacée / Documentation moved
+# Documentation moved
 
-[Français](fr/mascot.md) · [English](en/mascot.md)
+[English](en/mascot.md) · [Français](fr/mascot.md) · [Español](es/mascot.md) · [Português (Brasil)](pt-BR/mascot.md) · [Deutsch](de/mascot.md)

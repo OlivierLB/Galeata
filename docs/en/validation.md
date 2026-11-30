@@ -1,6 +1,6 @@
-[Français](../fr/validation.md) · [English](validation.md)
+[English](validation.md) · [Français](../fr/validation.md) · [Español](../es/validation.md) · [Português (Brasil)](../pt-BR/validation.md) · [Deutsch](../de/validation.md)
 
-> Automatically translated from French with Argos Translate. The French version is the reference; the application interface is currently in French.
+> Automatically translated from French with Argos Translate. The French version is the editorial source. The application defaults to English; French is available in Preferences.
 
 <a id="état-de-validation--galeata-010"></a>
 
@@ -29,6 +29,10 @@ The lockfiles npm and Cargo come from this execution. The Rust code was formatte
 <a id="vérifications-locales-complémentaires"></a>
 
 ## Additional local audits
+
+- 2026-11-30, extensions MCP : 27 published tools, with 102 Rust tests passed in total (101 in the workspace and an additional native course under Xvfb/D-Bus), formatting and Clippy with warnings refused. The native path exercises the 27 tools via the real socket, including the four semantic queries with a server LSP fixture. The tests also cover plan lots without partial writing, handoffs after more than 100 events, isolation of conversations and two competing reservations with one owner. The other three ignored tests remain out of this control. The 90 Node tests, 29 component tests and 76 Playwright courses pass, as well as TypeScript and hurry. The sharing path checks the default refusal, the publication of an unregistered buffer and revocation. The first browser suite with six workers had two loading delays and a trace collision due to a parallel launch; the complete passage isolated with two workers succeeds without failure. These results remain reported by the agent.
+
+- 2026-11-30: formatting, Clippy with rejected warnings and 96 Rust workspace tests passed in Docker. The additional native test `native_mcp_socket_exercises_all_tools_and_access_boundaries` succeeds under Xvfb and D-Bus isolated: JSON-RPC calls to the real Unix socket, effects of the 14 tools on a Git project and a base SQLite temporary, persistence, revision conflict without added event, socket permissions and refusal of prohibited operations or routes. The other three ignored tests (real language servers, native WebKit recovery and flow measurement) are not performed by this control. The nine tests of the documentary links and the wiki generator succeed. These results are reported by the agent; they do not constitute an independent verification of M8ven.
 
 - Made Firefox headless to 1,500 × 950, inspected visually.
 - Simplified editor explicitly displayed when Monaco is not available.

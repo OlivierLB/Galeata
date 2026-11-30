@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('file changes appear as clickable margin markers without removed lines in the editor', async ({ page }) => {
   await page.goto('/');

@@ -1,4 +1,4 @@
-[Français](security.md) · [English](../en/security.md)
+[English](../en/security.md) · [Français](security.md) · [Español](../es/security.md) · [Português (Brasil)](../pt-BR/security.md) · [Deutsch](../de/security.md)
 
 # Sécurité
 

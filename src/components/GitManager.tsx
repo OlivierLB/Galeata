@@ -1,3 +1,9 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { errorMessage } from '../i18n/errors.ts';
+import { type DisplayMessage, messageReference, renderMessage } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Text, Button, Select, TextInput } from './ui/Controls.tsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { request } from '../api.ts';
@@ -8,9 +14,9 @@ export type GitTab = 'branches' | 'stashes';
 type Operation = {
   action: string;
   args: Record<string, unknown>;
-  title: string;
-  description: string;
-  submit: string;
+  title: DisplayMessage;
+  description: DisplayMessage;
+  submit: DisplayMessage;
 };
 
 export function GitToolbar({
@@ -24,44 +30,38 @@ export function GitToolbar({
   onManage: (tab: GitTab) => void;
   onMutate: (action: string) => void;
 }) {
+  useLocale('git');
+
   if (!git.isRepo) return null;
   return (
-    <div className="git-toolbar" aria-label="Actions Git">
+    <LanguageDomain domain="git"><div lang={localeFor('git')} data-language-domain="git" className="git-toolbar" aria-label={t('git', 'gitActions')}>
       <div className="git-toolbar-group">
         <Button className="button secondary small" onClick={() => onManage('branches')}>
-          <Icon name="branch" size={14} /> Branches
-        </Button>
+          <Icon name="branch" size={14} /> {t('git', 'branches')} </Button>
         <Button className="button secondary small" onClick={() => onManage('stashes')}>
-          <Icon name="history" size={14} /> Stash
-        </Button>
+          <Icon name="history" size={14} /> {t('git', 'stash')} </Button>
       </div>
       <div className="git-toolbar-group">
         <Button
           className="text-button"
           disabled={busy}
-          title="Fetch : récupérer les références de tous les dépôts distants sans modifier vos fichiers"
+          title={t('git', 'fetchRetrieveReferencesFromAllRemotesWithoutChangingYourFiles')}
           onClick={() => onMutate('fetch')}
-        >
-          Récupérer
-        </Button>
+        > {t('git', 'fetch')} </Button>
         <Button
           className="text-button"
           disabled={busy || !git.upstream || git.merging}
-          title="Pull : mettre à jour la branche active, uniquement en avance rapide"
+          title={t('git', 'pullUpdateTheActiveBranchFastForwardOnly')}
           onClick={() => onMutate('pull')}
-        >
-          Mettre à jour
-        </Button>
+        > {t('git', 'pull')} </Button>
         <Button
           className="text-button"
           disabled={busy || git.merging || git.detached}
-          title="Push : publier les commits de la branche active"
+          title={t('git', 'pushPublishCommitsFromTheActiveBranch')}
           onClick={() => (git.upstream ? onMutate('push') : onManage('branches'))}
-        >
-          Publier
-        </Button>
+        > {t('git', 'push')} </Button>
       </div>
-    </div>
+    </div></LanguageDomain>
   );
 }
 
@@ -82,13 +82,15 @@ export default function GitManager({
   onClose: () => void;
   onMutate: (action: string, args?: Record<string, unknown>) => Promise<void>;
 }) {
+  useLocale('git');
+
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState(initialTab);
   const [data, setData] = useState<GitOverview>({ branches: [], stashes: [], remotes: [] });
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState('');
-  const [feedback, setFeedback] = useState('');
+  const [error, setError] = useState<DisplayMessage>('');
+  const [feedback, setFeedback] = useState<DisplayMessage>('');
   const [filter, setFilter] = useState('');
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
@@ -119,7 +121,7 @@ export default function GitManager({
             : result.remotes[0] ?? '',
       );
     } catch (value) {
-      if (expected === generation.current) setError(String(value));
+      if (expected === generation.current) setError(errorMessage(value, 'git'));
     } finally {
       if (expected === generation.current) setLoading(false);
     }
@@ -134,7 +136,7 @@ export default function GitManager({
   async function perform(
     action: string,
     args: Record<string, unknown> = {},
-    success = 'Opération terminée.',
+    success: DisplayMessage = messageReference('git', 'operationCompleted'),
   ) {
     if (running.current || busy) return;
     running.current = true;
@@ -148,7 +150,7 @@ export default function GitManager({
       setMessage('');
       setFeedback(success);
     } catch (value) {
-      setError(String(value).replace(/^Error: /, ''));
+      setError(errorMessage(value, 'git'));
     } finally {
       await load();
       running.current = false;
@@ -159,20 +161,20 @@ export default function GitManager({
     setPending({
       action: 'switch',
       args: { name: branch.name, remote: branch.remote },
-      title: `Passer sur ${branch.name}`,
+      title: messageReference('git', 'switchToValue', { p0: String(branch.name) }),
       description: branch.remote
-        ? `Activer la branche locale suivant ${branch.name}, ou la créer si elle n’existe pas. Git refusera si un changement local risque d’être écrasé.`
-        : `Remplacer la branche active ${git.branch} par ${branch.name}. Git refusera si un changement local risque d’être écrasé.`,
-      submit: 'Changer de branche',
+        ? messageReference('git', 'activateTheLocalBranchTrackingValueOrCreateItIfIt', { p0: String(branch.name) })
+        : messageReference('git', 'switchTheActiveBranchFromValueToValueGitWillRefuse', { p0: String(git.branch), p1: String(branch.name) }),
+      submit: messageReference('git', 'switchBranch'),
     });
   }
   function mergeBranch(branch: GitBranch) {
     setPending({
       action: 'merge',
       args: { name: branch.name, remote: branch.remote },
-      title: 'Fusionner les branches',
-      description: `Source : ${branch.name}\nDestination : ${git.branch} (branche active)\n\nLes commits de ${branch.name} seront intégrés dans ${git.branch}. En cas de conflit, la fusion restera en attente de résolution.`,
-      submit: `Fusionner dans ${git.branch}`,
+      title: messageReference('git', 'mergeBranches'),
+      description: messageReference('git', 'sourceValueDestinationValueActiveBranchCommitsFromValueWillBe', { p0: String(branch.name), p1: String(git.branch), p2: String(branch.name), p3: String(git.branch) }),
+      submit: messageReference('git', 'mergeIntoValue', { p0: String(git.branch) }),
     });
   }
   const conflicts = git.files.filter((file) => file.conflicted).length;
@@ -181,7 +183,7 @@ export default function GitManager({
   );
   const canChange = !blocked && !loading && !dirty && !git.merging && !conflicts;
   return (
-    <dialog
+    <LanguageDomain domain="git"><dialog lang={localeFor('git')} data-language-domain="git"
       ref={dialog}
       className="dialog git-manager"
       aria-labelledby="git-manager-title"
@@ -192,13 +194,13 @@ export default function GitManager({
     >
       <div className="dialog-heading">
         <div>
-          <span className="eyebrow">GÉRER LE DÉPÔT</span>
-          <h2 id="git-manager-title">Branches et stash</h2>
+          <span className="eyebrow">{t('git', 'manageRepository')}</span>
+          <h2 id="git-manager-title">{t('git', 'branchesAndStashes')}</h2>
         </div>
         <Button
           variant="icon"
           disabled={blocked}
-          aria-label="Fermer la gestion Git"
+          aria-label={t('git', 'closeGitManager')}
           onClick={onClose}
         >
           <Icon name="close" />
@@ -210,36 +212,28 @@ export default function GitManager({
           <strong>{git.branch}</strong>
           <small>
             {git.detached
-              ? 'HEAD détachée · choisissez une branche'
-              : git.upstream || 'Branche locale · pas de suivi distant'}
+              ? t('git', 'detachedHeadChooseABranch')
+              : git.upstream || t('git', 'localBranchNoUpstream')}
           </small>
         </div>
         <span>
-          {git.ahead ?? 0} à publier · {git.behind ?? 0} à récupérer
-        </span>
+          {git.ahead ?? 0} {t('git', 'toPush')} {git.behind ?? 0} {t('git', 'toFetch')} </span>
       </div>
       {dirty ? (
-        <p className="git-notice">
-          Des onglets contiennent du texte non enregistré. Enregistrez-les ou fermez-les avant de
-          changer les fichiers du dépôt.
-        </p>
+        <p className="git-notice"> {t('git', 'someTabsContainUnsavedTextSaveOrCloseThemBeforeChanging')} </p>
       ) : null}
       {git.merging || conflicts ? (
         <div className="git-notice">
-          <strong>{conflicts ? `${conflicts} fichier(s) en conflit` : 'Fusion en cours'}</strong>
-          <p>
-            Résolvez les conflits dans les fichiers, puis indexez les corrections depuis la page
-            Git.{!git.merging ? ' Le stash est conservé si sa restauration a échoué.' : ''}
+          <strong>{conflicts ? t('git', 'valueConflictingFileS', { p0: String(conflicts) }) : t('git', 'mergeInProgress')}</strong>
+          <p> {t('git', 'resolveConflictsInTheFilesThenStageTheFixesFromThe')}{!git.merging ? t('git', 'theStashIsKeptIfRestoringItFails') : ''}
           </p>
           {git.merging ? (
             <div className="git-toolbar-group">
               <Button
                 className="button secondary small"
                 disabled={blocked || dirty || !!conflicts}
-                onClick={() => void perform('mergeContinue', {}, 'Fusion terminée.')}
-              >
-                Terminer la fusion
-              </Button>
+                onClick={() => void perform('mergeContinue', {}, messageReference('git', 'mergeCompleted'))}
+              > {t('git', 'completeMerge')} </Button>
               <Button
                 className="text-button"
                 disabled={blocked || dirty}
@@ -247,20 +241,18 @@ export default function GitManager({
                   setPending({
                     action: 'mergeAbort',
                     args: {},
-                    title: 'Annuler la fusion',
+                    title: messageReference('git', 'abortMerge'),
                     description:
-                      'Revenir à l’état précédent la fusion. Les corrections faites pour résoudre cette fusion seront abandonnées.',
-                    submit: 'Annuler la fusion',
+                      messageReference('git', 'returnToTheStateBeforeTheMergeFixesMadeToResolve'),
+                    submit: messageReference('git', 'abortMerge'),
                   })
                 }
-              >
-                Annuler la fusion
-              </Button>
+              > {t('git', 'abortMerge')} </Button>
             </div>
           ) : null}
         </div>
       ) : null}
-      <div className="git-manager-tabs" role="tablist" aria-label="Gestion du dépôt">
+      <div className="git-manager-tabs" role="tablist" aria-label={t('git', 'repositoryManagement')}>
         {(['branches', 'stashes'] as const).map((value) => (
           <Button
             key={value}
@@ -274,13 +266,13 @@ export default function GitManager({
             }}
           >
             {value === 'branches'
-              ? `Branches (${data.branches.length})`
-              : `Stash (${data.stashes.length})`}
+              ? t('git', 'branchesValue', { p0: String(data.branches.length) })
+              : t('git', 'stashesValue', { p0: String(data.stashes.length) })}
           </Button>
         ))}
         <Button
           variant="icon"
-          aria-label="Actualiser les branches et stash"
+          aria-label={t('git', 'refreshBranchesAndStashes')}
           disabled={blocked || loading}
           onClick={() => void load()}
         >
@@ -289,19 +281,19 @@ export default function GitManager({
       </div>
       {error ? (
         <p role="alert" className="inline-error git-operation-error">
-          {error}
+          {renderMessage(error)}
         </p>
       ) : null}
       {feedback ? (
         <p role="status" className="git-feedback">
           <Icon name="check" size={15} />
-          {feedback}
+          {renderMessage(feedback)}
         </p>
       ) : null}
       {pending ? (
         <section className="git-operation-confirm">
-          <h3>{pending.title}</h3>
-          <p>{pending.description}</p>
+          <h3>{renderMessage(pending.title)}</h3>
+          <p>{renderMessage(pending.description)}</p>
           <div className="dialog-actions">
             <Button
               variant="secondary"
@@ -310,15 +302,13 @@ export default function GitManager({
                 setPending(null);
                 setError('');
               }}
-            >
-              Retour
-            </Button>
+            > {t('git', 'back')} </Button>
             <Button
               variant="primary"
               disabled={blocked || dirty}
               onClick={() => void perform(pending.action, pending.args)}
             >
-              {blocked ? 'En cours…' : pending.submit}
+              {blocked ? t('git', 'working') : renderMessage(pending.submit)}
             </Button>
           </div>
         </section>
@@ -329,22 +319,20 @@ export default function GitManager({
             onSubmit={(event) => {
               event.preventDefault();
               if (!canChange || !name.trim()) return;
-              void perform('branch', { name: name.trim() }, 'Branche créée et activée.');
+              void perform('branch', { name: name.trim() }, messageReference('git', 'branchCreatedAndCheckedOut'));
             }}
           >
-            <label htmlFor="new-git-branch">Nouvelle branche depuis {git.branch}</label>
+            <label htmlFor="new-git-branch">{t('git', 'newBranchFrom')} {git.branch}</label>
             <div>
               <TextInput
                 id="new-git-branch"
                 required
                 value={name}
-                placeholder="feature/ma-mission"
+                placeholder={t('git', 'featureMyTask')}
                 disabled={!canChange}
                 onChange={(event) => setName(event.target.value)}
               />
-              <Button type="submit" className="button small" disabled={!canChange || !name.trim()}>
-                Créer et activer
-              </Button>
+              <Button type="submit" className="button small" disabled={!canChange || !name.trim()}> {t('git', 'createAndSwitch')} </Button>
             </div>
           </form>
           <div className="git-sync-actions">
@@ -355,24 +343,18 @@ export default function GitManager({
                 void perform(
                   'fetch',
                   {},
-                  'Références distantes actualisées. Vos fichiers n’ont pas été modifiés.',
+                  messageReference('git', 'remoteReferencesRefreshedYourFilesHaveNotChanged'),
                 )
               }
-            >
-              Récupérer (fetch)
-            </Button>
+            > {t('git', 'fetch2')} </Button>
             <Button
               className="button secondary small"
               disabled={!canChange || !git.upstream}
-              onClick={() => void perform('pull', {}, 'Branche mise à jour en avance rapide.')}
-            >
-              Mettre à jour (pull)
-            </Button>
+              onClick={() => void perform('pull', {}, messageReference('git', 'branchUpdatedWithAFastForwardMerge'))}
+            > {t('git', 'pull2')} </Button>
             {!git.upstream && data.remotes.length ? (
-              <label>
-                Dépôt distant
-                <Select
-                  aria-label="Dépôt distant pour publier"
+              <label> {t('git', 'remote')} <Select
+                  aria-label={t('git', 'remoteToPushTo')}
                   value={remote}
                   onChange={(event) => setRemote(event.target.value)}
                   disabled={blocked}
@@ -387,32 +369,27 @@ export default function GitManager({
               className="button secondary small"
               disabled={blocked || !data.remotes.length || git.detached || git.merging}
               onClick={() =>
-                void perform('push', git.upstream ? {} : { remote }, 'Commits publiés.')
+                void perform('push', git.upstream ? {} : { remote }, messageReference('git', 'commitsPushed'))
               }
-            >
-              Publier (push)
-            </Button>
+            > {t('git', 'push2')} </Button>
           </div>
-          <p className="small-copy muted">
-            Pour fusionner vers une autre destination, activez-la d’abord, puis choisissez la
-            branche source ci-dessous.
-          </p>
+          <p className="small-copy muted"> {t('git', 'toMergeIntoAnotherDestinationActivateItFirstThenChooseThe')} </p>
           <div className="search-input">
             <Icon name="search" size={15} />
             <TextInput
-              aria-label="Filtrer les branches"
+              aria-label={t('git', 'filterBranches')}
               value={filter}
-              placeholder="Filtrer les branches…"
+              placeholder={t('git', 'filterBranches2')}
               onChange={(event) => setFilter(event.target.value)}
             />
           </div>
           <div className="git-branch-list" aria-busy={loading}>
             {loading && !loaded ? (
-              <p className="muted">Chargement des branches…</p>
+              <p className="muted">{t('git', 'loadingBranches')}</p>
             ) : (
               (['local', 'remote'] as const).map((kind) => (
                 <section key={kind}>
-                  <h3>{kind === 'local' ? 'Branches locales' : 'Branches distantes'}</h3>
+                  <h3>{kind === 'local' ? t('git', 'localBranches') : t('git', 'remoteBranches')}</h3>
                   {branches
                     .filter((branch) => branch.remote === (kind === 'remote'))
                     .map((branch) => (
@@ -425,11 +402,11 @@ export default function GitManager({
                           <strong>{branch.name}</strong>
                           <small>
                             {branch.current
-                              ? 'Active'
+                              ? t('git', 'active')
                               : branch.inWorktree
-                                ? 'Utilisée dans un autre worktree'
+                                ? t('git', 'usedInAnotherWorktree')
                                 : branch.upstream ||
-                                  (branch.remote ? 'Branche distante' : 'Locale')}
+                                  (branch.remote ? t('git', 'remoteBranch') : t('git', 'local'))}
                           </small>
                         </div>
                         {!branch.current ? (
@@ -437,19 +414,15 @@ export default function GitManager({
                             <Button
                               className="text-button"
                               disabled={!canChange || branch.inWorktree}
-                              aria-label={`Activer ${branch.name}`}
+                              aria-label={t('git', 'switchToValue2', { p0: String(branch.name) })}
                               onClick={() => switchBranch(branch)}
-                            >
-                              Activer
-                            </Button>
+                            > {t('git', 'switch')} </Button>
                             <Button
                               className="text-button"
                               disabled={!canChange || git.detached}
-                              aria-label={`Fusionner ${branch.name} dans ${git.branch}`}
+                              aria-label={t('git', 'mergeValueIntoValue', { p0: String(branch.name), p1: String(git.branch) })}
                               onClick={() => mergeBranch(branch)}
-                            >
-                              Fusionner
-                            </Button>
+                            > {t('git', 'merge')} </Button>
                           </div>
                         ) : (
                           <Icon name="check" size={16} />
@@ -457,9 +430,7 @@ export default function GitManager({
                       </div>
                     ))}
                   {!branches.some((branch) => branch.remote === (kind === 'remote')) ? (
-                    <Text tone="muted" className="small-copy">
-                      Aucune branche {kind === 'local' ? 'locale' : 'distante'}
-                      {filter ? ' correspondante' : ''}.
+                    <Text tone="muted" className="small-copy"> {t('git', filter ? kind === 'local' ? 'noMatchingLocalBranches' : 'noMatchingRemoteBranches' : kind === 'local' ? 'noLocalBranches' : 'noRemoteBranches')}
                     </Text>
                   ) : null}
                 </section>
@@ -473,30 +444,25 @@ export default function GitManager({
             className="git-inline-form"
             onSubmit={(event) => {
               event.preventDefault();
-              void perform('stash', { message }, 'Modifications mises de côté.');
+              void perform('stash', { message }, messageReference('git', 'changesStashed'));
             }}
           >
-            <label htmlFor="new-git-stash">Mettre les modifications de côté</label>
-            <Text tone="muted" className="small-copy">
-              Inclut les fichiers suivis et non suivis, sauf ceux ignorés par Git. Vous pourrez les
-              restaurer sur la branche souhaitée.
-            </Text>
+            <label htmlFor="new-git-stash">{t('git', 'stashChanges')}</label>
+            <Text tone="muted" className="small-copy"> {t('git', 'includesTrackedAndUntrackedFilesExceptThoseIgnoredByGitYou')} </Text>
             <div>
               <TextInput
                 id="new-git-stash"
                 value={message}
-                placeholder="Description facultative du stash"
+                placeholder={t('git', 'optionalStashDescription')}
                 disabled={!canChange}
                 onChange={(event) => setMessage(event.target.value)}
               />
-              <Button className="button small" disabled={!canChange || !git.files.length}>
-                Créer le stash
-              </Button>
+              <Button className="button small" disabled={!canChange || !git.files.length}> {t('git', 'createStash')} </Button>
             </div>
           </form>
           <div className="git-stash-list" aria-busy={loading}>
             {loading && !loaded ? (
-              <p className="muted">Chargement des stash…</p>
+              <p className="muted">{t('git', 'loadingStashes')}</p>
             ) : (
               data.stashes.map((stash) => (
                 <article className="git-stash-row" key={stash.oid}>
@@ -510,14 +476,12 @@ export default function GitManager({
                         setPending({
                           action: 'stashApply',
                           args: { oid: stash.oid },
-                          title: 'Appliquer le stash',
-                          description: `${stash.message}\n\nRestaurer les fichiers sur ${git.branch} et conserver le stash dans la liste.`,
-                          submit: 'Appliquer et conserver',
+                          title: messageReference('git', 'applyStash'),
+                          description: messageReference('git', 'valueRestoreFilesOnValueAndKeepTheStashInThe', { p0: String(stash.message), p1: String(git.branch) }),
+                          submit: messageReference('git', 'applyAndKeep'),
                         })
                       }
-                    >
-                      Appliquer et conserver
-                    </Button>
+                    > {t('git', 'applyAndKeep')} </Button>
                     <Button
                       className="button secondary small"
                       disabled={!canChange}
@@ -525,14 +489,12 @@ export default function GitManager({
                         setPending({
                           action: 'stashPop',
                           args: { oid: stash.oid },
-                          title: 'Restaurer le stash',
-                          description: `${stash.message}\n\nRestaurer les fichiers sur ${git.branch} et retirer ce stash si l’opération réussit. En cas de conflit, Git le conserve.`,
-                          submit: 'Restaurer et retirer',
+                          title: messageReference('git', 'restoreStash'),
+                          description: messageReference('git', 'valueRestoreFilesOnValueAndRemoveThisStashIfSuccessful', { p0: String(stash.message), p1: String(git.branch) }),
+                          submit: messageReference('git', 'restoreAndRemove'),
                         })
                       }
-                    >
-                      Restaurer et retirer (pop)
-                    </Button>
+                    > {t('git', 'restoreAndRemovePop')} </Button>
                   </div>
                 </article>
               ))
@@ -540,18 +502,16 @@ export default function GitManager({
             {loaded && !data.stashes.length ? (
               <div className="git-clean">
                 <Icon name="history" size={28} />
-                <h3>Aucun stash en attente.</h3>
-                <p>Mettez vos modifications de côté pour changer de branche sans les perdre.</p>
+                <h3>{t('git', 'noPendingStashes')}</h3>
+                <p>{t('git', 'stashYourChangesToSwitchBranchesWithoutLosingThem')}</p>
               </div>
             ) : null}
           </div>
         </>
       )}
       <div className="dialog-actions">
-        <Button variant="secondary" disabled={blocked} onClick={onClose}>
-          Fermer
-        </Button>
+        <Button variant="secondary" disabled={blocked} onClick={onClose}> {t('git', 'close')} </Button>
       </div>
-    </dialog>
+    </dialog></LanguageDomain>
   );
 }

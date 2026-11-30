@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('reload restores conversation order, drafts, paused queues, split and files', async ({ page }) => {
   await page.goto('/');

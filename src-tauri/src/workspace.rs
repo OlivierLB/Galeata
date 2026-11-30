@@ -20,7 +20,10 @@ impl Workspace {
     pub fn open(path: &str) -> Result<Self> {
         let root = fs::canonicalize(path).map_err(|e| e.to_string())?;
         if !root.is_dir() {
-            return Err("Sélectionnez un dossier".into());
+            return Err(crate::error::AppError::message(
+                "SELECT_A_FOLDER",
+                serde_json::json!({}),
+            ));
         }
         let id = format!("{:x}", Sha256::digest(root.to_string_lossy().as_bytes()));
         let name = root
@@ -37,15 +40,24 @@ impl Workspace {
         let canonical = if create && !joined.exists() {
             let parent = joined
                 .parent()
-                .ok_or("Parent invalide")?
+                .ok_or(crate::error::AppError::message(
+                    "INVALID_PARENT",
+                    serde_json::json!({}),
+                ))?
                 .canonicalize()
                 .map_err(|e| e.to_string())?;
-            parent.join(joined.file_name().ok_or("Nom invalide")?)
+            parent.join(joined.file_name().ok_or(crate::error::AppError::message(
+                "INVALID_NAME",
+                serde_json::json!({}),
+            ))?)
         } else {
             joined.canonicalize().map_err(|e| e.to_string())?
         };
         if !canonical.starts_with(&self.root) {
-            return Err("Lien symbolique hors du projet".into());
+            return Err(crate::error::AppError::message(
+                "SYMBOLIC_LINK_OUTSIDE_THE_PROJECT",
+                serde_json::json!({}),
+            ));
         }
         Ok(canonical)
     }
@@ -60,10 +72,16 @@ impl Workspace {
                 )
             })
         {
-            return Err("Chemin hors du projet".into());
+            return Err(crate::error::AppError::message(
+                "PATH_OUTSIDE_THE_PROJECT",
+                serde_json::json!({}),
+            ));
         }
         if path.components().any(|p| p.as_os_str() == ".git") {
-            return Err("L’accès direct aux métadonnées Git est interdit".into());
+            return Err(crate::error::AppError::message(
+                "DIRECT_ACCESS_TO_GIT_METADATA_IS_FORBIDDEN",
+                serde_json::json!({}),
+            ));
         }
         Ok(())
     }
@@ -114,42 +132,68 @@ impl Workspace {
         let path = self.resolve(path, false)?;
         let meta = fs::metadata(&path).map_err(|e| e.to_string())?;
         if !meta.is_file() || meta.len() > 2 * 1024 * 1024 {
-            return Err(
-                "Fichier binaire ou supérieur à 2 Mio : ouvrez-le avec un outil adapté".into(),
-            );
+            return Err(crate::error::AppError::message(
+                "BINARY_FILE_OR_LARGER_THAN_2_MIB_OPEN_IT_WITH_AN_APPROPRIATE_TOOL",
+                serde_json::json!({}),
+            ));
         }
         let bytes = fs::read(&path).map_err(|e| e.to_string())?;
         if bytes.contains(&0) {
-            return Err("Fichier binaire".into());
+            return Err(crate::error::AppError::message(
+                "BINARY_FILE",
+                serde_json::json!({}),
+            ));
         }
         let stamp = format!("{:x}", Sha256::digest(&bytes));
-        let content = String::from_utf8(bytes).map_err(|_| "Encodage non UTF-8".to_string())?;
+        let content = String::from_utf8(bytes).map_err(|_| {
+            crate::error::AppError::message("NON_UTF_8_ENCODING", serde_json::json!({}))
+        })?;
         Ok(json!({"content":content,"stamp":stamp}))
     }
     pub fn entry_path(&self, relative: &str) -> Result<PathBuf> {
         self.resolve(relative, false)?;
         let joined = self.root.join(relative);
         if joined == self.root {
-            return Err("Action interdite sur la racine".into());
+            return Err(crate::error::AppError::message(
+                "CANNOT_ACT_ON_THE_PROJECT_ROOT",
+                serde_json::json!({}),
+            ));
         }
         let parent = joined
             .parent()
-            .ok_or("Parent invalide")?
+            .ok_or(crate::error::AppError::message(
+                "INVALID_PARENT",
+                serde_json::json!({}),
+            ))?
             .canonicalize()
             .map_err(|e| e.to_string())?;
-        Ok(parent.join(joined.file_name().ok_or("Nom invalide")?))
+        Ok(
+            parent.join(joined.file_name().ok_or(crate::error::AppError::message(
+                "INVALID_NAME",
+                serde_json::json!({}),
+            ))?),
+        )
     }
     pub fn write(&self, path: &str, content: &str, stamp: &str) -> Result<Value> {
         if content.len() > 2 * 1024 * 1024 {
-            return Err("Fichier supérieur à 2 Mio".into());
+            return Err(crate::error::AppError::message(
+                "FILE_LARGER_THAN_2_MIB",
+                serde_json::json!({}),
+            ));
         }
         let target = self.resolve(path, false)?;
         if self.read(path)?["stamp"].as_str() != Some(stamp) {
-            return Err("FILE_CONFLICT: le fichier a changé sur disque. Rechargez-le ou comparez avant de sauvegarder.".into());
+            return Err(crate::error::AppError::message(
+                "FILE_CONFLICT",
+                serde_json::json!({}),
+            ));
         }
         crate::atomic_file::replace(&target, content.as_bytes(), || {
             if self.read(path)?["stamp"].as_str() != Some(stamp) {
-                return Err("FILE_CONFLICT: le fichier a changé sur disque. Rechargez-le ou comparez avant de sauvegarder.".into());
+                return Err(crate::error::AppError::message(
+                    "FILE_CONFLICT",
+                    serde_json::json!({}),
+                ));
             }
             Ok(())
         })?;
@@ -157,7 +201,10 @@ impl Workspace {
     }
     pub fn search(&self, query: &str, files: bool, offset: usize) -> Result<Value> {
         if (query.is_empty() && !files) || query.len() > 500 || offset > 10_000 {
-            return Err("Recherche invalide".into());
+            return Err(crate::error::AppError::message(
+                "INVALID_SEARCH",
+                serde_json::json!({}),
+            ));
         }
         let args = if files {
             vec![
@@ -311,7 +358,10 @@ pub fn run_with_input(
         }
         if started.elapsed() > timeout {
             kill_group(&mut child);
-            return Err(format!("{program}: délai dépassé"));
+            return Err(crate::error::AppError::message(
+                "VALUE_TIMED_OUT",
+                serde_json::json!({"program": program.to_string()}),
+            ));
         }
         std::thread::sleep(Duration::from_millis(20));
     };
@@ -319,21 +369,32 @@ pub fn run_with_input(
     if let Some(receiver) = input_result {
         receiver
             .recv_timeout(remaining())
-            .map_err(|_| format!("{program}: délai d’écriture dépassé"))?
+            .map_err(|_| {
+                crate::error::AppError::message(
+                    "VALUE_WRITE_TIMED_OUT",
+                    serde_json::json!({"program": program.to_string()}),
+                )
+            })?
             .map_err(|error| error.to_string())?;
     }
     let bytes = match out_rx.recv_timeout(remaining()) {
         Ok(v) => v.map_err(|e| e.to_string())?,
         Err(_) => {
             kill_group(&mut child);
-            return Err(format!("{program}: délai de lecture dépassé"));
+            return Err(crate::error::AppError::message(
+                "VALUE_READ_TIMED_OUT",
+                serde_json::json!({"program": program.to_string()}),
+            ));
         }
     };
     let errors = match err_rx.recv_timeout(remaining()) {
         Ok(v) => v.map_err(|e| e.to_string())?,
         Err(_) => {
             kill_group(&mut child);
-            return Err(format!("{program}: délai de lecture dépassé"));
+            return Err(crate::error::AppError::message(
+                "VALUE_READ_TIMED_OUT",
+                serde_json::json!({"program": program.to_string()}),
+            ));
         }
     };
     if !codes.contains(&status.code().unwrap_or(-1)) {
@@ -343,12 +404,14 @@ pub fn run_with_input(
                 .chars()
                 .take(2000)
                 .collect::<String>()
-        ));
+        )
+        .into());
     }
     if bytes.len() > limit {
-        return Err(
-            "Résultat trop volumineux : affinez la recherche ou sélectionnez un fichier".into(),
-        );
+        return Err(crate::error::AppError::message(
+            "RESULT_TOO_LARGE_NARROW_THE_SEARCH_OR_SELECT_A_FILE",
+            serde_json::json!({}),
+        ));
     }
     Ok((
         String::from_utf8_lossy(&bytes).into_owned(),

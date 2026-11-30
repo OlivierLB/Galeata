@@ -1,4 +1,4 @@
-[Français](git.md) · [English](../en/git.md)
+[English](../en/git.md) · [Français](git.md) · [Español](../es/git.md) · [Português (Brasil)](../pt-BR/git.md) · [Deutsch](../de/git.md)
 
 # Gérer Git dans Galeata
 

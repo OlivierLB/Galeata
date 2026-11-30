@@ -18,8 +18,10 @@ fn failure_operation(reason: WebProcessTerminationReason) -> &'static str {
     }
 }
 
-fn reload_without_acceleration(view: &webkit2gtk::WebView) -> Result<(), &'static str> {
-    let settings = view.settings().ok_or("Réglages WebKit indisponibles")?;
+fn reload_without_acceleration(view: &webkit2gtk::WebView) -> Result<(), String> {
+    let settings = view
+        .settings()
+        .ok_or(crate::error::native_text("WEBKIT_SETTINGS"))?;
     settings.set_hardware_acceleration_policy(HardwareAccelerationPolicy::Never);
     // Let WebKit finish handling termination before starting the next load.
     let view = view.clone();
@@ -27,25 +29,26 @@ fn reload_without_acceleration(view: &webkit2gtk::WebView) -> Result<(), &'stati
     Ok(())
 }
 
-fn stop_activities(state: &crate::State) -> Result<(), &'static str> {
+fn stop_activities(state: &crate::State) -> Result<(), String> {
     state.checks.cancel_all();
     let terminals = state
         .terminals
         .lock()
-        .map_err(|_| "Les terminaux ne sont pas accessibles.")?
+        .map_err(|_| crate::error::native_text("TERMINALS_UNAVAILABLE"))?
         .drain()
         .map(|(_, terminal)| terminal)
         .collect::<Vec<_>>();
     for mut terminal in terminals {
-        terminal.killer.kill().map_err(|_| {
-            "Un terminal ne s’est pas arrêté. Fermez Galeata avant de reprendre le projet."
-        })?;
+        terminal
+            .killer
+            .kill()
+            .map_err(|_| crate::error::native_text("TERMINAL_NOT_STOPPED"))?;
     }
     crate::language::stop_all();
     let agents = state
         .agents
         .lock()
-        .map_err(|_| "Les conversations ne sont pas accessibles.")?
+        .map_err(|_| crate::error::native_text("CONVERSATIONS_UNAVAILABLE"))?
         .drain()
         .map(|(_, running)| running.agent)
         .collect::<Vec<_>>();
@@ -57,7 +60,7 @@ fn stop_activities(state: &crate::State) -> Result<(), &'static str> {
     let deadline = Instant::now() + Duration::from_secs(5);
     while agents.iter().any(|agent| agent.is_alive()) || state.checks.is_running() {
         if Instant::now() >= deadline {
-            return Err("Certaines activités ne se sont pas arrêtées. Fermez Galeata avant de reprendre le projet.");
+            return Err(crate::error::native_text("ACTIVITIES_NOT_STOPPED"));
         }
         std::thread::sleep(Duration::from_millis(25));
     }
@@ -74,7 +77,7 @@ fn recover(handle: tauri::Webview, pending: Arc<AtomicBool>) {
                 .app_handle()
                 .dialog()
                 .message(message)
-                .title("Galeata — récupération interrompue")
+                .title(crate::error::native_text("RECOVERY_INTERRUPTED"))
                 .kind(MessageDialogKind::Error)
                 .show(move |_| pending.store(false, Ordering::Release));
             return;
@@ -99,12 +102,15 @@ fn recover(handle: tauri::Webview, pending: Arc<AtomicBool>) {
 
 fn prompt_recovery(handle: &tauri::Webview, pending: Arc<AtomicBool>) {
     let recovery = handle.clone();
-    handle.app_handle().dialog()
-        .message("Le moteur d’affichage s’est arrêté. Vous pouvez recharger l’interface en rendu logiciel pour contourner les problèmes de composition graphique.\n\nCette action arrêtera les agents, les terminaux et les contrôles en cours. Les fichiers et conversations enregistrés sont conservés ; les éléments non enregistrés peuvent être perdus. Le projet sera rouvert et ses sessions enregistrées seront reprises.")
-        .title("Galeata — moteur d’affichage arrêté")
+    handle
+        .app_handle()
+        .dialog()
+        .message(crate::error::native_text("RECOVERY_PROMPT"))
+        .title(crate::error::native_text("RENDERER_STOPPED"))
         .kind(MessageDialogKind::Error)
         .buttons(MessageDialogButtons::OkCancelCustom(
-            "Arrêter et recharger".into(), "Laisser ouvert".into(),
+            crate::error::native_text("STOP_AND_RELOAD"),
+            crate::error::native_text("LEAVE_OPEN"),
         ))
         .show(move |reload| {
             if reload {

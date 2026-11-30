@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test('configuration sources expose scope, editing and bundled read-only files for both providers', async ({ page }) => {
   await page.goto('/');

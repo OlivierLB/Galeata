@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('controls reuse the preferences modal and preserve selection and custom profiles', async ({ page }) => {
   await page.goto('/');

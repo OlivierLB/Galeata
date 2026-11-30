@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { locales, localeNames } from '../src/i18n/locales.ts';
 
 const MANIFEST = '.galeata-sync';
 
@@ -33,13 +34,16 @@ const title = (markdown, fallback) => /^#\s+(.+)$/m.exec(markdown)?.[1].trim() ?
 /** Returns the wiki files (name → content) generated from the repository. */
 export function buildWikiPages({ readme, docs, repoUrl }) {
   const pageName = (name) => {
-    const localized = /^(fr|en)\/(.+)\.md$/.exec(name);
+    const localized = new RegExp(`^(${locales.join('|')})/(.+)\\.md$`).exec(name);
     return localized ? `${localized[1].toUpperCase()}-${localized[2] === 'README' ? 'Home' : localized[2].replaceAll('/', '-')}` : name.replace(/\.md$/, '');
   };
   const pages = new Map(Object.keys(docs).sort().map((name) => [`docs/${name}`, pageName(name)]));
   const pageNames = ['Home', '_Sidebar', ...pages.values()].map((name) => name.toLowerCase());
   if (new Set(pageNames).size !== pageNames.length) throw new Error('Wiki page name collision');
-  const note = (source) => source.startsWith('docs/en/')
+  const isLocalized = source => locales.some(locale => source.startsWith(`docs/${locale}/`));
+  const note = (source) => !isLocalized(source)
+    ? `\n\n---\n> Generated from [\`${source}\`](${repoUrl}/blob/main/${source}). Edit this file in the repository; do not edit the wiki.\n`
+    : !source.startsWith('docs/fr/')
     ? `\n\n---\n> Generated from [\`${source}\`](${repoUrl}/blob/main/${source}). Edit the French source in the repository; do not edit the wiki.\n`
     : `\n\n---\n> Page générée depuis [\`${source}\`](${repoUrl}/blob/main/${source}) : modifiez la source française dans le dépôt, pas le wiki.\n`;
   const files = new Map([['Home.md', rewriteLinks(readme, 'README.md', pages, repoUrl).trimEnd() + note('README.md')]]);
@@ -47,17 +51,17 @@ export function buildWikiPages({ readme, docs, repoUrl }) {
   for (const [source, page] of pages) {
     const content = docs[source.slice('docs/'.length)];
     files.set(`${page}.md`, rewriteLinks(content, source, pages, repoUrl).trimEnd() + note(source));
-    if (!source.startsWith('docs/fr/') && !source.startsWith('docs/en/') && [...pages.keys()].some((key) => key.startsWith('docs/fr/'))) continue;
-    entries.push([title(content, page), page, source.startsWith('docs/en/') ? 'en' : 'fr']);
+    if (!isLocalized(source) && [...pages.keys()].some(isLocalized)) continue;
+    entries.push([title(content, page), page, source.split('/')[1]]);
   }
   entries.sort(([a], [b]) => a.localeCompare(b, 'fr'));
   const bilingual = [...pages.keys()].some((key) => key.startsWith('docs/fr/'));
   files.set('_Sidebar.md', bilingual
-    ? ['**[Galeata](Home)**', '', '**[Français](FR-Home)**', '',
-      ...entries.filter(([, , lang]) => lang === 'fr').map(([text, page]) => `- [${text}](${page})`), '',
-      '**[English](EN-Home)**', '',
-      ...entries.filter(([, , lang]) => lang === 'en').sort(([a], [b]) => a.localeCompare(b, 'en')).map(([text, page]) => `- [${text}](${page})`), ''].join('\n')
-    : ['**[Accueil](Home)**', '', ...entries.map(([text, page]) => `- [${text}](${page})`), ''].join('\n'));
+    ? ['**[Galeata](Home)**', '', ...locales.filter(locale => entries.some(([, , lang]) => lang === locale)).flatMap(locale => [
+      `**[${localeNames[locale]}](${locale.toUpperCase()}-Home)**`, '',
+      ...entries.filter(([, , lang]) => lang === locale).sort(([a], [b]) => a.localeCompare(b, locale)).map(([text, page]) => `- [${text}](${page})`), '',
+    ])].join('\n')
+    : ['**[Home](Home)**', '', ...entries.map(([text, page]) => `- [${text}](${page})`), ''].join('\n'));
   return files;
 }
 
@@ -65,7 +69,7 @@ export function buildWikiPages({ readme, docs, repoUrl }) {
 export function syncWiki(root, wiki, repoUrl) {
   const collect = (directory, prefix = '') => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const name = `${prefix}${entry.name}`;
-    if (entry.isDirectory() && (name === 'fr' || name === 'en')) return collect(join(directory, entry.name), `${name}/`);
+    if (entry.isDirectory() && locales.includes(name)) return collect(join(directory, entry.name), `${name}/`);
     return entry.isFile() && name.endsWith('.md') ? [[name, readFileSync(join(directory, entry.name), 'utf8')]] : [];
   });
   const docs = Object.fromEntries(collect(join(root, 'docs')));

@@ -1,3 +1,7 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { textPrefix } from '../editorSharing.ts';
 import { getActiveWorkspace } from '../api.ts';
 import { TextArea } from './ui/Controls.tsx';
@@ -16,28 +20,28 @@ export default function SimpleEditor({
   onSave: () => void;
   line?: number;
 }) {
+  useLocale('editor');
+
   const numbers = useRef<HTMLPreElement>(null);
   if (diff)
     return (
-      <div className="simple-diff">
-        <p className="editor-fallback-notice">Éditeur simplifié · Monaco n’a pas pu être chargé.</p>
+      <LanguageDomain domain="editor"><div lang={localeFor('editor')} data-language-domain="editor" className="simple-diff">
+        <p className="editor-fallback-notice">{t('editor', 'simpleEditorMonacoCouldNotBeLoaded')}</p>
         <div>
           <section>
-            <h3>Version de référence</h3>
+            <h3>{t('editor', 'originalVersion')}</h3>
             <pre>{diff.original}</pre>
           </section>
           <section>
-            <h3>Version modifiée</h3>
+            <h3>{t('editor', 'modifiedVersion')}</h3>
             <pre>{diff.modified}</pre>
           </section>
         </div>
-      </div>
+      </div></LanguageDomain>
     );
   return (
-    <div className="simple-editor">
-      <div className="editor-fallback-notice">
-        Éditeur simplifié · Monaco n’a pas pu être chargé.
-      </div>
+    <LanguageDomain domain="editor"><div lang={localeFor('editor')} data-language-domain="editor" className="simple-editor">
+      <div className="editor-fallback-notice"> {t('editor', 'simpleEditorMonacoCouldNotBeLoaded')} </div>
       <div className="simple-editor-body">
         <pre ref={numbers} aria-hidden="true">
           {file.content
@@ -47,7 +51,7 @@ export default function SimpleEditor({
         </pre>
         <TextArea
           spellCheck={false}
-          aria-label={`Éditeur ${file.path}`}
+          aria-label={t('editor', 'editorValue', { p0: String(file.path) })}
           value={file.content}
           onScroll={(event) => {
             if (numbers.current) numbers.current.scrollTop = event.currentTarget.scrollTop;
@@ -64,6 +68,6 @@ export default function SimpleEditor({
           onChange={(event) => onChange(event.target.value)}
         />
       </div>
-    </div>
+    </div></LanguageDomain>
   );
 }

@@ -1,6 +1,6 @@
-[Français](../fr/dependabot.md) · [English](dependabot.md)
+[English](dependabot.md) · [Français](../fr/dependabot.md) · [Español](../es/dependabot.md) · [Português (Brasil)](../pt-BR/dependabot.md) · [Deutsch](../de/dependabot.md)
 
-> Automatically translated from French with Argos Translate. The French version is the reference; the application interface is currently in French.
+> Automatically translated from French with Argos Translate. The French version is the editorial source. The application defaults to English; French is available in Preferences.
 
 <a id="dependabot--traitement-des-retours"></a>
 

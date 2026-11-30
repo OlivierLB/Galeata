@@ -1,4 +1,4 @@
-[Français](contributing.md) · [English](../en/contributing.md)
+[English](../en/contributing.md) · [Français](contributing.md) · [Español](../es/contributing.md) · [Português (Brasil)](../pt-BR/contributing.md) · [Deutsch](../de/contributing.md)
 
 # Contribuer à Galeata
 
@@ -8,6 +8,18 @@ Les corrections et améliorations sont les bienvenues dans le projet officiel. P
 2. Suivez les instructions de [développement](development.md) et les conventions de [CLAUDE.md](../../CLAUDE.md).
 3. Vérifiez les changements avec les commandes adaptées décrites dans le [guide de développement](development.md).
 4. Ouvrez une pull request vers `main` avec le modèle adapté décrit ci-dessous.
+
+## Traductions obligatoires
+
+Chaque évolution doit être utilisable en anglais (`en`), français (`fr`), espagnol (`es`), portugais brésilien (`pt-BR`) et allemand (`de`). L’anglais reste la langue par défaut et de secours.
+
+Tout texte ajouté ou modifié doit avoir ses cinq traductions dans le domaine correspondant de `src/i18n/`, avec les mêmes clés et paramètres. Cela comprend les erreurs, les messages persistés, les validations, les infobulles et les libellés d’accessibilité. Le repli anglais sert à la robustesse et ne remplace pas une traduction manquante. Les contenus utilisateur, les noms techniques et les sorties externes restent inchangés.
+
+Vérifiez les libellés allemands longs et les fenêtres étroites : aucun bouton ou champ ne doit déborder, et un changement de langue doit conserver les saisies. Utilisez les variables visuelles existantes.
+
+Pour la documentation, modifiez les sources de `docs/fr/`, puis régénérez les quatre traductions avec `npm run docs:translate`. Incluez les guides générés et leurs caches dans la même contribution. Les instructions de génération sont dans le [guide de traduction](translation.md).
+
+Avant de committer, exécutez `npm run i18n:check`, `npm test` et `npm run docs:check-translations`, ainsi que les contrôles propres au changement. La CI vérifie les catalogues et les traductions documentaires sans télécharger de modèle. Remplissez la checklist multilingue du modèle MR/PR.
 
 ## Format des MR/PR
 

@@ -54,12 +54,14 @@ fn command(language: &str) -> Option<(&'static str, &'static [&'static str])> {
 impl Server {
     fn send(&mut self, value: Value) -> Result<()> {
         let (sender, receiver) = mpsc::sync_channel(1);
-        self.input
-            .try_send((value, sender))
-            .map_err(|_| "Écriture du serveur indisponible".to_string())?;
+        self.input.try_send((value, sender)).map_err(|_| {
+            crate::error::AppError::message("SERVER_INPUT_UNAVAILABLE", serde_json::json!({}))
+        })?;
         let result = receiver
             .recv_timeout(Duration::from_secs(8))
-            .map_err(|_| "Délai d’écriture du serveur dépassé".to_string())
+            .map_err(|_| {
+                crate::error::AppError::message("SERVER_WRITE_TIMED_OUT", serde_json::json!({}))
+            })
             .and_then(|result| result);
         if result.is_err() {
             let _ = self.child.kill();
@@ -79,10 +81,15 @@ impl Server {
             let value = self
                 .output
                 .recv_timeout(deadline.saturating_duration_since(Instant::now()))
-                .map_err(|_| "Serveur de langage indisponible ou délai dépassé".to_string())?;
+                .map_err(|_| {
+                    crate::error::AppError::message(
+                        "LANGUAGE_SERVER_UNAVAILABLE_OR_TIMED_OUT",
+                        serde_json::json!({}),
+                    )
+                })?;
             if value["id"].as_u64() == Some(id) && value.get("method").is_none() {
                 if value.get("error").is_some() {
-                    return Err(value["error"].to_string());
+                    return Err(value["error"].to_string().into());
                 }
                 return Ok(value["result"].clone());
             }
@@ -113,7 +120,10 @@ impl Server {
         }
     }
     fn start(workspace: &Workspace, language: &str) -> Result<Self> {
-        let (program, args) = command(language).ok_or("Aucun serveur configuré pour ce langage")?;
+        let (program, args) = command(language).ok_or(crate::error::AppError::message(
+            "NO_SERVER_CONFIGURED_FOR_THIS_LANGUAGE",
+            serde_json::json!({}),
+        ))?;
         Self::start_configured(
             workspace,
             program,
@@ -164,7 +174,7 @@ impl Server {
                     write!(input_pipe, "Content-Length: {}\r\n\r\n", data.len())
                         .map_err(|e| e.to_string())?;
                     input_pipe.write_all(&data).map_err(|e| e.to_string())?;
-                    input_pipe.flush().map_err(|e| e.to_string())
+                    Ok(input_pipe.flush().map_err(|e| e.to_string())?)
                 })();
                 let failed = result.is_err();
                 let _ = reply.send(result);

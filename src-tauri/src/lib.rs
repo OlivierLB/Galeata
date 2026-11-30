@@ -5,6 +5,7 @@ mod check_runner;
 mod checks;
 mod crash;
 mod diagnostics;
+pub mod error;
 mod git;
 mod language;
 mod mcp;
@@ -44,7 +45,9 @@ pub struct State {
     workspace_gate: RwLock<()>,
 }
 fn required<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
-    v[key].as_str().ok_or_else(|| format!("{key} requis"))
+    v[key]
+        .as_str()
+        .ok_or_else(|| crate::error::AppError::message("REQUIRED_ARGUMENT", json!({"key":key})))
 }
 impl State {
     fn current(&self) -> Result<Workspace> {
@@ -52,7 +55,10 @@ impl State {
             .lock()
             .map_err(|e| e.to_string())?
             .clone()
-            .ok_or("Ouvrez un dossier".into())
+            .ok_or(crate::error::AppError::message(
+                "OPEN_A_FOLDER",
+                serde_json::json!({}),
+            ))
     }
     pub fn dispatch(
         &self,
@@ -63,7 +69,12 @@ impl State {
     ) -> Result<Value> {
         let mut diagnostic = diagnostics::Span::new(method);
         let result = self.dispatch_inner(app, method, args, agent);
-        diagnostic.complete(result.as_ref().map(|_| ()).map_err(|error| error.as_str()));
+        diagnostic.complete(
+            result
+                .as_ref()
+                .map(|_| ())
+                .map_err(|error| error.code.as_str()),
+        );
         result
     }
     fn dispatch_inner(
@@ -84,7 +95,10 @@ impl State {
                     .get(id)
                     .filter(|running| running.workspace == w.id)
                     .map(|running| running.plan_scope.clone())
-                    .ok_or("Conversation inconnue")?
+                    .ok_or(crate::error::AppError::message(
+                        "UNKNOWN_CONVERSATION",
+                        serde_json::json!({}),
+                    ))?
             }
         } else {
             w.id.clone()
@@ -93,7 +107,10 @@ impl State {
         let expected = || {
             args["revision"]
                 .as_u64()
-                .ok_or("Révision requise".to_string())
+                .ok_or(crate::error::AppError::message(
+                    "REVISION_REQUIRED",
+                    serde_json::json!({}),
+                ))
         };
         match method {
             "tools.config.list" if !agent => tool_config::list(&w, required(&args, "provider")?),
@@ -115,11 +132,17 @@ impl State {
             }
             "checks.configure" if !agent => {
                 if args.to_string().len() > 256 * 1024 {
-                    return Err("Configuration trop volumineuse".into());
+                    return Err(crate::error::AppError::message(
+                        "CONFIGURATION_TOO_LARGE",
+                        serde_json::json!({}),
+                    ));
                 }
                 if let Some(custom) = args["custom"].as_array() {
                     if custom.len() > 64 {
-                        return Err("Limite de 64 contrôles personnalisés".into());
+                        return Err(crate::error::AppError::message(
+                            "LIMIT_OF_64_CUSTOM_CHECKS",
+                            serde_json::json!({}),
+                        ));
                     }
                     for item in custom {
                         let check: checks::Check =
@@ -214,7 +237,10 @@ impl State {
                 let source = w.entry_path(required(&args, "path")?)?;
                 let dest = w.resolve(required(&args, "destination")?, true)?;
                 if dest.exists() {
-                    return Err("Destination existante".into());
+                    return Err(crate::error::AppError::message(
+                        "DESTINATION_ALREADY_EXISTS",
+                        serde_json::json!({}),
+                    ));
                 }
                 fs::rename(source, dest).map_err(|e| e.to_string())?;
                 Ok(Value::Null)
@@ -230,9 +256,8 @@ impl State {
                 {
                     fs::remove_file(path).map_err(|e| e.to_string())?;
                 } else if path.is_dir() {
-                    fs::remove_dir(&path).map_err(|e| {
-                        format!("Seuls les dossiers vides peuvent être supprimés : {e}")
-                    })?;
+                    fs::remove_dir(&path)
+                        .map_err(|e| format!("Only empty folders can be deleted: {e}"))?;
                 } else {
                     fs::remove_file(path).map_err(|e| e.to_string())?;
                 }
@@ -296,7 +321,7 @@ impl State {
                     expected()?,
                     args["plan"].clone(),
                     author,
-                    "Plan modifié",
+                    crate::error::StoredMessage::localized("PLAN_CHANGED", json!({})),
                 )?;
                 let _ = app.emit("plan:changed", json!({"workspaceId":w.id}));
                 Ok(result)
@@ -305,7 +330,10 @@ impl State {
             "plan.set" => {
                 let steps = args["steps"]
                     .as_array()
-                    .ok_or("Étapes attendues")?
+                    .ok_or(crate::error::AppError::message(
+                        "STEPS_EXPECTED",
+                        serde_json::json!({}),
+                    ))?
                     .iter()
                     .map(|step| store::PlanStepInput {
                         id: step["id"].as_str().map(str::to_owned),
@@ -321,7 +349,7 @@ impl State {
                     args["document"].as_str(),
                     None,
                     author,
-                    "Plan mis à jour",
+                    crate::error::StoredMessage::localized("PLAN_UPDATED", json!({})),
                 )?;
                 let _ = app.emit("plan:changed", json!({"workspaceId":w.id}));
                 Ok(result)
@@ -332,10 +360,16 @@ impl State {
                 let status = required(&args, "status")?;
                 let step = plan["steps"]
                     .as_array_mut()
-                    .ok_or("Plan invalide")?
+                    .ok_or(crate::error::AppError::message(
+                        "INVALID_PLAN",
+                        serde_json::json!({}),
+                    ))?
                     .iter_mut()
                     .find(|s| s["id"] == id)
-                    .ok_or("Étape absente")?;
+                    .ok_or(crate::error::AppError::message(
+                        "STEP_NOT_FOUND",
+                        serde_json::json!({}),
+                    ))?;
                 step["status"] = json!(status);
                 step["author"] = json!(author);
                 step["updatedAt"] = json!(store::now());
@@ -352,7 +386,7 @@ impl State {
                     expected()?,
                     plan,
                     author,
-                    "Avancement mis à jour",
+                    crate::error::StoredMessage::localized("PROGRESS_UPDATED", json!({})),
                 )?;
                 let _ = app.emit("plan:changed", json!({"workspaceId":w.id}));
                 Ok(result)
@@ -414,9 +448,17 @@ impl State {
                 let program = required(&args, "program")?;
                 let argv = args["args"]
                     .as_array()
-                    .ok_or("Arguments attendus")?
+                    .ok_or(crate::error::AppError::message(
+                        "ARGUMENTS_EXPECTED",
+                        serde_json::json!({}),
+                    ))?
                     .iter()
-                    .map(|v| v.as_str().ok_or("Argument invalide"))
+                    .map(|v| {
+                        v.as_str().ok_or(crate::error::AppError::message(
+                            "INVALID_ARGUMENT",
+                            serde_json::json!({}),
+                        ))
+                    })
                     .collect::<std::result::Result<Vec<_>, _>>()?;
                 let output = workspace::run_outcome(
                     &w.root,
@@ -428,11 +470,11 @@ impl State {
                 );
                 let (message, data) = match output {
                     Ok((text, code, stderr)) => (
-                        "Commande exécutée par Galeata",
+                        crate::error::StoredMessage::localized("COMMAND_EXECUTED", json!({})),
                         json!({"provenance":"galeata_observed","program":program,"args":argv,"stepId":args["stepId"],"exitCode":code,"output":format!("{text}\n{stderr}").chars().take(16000).collect::<String>()}),
                     ),
                     Err(error) => (
-                        "Échec d’exécution",
+                        crate::error::StoredMessage::localized("EXECUTION_FAILED", json!({})),
                         json!({"provenance":"galeata_observed","error":error}),
                     ),
                 };
@@ -475,7 +517,10 @@ impl State {
             "development.install_local" if !agent && cfg!(debug_assertions) => {
                 let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                     .parent()
-                    .ok_or("Sources de développement introuvables")?;
+                    .ok_or(crate::error::AppError::message(
+                        "DEVELOPMENT_SOURCES_NOT_FOUND",
+                        serde_json::json!({}),
+                    ))?;
                 workspace::run_outcome(
                     root,
                     "sh",
@@ -506,14 +551,12 @@ impl State {
                 terminal::resize(
                     &self.terminals,
                     required(&args, "id")?,
-                    args["cols"]
-                        .as_u64()
-                        .filter(|v| *v <= 1000)
-                        .ok_or("Colonnes invalides")? as u16,
-                    args["rows"]
-                        .as_u64()
-                        .filter(|v| *v <= 1000)
-                        .ok_or("Lignes invalides")? as u16,
+                    args["cols"].as_u64().filter(|v| *v <= 1000).ok_or(
+                        crate::error::AppError::message("INVALID_COLUMNS", serde_json::json!({})),
+                    )? as u16,
+                    args["rows"].as_u64().filter(|v| *v <= 1000).ok_or(
+                        crate::error::AppError::message("INVALID_ROWS", serde_json::json!({})),
+                    )? as u16,
                 )?;
                 Ok(Value::Null)
             }
@@ -583,7 +626,10 @@ impl State {
             "remote.detail" if !agent => remote::detail(
                 &self.store,
                 &w,
-                args["id"].as_u64().ok_or("Identifiant requis")?,
+                args["id"].as_u64().ok_or(crate::error::AppError::message(
+                    "ID_REQUIRED",
+                    serde_json::json!({}),
+                ))?,
             ),
             "preferences.get" if !agent => self.store.preference(&w.id, "layout"),
             "preferences.save" if !agent => {
@@ -596,7 +642,10 @@ impl State {
                     json!({"socket":self.socket,"workspaceId":w.id,"bridgeAvailable":bridge.is_file(),"bridge":bridge,"tools":mcp::tools()}),
                 )
             }
-            _ => Err(format!("Action inconnue ou non autorisée : {method}")),
+            _ => Err(crate::error::AppError::message(
+                "UNKNOWN_OR_UNAUTHORIZED_ACTION_VALUE",
+                serde_json::json!({"method": method.to_string()}),
+            )),
         }
     }
 }
@@ -613,7 +662,10 @@ async fn request(
         let _gate = state.workspace_gate.read().map_err(|e| e.to_string())?;
         let current = state.current()?;
         if current.id != workspace_id {
-            return Err("WORKSPACE_CHANGED: l’espace de travail a changé".into());
+            return Err(crate::error::AppError::message(
+                "WORKSPACE_CHANGED",
+                serde_json::json!({}),
+            ));
         }
         state.dispatch(&app, &method, args, false)
     })
@@ -658,41 +710,115 @@ mod watcher_tests {
 
 #[tauri::command]
 async fn open_workspace(app: tauri::AppHandle, path: String) -> Result<Value> {
-    tauri::async_runtime::spawn_blocking(move||{
-        let w=Workspace::open(&path)?;let state=app.state::<Arc<State>>();let _gate=state.workspace_gate.write().map_err(|e|e.to_string())?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let w = Workspace::open(&path)?;
+        let state = app.state::<Arc<State>>();
+        let _gate = state.workspace_gate.write().map_err(|e| e.to_string())?;
         // Existing agents stay associated with their old workspace. Close before switching.
-        if state.checks.is_running() { return Err("Attendez ou annulez les contrôles avant de changer de projet".into()); }
-        if !state.terminals.lock().map_err(|e|e.to_string())?.is_empty()||agents::any_alive(&state.agents){return Err("Fermez les terminaux et conversations d’agents avant de changer de dossier".into())}
-        let event_app=app.clone();let workspace_id=w.id.clone();let last=Arc::new(Mutex::new(std::time::Instant::now()-Duration::from_secs(1)));
+        if state.checks.is_running() {
+            return Err(crate::error::AppError::message(
+                "WAIT_FOR_CHECKS",
+                json!({}),
+            ));
+        }
+        if !state
+            .terminals
+            .lock()
+            .map_err(|e| e.to_string())?
+            .is_empty()
+            || agents::any_alive(&state.agents)
+        {
+            return Err(crate::error::AppError::message(
+                "CLOSE_PROCESSES",
+                json!({}),
+            ));
+        }
+        let event_app = app.clone();
+        let workspace_id = w.id.clone();
+        let last = Arc::new(Mutex::new(
+            std::time::Instant::now() - Duration::from_secs(1),
+        ));
         let watched_root = w.root.clone();
         let checks_revision = state.checks.clone();
-        checks_revision.revision.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
-        let mut watcher = notify::recommended_watcher(move |event: std::result::Result<notify::Event, notify::Error>| {
-            if let Ok(event) = event {
-                if !workspace_event_changes_files(&event) { return; }
-                // Build/dependency output must not trigger Git and editor refresh storms.
-                if !event.paths.is_empty() && event.paths.iter().all(|path| {
-                    path.strip_prefix(&watched_root).ok().is_some_and(|relative| {
-                        relative.components().any(|part| matches!(part.as_os_str().to_str(),
-                            Some("node_modules" | "target" | "dist" | ".next" | ".cache" | "coverage" | "test-results" | "playwright-report" | "__pycache__" | ".pytest_cache" | ".mypy_cache" | ".ruff_cache" | ".venv")))
-                    })
-                }) { return; }
-                checks_revision.revision.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
-                if let Ok(mut instant) = last.lock() {
-                    if instant.elapsed() > Duration::from_millis(200) {
-                        *instant = std::time::Instant::now();
-                        let _ = event_app.emit("workspace:changed", json!({"workspaceId":workspace_id,"paths":event.paths}));
+        checks_revision
+            .revision
+            .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+        let mut watcher = notify::recommended_watcher(
+            move |event: std::result::Result<notify::Event, notify::Error>| {
+                if let Ok(event) = event {
+                    if !workspace_event_changes_files(&event) {
+                        return;
+                    }
+                    // Build/dependency output must not trigger Git and editor refresh storms.
+                    if !event.paths.is_empty()
+                        && event.paths.iter().all(|path| {
+                            path.strip_prefix(&watched_root)
+                                .ok()
+                                .is_some_and(|relative| {
+                                    relative.components().any(|part| {
+                                        matches!(
+                                            part.as_os_str().to_str(),
+                                            Some(
+                                                "node_modules"
+                                                    | "target"
+                                                    | "dist"
+                                                    | ".next"
+                                                    | ".cache"
+                                                    | "coverage"
+                                                    | "test-results"
+                                                    | "playwright-report"
+                                                    | "__pycache__"
+                                                    | ".pytest_cache"
+                                                    | ".mypy_cache"
+                                                    | ".ruff_cache"
+                                                    | ".venv"
+                                            )
+                                        )
+                                    })
+                                })
+                        })
+                    {
+                        return;
+                    }
+                    checks_revision
+                        .revision
+                        .fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+                    if let Ok(mut instant) = last.lock() {
+                        if instant.elapsed() > Duration::from_millis(200) {
+                            *instant = std::time::Instant::now();
+                            let _ = event_app.emit(
+                                "workspace:changed",
+                                json!({"workspaceId":workspace_id,"paths":event.paths}),
+                            );
+                        }
                     }
                 }
+            },
+        )
+        .map_err(|e| e.to_string())?;
+        let watched = match watcher.watch(&w.root, RecursiveMode::Recursive) {
+            Ok(()) => Some(watcher),
+            Err(error) => {
+                let _ = state.store.record(
+                    &w.id,
+                    "capability",
+                    "galeata",
+                    crate::error::StoredMessage::localized("WATCH_UNAVAILABLE", json!({})),
+                    json!({"reason":error.to_string()}),
+                );
+                None
             }
-        }).map_err(|e|e.to_string())?;
-        let watched=match watcher.watch(&w.root,RecursiveMode::Recursive){Ok(())=>Some(watcher),Err(error)=>{let _=state.store.record(&w.id,"capability","galeata","Surveillance des fichiers indisponible : actualisez Git et l’arborescence manuellement",json!({"reason":error.to_string()}));None}};
-        *state.watcher.lock().map_err(|e|e.to_string())?=watched;
+        };
+        *state.watcher.lock().map_err(|e| e.to_string())? = watched;
         language::stop_all();
-        *state.workspace.lock().map_err(|e|e.to_string())?=Some(w.clone());
-        if let Some(window) = app.get_webview_window("main") { let _ = window.set_title(&format!("{} — Galeata", w.name)); }
+        *state.workspace.lock().map_err(|e| e.to_string())? = Some(w.clone());
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.set_title(&format!("{} — Galeata", w.name));
+        }
         Ok(json!(w))
-    }).await.map_err(|e|e.to_string())?
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -708,6 +834,11 @@ fn startup_project(app: tauri::AppHandle) -> Option<String> {
         }
     }
     None
+}
+
+#[tauri::command]
+fn ui_language(locale: String) {
+    error::set_native_locale(&locale);
 }
 
 #[tauri::command]
@@ -733,6 +864,7 @@ pub fn run() {
             request,
             open_workspace,
             startup_project,
+            ui_language,
             open_project_window
         ])
         .setup(|app| {

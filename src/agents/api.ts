@@ -1,3 +1,5 @@
+import { agentErrorEvent } from '../i18n/errors.ts';
+import { t } from '../i18n/index.ts';
 // Agent actions. In the desktop app they go to the Rust process; in the browser
 // preview a recorded, anonymized real session is replayed (clearly labelled demo).
 import { desktop, request, subscribe } from '../api.ts';
@@ -36,7 +38,7 @@ export async function startAgent(provider: Provider, resumeId?: string, mode?: s
   // Events that arrived before this point are buffered by the store and replayed.
   if (!agentStore.get(id)) agentStore.create(id, provider);
   void request('agent.models', { id }).catch((error) =>
-    agentStore.apply(id, [{ type: 'error', message: String(error) }]),
+    agentStore.apply(id, [agentErrorEvent(error)]),
   );
   return id;
 }
@@ -48,7 +50,7 @@ export async function sendToAgent(id: string, text: string, images: string[] = [
     agentStore.apply(id, [{ type: 'turnStarted' }, { type: 'state', state: 'working' }]);
     void demoTurn(id).catch((error) => {
       agentStore.sendFailed(id);
-      agentStore.apply(id, [{ type: 'error', message: String(error) }]);
+      agentStore.apply(id, [agentErrorEvent(error)]);
     });
     return;
   }
@@ -109,7 +111,7 @@ export async function listAgentSkills(provider: Provider): Promise<SkillOption[]
     return [
       {
         name: 'review',
-        description: 'Relire les modifications du projet (démo)',
+        description: t('agents', 'reviewProjectChangesDemo'),
         path: '.agents/skills/review/SKILL.md',
       },
     ];
@@ -119,7 +121,7 @@ export async function listAgentSkills(provider: Provider): Promise<SkillOption[]
 export async function compactAgent(id: string) {
   if (agentStore.get(id)?.demo) {
     agentStore.apply(id, [
-      { type: 'notice', message: 'Démonstration : le contexte serait compacté ici.' },
+      { type: 'notice', message: t('agents', 'demoContextWouldBeCompactedHere') },
     ]);
     return;
   }
@@ -157,15 +159,15 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const demoModels: Record<Provider, ModelOption[]> = {
   claude: [
-    { id: 'demo-sonnet', label: 'Sonnet (démo)', description: 'Modèle simulé dans l’aperçu.' },
-    { id: 'demo-opus', label: 'Opus (démo)', description: 'Modèle simulé dans l’aperçu.' },
+    { id: 'demo-sonnet', get label() { return t('agents', 'sonnetDemo'); }, get description() { return t('agents', 'simulatedModelInThePreview'); } },
+    { id: 'demo-opus', get label() { return t('agents', 'opusDemo'); }, get description() { return t('agents', 'simulatedModelInThePreview'); } },
   ],
   codex: [
-    { id: 'demo-codex', label: 'Codex (démo)', description: 'Modèle simulé dans l’aperçu.' },
+    { id: 'demo-codex', get label() { return t('agents', 'codexDemo'); }, get description() { return t('agents', 'simulatedModelInThePreview'); } },
     {
       id: 'demo-codex-fast',
-      label: 'Codex rapide (démo)',
-      description: 'Modèle simulé dans l’aperçu.',
+      get label() { return t('agents', 'fastCodexDemo'); },
+      get description() { return t('agents', 'simulatedModelInThePreview'); },
     },
   ],
 };

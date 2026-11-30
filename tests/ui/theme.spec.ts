@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 test('theme choice persists and logo follows appearance', async ({ page }) => {
   await page.goto('/');
   for (const [label, theme] of [['Charbon', 'night'], ['Papier', 'paper']]) {

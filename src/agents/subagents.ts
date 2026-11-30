@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 import type { Conversation, ChatItem } from './types.ts';
 import type { Activity } from '../types.ts';
 
@@ -7,9 +8,9 @@ export interface Subagent {
 }
 const text = (value: unknown) => typeof value === 'string' ? value : '';
 const terminal = /^(completed|done|errored|failed|interrupted|shutdown|notFound|exited)$/;
-const labels: Record<string, string> = { running: 'En cours', pendingInit: 'Démarrage', blocked: 'Bloqué',
-  completed: 'Terminé', done: 'Terminé', errored: 'En erreur', failed: 'En erreur', interrupted: 'Interrompu',
-  shutdown: 'Arrêté', notFound: 'Introuvable' };
+const labels: Record<string, string> = { get running() { return t('agents', 'running'); }, get pendingInit() { return t('agents', 'starting'); }, get blocked() { return t('agents', 'blocked'); },
+  get completed() { return t('agents', 'finished'); }, get done() { return t('agents', 'finished'); }, get errored() { return t('agents', 'error'); }, get failed() { return t('agents', 'error'); }, get interrupted() { return t('agents', 'interrupted'); },
+  get shutdown() { return t('agents', 'stopped'); }, get notFound() { return t('agents', 'notFound'); } };
 const parsed = new WeakMap<ChatItem, Record<string, unknown>>();
 function report(item: ChatItem): Record<string, unknown> {
   const cached = parsed.get(item);
@@ -26,7 +27,7 @@ export function conversationSubagents(conversation: Conversation, events: Activi
   const roots = new Set([conversation.id, conversation.sessionId].filter(Boolean));
   const ensure = (id: string) => {
     let agent = agents.get(id);
-    if (!agent) { agent = { id, name: id, prompt: '', status: 'État non transmis', active: true, tasks: [], updates: [], result: '' }; agents.set(id, agent); }
+    if (!agent) { agent = { id, name: id, prompt: '', status: t('agents', 'statusNotReported'), active: true, tasks: [], updates: [], result: '' }; agents.set(id, agent); }
     return agent;
   };
   for (const item of conversation.items) {
@@ -45,8 +46,8 @@ export function conversationSubagents(conversation: Conversation, events: Activi
         agent.name = text(input.name) || text(input.description) || agent.name;
         if (!agent.prompt) agent.prompt = text(input.prompt) || text(input.message);
         if (conversation.provider === 'claude' && !input.run_in_background && !item.running) {
-          agent.active = false; agent.status = item.ok === false ? 'En erreur' : 'Terminé';
-        } else if (item.running || conversation.provider === 'codex') { agent.active = true; agent.status = 'En cours'; }
+          agent.active = false; agent.status = item.ok === false ? t('agents', 'error') : t('agents', 'finished');
+        } else if (item.running || conversation.provider === 'codex') { agent.active = true; agent.status = t('agents', 'running'); }
       }
       const state = states[id];
       if (state && typeof state === 'object') {

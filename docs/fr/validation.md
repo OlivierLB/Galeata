@@ -1,4 +1,4 @@
-[Français](validation.md) · [English](../en/validation.md)
+[English](../en/validation.md) · [Français](validation.md) · [Español](../es/validation.md) · [Português (Brasil)](../pt-BR/validation.md) · [Deutsch](../de/validation.md)
 
 # État de validation — Galeata 0.1.0
 

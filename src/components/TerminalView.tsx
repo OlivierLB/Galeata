@@ -1,3 +1,9 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { errorMessage } from '../i18n/errors.ts';
+import { type DisplayMessage, renderMessage } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Icon } from './Icon.tsx';
 import { readUiNumber, readUiToken } from '../uiTokens.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -22,9 +28,11 @@ export default function TerminalView({
   onExit: (key: string) => void;
   active: boolean;
 }) {
+  useLocale('general');
+
   const container = useRef<HTMLDivElement>(null);
   const fitRef = useRef<FitAddon | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<DisplayMessage>('');
   const callbacks = useRef({ onReady, onExit });
   callbacks.current = { onReady, onExit };
   useEffect(() => {
@@ -86,7 +94,7 @@ export default function TerminalView({
         inputQueue = inputQueue
           .then(() => (disposed ? undefined : request('terminal.input', { id, data: part })))
           .catch((e) => {
-            if (!disposed) setError(String(e));
+            if (!disposed) setError(errorMessage(e, 'general'));
           });
       }
     });
@@ -106,7 +114,7 @@ export default function TerminalView({
           return;
         }
         if (event.id === id) {
-          term.writeln(`\r\n\x1b[90mProcessus terminé · code ${event.code}\x1b[0m`);
+          term.writeln(t('general', '90mprocessFinishedCodeValue0m', { p0: String(event.code) }));
           callbacks.current.onExit(launch.key);
         }
       };
@@ -126,7 +134,7 @@ export default function TerminalView({
       }
       callbacks.current.onReady(launch.key, id);
       if (launch.kind !== 'shell' && !result.mcpConnected)
-        term.writeln('\x1b[33mMCP interne indisponible : compilez le binaire galeata-mcp.\x1b[0m');
+        term.writeln(t('general', '33minternalMcpUnavailableCompileTheGaleataMcpBinary0m'));
       pending.filter((event) => event.id === id).forEach((event) => term.write(event.data));
       pending.length = 0;
       resize();
@@ -134,7 +142,7 @@ export default function TerminalView({
       pendingExits.forEach(exited);
       pendingExits.length = 0;
     })().catch((e) => {
-      if (!disposed) setError(String(e));
+      if (!disposed) setError(errorMessage(e, 'general'));
     });
     return () => {
       disposed = true;
@@ -159,19 +167,19 @@ export default function TerminalView({
   }, [active]);
   if (!desktop)
     return (
-      <div className="terminal-placeholder">
+      <LanguageDomain domain="general"><div lang={localeFor('general')} data-language-domain="general" className="terminal-placeholder">
         <Icon name="chevron" size={14} className="prompt-symbol" />
-        <span>Le terminal et les agents sont disponibles dans l’application de bureau.</span>
-      </div>
+        <span>{t('general', 'theTerminalAndAgentsAreAvailableInTheDesktopApplication')}</span>
+      </div></LanguageDomain>
     );
   return (
-    <div className="terminal-view">
+    <LanguageDomain domain="general"><div lang={localeFor('general')} data-language-domain="general" className="terminal-view">
       {error ? (
         <div className="inline-error" role="alert">
-          {error}
+          {renderMessage(error)}
         </div>
       ) : null}
       <div ref={container} className="terminal-container" />
-    </div>
+    </div></LanguageDomain>
   );
 }

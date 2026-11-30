@@ -2,13 +2,11 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/olivierlb-galeata-snaxau)](https://m8ven.ai/mcp/olivierlb-galeata-snaxau?s=readme)
 
-[Français](docs/fr/README.md) · [English](docs/en/README.md)
-
-Un IDE local pour développer avec Codex et Claude Code : fichiers, code, terminal, Git et plan vivant dans le même espace.
+[English](docs/en/README.md) · [Français](docs/fr/README.md) · [Español](docs/es/README.md) · [Português (Brasil)](docs/pt-BR/README.md) · [Deutsch](docs/de/README.md)
 
 A local IDE for developing with Codex and Claude Code: files, code, terminal, Git and a live plan in one workspace.
 
-**Linux x86_64 · Version 0.1.0 en développement / in development.**
+**Linux x86_64 · Version 0.1.0 in development.**
 
 ## Installation
 
@@ -16,21 +14,19 @@ A local IDE for developing with Codex and Claude Code: files, code, terminal, Gi
 curl -fsSL https://raw.githubusercontent.com/OlivierLB/Galeata/main/install.sh | sh
 ```
 
-Sans sudo. Claude Code ou Codex est nécessaire pour utiliser les agents. L’interface est actuellement en français.
+No sudo required. Claude Code or Codex is required to use agents. The interface defaults to English. Choose French, Spanish, Brazilian Portuguese or German globally or by domain in **Preferences → General → Language**.
 
-No sudo required. Claude Code or Codex is required to use agents. The application interface is currently in French.
+## Documentation
 
-| | Français | English |
-| --- | --- | --- |
-| Documentation | [Accueil](docs/fr/README.md) | [Home](docs/en/README.md) |
-| Installation | [Guide](docs/fr/installation.md) | [Guide](docs/en/installation.md) |
-| Développement / Development | [Guide](docs/fr/development.md) | [Guide](docs/en/development.md) |
-| Validation | [État des vérifications](docs/fr/validation.md) | [Verification status](docs/en/validation.md) |
-| Contributions | [Contribuer](docs/fr/contributing.md) | [Contributing](docs/en/contributing.md) |
-| Sécurité / Security | [Signaler une vulnérabilité](docs/fr/security.md) | [Report a vulnerability](docs/en/security.md) |
+| | English | Français | Español | Português (Brasil) | Deutsch |
+| --- | --- | --- | --- | --- | --- |
+| Documentation | [Home](docs/en/README.md) | [Home](docs/fr/README.md) | [Home](docs/es/README.md) | [Home](docs/pt-BR/README.md) | [Home](docs/de/README.md) |
+| Installation | [Guide](docs/en/installation.md) | [Guide](docs/fr/installation.md) | [Guide](docs/es/installation.md) | [Guide](docs/pt-BR/installation.md) | [Guide](docs/de/installation.md) |
+| Development | [Guide](docs/en/development.md) | [Guide](docs/fr/development.md) | [Guide](docs/es/development.md) | [Guide](docs/pt-BR/development.md) | [Guide](docs/de/development.md) |
+| Validation | [Guide](docs/en/validation.md) | [Guide](docs/fr/validation.md) | [Guide](docs/es/validation.md) | [Guide](docs/pt-BR/validation.md) | [Guide](docs/de/validation.md) |
+| Contributing | [Guide](docs/en/contributing.md) | [Guide](docs/fr/contributing.md) | [Guide](docs/es/contributing.md) | [Guide](docs/pt-BR/contributing.md) | [Guide](docs/de/contributing.md) |
+| Security | [Guide](docs/en/security.md) | [Guide](docs/fr/security.md) | [Guide](docs/es/security.md) | [Guide](docs/pt-BR/security.md) | [Guide](docs/de/security.md) |
 
-## Licence / License
+## License
 
-[PolyForm Shield 1.0.0](LICENSE). Code source disponible ; ce n’est pas une licence open source au sens de l’OSI.
-
-Source available; this is not an OSI-approved open source license. The official license text governs.
+[PolyForm Shield 1.0.0](LICENSE). Source available; this is not an OSI-approved open source license. The official license text governs.

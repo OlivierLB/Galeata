@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test('la mascotte reste animée sans commande play/pause', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('galeata:mascot-motion', 'false'));

@@ -35,6 +35,8 @@ pub struct Job {
     pub finished_at: Option<u64>,
     pub exit_code: Option<i32>,
     pub message: String,
+    #[serde(default)]
+    pub message_ref: Option<Value>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -104,7 +106,10 @@ impl Runner {
             .iter()
             .any(|run| run.id == id && run.workspace == workspace)
         {
-            return Err("Exécution introuvable".into());
+            return Err(crate::error::AppError::message(
+                "RUN_NOT_FOUND",
+                serde_json::json!({}),
+            ));
         }
         if let Some(cancel) = self.cancels.lock().map_err(|e| e.to_string())?.get(id) {
             cancel.store(true, Ordering::Release);
@@ -129,7 +134,10 @@ impl Runner {
             for job in &mut run.jobs {
                 if !terminal(&job.status) {
                     job.status = "interrupted".into();
-                    job.message = "Session précédente interrompue".into();
+                    let message =
+                        crate::error::StoredMessage::localized("RUN_INTERRUPTED", json!({}));
+                    job.message = message.text;
+                    job.message_ref = message.reference;
                 }
             }
             runs.push(run);
@@ -140,7 +148,7 @@ impl Runner {
             "stale":run.epoch != self.epoch || run.revision != self.revision.load(Ordering::Acquire),
             "active":run.jobs.iter().any(|job| !terminal(&job.status)),
             "jobs":run.jobs.iter().map(|job| json!({"check":job.check,"status":job.status,"startedAt":job.started_at,
-                "finishedAt":job.finished_at,"exitCode":job.exit_code,"message":job.message,"hasOutput":!job.output.is_empty()})).collect::<Vec<_>>()
+                "finishedAt":job.finished_at,"exitCode":job.exit_code,"message":job.message,"messageRef":job.message_ref,"hasOutput":!job.output.is_empty()})).collect::<Vec<_>>()
         })).collect::<Vec<_>>()))
     }
     pub fn output(
@@ -155,12 +163,13 @@ impl Runner {
             .iter()
             .chain(history.iter())
             .find(|run| run.workspace == workspace && run.id == id)
-            .ok_or("Exécution introuvable")?;
-        let job = run
-            .jobs
-            .iter()
-            .find(|job| job.check.id == check)
-            .ok_or("Contrôle introuvable")?;
+            .ok_or(crate::error::AppError::message(
+                "RUN_NOT_FOUND",
+                serde_json::json!({}),
+            ))?;
+        let job = run.jobs.iter().find(|job| job.check.id == check).ok_or(
+            crate::error::AppError::message("CHECK_NOT_FOUND", serde_json::json!({})),
+        )?;
         Ok(json!(job.output))
     }
 }
@@ -206,9 +215,17 @@ pub fn history(state: &State, workspace: &str) -> Vec<Run> {
 
 pub fn start(app: &tauri::AppHandle, w: &Workspace, args: &Value) -> Result<Value> {
     let state = app.state::<Arc<State>>();
-    let ids = args["ids"].as_array().ok_or("Sélection attendue")?;
+    let ids = args["ids"]
+        .as_array()
+        .ok_or(crate::error::AppError::message(
+            "SELECTION_EXPECTED",
+            serde_json::json!({}),
+        ))?;
     if ids.is_empty() || ids.len() > 32 {
-        return Err("Sélectionnez entre 1 et 32 contrôles".into());
+        return Err(crate::error::AppError::message(
+            "SELECT_BETWEEN_1_AND_32_CHECKS",
+            serde_json::json!({}),
+        ));
     }
     let configuration = state.store.preference(&w.id, "checks")?;
     let catalogue = checks::discover(w, &configuration)?;
@@ -217,7 +234,10 @@ pub fn start(app: &tauri::AppHandle, w: &Workspace, args: &Value) -> Result<Valu
         let check = catalogue
             .iter()
             .find(|check| id.as_str() == Some(check.id.as_str()))
-            .ok_or("Le catalogue a changé : actualisez la liste")?;
+            .ok_or(crate::error::AppError::message(
+                "THE_CATALOGUE_CHANGED_REFRESH_THE_LIST",
+                serde_json::json!({}),
+            ))?;
         checks::validate(w, check)?;
         if !selected.iter().any(|job: &Job| job.check.id == check.id) {
             selected.push(Job {
@@ -228,6 +248,7 @@ pub fn start(app: &tauri::AppHandle, w: &Workspace, args: &Value) -> Result<Valu
                 finished_at: None,
                 exit_code: None,
                 message: String::new(),
+                message_ref: None,
             });
         }
     }
@@ -236,7 +257,10 @@ pub fn start(app: &tauri::AppHandle, w: &Workspace, args: &Value) -> Result<Valu
     {
         let mut cancels = state.checks.cancels.lock().map_err(|e| e.to_string())?;
         if !cancels.is_empty() {
-            return Err("Une sélection est déjà en cours dans cette fenêtre".into());
+            return Err(crate::error::AppError::message(
+                "A_SELECTION_IS_ALREADY_RUNNING_IN_THIS_WINDOW",
+                serde_json::json!({}),
+            ));
         }
         cancels.insert(id.clone(), cancel.clone());
     }
@@ -276,7 +300,9 @@ pub fn start(app: &tauri::AppHandle, w: &Workspace, args: &Value) -> Result<Valu
             }
             update(&app, &run_id, index, true, |job| {
                 job.status = "waiting".into();
-                job.message = "En attente du créneau commun aux fenêtres".into();
+                let message = crate::error::StoredMessage::localized("RUN_WAITING", json!({}));
+                job.message = message.text;
+                job.message_ref = message.reference;
             });
             let state = app.state::<Arc<State>>();
             let lock_path = state
@@ -291,6 +317,7 @@ pub fn start(app: &tauri::AppHandle, w: &Workspace, args: &Value) -> Result<Valu
                         job.status = "running".into();
                         job.started_at = Some(store::now());
                         job.message.clear();
+                        job.message_ref = None;
                     });
                     execute(
                         &w,
@@ -311,8 +338,8 @@ pub fn start(app: &tauri::AppHandle, w: &Workspace, args: &Value) -> Result<Valu
                         },
                     )
                 }
-                Ok(None) => Outcome::new("cancelled", "Annulé avant exécution"),
-                Err(error) => Outcome::new("blocked", &error),
+                Ok(None) => Outcome::localized("cancelled", "RUN_CANCELLED_BEFORE", json!({})),
+                Err(error) => Outcome::error("blocked", &error),
             };
             if let Ok(mut children) = state.checks.children.lock() {
                 children.remove(&run_id);
@@ -322,6 +349,7 @@ pub fn start(app: &tauri::AppHandle, w: &Workspace, args: &Value) -> Result<Valu
                 job.output = outcome.output;
                 job.exit_code = outcome.code;
                 job.message = outcome.message;
+                job.message_ref = outcome.message_ref;
                 job.finished_at = Some(store::now());
             });
         }
@@ -351,7 +379,7 @@ fn acquire(path: &std::path::Path, cancel: &AtomicBool) -> Result<Option<File>> 
         }
         let error = std::io::Error::last_os_error();
         if error.kind() != std::io::ErrorKind::WouldBlock {
-            return Err(error.to_string());
+            return Err(error.to_string().into());
         }
         std::thread::sleep(Duration::from_millis(100));
     }
@@ -362,14 +390,33 @@ pub struct Outcome {
     status: String,
     output: String,
     message: String,
+    message_ref: Option<Value>,
     code: Option<i32>,
 }
 impl Outcome {
+    fn localized(status: &str, code: &str, params: Value) -> Self {
+        let message = crate::error::StoredMessage::localized(code, params);
+        Self {
+            status: status.into(),
+            output: String::new(),
+            message: message.text,
+            message_ref: message.reference,
+            code: None,
+        }
+    }
+    fn error(status: &str, error: &crate::error::AppError) -> Self {
+        let mut result = Self::new(status, &error.to_string());
+        result.message_ref = Some(
+            json!({"domain":error.domain,"key":error.key,"params":error.params,"fallback":error.message,"details":error.details}),
+        );
+        result
+    }
     fn new(status: &str, message: &str) -> Self {
         Self {
             status: status.into(),
             output: String::new(),
             message: message.into(),
+            message_ref: None,
             code: None,
         }
     }
@@ -384,7 +431,7 @@ pub fn execute(
     use std::os::unix::process::CommandExt;
     let cwd = match w.resolve(&check.cwd, false) {
         Ok(path) => path,
-        Err(error) => return Outcome::new("blocked", &error),
+        Err(error) => return Outcome::error("blocked", &error),
     };
     let program =
         if check.program.contains('/') && !std::path::Path::new(&check.program).is_absolute() {
@@ -408,9 +455,10 @@ pub fn execute(
     let mut child = match command.spawn() {
         Ok(child) => child,
         Err(error) => {
-            return Outcome::new(
+            return Outcome::localized(
                 "blocked",
-                &format!("Impossible de lancer {} : {error}", check.program),
+                "RUN_START_FAILED",
+                json!({"program":check.program,"error":error.to_string()}),
             )
         }
     };
@@ -448,11 +496,11 @@ pub fn execute(
     let mut forced = None;
     loop {
         if cancel.load(Ordering::Acquire) {
-            forced = Some(("cancelled", "Exécution annulée"));
+            forced = Some(("cancelled", "RUN_CANCELLED"));
             break;
         }
         if began.elapsed() >= Duration::from_secs(check.timeout) {
-            forced = Some(("timeout", "Délai dépassé"));
+            forced = Some(("timeout", "RUN_TIMEOUT"));
             break;
         }
         for _ in 0..64 {
@@ -472,17 +520,14 @@ pub fn execute(
             }
         }
         if total > OUTPUT_LIMIT {
-            forced = Some((
-                "output_limit",
-                "Sortie supérieure à 8 Mio : exécution arrêtée",
-            ));
+            forced = Some(("output_limit", "RUN_OUTPUT_LIMIT"));
             break;
         }
         if exit.is_none() {
             match child.try_wait() {
                 Ok(status) => exit = status,
                 Err(_) => {
-                    forced = Some(("failed", "Impossible de suivre le processus"));
+                    forced = Some(("failed", "RUN_MONITOR_FAILED"));
                     break;
                 }
             }
@@ -502,10 +547,12 @@ pub fn execute(
     let _ = child.kill();
     let _ = child.wait();
     let output = String::from_utf8_lossy(&output).into_owned();
-    if let Some((status, message)) = forced {
+    if let Some((status, code)) = forced {
+        let message = crate::error::StoredMessage::localized(code, json!({}));
         return Outcome {
             status: status.into(),
-            message: message.into(),
+            message: message.text,
+            message_ref: message.reference,
             output,
             code: exit.and_then(|status| status.code()),
         };
@@ -532,10 +579,13 @@ pub fn execute(
         .into(),
         output,
         message: if total > OUTPUT_TAIL {
-            "Fin de sortie conservée (16 Kio)".into()
+            "End of output retained (16 KiB)".into()
         } else {
             String::new()
         },
+        message_ref: (total > OUTPUT_TAIL)
+            .then(|| crate::error::StoredMessage::localized("RUN_TAIL", json!({})).reference)
+            .flatten(),
         code,
     }
 }
@@ -553,6 +603,9 @@ mod tests {
             timeout: 2,
             origin: String::new(),
             category: "Tests".into(),
+            name_message: None,
+            category_message: None,
+            origin_message: None,
         }
     }
     #[test]
@@ -632,6 +685,7 @@ mod tests {
                 finished_at: None,
                 exit_code: None,
                 message: String::new(),
+                message_ref: None,
             }],
         };
         let snapshot = runner.status("project", vec![run]).unwrap();

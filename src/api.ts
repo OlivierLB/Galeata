@@ -1,8 +1,18 @@
+import { localeFor, subscribeLanguage } from './i18n/index.ts';
+import { LocalizedError } from './i18n/errors.ts';
+import { messageReference } from './i18n/index.ts';
+import { t } from './i18n/index.ts';
+import { domainForMethod, localizedFailure } from './i18n/errors.ts';
 import type { Activity, GitBranch, GitStatus, GitStash, Plan, Workspace } from './types.ts';
 import { trackMascotRequest } from './mascot/requests.ts';
 import { mascot } from './mascot/store.ts';
 
 export const desktop = '__TAURI_INTERNALS__' in window;
+if (desktop) {
+  const syncNativeLanguage = () => { void import('@tauri-apps/api/core').then(({ invoke }) => invoke('ui_language', { locale: localeFor('general') })).catch(() => {}); };
+  subscribeLanguage(syncNativeLanguage);
+  syncNativeLanguage();
+}
 let activeWorkspace: Workspace | null = null;
 export function setActiveWorkspace(workspace: Workspace | null) {
   if (activeWorkspace?.id !== workspace?.id) mascot.clear();
@@ -13,12 +23,12 @@ export function getActiveWorkspace() {
 }
 
 export async function request<T>(method: string, args: Record<string, unknown> = {}): Promise<T> {
-  if (!activeWorkspace) throw new Error('Ouvrez un dossier pour commencer');
+  if (!activeWorkspace) throw new LocalizedError(messageReference('general', 'openAFolderToGetStarted'));
   const workspaceId = activeWorkspace.id;
   return trackMascotRequest(method, args, async () => {
     if (!desktop) return previewRequest(method, args) as T;
     const { invoke } = await import('@tauri-apps/api/core');
-    return invoke<T>('request', { method, args, workspaceId });
+    return invoke<T>('request', { method, args, workspaceId }).catch(error => { throw localizedFailure(error, domainForMethod(method)); });
   });
 }
 /** Opens a web link in the system browser (never inside the app window). */
@@ -39,17 +49,17 @@ export async function openWorkspace(path?: string): Promise<Workspace | null> {
     const selected = await open({
       directory: true,
       multiple: false,
-      title: 'Ouvrir un projet dans Galeata',
+      title: t('general', 'openAProjectInGaleata'),
     });
     if (!selected || typeof selected !== 'string') return null;
     path = selected;
   }
   const { invoke } = await import('@tauri-apps/api/core');
   if (activeWorkspace) {
-    await invoke('open_project_window', { path });
+    await invoke('open_project_window', { path }).catch(error => { throw localizedFailure(error, 'general'); });
     return null;
   }
-  const workspace = await invoke<Workspace>('open_workspace', { path });
+  const workspace = await invoke<Workspace>('open_workspace', { path }).catch(error => { throw localizedFailure(error, 'files'); });
   setActiveWorkspace(workspace);
   localStorage.setItem('galeata:last-workspace', workspace.root);
   return workspace;
@@ -66,32 +76,32 @@ export async function subscribe<T>(
 // Explicitly labelled browser preview. It never reads files, runs tools, or connects accounts.
 export const previewWorkspace: Workspace = {
   id: 'preview',
-  root: '/aperçu/galeata',
-  name: 'Galeata',
+  root: '/preview/galeata',
+  get name() { return t('general', 'galeata'); },
 };
 const defaultPlan: Plan = {
   revision: 0,
-  objective: 'Un espace clair pour développer avec vos agents.',
+  get objective() { return t('plans', 'aClearWorkspaceToBuildWithYourAgents'); },
   steps: [
     {
       id: 'explore',
-      title: 'Explorer le projet et poser les fondations',
+      get title() { return t('plans', 'exploreTheProjectAndLayTheFoundations'); },
       status: 'done',
-      note: 'Exemple d’étape terminée par son auteur.',
+      get note() { return t('plans', 'exampleOfAStepCompletedByItsAuthor'); },
       author: 'exemple',
       updatedAt: Date.now(),
     },
     {
       id: 'workspace',
-      title: 'Construire l’espace de travail',
+      get title() { return t('plans', 'buildTheWorkspace'); },
       status: 'in_progress',
-      note: 'Fichiers, éditeur et plan réunis.',
+      get note() { return t('plans', 'filesEditorAndPlanTogether'); },
       author: 'exemple',
       updatedAt: Date.now(),
     },
     {
       id: 'agents',
-      title: 'Relier les agents au plan avec le MCP',
+      get title() { return t('plans', 'connectAgentsToThePlanThroughMcp'); },
       status: 'pending',
       note: '',
       author: 'exemple',
@@ -99,7 +109,7 @@ const defaultPlan: Plan = {
     },
     {
       id: 'review',
-      title: 'Vérifier les changements avant intégration',
+      get title() { return t('general', 'verifyChangesBeforeIntegration'); },
       status: 'pending',
       note: '',
       author: 'exemple',
@@ -155,7 +165,7 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
   switch (method) {
     case 'editor.sharing.get': return { ...previewSharing };
     case 'editor.sharing.set': previewSharing = { editor: args.editor === true, semantic: args.semantic === true }; previewEditorContext = {}; return { ...previewSharing };
-    case 'editor.publish_context': if (!previewSharing.editor) throw new Error('Partage désactivé'); previewEditorContext = structuredClone(args.snapshot as Record<string, unknown>); return { published: true };
+    case 'editor.publish_context': if (!previewSharing.editor) throw new LocalizedError(messageReference('general', 'sharingDisabled')); previewEditorContext = structuredClone(args.snapshot as Record<string, unknown>); return { published: true };
     case 'editor.get_context': {
       if (!previewSharing.editor) return { shared: false };
       const value = structuredClone(previewEditorContext) as { buffers?: Record<string, unknown>[]; selection?: Record<string, unknown> };
@@ -164,21 +174,21 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
     }
 
     case 'tools.config.list': return { entries: [
-      { id: 'example-settings', name: args.provider === 'claude' ? 'settings.json' : 'config.toml', path: 'Exemple · configuration utilisateur', scope: 'Utilisateur', category: 'settings', editable: true, reason: '' },
-      { id: 'example-skill', name: 'review', path: 'Exemple · skills/review/SKILL.md', scope: 'Projet', category: 'skills', editable: true, reason: '' },
-      { id: 'example-plugin', name: 'plugin-skill', path: 'Exemple · plugin/skills/plugin-skill/SKILL.md', scope: 'Plugin installé', category: 'plugins', editable: false, reason: 'Fourni par un plugin.' },
+      { id: 'example-settings', name: args.provider === 'claude' ? 'settings.json' : 'config.toml', path: t('general', 'exampleUserConfiguration'), scope: 'user', category: 'settings', editable: true, reason: '' },
+      { id: 'example-skill', name: 'review', path: t('general', 'exampleSkillsReviewSkillMd'), scope: 'project', category: 'skills', editable: true, reason: '' },
+      { id: 'example-plugin', name: 'plugin-skill', path: t('general', 'examplePluginSkillsPluginSkillSkillMd'), scope: 'plugin', category: 'plugins', editable: false, reason: t('general', 'providedByAPlugin') },
     ], limited: false };
-    case 'tools.config.read': return { content: args.id === 'example-settings' ? (args.provider === 'claude' ? '{\n  "hooks": {}\n}' : '# Configuration Codex\nmodel = "exemple"\n') : '# Instructions du skill\n\nExemple de contenu.', stamp: 'preview' };
+    case 'tools.config.read': return { content: args.id === 'example-settings' ? (args.provider === 'claude' ? '{\n  "hooks": {}\n}' : '# Configuration Codex\nmodel = "exemple"\n') : t('general', 'skillInstructionsSampleContents'), stamp: 'preview' };
     case 'tools.config.write': return { content: String(args.content), stamp: 'preview-saved' };
     case 'checks.catalog': {
       const definitions = [
-        { id: 'preview:types', name: 'Types TypeScript', program: 'npm', args: ['run', 'check'], cwd: '', timeout: 600, origin: 'Exemple package.json', category: 'Analyse' },
-        { id: 'preview:tests', name: 'Tests JavaScript', program: 'npm', args: ['test'], cwd: '', timeout: 600, origin: 'Exemple package.json', category: 'Tests' },
-        { id: 'preview:rust', name: 'Tests Rust', program: 'cargo', args: ['test', '--locked'], cwd: 'src-tauri', timeout: 600, origin: 'Exemple Cargo.toml', category: 'Tests' },
+        { id: 'preview:types', name: t('general', 'typescriptTypes'), program: 'npm', args: ['run', 'check'], cwd: '', timeout: 600, origin: t('general', 'samplePackageJson'), category: t('general', 'analysis') },
+        { id: 'preview:tests', name: t('general', 'javascriptTests'), program: 'npm', args: ['test'], cwd: '', timeout: 600, origin: t('general', 'samplePackageJson'), category: t('general', 'tests') },
+        { id: 'preview:rust', name: t('general', 'rustTests'), program: 'cargo', args: ['test', '--locked'], cwd: 'src-tauri', timeout: 600, origin: t('general', 'sampleCargoToml'), category: t('general', 'tests') },
       ];
       const custom = Array.isArray(previewChecks.custom) ? previewChecks.custom as typeof definitions : [];
       const merged = new Map([...definitions, ...custom].map(value => [value.id, value]));
-      return { checks: [...merged.values()].map(definition => ({ definition, available: true })), configuration: structuredClone(previewChecks), scope: 'Exemples de contrôles, sans accès aux programmes locaux.' };
+      return { checks: [...merged.values()].map(definition => ({ definition, available: true })), configuration: structuredClone(previewChecks), scope: t('checks', 'sampleChecksWithoutAccessToLocalPrograms') };
     }
     case 'checks.configure':
       previewChecks = structuredClone(args);
@@ -187,7 +197,7 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
     case 'checks.status': return [];
     case 'checks.output': return '';
     case 'checks.start':
-    case 'checks.cancel': throw new Error('L’exécution de contrôles nécessite l’application de bureau.');
+    case 'checks.cancel': throw new LocalizedError(messageReference('checks', 'runningChecksRequiresTheDesktopApplication'));
 
     case 'workspace.list': {
       const prefix = args.path ? `${args.path}/` : '';
@@ -248,19 +258,19 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
           action === 'branch' &&
           (!name || name.startsWith('-') || /[\s~^:?*\[\\]|\.\.|@\{/.test(name))
         )
-          throw new Error('Nom de branche invalide');
+          throw new LocalizedError(messageReference('git', 'invalidBranchName'));
         if (action === 'switch') {
           const selected = previewBranches.find(
             (branch) => branch.name === name && branch.remote === !!args.remote,
           );
-          if (!selected) throw new Error('Branche inconnue');
+          if (!selected) throw new LocalizedError(messageReference('general', 'unknownBranch'));
           if (selected.remote) name = name.slice(name.indexOf('/') + 1);
         }
         if (
           action === 'branch' &&
           previewBranches.some((branch) => branch.name === name && !branch.remote)
         )
-          throw new Error('Cette branche existe déjà');
+          throw new LocalizedError(messageReference('git', 'thisBranchAlreadyExists'));
         if (!previewBranches.some((branch) => branch.name === name && !branch.remote))
           previewBranches.push({
             name,
@@ -276,19 +286,19 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
         previewGit.branch = name;
         previewGit.upstream = previewBranches.find((branch) => branch.current)?.upstream;
       } else if (action === 'stash') {
-        if (!previewGit.files.length) throw new Error('Aucune modification à mettre de côté');
+        if (!previewGit.files.length) throw new LocalizedError(messageReference('general', 'noChangesToStash'));
         previewStashes.unshift({
           id: '',
           oid: crypto.randomUUID(),
-          message: `On ${previewGit.branch}: ${String(args.message || 'Modifications de démonstration')}`,
+          message: t('general', 'onValueValue', { p0: String(previewGit.branch), p1: String(String(args.message || t('general', 'demoChanges'))) }),
           files: structuredClone(previewGit.files),
         });
         previewGit.files = [];
       } else if (action === 'stashApply' || action === 'stashPop') {
         const stash = previewStashes.find((item) => item.oid === args.oid);
-        if (!stash) throw new Error('Ce stash n’existe plus');
+        if (!stash) throw new LocalizedError(messageReference('git', 'thisStashNoLongerExists'));
         if (previewGit.files.length)
-          throw new Error('Mettez d’abord les modifications courantes de côté');
+          throw new LocalizedError(messageReference('general', 'stashTheCurrentChangesFirst'));
         previewGit.files = structuredClone(stash.files);
         if (action === 'stashPop') previewStashes = previewStashes.filter((item) => item !== stash);
       } else if (action === 'stage' || action === 'unstage') {
@@ -303,7 +313,7 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
         );
       } else if (action === 'commit') {
         if (!previewGit.files.some((file) => file.index !== ' '))
-          throw new Error('Aucun changement indexé');
+          throw new LocalizedError(messageReference('git', 'noStagedChanges'));
         previewGit.files = previewGit.files.filter((file) => file.index === ' ');
         previewGit.ahead = (previewGit.ahead ?? 0) + 1;
       } else if (action === 'push') {
@@ -311,7 +321,7 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
         previewGit.ahead = 0;
       } else if (action === 'pull') previewGit.behind = 0;
       else if (action !== 'fetch' && action !== 'merge')
-        throw new Error('Action indisponible dans l’aperçu');
+        throw new LocalizedError(messageReference('general', 'actionUnavailableInThePreview'));
       previewStashes = previewStashes.map((stash, index) => ({ ...stash, id: `stash@{${index}}` }));
       return structuredClone(previewGit);
     }
@@ -329,7 +339,7 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
     case 'git.branches':
       return previewBranches.filter((branch) => !branch.remote).map((branch) => branch.name);
     case 'git.worktrees':
-      return 'Aucun worktree connecté dans l’aperçu.';
+      return t('git', 'noWorktreeConnectedInThePreview');
     case 'plan.get':
       return args.conversationId ? JSON.parse(localStorage.getItem(`galeata:preview-plan:${String(args.conversationId)}`) ?? '{"objective":"","revision":0,"steps":[]}') : structuredClone(previewPlan);
     case 'plan.save':
@@ -338,7 +348,7 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
       let scopedPlan = previewPlan;
       if (args.conversationId) scopedPlan = JSON.parse(localStorage.getItem(storageKey) ?? '{"objective":"","revision":0,"steps":[]}');
       if (args.revision !== scopedPlan.revision)
-        throw new Error('REVISION_CONFLICT : rechargez le plan');
+        throw new LocalizedError(messageReference('plans', 'revisionConflictReloadThePlan'));
       if (method === 'plan.save')
         scopedPlan = { ...(args.plan as Plan), revision: scopedPlan.revision + 1 };
       // A real status change: progress is tracked from now on (as in the app).
@@ -365,7 +375,7 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
           id: crypto.randomUUID(),
           kind: 'plan',
           author: 'vous',
-          message: 'Plan de démonstration modifié',
+          message: t('general', 'demoPlanUpdated'),
           createdAt: Date.now(),
           data: {},
         },
@@ -393,7 +403,7 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
         {
           id: '01a20c96-648a-7f13-90e0-faebe8096c41',
           provider: 'codex',
-          title: 'Galeata',
+          title: t('general', 'galeata'),
           named: true,
           description: 'Rends les panneaux redimensionnables à la souris',
           branch: null,
@@ -416,14 +426,14 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
       return null;
     case 'mcp.config':
       return {
-        socket: 'Disponible dans l’application de bureau',
+        socket: t('general', 'availableInTheDesktopApplication'),
         workspaceId: 'preview',
         bridge: 'galeata-mcp',
         tools: [],
       };
     default:
-      throw new Error(
-        'Cette action nécessite l’application de bureau. L’aperçu n’accède pas à votre machine.',
+      throw new LocalizedError(
+        messageReference('general', 'thisActionRequiresTheDesktopApplicationThePreviewCannotAccessYour'),
       );
   }
 }

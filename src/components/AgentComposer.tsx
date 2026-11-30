@@ -1,3 +1,9 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { LocalizedError, errorMessage } from '../i18n/errors.ts';
+import { messageReference, type DisplayMessage, renderMessage } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Button, TextArea, TextInput } from './ui/Controls.tsx';
 import Subagents from './Subagents.tsx';
 import MessageQueue from './MessageQueue.tsx';
@@ -23,6 +29,8 @@ export function AgentComposer({
   onSend: (text: string, images?: string[]) => Promise<void>;
   children: ReactNode;
 }) {
+  useLocale('agents');
+
   const { id, provider, state, busy, mode } = conversation;
   const [draft, setDraft] = useState(() => agentStore.getDraft(id));
   const [images, setImages] = useState<string[]>(() => agentStore.getImageDraft(id));
@@ -30,18 +38,18 @@ export function AgentComposer({
   const imageInput = useRef<HTMLInputElement>(null);
   async function addImages(files: File[]) {
     try {
-      if (files.length + images.length > 4) throw new Error('Maximum 4 images par message.');
+      if (files.length + images.length > 4) throw new LocalizedError(messageReference('agents', 'upTo4ImagesPerMessage'));
       const added = await Promise.all(files.map(file => new Promise<string>((resolve, reject) => {
         if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-          reject(new Error('Images PNG, JPEG, WebP ou GIF de 5 Mo maximum.')); return;
+          reject(new LocalizedError(messageReference('agents', 'pngJpegWebpOrGifImagesUpTo5Mb'))); return;
         }
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error('Lecture de l’image impossible.'));
+        reader.onerror = () => reject(new LocalizedError(messageReference('agents', 'couldNotReadTheImage')));
         reader.readAsDataURL(file);
       })));
       setImages(previous => [...previous, ...added].slice(0, 4));
-    } catch (reason) { setError(String(reason)); }
+    } catch (reason) { setError(errorMessage(reason, 'agents')); }
   }
   const [menu, setMenu] = useState<Menu | null>(null);
   const [query, setQuery] = useState('');
@@ -49,7 +57,7 @@ export function AgentComposer({
   const [skills, setSkills] = useState<SkillOption[]>([]);
   const [files, setFiles] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<DisplayMessage>('');
   const [sending, setSending] = useState(false);
   const [compacting, setCompacting] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -90,7 +98,7 @@ export function AgentComposer({
               );
         void action
           .catch((reason) => {
-            if (!cancelled) setError(String(reason));
+            if (!cancelled) setError(errorMessage(reason, 'agents'));
           })
           .finally(() => {
             if (!cancelled) setLoading(false);
@@ -148,7 +156,7 @@ export function AgentComposer({
     try {
       await setAgentMode(id, next);
     } catch (reason) {
-      setError(String(reason));
+      setError(errorMessage(reason, 'agents'));
     }
     input.current?.focus();
   }
@@ -160,7 +168,7 @@ export function AgentComposer({
     try {
       await compactAgent(id);
     } catch (reason) {
-      setError(String(reason));
+      setError(errorMessage(reason, 'agents'));
     } finally {
       setCompacting(false);
       input.current?.focus();
@@ -169,27 +177,27 @@ export function AgentComposer({
   const commands: Choice[] = [
     {
       id: 'compact',
-      label: '/compact',
-      detail: 'Compacter le contexte · Ctrl+Alt+C',
+      label: t('agents', 'compact'),
+      detail: t('agents', 'compactContextCtrlAltC'),
       disabled: !canCompact,
       run: () => void compact(),
     },
     {
       id: 'plan',
-      label: '/plan',
-      detail: 'Préparer un plan avant d’agir · Ctrl+Alt+P',
+      label: t('agents', 'plan2'),
+      detail: t('agents', 'prepareAPlanBeforeActingCtrlAltP'),
       run: () => void changeMode('plan'),
     },
     {
       id: 'files',
-      label: '@ Fichier',
-      detail: 'Citer un fichier du projet · Ctrl+Alt+F',
+      label: t('agents', 'file'),
+      detail: t('agents', 'referenceAProjectFileCtrlAltF'),
       run: () => open('files', range.current?.start),
     },
     {
       id: 'skills',
-      label: '$ Skill',
-      detail: 'Appeler un skill installé · Ctrl+Alt+S',
+      label: t('agents', 'skill'),
+      detail: t('agents', 'invokeAnInstalledSkillCtrlAltS'),
       run: () => open('skills', range.current?.start),
     },
   ];
@@ -198,7 +206,7 @@ export function AgentComposer({
       ? files.map((path) => ({
           id: path,
           label: path,
-          detail: 'Fichier du projet',
+          detail: t('agents', 'projectFile'),
           run: () => insert(`[${path.replaceAll(']', '\\]')}](<${path.replaceAll('>', '%3E')}>)`),
         }))
       : menu === 'skills'
@@ -212,7 +220,7 @@ export function AgentComposer({
               detail: skill.description || skill.path,
               run: () =>
                 insert(
-                  `Utilise le skill [${skill.name.replaceAll(']', '\\]')}](<${skill.path.replaceAll('>', '%3E')}>) pour cette demande.`,
+                  t('agents', 'useTheSkillValueValueForThisRequest', { p0: String(skill.name.replaceAll(']', '\\]')), p1: String(skill.path.replaceAll('>', '%3E')) }),
                 ),
             }))
         : commands.filter((command) =>
@@ -247,7 +255,7 @@ export function AgentComposer({
       setImages([]);
     } catch (reason) {
       if (!agentStore.getDraft(id)) update(text);
-      setError(String(reason));
+      setError(errorMessage(reason, 'agents'));
     } finally {
       setSending(false);
     }
@@ -260,7 +268,7 @@ export function AgentComposer({
       close();
       input.current?.focus();
     } catch (reason) {
-      setError(String(reason));
+      setError(errorMessage(reason, 'agents'));
     }
   }
   function keys(event: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) {
@@ -327,7 +335,7 @@ export function AgentComposer({
     }
   }
   return (
-    <div className={`chat-composer ${mode === 'plan' ? 'composer-planning' : ''}`}
+    <LanguageDomain domain="agents"><div lang={localeFor('agents')} data-language-domain="agents" className={`chat-composer ${mode === 'plan' ? 'composer-planning' : ''}`}
       onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault(); }}
       onDrop={event => { event.preventDefault(); if (!exited && !sending) void addImages(Array.from(event.dataTransfer.files)); }}
       onPaste={event => {
@@ -335,7 +343,7 @@ export function AgentComposer({
         if (files.length && !exited && !sending) { event.preventDefault(); void addImages(files); }
       }}>
       <input type="file" ref={imageInput} hidden accept="image/png,image/jpeg,image/webp,image/gif" multiple onChange={event => { void addImages(Array.from(event.target.files ?? [])); event.target.value = ''; }} />
-      {images.length ? <div className="composer-images">{images.map((src, index) => <div key={index}><img src={src} alt={`Image jointe ${index + 1}`} /><Button aria-label={`Retirer l’image ${index + 1}`} onClick={() => setImages(previous => previous.filter((_, i) => i !== index))}>Retirer</Button></div>)}</div> : null}
+      {images.length ? <div className="composer-images">{images.map((src, index) => <div key={index}><img src={src} alt={t('agents', 'attachedImageValue', { p0: String(index + 1) })} /><Button aria-label={t('agents', 'removeImageValue', { p0: String(index + 1) })} onClick={() => setImages(previous => previous.filter((_, i) => i !== index))}>{t('agents', 'remove')}</Button></div>)}</div> : null}
       {conversation.queuedMessages.length ? (
         <MessageQueue messages={conversation.queuedMessages} paused={conversation.queuePaused} exited={exited}
           onPause={paused => agentStore.pauseQueue(id, paused)}
@@ -347,19 +355,19 @@ export function AgentComposer({
           ref={palette}
           aria-label={
             menu === 'files'
-              ? 'Citer un fichier'
+              ? t('agents', 'referenceAFile')
               : menu === 'skills'
-                ? 'Appeler un skill'
-                : 'Commandes du message'
+                ? t('agents', 'invokeASkill')
+                : t('agents', 'messageCommands')
           }
         >
           <header>
             <strong>
               {menu === 'files'
-                ? 'Fichiers du projet'
+                ? t('agents', 'projectFiles')
                 : menu === 'skills'
-                  ? 'Skills installés'
-                  : 'Commandes'}
+                  ? t('agents', 'installedSkills')
+                  : t('agents', 'commands')}
             </strong>
             <Button
               className="text-button"
@@ -367,20 +375,18 @@ export function AgentComposer({
                 close();
                 input.current?.focus();
               }}
-              aria-label="Fermer les suggestions"
-            >
-              Échap
-            </Button>
+              aria-label={t('agents', 'closeSuggestions')}
+            > {t('agents', 'esc')} </Button>
           </header>
           <TextInput
             ref={search}
-            aria-label="Rechercher une suggestion"
+            aria-label={t('agents', 'searchSuggestions')}
             placeholder={
               menu === 'files'
-                ? 'Rechercher un fichier…'
+                ? t('agents', 'searchFiles')
                 : menu === 'skills'
-                  ? 'Rechercher un skill…'
-                  : 'Rechercher une commande…'
+                  ? t('agents', 'searchSkills')
+                  : t('agents', 'searchCommands')
             }
             value={query}
             onChange={(event) => {
@@ -391,9 +397,9 @@ export function AgentComposer({
             aria-controls={listId}
             aria-activedescendant={choices[index] ? `${listId}-${index}` : undefined}
           />
-          <div id={listId} role="listbox" aria-label="Suggestions">
+          <div id={listId} role="listbox" aria-label={t('agents', 'suggestions')}>
             {loading ? (
-              <p role="status">Recherche…</p>
+              <p role="status">{t('agents', 'searching')}</p>
             ) : choices.length ? (
               choices.map((choice, i) => (
                 <Button
@@ -412,28 +418,25 @@ export function AgentComposer({
             ) : (
               <p role="status">
                 {menu === 'skills'
-                  ? 'Aucun skill trouvé dans les dossiers de cet agent.'
-                  : 'Aucun résultat.'}
+                  ? t('agents', 'noSkillsFoundInThisAgentSFolders')
+                  : t('agents', 'noResults')}
               </p>
             )}
           </div>
-          <footer>
-            ↑ ↓ parcourir · Entrée choisir · Échap fermer
-            {menu === 'skills' ? ' · Instructions ajoutées au message' : ''}
+          <footer> {t('agents', 'browseEnterSelectEscClose')} {menu === 'skills' ? t('agents', 'instructionsAddedToTheMessage') : ''}
           </footer>
         </section>
       ) : null}
       {mode === 'plan' ? (
         <div className="composer-plan-hint">
-          <Icon name="spark" size={12} /> Mode Plan · explorer, clarifier et proposer avant d’agir
-        </div>
+          <Icon name="spark" size={12} /> {t('agents', 'planModeExploreClarifyAndProposeBeforeActing')} </div>
       ) : null}
       <div className="composer-input-row">
         <TextArea
           ref={input}
-          aria-label="Message à l’agent"
+          aria-label={t('agents', 'messageToAgent')}
           placeholder={
-            exited ? 'Conversation terminée' : 'Décrivez la tâche… / commandes, @ fichier, $ skill'
+            exited ? t('agents', 'conversationFinished') : t('agents', 'describeTheTaskCommandsFileSkill')
           }
           value={draft}
           disabled={exited || sending}
@@ -460,36 +463,33 @@ export function AgentComposer({
       </div>
       {error ? (
         <p className="composer-error" role="alert">
-          {error}
+          {renderMessage(error)}
         </p>
       ) : null}
       <div className="composer-bar">
-        <div className="composer-tools" aria-label="Actions du message">
-          <Button disabled={exited || sending || images.length >= 4} onClick={() => imageInput.current?.click()}>Image</Button>
+        <div className="composer-tools" aria-label={t('agents', 'messageActions')}>
+          <Button disabled={exited || sending || images.length >= 4} onClick={() => imageInput.current?.click()}>{t('agents', 'image')}</Button>
           <Button
             type="button"
             disabled={exited}
             onClick={() => open('commands')}
-            title="Commandes (Ctrl+Alt+/)"
+            title={t('agents', 'commandsCtrlAlt')}
           >
-            <span>/</span> Commandes
-          </Button>
+            <span>/</span> {t('agents', 'commands')} </Button>
           <Button
             type="button"
             disabled={exited}
             onClick={() => open('files')}
-            title="Citer un fichier (Ctrl+Alt+F)"
+            title={t('agents', 'referenceAFileCtrlAltF')}
           >
-            <span>@</span> Fichier
-          </Button>
+            <span>@</span> {t('agents', 'file2')} </Button>
           <Button
             type="button"
             disabled={exited}
             onClick={() => open('skills')}
-            title="Appeler un skill (Ctrl+Alt+S)"
+            title={t('agents', 'invokeASkillCtrlAltS')}
           >
-            <Icon name="spark" size={13} /> Skill
-          </Button>
+            <Icon name="spark" size={13} /> {t('agents', 'skill2')} </Button>
         </div>
         {children}
         <Button
@@ -498,48 +498,40 @@ export function AgentComposer({
           onClick={() => void compact()}
           title={
             canCompact
-              ? 'Compacter le contexte (Ctrl+Alt+C)'
-              : 'Compaction disponible après la fin du tour'
+              ? t('agents', 'compactContextCtrlAltC2')
+              : t('agents', 'compactionAvailableWhenTheTurnFinishes')
           }
-          aria-label="Compacter le contexte"
+          aria-label={t('agents', 'compactContext')}
         >
           {compacting
-            ? 'Compaction…'
+            ? t('agents', 'compacting')
             : conversation.usage?.contextWindow
-              ? `Contexte ${Math.round((conversation.usage.inputTokens / conversation.usage.contextWindow) * 100)} %`
-              : 'Contexte'}
+              ? t('agents', 'contextValue', { p0: String(Math.round((conversation.usage.inputTokens / conversation.usage.contextWindow) * 100)) })
+              : t('agents', 'context')}
         </Button>
         <div className="composer-send-actions">
           <Button
             className="text-button"
-            title="Envoyer après la fin complète du tour précédent (Tab)"
+            title={t('agents', 'sendAfterThePreviousTurnFullyFinishesTab')}
             disabled={!draft.trim() || images.length > 0 || exited || sending}
             onClick={enqueue}
-          >
-            Mettre en file <kbd>Tab</kbd>
+          > {t('agents', 'queueMessage')} <kbd>{t('agents', 'tab')}</kbd>
           </Button>
           <Button
             variant="primary"
             disabled={(!draft.trim() && !images.length) || exited || sending}
             onClick={() => void send()}
-          >
-            Envoyer <Icon name="arrow" size={14} />
+          > {t('agents', 'send')} <Icon name="arrow" size={14} />
           </Button>
         </div>
       </div>
       <div className="composer-meta">
         <Subagents conversation={conversation} />
         <details className="composer-help">
-          <summary>Raccourcis</summary>
-          <p>
-            Maj+Entrée : nouvelle ligne · Maj+Tab : mode
-            <br />
-            Ctrl+Alt+F : fichier · Ctrl+Alt+S : skill
-            <br />
-            Ctrl+Alt+P : Plan · Ctrl+Alt+C : compacter
-          </p>
+          <summary>{t('agents', 'shortcuts')}</summary>
+          <p> {t('agents', 'shiftEnterNewLineShiftTabMode')} <br /> {t('agents', 'ctrlAltFFileCtrlAltSSkill')} <br /> {t('agents', 'ctrlAltPPlanCtrlAltCCompact')} </p>
         </details>
       </div>
-    </div>
+    </div></LanguageDomain>
   );
 }

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 for (const provider of ['claude', 'codex']) {
   test(`${provider}: commands, skills, file references and keyboard shortcuts`, async ({

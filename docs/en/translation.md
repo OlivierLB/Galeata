@@ -1,12 +1,26 @@
-[Français](../fr/translation.md) · [English](translation.md)
+[English](translation.md) · [Français](../fr/translation.md) · [Español](../es/translation.md) · [Português (Brasil)](../pt-BR/translation.md) · [Deutsch](../de/translation.md)
 
-> Automatically translated from French with Argos Translate. The French version is the reference; the application interface is currently in French.
+> Automatically translated from French with Argos Translate. The French version is the editorial source. The application defaults to English; French is available in Preferences.
 
 <a id="traduction-de-la-documentation"></a>
 
 # Translation of documentation
 
-French in `docs/fr/` is the editable source. Pages of `docs/en/` are generated automatically with Argos Translate, then published in the wiki. The application interface remains in French for the moment; the translation of the guides does not change the labels of the buttons.
+French in `docs/fr/` is the editable source. Pages of `docs/en/` are generated automatically with Argos Translate. Spanish versions (`docs/es/`), Portuguese of Brazil (`docs/pt-BR/`) and German (`docs/de/`) are then generated from English. All are published in the wiki. The README and the wiki present English as a priority, with a link to French. The language of the documentation is independent of the application setting.
+
+<a id="langue-de-lapplication"></a>
+
+## Language of application
+
+The interface starts in English. In general preferences, the Language section allows you to choose English, French, Español, Português (Brasil) or Deutsch for all post projects, then an exception for each field. For example: global French, Git in English. A domain follows the global language as long as no exceptions are defined. Change the overall language retains the exceptions; Two buttons remove the exceptions or restore everything in English.
+
+The changes apply immediately and synchronize between windows. Open files, drafts, conversations and dialog entries are kept. Monaco's internal menus remain English. User content, agent responses, order outputs and external diagnostics are not translated. Former recorded events remain legible in their original language.
+
+The interface catalogues are maintained in `src/i18n/en/`, `src/i18n/fr/`, `src/i18n/es/`, `src/i18n/pt-BR/` and `src/i18n/de/`, separated into ten domains: general, preferences, files, editor, Git, agents, plans, controls, pages and integrations. English defines the typed keys; French uses the same keys and parameters. Use complete sentences, parameters for variable data and language trainers for dates, numbers and plurals. Common components follow the calling domain.
+
+For a message kept in a state or event, save a translation reference and a backup English text and then translate to the rendering. Native errors use stable code and parameters in `src/i18n/errors.json` ; the answers MCP keep a text envelope in English. Old strings and user texts are never used as translation keys. Preferences are stored in `galeata:i18n`with one version, overall language and exceptions. An impossible backup is reported; the choice remains active in the window.
+
+Check JSX keys, settings and texts with `npm run i18n:check`, then unit tests and browser paths. The scenario `tests/ui/language.spec.ts` covers English by default, mixed languages, persistence, synchronization and preservation of publisher content. Historical scenarios explicitly use a French configuration.
 
 <a id="fonctionnement-automatique"></a>
 
@@ -16,7 +30,7 @@ On `main`, each modification of French sources, glossary or generator launches w
 
 This operation uses free standard Linux runners for repositories public. It does not require a key toAPI No subscription, no personal computer on. The token Temporary GitHub Existing actions is only used to save files and publish the wiki. A rule of protection `main` establishing a commits of the bot can block this writing: failure will be visible in Actions, without publishing a partially translated version.
 
-The English-French 1.9 model is downloaded from Argos and checked by SHA-256 before installation in an isolated cache. Dependencies are pinned in `scripts/requirements-docs.txt`. The model uses the CPU. Texts are not sent to API remote; only the initial download of dependencies and model requires the network.
+The French–English 1.9, English–Spanish 1.0, English–Portuguese 1.9 and English–German 1.3 models are downloaded from Argos and checked by SHA-256 before installation in an isolated cache. Automatic Portuguese is adapted to Brazilian terms in the interface catalogues. Dependencies are pinned in `scripts/requirements-docs.txt`. The model uses the CPU. Texts are not sent to API remote; only the initial download of dependencies and model requires the network.
 
 <a id="modifier-ou-ajouter-une-page"></a>
 
@@ -26,11 +40,11 @@ The English-French 1.9 model is downloaded from Argos and checked by SHA-256 bef
 2. Start each page with the language navigation, replacing the file name:
 
 ```md
-[Français](example.md) · [English](../en/example.md)
+[English](../en/example.md) · [Français](example.md) · [Español](../es/example.md) · [Português (Brasil)](../pt-BR/example.md) · [Deutsch](../de/example.md)
 ```
 
 3. Keep the commands, paths, identifiers and exact names of the buttons between serious accents. The texts in French quotation marks are also preserved.
-4. Check sources with `npm run docs:check`. The CI of the pull requests checks the sources and tests of the generator without downloading a model; publication workflow regenerates and then checks English in full after integration.
+4. Check sources with `npm run docs:check`. Before commit, regenerate the four languages with `npm run docs:translate` and include guides and their caches. The CI of the pull requests checks all translations with `npm run docs:check-translations`, without downloading a model; an outdated translation blocks the contribution. Publication workflow again checks the generation after integration.
 
 To correct a translated term, amend the glossary in `docs/translation.json`then regenerate. The entries `terms` replace exact terms; entries `phrases` correct full fragments. Do not change the English pages directly or `docs/translation-cache.json`.
 

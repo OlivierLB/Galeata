@@ -1,3 +1,4 @@
+import { t } from './i18n/index.ts';
 import type { LanguageCapabilities, LanguageToolStatus } from './languageTypes.ts';
 import type { TextEdit } from './editorEdits.ts';
 import { importReferences, relativeImportCandidates, type ImportReference } from './importNavigation.ts';
@@ -51,7 +52,7 @@ async function call(model: monaco.editor.ITextModel, method: string, params: obj
   try {
     if (!capabilities.has(cacheKey)) {
       const status = await request<LanguageToolStatus>('language.status', { language, path });
-      window.dispatchEvent(new CustomEvent('galeata:language-info', { detail: { language, message: status.program ? `${status.program} · ${status.installed ? 'disponible' : 'à installer'}` : 'Serveur à configurer pour les fonctions sémantiques' } }));
+      window.dispatchEvent(new CustomEvent('galeata:language-info', { detail: { language, message: status.program ? `${status.program} · ${status.installed ? 'disponible' : t('editor', 'toInstall')}` : t('editor', 'configureAServerForSemanticFeatures') } }));
       if (!status.installed) { unavailable.add(cacheKey); return null; }
       capabilities.set(cacheKey, await request<LanguageCapabilities>('language.request', { language, method: 'capabilities', path }));
     }
@@ -223,14 +224,14 @@ export function installLanguageProviders() {
     if (['javascript', 'typescript'].includes(language)) registrations.push(monaco.languages.registerLinkProvider(language, {
       provideLinks: model => ({ links: referencesFor(model).map(reference => {
         const start = model.getPositionAt(reference.start), end = model.getPositionAt(reference.end);
-        return { range: new monaco.Range(start.lineNumber, start.column, end.lineNumber, end.column), url: `galeata-import:${encodeURIComponent(model.uri.toString())}?at=${reference.start}&v=${model.getVersionId()}`, tooltip: 'Ouvrir la déclaration importée' };
+        return { range: new monaco.Range(start.lineNumber, start.column, end.lineNumber, end.column), url: `galeata-import:${encodeURIComponent(model.uri.toString())}?at=${reference.start}&v=${model.getVersionId()}`, tooltip: t('editor', 'openImportedDeclaration') };
       }) }),
     }));
     registrations.push(monaco.languages.registerRenameProvider(language, {
       provideRenameEdits: async (model, p, newName) => {
         const edit = await call(model, 'textDocument/rename', { position: position(p), newName });
-        if (!edit) return { edits: [], rejectReason: 'Renommage indisponible : vérifiez le serveur de langage.' };
-        previewLanguageEdit(`Renommer en ${newName}`, edit);
+        if (!edit) return { edits: [], rejectReason: t('editor', 'renameUnavailableCheckTheLanguageServer') };
+        previewLanguageEdit(t('editor', 'renameToValue', { p0: String(newName) }), edit);
         return { edits: [] };
       },
     }));

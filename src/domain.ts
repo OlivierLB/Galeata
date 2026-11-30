@@ -1,10 +1,11 @@
+import { t, translate, localeFor, formatRelativeTime, type Domain } from './i18n/index.ts';
 import type { Plan, StepStatus } from './types.ts';
 
 export const statusLabels: Record<StepStatus, string> = {
-  pending: 'À faire',
-  in_progress: 'En cours',
-  blocked: 'Bloqué',
-  done: 'Terminé par l’auteur',
+  get pending() { return t('plans', 'toDo'); },
+  get in_progress() { return t('plans', 'running'); },
+  get blocked() { return t('plans', 'blocked2'); },
+  get done() { return t('plans', 'completedByTheAuthor'); },
 };
 export const languageExtensions: Record<string, string[]> = {
   javascript: ['js','jsx','mjs','cjs'], typescript: ['ts','tsx','mts','cts'], python: ['py','pyw'],
@@ -54,12 +55,9 @@ export function nextStatus(status: StepStatus): StepStatus {
     } as const
   )[status];
 }
-export function relativeTime(timestamp: number): string {
-  const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
-  if (minutes < 1) return 'à l’instant';
-  if (minutes < 60) return `il y a ${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  return hours < 24 ? `il y a ${hours} h` : `il y a ${Math.floor(hours / 24)} j`;
+export function relativeTime(timestamp: number, domain: Domain = 'plans'): string {
+  if (Date.now() - timestamp < 60000) return translate('plans', 'justNow', {}, localeFor(domain));
+  return formatRelativeTime(domain, timestamp);
 }
 export interface PanelBounds {
   min: number;

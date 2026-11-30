@@ -12,11 +12,20 @@ IDE local **Linux uniquement** (Tauri 2 + Rust, React 19 + TypeScript + Vite) po
 
 ## Règles
 
-- Code, commentaires, commits : anglais (Conventional Commits : `feat:`, `fix:`, `test:`…). Textes de l'UI et messages d'erreur utilisateur : français. Documentation : modifier uniquement `docs/fr/` ; `docs/en/` est généré automatiquement avec Argos Translate. Voir `docs/fr/translation.md`. Ne pas modifier les traductions anglaises directement ; corriger la source ou le glossaire.
+- Code, commentaires, commits : anglais (Conventional Commits : `feat:`, `fix:`, `test:`…). Interface : anglais par défaut, français, espagnol, portugais brésilien et allemand disponibles, avec exceptions par domaine dans les préférences. Extraire tout texte utilisateur dans les catalogues de `src/i18n/` avec les mêmes clés et paramètres dans les cinq langues ; conserver les références des messages stockés et traduire à l’affichage. Les erreurs Rust utilisent un code stable et des paramètres dans `src/i18n/errors.json`. Les menus internes de Monaco restent anglais ; les contenus utilisateur et sorties externes gardent leur langue. Exécuter `npm run i18n:check`. Les pages d’entrée `README.md`, `CONTRIBUTING.md`, `SECURITY.md` et la navigation du wiki sont en anglais en priorité, avec un lien vers le français. Documentation : modifier uniquement `docs/fr/` ; `docs/en/`, `docs/es/`, `docs/pt-BR/` et `docs/de/` sont générés automatiquement avec Argos Translate. Voir `docs/fr/translation.md`. Ne pas modifier directement les guides traduits ; corriger la source ou le glossaire et régénérer les quatre langues.
 - Commandes système : arguments structurés, jamais de concaténation dans un shell ; durée et taille de sortie bornées.
 - Provenance : une vérification rapportée par un agent reste `agent_reported` ; seul `verification.run` produit `galeata_observed`. Ne pas confondre `done` et « vérifié ».
 - Pas de secret en clair, pas de stockage de jeton hors du coffre système.
 - Ne pas découper/refactorer `App.tsx` sans que la tâche l'exige.
+
+## Internationalisation obligatoire
+
+- Toute fonctionnalité ou correction livrée doit être complète en **anglais (`en`), français (`fr`), espagnol (`es`), portugais brésilien (`pt-BR`) et allemand (`de`)**. L’anglais reste la langue par défaut et de secours ; le repli ne dispense jamais de fournir une traduction.
+- Pour chaque texte ajouté ou modifié, mettre à jour les cinq catalogues du domaine dans `src/i18n/` : mêmes clés, paramètres et sens. Inclure les menus, dialogues, erreurs, notifications, attributs d’accessibilité, infobulles et validations. Conserver les noms techniques, contenus utilisateur et sorties externes.
+- Les composants partagés suivent le domaine appelant. Les messages conservés dans l’état ou le stockage gardent une référence et sont traduits au rendu. Pour une erreur native, conserver le code stable et les cinq traductions de `src/i18n/errors.json`.
+- Vérifier les libellés allemands longs, le retour à la ligne, les champs et boutons en fenêtre étroite ; utiliser les variables de `src/ui-tokens.css`. Conserver les saisies et le focus lors d’un changement de langue.
+- Documentation : modifier les sources de `docs/fr/`, puis lancer `npm run docs:translate` et inclure les quatre versions générées et leurs caches dans le même changement. Ne pas publier une évolution avec des guides traduits périmés.
+- Avant le commit et la MR : `npm run i18n:check`, `npm test` et `npm run docs:check-translations`, puis les tests métier ou navigateur pertinents. La CI bloque les clés/paramètres manquants et les guides traduits périmés sans télécharger de modèle. Remplir la checklist multilingue du template MR/PR.
 
 ## Merge requests et pull requests
 

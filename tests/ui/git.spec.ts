@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test('la branche du pied de page ouvre les branches locales et distantes, puis permet une fusion explicite', async ({
   page,

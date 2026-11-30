@@ -1,4 +1,4 @@
-[Français](mcp.md) · [English](../en/mcp.md)
+[English](../en/mcp.md) · [Français](mcp.md) · [Español](../es/mcp.md) · [Português (Brasil)](../pt-BR/mcp.md) · [Deutsch](../de/mcp.md)
 
 # MCP interne
 

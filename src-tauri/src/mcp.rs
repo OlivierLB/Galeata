@@ -20,33 +20,33 @@ fn build_tools() -> Value {
     let position = json!({"type":"integer","minimum":1,"maximum":10000000});
     let step_status = json!({"type":"string","enum":["pending","in_progress","blocked","done"]});
     let definitions=vec![
-        ("checks.status","Lire les contrôles exécutés par Galeata et leur caractère périmé ; ne lance aucun contrôle",json!({}),vec![]),
-        ("checks.output","Lire la sortie bornée d’un contrôle existant du projet",json!({"id":string,"checkId":string}),vec!["id","checkId"]),
-        ("activity.list","Lire les activités de cette conversation avec pagination",json!({"limit":{"type":"integer","minimum":1,"maximum":50},"offset":integer,"kind":string,"sessionId":string}),vec![]),
-        ("session.get_handoff","Relire la dernière passation de cette conversation",json!({"sessionId":string}),vec![]),
-        ("editor.get_context","Lire le contexte éditeur partagé par l’utilisateur ; includeContent inclut les buffers non enregistrés bornés",json!({"includeContent":{"type":"boolean"}}),vec![]),
-        ("plan.patch","Modifier un plan par opérations ciblées et transactionnelles sous contrôle de révision",json!({"revision":integer,"objective":string,"document":string,"operations":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"object","additionalProperties":false,"properties":{"op":{"type":"string","enum":["add","update","move","remove"]},"id":{"type":"string","minLength":1,"maxLength":200},"title":{"type":"string","minLength":1,"maxLength":1000},"status":step_status,"note":{"type":"string","maxLength":16384},"beforeId":string},"required":["op","id"]}}}),vec!["revision","operations"]),
-        ("activity.claim_files","Réserver des fichiers de façon coopérative pour une session ; claimId permet le renouvellement",json!({"sessionId":string,"paths":paths,"claimId":string,"ttlSeconds":{"type":"integer","minimum":30,"maximum":3600}}),vec!["sessionId","paths"]),
-        ("activity.release_files","Libérer les fichiers réservés avec leur claimId et leur session propriétaire",json!({"sessionId":string,"paths":paths,"claimId":string}),vec!["sessionId","paths","claimId"]),
-        ("activity.list_claims","Lire les réservations actives du projet sans exposer leurs identifiants de libération",json!({}),vec![]),
-        ("code.symbols","Lire les symboles du fichier ou rechercher un symbole du projet avec query ; nécessite l’autorisation sémantique du projet",json!({"path":string,"query":{"type":"string","maxLength":1000}}),vec!["path"]),
-        ("code.definition","Trouver la définition à une position (ligne et colonne UTF-16 à partir de 1) via le serveur de langage autorisé",json!({"path":string,"line":position,"column":position}),vec!["path","line","column"]),
-        ("code.references","Trouver les références à une position (ligne et colonne UTF-16 à partir de 1) via le serveur de langage autorisé",json!({"path":string,"line":position,"column":position,"includeDeclaration":{"type":"boolean"}}),vec!["path","line","column"]),
-        ("code.diagnostics","Lire l’instantané de diagnostics du serveur de langage autorisé ; une liste vide ne prouve pas une analyse complète",json!({"path":string}),vec!["path"]),
-        ("workspace.search_files","Rechercher des fichiers dans le projet ouvert",json!({"query":string,"offset":integer}),vec!["query"]),
-        ("workspace.search_text","Rechercher du texte littéral dans le projet ouvert",json!({"query":string,"offset":integer}),vec!["query"]),
-        ("workspace.get_context","Lire le projet, la branche, les instructions et le plan",json!({}),vec![]),
-        ("git.get_status","Consulter les modifications Git locales",json!({}),vec![]),
-        ("git.get_diff","Lire le diff d’un fichier",json!({"path":string,"staged":{"type":"boolean"}}),vec!["path"]),
-        ("plan.get","Lire le plan et sa révision avant une mise à jour",json!({}),vec![]),
-        ("plan.update_step","Mettre à jour une étape existante sans changer son objectif. done indique une déclaration de l’agent, pas une vérification.",json!({"revision":integer,"id":string,"status":{"type":"string","enum":["pending","in_progress","blocked","done"]},"note":string}),vec!["revision","id","status"]),
-        ("plan.set","Fixer l’objectif, les étapes et, si vous l’avez rédigé, le plan détaillé (document, markdown) affichés à l’utilisateur, dans sa langue. Les étapes inchangées gardent leur état.",json!({"revision":integer,"objective":string,"document":string,"steps":{"type":"array","items":{"type":"object","properties":{"id":string,"title":string,"status":{"type":"string","enum":["pending","in_progress","blocked","done"]}},"required":["title"]}}}),vec!["revision","objective","steps"]),
-        ("plan.propose_change","Proposer un changement de périmètre à valider dans Galeata",json!({"revision":integer,"reason":string,"objective":string,"steps":{"type":"array","items":{"type":"object"}}}),vec!["revision","reason","objective","steps"]),
-        ("activity.report","Déclarer une activité, un blocage ou une mission de sous-agent",json!({"message":string,"sessionId":string,"parentId":string,"initialPrompt":string,"name":string,"tasks":{"type":"array","items":string},"stepId":string,"status":{"type":"string","enum":["running","blocked","done"]},"files":{"type":"array","items":string}}),vec!["message","sessionId","status"]),
-        ("verification.record","Rapporter une vérification avec provenance agent_reported",json!({"message":string,"stepId":string,"command":string,"exitCode":{"type":"integer"},"sessionId":string}),vec!["message","command","exitCode"]),
-        ("session.save_handoff","Enregistrer une passation pour reprendre le travail",json!({"message":string,"sessionId":string,"nextAction":string,"stepId":string}),vec!["message","sessionId","nextAction"]),
-        ("ui.open_file","Présenter un fichier à l’utilisateur",json!({"path":string,"line":{"type":"integer","minimum":1}}),vec!["path"]),
-        ("ui.show_diff","Présenter le diff local d’un fichier",json!({"path":string,"staged":{"type":"boolean"}}),vec!["path"]),
+        ("checks.status","Read checks run by Galeata and whether they are stale; does not run checks",json!({}),vec![]),
+        ("checks.output","Read bounded output from an existing project check",json!({"id":string,"checkId":string}),vec!["id","checkId"]),
+        ("activity.list","Read conversation activities with pagination",json!({"limit":{"type":"integer","minimum":1,"maximum":50},"offset":integer,"kind":string,"sessionId":string}),vec![]),
+        ("session.get_handoff","Read the latest handoff for this conversation",json!({"sessionId":string}),vec![]),
+        ("editor.get_context","Read editor context shared by the user; includeContent includes bounded unsaved buffers",json!({"includeContent":{"type":"boolean"}}),vec![]),
+        ("plan.patch","Update a plan using targeted transactional operations with revision control",json!({"revision":integer,"objective":string,"document":string,"operations":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"object","additionalProperties":false,"properties":{"op":{"type":"string","enum":["add","update","move","remove"]},"id":{"type":"string","minLength":1,"maxLength":200},"title":{"type":"string","minLength":1,"maxLength":1000},"status":step_status,"note":{"type":"string","maxLength":16384},"beforeId":string},"required":["op","id"]}}}),vec!["revision","operations"]),
+        ("activity.claim_files","Cooperatively reserve files for a session; claimId renews a claim",json!({"sessionId":string,"paths":paths,"claimId":string,"ttlSeconds":{"type":"integer","minimum":30,"maximum":3600}}),vec!["sessionId","paths"]),
+        ("activity.release_files","Release reserved files with their claimId and owning session",json!({"sessionId":string,"paths":paths,"claimId":string}),vec!["sessionId","paths","claimId"]),
+        ("activity.list_claims","Read active project claims without exposing release identifiers",json!({}),vec![]),
+        ("code.symbols","Read file symbols or search project symbols with query; requires project semantic permission",json!({"path":string,"query":{"type":"string","maxLength":1000}}),vec!["path"]),
+        ("code.definition","Find the definition at a position (1-based line and UTF-16 column) through the authorized language server",json!({"path":string,"line":position,"column":position}),vec!["path","line","column"]),
+        ("code.references","Find references at a position (1-based line and UTF-16 column) through the authorized language server",json!({"path":string,"line":position,"column":position,"includeDeclaration":{"type":"boolean"}}),vec!["path","line","column"]),
+        ("code.diagnostics","Read a diagnostic snapshot from the authorized language server; an empty list does not prove a complete analysis",json!({"path":string}),vec!["path"]),
+        ("workspace.search_files","Search files in the open project",json!({"query":string,"offset":integer}),vec!["query"]),
+        ("workspace.search_text","Search literal text in the open project",json!({"query":string,"offset":integer}),vec!["query"]),
+        ("workspace.get_context","Read project, branch, instructions and plan",json!({}),vec![]),
+        ("git.get_status","Inspect local Git changes",json!({}),vec![]),
+        ("git.get_diff","Read a file diff",json!({"path":string,"staged":{"type":"boolean"}}),vec!["path"]),
+        ("plan.get","Read the plan and its revision before updating",json!({}),vec![]),
+        ("plan.update_step","Update an existing step without changing its objective. done is an agent report, not a verification.",json!({"revision":integer,"id":string,"status":{"type":"string","enum":["pending","in_progress","blocked","done"]},"note":string}),vec!["revision","id","status"]),
+        ("plan.set","Set the objective, steps and any detailed plan (document, Markdown) shown to the user in their language. Unchanged steps keep their status.",json!({"revision":integer,"objective":string,"document":string,"steps":{"type":"array","items":{"type":"object","properties":{"id":string,"title":string,"status":{"type":"string","enum":["pending","in_progress","blocked","done"]}},"required":["title"]}}}),vec!["revision","objective","steps"]),
+        ("plan.propose_change","Propose a scope change for approval in Galeata",json!({"revision":integer,"reason":string,"objective":string,"steps":{"type":"array","items":{"type":"object"}}}),vec!["revision","reason","objective","steps"]),
+        ("activity.report","Report an activity, blocker or subagent mission",json!({"message":string,"sessionId":string,"parentId":string,"initialPrompt":string,"name":string,"tasks":{"type":"array","items":string},"stepId":string,"status":{"type":"string","enum":["running","blocked","done"]},"files":{"type":"array","items":string}}),vec!["message","sessionId","status"]),
+        ("verification.record","Report a verification with agent_reported provenance",json!({"message":string,"stepId":string,"command":string,"exitCode":{"type":"integer"},"sessionId":string}),vec!["message","command","exitCode"]),
+        ("session.save_handoff","Save a handoff to resume work",json!({"message":string,"sessionId":string,"nextAction":string,"stepId":string}),vec!["message","sessionId","nextAction"]),
+        ("ui.open_file","Present a file to the user",json!({"path":string,"line":{"type":"integer","minimum":1}}),vec!["path"]),
+        ("ui.show_diff","Present a file's local diff",json!({"path":string,"staged":{"type":"boolean"}}),vec!["path"]),
     ];
     json!(definitions.into_iter().map(|(name,description,properties,required)|json!({"name":name,"description":description,"inputSchema":{"type":"object","properties":properties,"required":required,"additionalProperties":false},"annotations":tool_annotations(name)})).collect::<Vec<_>>())
 }
@@ -109,7 +109,7 @@ pub fn response(request: &Value, call: impl FnOnce(&str, Value) -> Result<Value>
                 .iter()
                 .any(|t| t["name"] == name)
             {
-                Err((-32602, "Outil inconnu".into()))
+                Err((-32602, "Unknown tool".into()))
             } else {
                 let args = request["params"]
                     .get("arguments")
@@ -128,11 +128,13 @@ pub fn response(request: &Value, call: impl FnOnce(&str, Value) -> Result<Value>
                     Ok(value) => {
                         json!({"content":[{"type":"text","text":value.to_string()}],"isError":false})
                     }
-                    Err(error) => json!({"content":[{"type":"text","text":error}],"isError":true}),
+                    Err(error) => {
+                        json!({"content":[{"type":"text","text":error.to_string()}],"isError":true})
+                    }
                 })
             }
         }
-        _ => Err((-32601, "Méthode inconnue".into())),
+        _ => Err((-32601, "Unknown method".into())),
     };
     Some(match result {
         Ok(result) => json!({"jsonrpc":"2.0","id":id,"result":result}),
@@ -151,18 +153,27 @@ fn validate(value: &Value, schema: &Value) -> Result<()> {
         _ => true,
     };
     if !valid {
-        return Err("Type d’argument invalide".into());
+        return Err(crate::error::AppError::message(
+            "INVALID_ARGUMENT_TYPE",
+            serde_json::json!({}),
+        ));
     }
     if let Some(allowed) = schema["enum"].as_array() {
         if !allowed.contains(value) {
-            return Err("Valeur d’argument invalide".into());
+            return Err(crate::error::AppError::message(
+                "INVALID_ARGUMENT_VALUE",
+                serde_json::json!({}),
+            ));
         }
     }
     if let Some(number) = value.as_i64() {
         if schema["minimum"].as_i64().is_some_and(|n| number < n)
             || schema["maximum"].as_i64().is_some_and(|n| number > n)
         {
-            return Err("Valeur numérique hors limites".into());
+            return Err(crate::error::AppError::message(
+                "NUMERIC_VALUE_OUT_OF_BOUNDS",
+                serde_json::json!({}),
+            ));
         }
     }
     if let Some(text) = value.as_str() {
@@ -170,14 +181,20 @@ fn validate(value: &Value, schema: &Value) -> Result<()> {
         if schema["minLength"].as_u64().is_some_and(|n| size < n)
             || schema["maxLength"].as_u64().is_some_and(|n| size > n)
         {
-            return Err("Longueur d’argument hors limites".into());
+            return Err(crate::error::AppError::message(
+                "ARGUMENT_LENGTH_OUT_OF_BOUNDS",
+                serde_json::json!({}),
+            ));
         }
     }
     if let Some(object) = value.as_object() {
         if let Some(required) = schema["required"].as_array() {
             for key in required {
                 if !object.contains_key(key.as_str().unwrap_or("")) {
-                    return Err(format!("Argument manquant : {key}"));
+                    return Err(crate::error::AppError::message(
+                        "MISSING_ARGUMENT_VALUE",
+                        serde_json::json!({"key": key.to_string()}),
+                    ));
                 }
             }
         }
@@ -185,7 +202,10 @@ fn validate(value: &Value, schema: &Value) -> Result<()> {
             let rule = &schema["properties"][key];
             if rule.is_null() {
                 if schema["additionalProperties"] == false {
-                    return Err(format!("Argument inconnu : {key}"));
+                    return Err(crate::error::AppError::message(
+                        "UNKNOWN_ARGUMENT_VALUE",
+                        serde_json::json!({"key": key.to_string()}),
+                    ));
                 }
             } else {
                 validate(item, rule)?;
@@ -197,7 +217,10 @@ fn validate(value: &Value, schema: &Value) -> Result<()> {
         if schema["minItems"].as_u64().is_some_and(|n| size < n)
             || schema["maxItems"].as_u64().is_some_and(|n| size > n)
         {
-            return Err("Nombre d’éléments hors limites".into());
+            return Err(crate::error::AppError::message(
+                "ITEM_COUNT_OUT_OF_BOUNDS",
+                serde_json::json!({}),
+            ));
         }
         if !schema["items"].is_null() {
             for item in array {
@@ -243,10 +266,10 @@ pub fn serve(app: tauri::AppHandle, state: Arc<State>) -> Result<()> {
                             let _gate = state.workspace_gate.read().map_err(|e| e.to_string())?;
                             let workspace = state.current()?;
                             if envelope["workspaceId"] != workspace.id {
-                                return Err(
-                                    "WORKSPACE_CHANGED: la session est liée à un autre dossier"
-                                        .into(),
-                                );
+                                return Err(crate::error::AppError::message(
+                                    "WORKSPACE_CHANGED_132",
+                                    serde_json::json!({}),
+                                ));
                             }
                             Ok(response(&envelope["request"], |method, mut args| {
                                 if let Some(id) = envelope["conversationId"].as_str() {
@@ -259,7 +282,7 @@ pub fn serve(app: tauri::AppHandle, state: Arc<State>) -> Result<()> {
                         let value = match result {
                             Ok(v) => v,
                             Err(e) => {
-                                json!({"jsonrpc":"2.0","id":envelope["request"]["id"],"error":{"code":-32001,"message":e}})
+                                json!({"jsonrpc":"2.0","id":envelope["request"]["id"],"error":{"code":-32001,"message":e.to_string()}})
                             }
                         };
                         let _ = writeln!(stream, "{value}");

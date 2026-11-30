@@ -27,10 +27,10 @@ fn always_label(suggestions: Option<&Value>) -> Option<String> {
         .iter()
         .filter_map(|s| {
             let scope = match s["destination"].as_str() {
-                Some("localSettings") => "dans ce projet (sur ce poste)",
-                Some("projectSettings") => "dans ce projet",
-                Some("userSettings") => "dans tous les projets",
-                _ => "dans cette conversation",
+                Some("localSettings") => "in this project (on this device)",
+                Some("projectSettings") => "in this project",
+                Some("userSettings") => "in all projects",
+                _ => "in this conversation",
             };
             match s["type"].as_str() {
                 Some("addRules") => {
@@ -46,16 +46,16 @@ fn always_label(suggestions: Option<&Value>) -> Option<String> {
                         })
                         .collect::<Vec<_>>()
                         .join(", ");
-                    Some(format!("Toujours autoriser {rules} {scope}"))
+                    Some(format!("Always allow {rules} {scope}"))
                 }
                 Some("setMode") => Some(match s["mode"].as_str() {
                     Some("acceptEdits") => {
-                        format!("Accepter toutes les modifications de fichiers {scope}")
+                        format!("Accept all file edits {scope}")
                     }
-                    Some(mode) => format!("Passer en mode {mode} {scope}"),
+                    Some(mode) => format!("Switch to {mode} mode {scope}"),
                     None => return None,
                 }),
-                Some("addDirectories") => Some(format!("Autoriser ce dossier {scope}")),
+                Some("addDirectories") => Some(format!("Allow this folder {scope}")),
                 _ => None,
             }
         })
@@ -274,7 +274,7 @@ impl Claude {
             // Never leave the CLI waiting on a request Galeata does not handle.
             out.writes.push(
                 json!({"type":"control_response","response":{"subtype":"error","request_id":id,
-                    "error":format!("Galeata ne gère pas {}", request["subtype"])}})
+                    "error":format!("Galeata does not support {}", request["subtype"])}})
                 .to_string(),
             );
             return;
@@ -357,6 +357,11 @@ impl Claude {
                 .filter(|d| !d.trim().is_empty())
                 .map(str::to_owned),
             always: always_label(pending.suggestions.as_ref()),
+            always_suggestions: pending
+                .suggestions
+                .as_ref()
+                .and_then(|v| v.as_array().cloned()),
+            always_message: None,
         });
         self.approvals.insert(id, pending);
         self.set_state(AgentState::WaitingApproval, out);
@@ -412,7 +417,7 @@ impl Claude {
                 value["result"]
                     .as_str()
                     .or(value["subtype"].as_str())
-                    .unwrap_or("Erreur inconnue")
+                    .unwrap_or("Unknown error")
                     .to_owned()
             }),
             cost_usd: value["total_cost_usd"].as_f64(),
@@ -485,7 +490,7 @@ impl Protocol for Claude {
                     ("system", Some("permission_denied")) => out.events.push(AgentEvent::Notice {
                         message: value["message"]
                             .as_str()
-                            .unwrap_or("Permission refusée")
+                            .unwrap_or("Permission denied")
                             .to_owned(),
                     }),
                     ("assistant", _) => self.assistant(&value, &mut out),
@@ -509,7 +514,7 @@ impl Protocol for Claude {
                             } else {
                                 out.events.push(AgentEvent::Error {
                                     message: format!(
-                                        "Changement de modèle refusé par Claude Code : {}",
+                                        "Claude Code rejected the model change: {}",
                                         response["error"].as_str().unwrap_or("erreur inconnue")
                                     ),
                                 });
@@ -555,7 +560,7 @@ impl Protocol for Claude {
                         {
                             out.events.push(AgentEvent::Error {
                                 message: format!(
-                                    "Changement de mode refusé par Claude Code : {}",
+                                    "Claude Code rejected the mode change: {}",
                                     response["error"]
                                 ),
                             });
@@ -568,7 +573,7 @@ impl Protocol for Claude {
                             if response["subtype"].as_str() == Some("error") {
                                 out.events.push(AgentEvent::Error {
                                     message: format!(
-                                        "Initialisation de Claude Code refusée : {}",
+                                        "Claude Code rejected initialization: {}",
                                         response["error"]
                                     ),
                                 });
@@ -622,11 +627,12 @@ impl Protocol for Claude {
     }
 
     fn respond(&mut self, request_id: &str, decision: Decision) -> Result<Output, String> {
-        let pending = self.approvals.remove(request_id).ok_or_else(|| {
-            format!("Demande d’autorisation inconnue ou déjà traitée : {request_id}")
-        })?;
+        let pending = self
+            .approvals
+            .remove(request_id)
+            .ok_or_else(|| format!("Unknown or already handled approval request: {request_id}"))?;
         let response = match decision {
-            Decision::Deny => json!({"behavior":"deny","message":"Refusé dans Galeata"}),
+            Decision::Deny => json!({"behavior":"deny","message":"Denied in Galeata"}),
             Decision::Allow => json!({"behavior":"allow","updatedInput":pending.input}),
             Decision::AllowForSession => {
                 let mut allow = json!({"behavior":"allow","updatedInput":pending.input});
@@ -643,7 +649,7 @@ impl Protocol for Claude {
         let pending = self
             .approvals
             .remove(request_id)
-            .ok_or_else(|| format!("Demande inconnue ou déjà traitée : {request_id}"))?;
+            .ok_or_else(|| format!("Unknown or already handled request: {request_id}"))?;
         let response = match answer {
             // Same shape as the Agent SDK; verified with Claude Code 2.1.331
             // (tests/fixtures/agents/claude-plan.jsonl).
@@ -661,15 +667,15 @@ impl Protocol for Claude {
                 ..
             } => {
                 json!({"behavior":"deny","message": match feedback.filter(|f| !f.trim().is_empty()) {
-                    Some(feedback) => format!("L’utilisateur ne valide pas encore le plan. Reste en mode plan et révise-le selon ce retour :\n{feedback}"),
-                    None => "L’utilisateur ne valide pas encore le plan. Reste en mode plan et demande-lui ce qu’il faut changer.".to_owned(),
+                    Some(feedback) => format!("The user has not approved the plan. Stay in plan mode and revise it using this feedback:\n{feedback}"),
+                    None => "The user has not approved the plan. Stay in plan mode and ask what should change.".to_owned(),
                 }})
             }
             Answer::Refuse { message } => {
                 json!({"behavior":"deny","message": if message.trim().is_empty() {
-                    "Refusé dans Galeata.".to_owned()
+                    "Denied in Galeata.".to_owned()
                 } else {
-                    format!("Refusé par l’utilisateur, qui précise : {message}")
+                    format!("Denied by the user, who adds: {message}")
                 }})
             }
             // Answers keyed by question text (claude-question.jsonl).
@@ -687,7 +693,7 @@ impl Protocol for Claude {
 
     fn set_mode(&mut self, mode: &str) -> Result<Output, String> {
         if !CLAUDE_MODES.contains(&mode) {
-            return Err(format!("Mode inconnu : {mode}"));
+            return Err(format!("Unknown mode: {mode}"));
         }
         self.next_request += 1;
         let mut out = Output::default();
@@ -712,10 +718,10 @@ impl Protocol for Claude {
 
     fn set_model(&mut self, model: &str) -> Result<Output, String> {
         if self.state != AgentState::Idle || self.pending_turns != 0 {
-            return Err("Attendez la fin du tour pour changer de modèle".into());
+            return Err("Wait for the turn to finish before changing models".into());
         }
         if !self.models.iter().any(|available| available.id == model) {
-            return Err("Modèle Claude indisponible dans cette conversation".into());
+            return Err("Claude model unavailable in this conversation".into());
         }
         self.next_request += 1;
         let id = format!("galeata-model-{}", self.next_request);
@@ -745,7 +751,7 @@ impl Protocol for Claude {
 
     fn compact(&mut self) -> Result<Output, String> {
         if self.state != AgentState::Idle || self.pending_turns != 0 {
-            return Err("Attendez la fin du tour pour compacter la conversation".into());
+            return Err("Wait for the turn to finish before compacting the conversation".into());
         }
         Ok(self.send_text("/compact"))
     }

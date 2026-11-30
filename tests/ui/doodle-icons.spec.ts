@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 test('les icônes affichées utilisent le catalogue Doodle local', async ({ page, request }) => {
   const sprite = await request.get('/icons/doodle.svg');

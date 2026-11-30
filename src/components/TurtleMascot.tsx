@@ -1,3 +1,7 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { t, renderMessage } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Button } from './ui/Controls.tsx';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { animations } from '../mascot/animations.ts';
@@ -5,7 +9,11 @@ import { mascot } from '../mascot/store.ts';
 import { FRAME_HEIGHT, FRAME_WIDTH, spriteAtlas } from '../mascot/sprites.ts';
 
 export default function TurtleMascot({ agentId, compact = false }: { agentId?: string; compact?: boolean }) {
+  useLocale('general');
+
   const snapshot = useSyncExternalStore(mascot.subscribe, useCallback(() => mascot.getOverview(agentId), [agentId]));
+  useLocale(typeof snapshot.label === 'string' ? 'general' : snapshot.label.domain);
+  const caption = renderMessage(snapshot.label);
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [failed, setFailed] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -97,15 +105,15 @@ export default function TurtleMascot({ agentId, compact = false }: { agentId?: s
     };
   }, [snapshot.animation, moving]);
   return (
-    <div className={`turtle-mascot ${compact ? 'compact' : ''}`} data-animation={snapshot.animation} data-moving={moving}>
-      <Button className="mascot-greet" title={`${snapshot.label} · Faire danser la mascotte`} aria-label="Faire danser la mascotte"
+    <LanguageDomain domain="general"><div lang={localeFor('general')} data-language-domain="general" className={`turtle-mascot ${compact ? 'compact' : ''}`} data-animation={snapshot.animation} data-moving={moving}>
+      <Button className="mascot-greet" title={t('general', 'valueMakeTheMascotDance', { p0: caption })} aria-label={t('general', 'makeTheMascotDance')}
         onClick={() => mascot.react('play', agentId)}>
         <canvas ref={canvas} width={FRAME_WIDTH} height={FRAME_HEIGHT}
-          role="img" aria-label={`Mascotte : ${snapshot.label}`} />
+          role="img" aria-label={t('general', 'mascotValue', { p0: caption })} />
         {failed ? <span className="mascot-fallback" aria-hidden="true">🐢</span> : null}
       </Button>
-      {!compact ? <span className="mascot-caption">{snapshot.label}</span> : null}
+      {!compact ? <span className="mascot-caption">{caption}</span> : null}
 
-    </div>
+    </div></LanguageDomain>
   );
 }

@@ -16,7 +16,8 @@ jobs:
           node-version: 24
       - run: npm ci
       # No model, credentials or translation API for pull requests.
-      - run: npm run docs:check
+      - name: Verify all generated documentation languages offline
+        run: npm run docs:check-translations
       - run: python3 -m unittest discover -s tests -p 'test_translate_docs.py' -v
       - run: node --test tests/sync-wiki.test.mjs tests/docs.test.mjs
   crash-relay:
@@ -40,7 +41,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm test
+      - name: Check all five interface languages and frontend tests
+        run: npm test
       - run: npm run build
       # Browsers are cached per Playwright version; system libraries are
       # still installed each run since they live outside the cache.

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.ts';
 
 test('conversations use a single active tab without a split view', async ({ page }) => {
   await page.goto('/');

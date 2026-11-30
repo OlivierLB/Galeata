@@ -1,3 +1,5 @@
+import { LocalizedError } from './i18n/errors.ts';
+import { messageReference } from './i18n/index.ts';
 export interface TextPosition { line: number; character: number }
 export interface TextEdit { range: { start: TextPosition; end: TextPosition }; newText: string }
 export interface ProposedFileEdit { path: string; before: string; after: string; stamp: string }
@@ -8,10 +10,10 @@ export function applyTextEdits(content: string, edits: TextEdit[]): string {
   function offset(position: TextPosition) {
     const start = starts[position.line];
     if (!Number.isInteger(position.line) || !Number.isInteger(position.character) || start === undefined || position.character < 0)
-      throw new Error('Position de modification invalide');
+      throw new LocalizedError(messageReference('editor', 'invalidEditPosition'));
     const end = (starts[position.line + 1] ?? content.length + 1) - 1;
     const lineEnd = content[end - 1] === '\r' ? end - 1 : end;
-    if (start + position.character > lineEnd) throw new Error('Modification hors du fichier');
+    if (start + position.character > lineEnd) throw new LocalizedError(messageReference('editor', 'editOutsideTheFile'));
     return start + position.character;
   }
   const ordered = edits.map(edit => ({ start: offset(edit.range.start), end: offset(edit.range.end), text: edit.newText }))
@@ -19,7 +21,7 @@ export function applyTextEdits(content: string, edits: TextEdit[]): string {
   let boundary = content.length + 1;
   let result = content;
   for (const edit of ordered) {
-    if (edit.end < edit.start || edit.end > boundary) throw new Error('Modifications concurrentes ou superposées');
+    if (edit.end < edit.start || edit.end > boundary) throw new LocalizedError(messageReference('editor', 'concurrentOrOverlappingChanges'));
     result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
     boundary = edit.start;
   }
@@ -31,9 +33,9 @@ export function projectPath(uri: string, root: string): string {
   const path = decodeURIComponent(url.pathname);
   const prefix = root.replace(/\/$/, '') + '/';
   if (url.protocol !== 'file:' || (url.hostname && url.hostname !== 'localhost') || !path.startsWith(prefix))
-    throw new Error('La modification sort du projet');
+    throw new LocalizedError(messageReference('editor', 'editOutsideTheProject'));
   const relative = path.slice(prefix.length);
-  if (!relative || relative.split('/').some(part => part === '..' || part === '.')) throw new Error('Chemin de modification invalide');
+  if (!relative || relative.split('/').some(part => part === '..' || part === '.')) throw new LocalizedError(messageReference('editor', 'invalidEditPath'));
   return relative;
 }
 

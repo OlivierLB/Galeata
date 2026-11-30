@@ -8,7 +8,7 @@
     "dev": "vite --host 127.0.0.1 --port 1420 --strictPort",
     "build": "tsc --noEmit && vite build",
     "check": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs && npm run test:components",
+    "test": "npm run i18n:check && node --test tests/*.test.mjs && npm run test:components",
     "tauri": "tauri",
     "desktop": "npm run build && cargo build --locked --manifest-path src-tauri/Cargo.toml --bin galeata-mcp && tauri dev",
     "package": "node scripts/package.mjs",
@@ -17,7 +17,8 @@
     "test:components": "vitest run",
     "docs:translate": "python3 scripts/translate-docs.py",
     "docs:check": "node scripts/check-docs.mjs",
-    "docs:check-translations": "python3 scripts/translate-docs.py --check && node scripts/check-docs.mjs --translations"
+    "docs:check-translations": "python3 scripts/translate-docs.py --check && node scripts/check-docs.mjs --translations",
+    "i18n:check": "node scripts/check-ui-translations.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.8.0",

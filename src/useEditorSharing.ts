@@ -1,3 +1,5 @@
+import { errorMessage } from './i18n/errors.ts';
+import { type DisplayMessage } from './i18n/index.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getActiveWorkspace, request } from './api.ts';
 import { editorSnapshot, type AgentSharing, type EditorSelection } from './editorSharing.ts';
@@ -5,7 +7,7 @@ import type { OpenFile, Workspace } from './types.ts';
 const disabled: AgentSharing = { editor: false, semantic: false };
 export function useEditorSharing(workspace: Workspace | null, tabs: OpenFile[], activePath: string) {
   const [state, setState] = useState({ workspaceId: '', settings: disabled });
-  const [error, setError] = useState('');
+  const [error, setError] = useState<DisplayMessage>('');
   const [saving, setSaving] = useState(false);
   const selection = useRef<EditorSelection | null>(null);
   const focusedPath = useRef('');
@@ -16,7 +18,7 @@ export function useEditorSharing(workspace: Workspace | null, tabs: OpenFile[], 
     let disposed = false; selection.current = null; focusedPath.current = ''; setError('');
     if (workspaceId) void request<AgentSharing | null>('editor.sharing.get').then(value => {
       if (!disposed) setState({ workspaceId, settings: { editor: value?.editor === true, semantic: value?.semantic === true } });
-    }).catch(reason => { if (!disposed) setError(String(reason)); });
+    }).catch(reason => { if (!disposed) setError(errorMessage(reason, 'editor')); });
     return () => { disposed = true; };
   }, [workspaceId]);
   useEffect(() => {
@@ -29,7 +31,7 @@ export function useEditorSharing(workspace: Workspace | null, tabs: OpenFile[], 
     try {
       const value = await request<AgentSharing>('editor.sharing.set', { ...settings, ...patch });
       if (getActiveWorkspace()?.id === workspaceId) { setState({ workspaceId, settings: value }); setError(''); }
-    } catch (reason) { setError(String(reason)); }
+    } catch (reason) { setError(errorMessage(reason, 'editor')); }
     finally { setSaving(false); }
   }, [workspaceId, settings, saving]);
   useEffect(() => {
@@ -40,7 +42,7 @@ export function useEditorSharing(workspace: Workspace | null, tabs: OpenFile[], 
       if (disposed || getActiveWorkspace()?.id !== workspaceId) return;
       const { tabs, activePath } = current.current;
       const focused = tabs.some(file => file.path === focusedPath.current) ? focusedPath.current : activePath;
-      void request('editor.publish_context', { snapshot: editorSnapshot(tabs, focused, selection.current) }).catch(reason => { if (!disposed) setError(String(reason)); });
+      void request('editor.publish_context', { snapshot: editorSnapshot(tabs, focused, selection.current) }).catch(reason => { if (!disposed) setError(errorMessage(reason, 'editor')); });
     };
     const changed = (event: Event) => {
       const detail = (event as CustomEvent<EditorSelection & { workspaceId: string }>).detail;
@@ -59,7 +61,7 @@ export function useEditorSharing(workspace: Workspace | null, tabs: OpenFile[], 
       if (getActiveWorkspace()?.id !== workspaceId) return;
       const { tabs, activePath } = current.current;
       const focused = tabs.some(file => file.path === focusedPath.current) ? focusedPath.current : activePath;
-      void request('editor.publish_context', { snapshot: editorSnapshot(tabs, focused, selection.current) }).catch(reason => setError(String(reason)));
+      void request('editor.publish_context', { snapshot: editorSnapshot(tabs, focused, selection.current) }).catch(reason => setError(errorMessage(reason, 'editor')));
     }, 300);
     return () => clearTimeout(timer);
   }, [tabs, activePath, settings.editor, workspaceId]);

@@ -1,3 +1,7 @@
+import { LanguageDomain } from '../i18n/react.tsx';
+import { localeFor } from '../i18n/index.ts';
+import { t } from '../i18n/index.ts';
+import { useLocale } from '../i18n/react.tsx';
 import { Button, TextArea, TextInput } from './ui/Controls.tsx';
 import { useState } from 'react';
 import type { ChatItem, PlanAnswer, Question, QuestionsAnswer } from '../agents/types.ts';
@@ -15,9 +19,9 @@ export interface RequestActions {
 }
 
 const planStatus: Partial<Record<NonNullable<ChatItem['status']>, string>> = {
-  approved: 'Plan approuvé : l’agent le met en œuvre.',
-  refined: 'Retour envoyé : l’agent révise le plan.',
-  closed: 'Demande close.',
+  get approved() { return t('agents', 'planApprovedTheAgentIsImplementingIt'); },
+  get refined() { return t('agents', 'feedbackSentTheAgentIsRevisingThePlan'); },
+  get closed() { return t('agents', 'requestClosed'); },
 };
 
 /**
@@ -25,6 +29,8 @@ const planStatus: Partial<Record<NonNullable<ChatItem['status']>, string>> = {
  * automatic file edits) or sent back with feedback.
  */
 export function PlanCard({ item, actions }: { item: ChatItem; actions: RequestActions }) {
+  useLocale('agents');
+
   const [feedback, setFeedback] = useState('');
   const pending = item.status === 'pending';
   // Codex plans (and plans from history) are not a request: offer to act on them.
@@ -44,13 +50,13 @@ export function PlanCard({ item, actions }: { item: ChatItem; actions: RequestAc
     setFeedback('');
   };
   return (
-    <section
+    <LanguageDomain domain="agents"><section lang={localeFor('agents')} data-language-domain="agents"
       className={`chat-item plan-card ${pending || ready ? 'open' : ''}`}
-      aria-label="Plan proposé"
+      aria-label={t('agents', 'proposedPlan')}
     >
       <header>
         <Icon name="plan" size={15} />
-        <strong>{pending ? 'Plan proposé : à valider' : 'Plan'}</strong>
+        <strong>{pending ? t('agents', 'proposedPlanAwaitingApproval') : t('agents', 'plan')}</strong>
         {item.path ? <span className="plan-path">{item.path}</span> : null}
       </header>
       <div className="plan-body">
@@ -63,14 +69,11 @@ export function PlanCard({ item, actions }: { item: ChatItem; actions: RequestAc
               <>
                 <Button
                   variant="primary"
-                  title="Les modifications de fichiers seront acceptées automatiquement pour cette conversation"
+                  title={t('agents', 'fileChangesWillBeAcceptedAutomaticallyForThisConversation')}
                   onClick={() => approve(true)}
                 >
-                  <Icon name="check" size={14} /> Approuver et lancer
-                </Button>
-                <Button className="text-button" onClick={() => approve(false)}>
-                  Approuver, en validant chaque modification
-                </Button>
+                  <Icon name="check" size={14} /> {t('agents', 'approveAndStart')} </Button>
+                <Button className="text-button" onClick={() => approve(false)}> {t('agents', 'approveReviewingEachEdit')} </Button>
               </>
             ) : (
               <Button
@@ -83,21 +86,18 @@ export function PlanCard({ item, actions }: { item: ChatItem; actions: RequestAc
                   );
                 }}
               >
-                <Icon name="play" size={14} /> Mettre en œuvre
-              </Button>
+                <Icon name="play" size={14} /> {t('agents', 'implement')} </Button>
             )}
           </div>
           <div className="plan-feedback">
             <TextArea
-              aria-label="Modifications à apporter au plan"
-              placeholder="Que faut-il changer ? (optionnel)"
+              aria-label={t('agents', 'changesToThePlan')}
+              placeholder={t('agents', 'whatShouldChangeOptional')}
               rows={2}
               value={feedback}
               onChange={(event) => setFeedback(event.target.value)}
             />
-            <Button className="text-button" disabled={ready && !feedback.trim()} onClick={refine}>
-              Continuer à planifier
-            </Button>
+            <Button className="text-button" disabled={ready && !feedback.trim()} onClick={refine}> {t('agents', 'continuePlanning')} </Button>
           </div>
         </footer>
       ) : item.status && planStatus[item.status] ? (
@@ -107,12 +107,14 @@ export function PlanCard({ item, actions }: { item: ChatItem; actions: RequestAc
           {item.answer ? ` « ${item.answer} »` : ''}
         </p>
       ) : null}
-    </section>
+    </section></LanguageDomain>
   );
 }
 
 /** Questions from the agent, answered with one click when possible. */
 export function QuestionCard({ item, actions }: { item: ChatItem; actions: RequestActions }) {
+  useLocale('agents');
+
   const questions = item.questions ?? [];
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [other, setOther] = useState<Record<string, string>>({});
@@ -131,7 +133,7 @@ export function QuestionCard({ item, actions }: { item: ChatItem; actions: Reque
   const complete = questions.every((q) => values(q).length > 0);
 
   return (
-    <section className="chat-item question-card" aria-label="Question de l’agent">
+    <LanguageDomain domain="agents"><section lang={localeFor('agents')} data-language-domain="agents" className="chat-item question-card" aria-label={t('agents', 'agentQuestion')}>
       {questions.map((q) => (
         <fieldset key={q.id} disabled={!pending}>
           <legend>
@@ -166,8 +168,8 @@ export function QuestionCard({ item, actions }: { item: ChatItem; actions: Reque
           {q.allowOther ? (
             <TextInput
               className="question-other"
-              aria-label={`Autre réponse : ${q.question}`}
-              placeholder={q.options.length ? 'Autre réponse…' : 'Votre réponse…'}
+              aria-label={t('agents', 'otherAnswerValue', { p0: String(q.question) })}
+              placeholder={q.options.length ? t('agents', 'otherAnswer') : t('agents', 'yourAnswer')}
               value={other[q.id] ?? ''}
               onChange={(event) =>
                 setOther((previous) => ({ ...previous, [q.id]: event.target.value }))
@@ -181,16 +183,14 @@ export function QuestionCard({ item, actions }: { item: ChatItem; actions: Reque
       ))}
       {pending ? (
         instant && !questions[0]?.allowOther ? null : (
-          <Button variant="primary" disabled={!complete} onClick={() => submit()}>
-            Répondre
-          </Button>
+          <Button variant="primary" disabled={!complete} onClick={() => submit()}> {t('agents', 'reply')} </Button>
         )
       ) : (
         <p className="request-status">
           <Icon name="check" size={13} />
-          {item.status === 'answered' ? `Réponse : ${item.answer ?? ''}` : 'Question close.'}
+          {item.status === 'answered' ? t('agents', 'answerValue', { p0: String(item.answer ?? '') }) : t('agents', 'questionClosed')}
         </p>
       )}
-    </section>
+    </section></LanguageDomain>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.ts';
 export const animations = {
   idle: { file: 'turtle-look.png', columns: 4, frames: [0, 0, 1, 1, 2, 2, 3, 3, 2, 1], fps: 2 },
   thinking: {
@@ -35,12 +36,12 @@ export const reactions: Record<
   MascotAction,
   { animation: AnimationName; label: string; duration: number }
 > = {
-  'text-edit': { animation: 'responding', label: 'À l’écriture…', duration: 1200 },
-  'file-opened': { animation: 'idle', label: 'Lecture d’un fichier', duration: 1000 },
-  'file-changed': { animation: 'responding', label: 'Un fichier a changé', duration: 1400 },
-  'file-saved': { animation: 'step', label: 'Fichier enregistré', duration: 1800 },
-  'step-completed': { animation: 'step', label: 'Étape terminée', duration: 1800 },
-  'plan-completed': { animation: 'goal', label: 'Plan terminé', duration: 2800 },
-  play: { animation: 'working', label: 'Petite pause !', duration: 2200 },
-  error: { animation: 'error', label: 'Un petit souci…', duration: 3200 },
+  'text-edit': { animation: 'responding', get label() { return t('general', 'writing'); }, duration: 1200 },
+  'file-opened': { animation: 'idle', get label() { return t('general', 'readingAFile'); }, duration: 1000 },
+  'file-changed': { animation: 'responding', get label() { return t('general', 'aFileChanged'); }, duration: 1400 },
+  'file-saved': { animation: 'step', get label() { return t('general', 'fileSaved'); }, duration: 1800 },
+  'step-completed': { animation: 'step', get label() { return t('general', 'stepCompleted'); }, duration: 1800 },
+  'plan-completed': { animation: 'goal', get label() { return t('general', 'planCompleted'); }, duration: 2800 },
+  play: { animation: 'working', get label() { return t('general', 'takingABreak'); }, duration: 2200 },
+  error: { animation: 'error', get label() { return t('general', 'aLittleTrouble'); }, duration: 3200 },
 };

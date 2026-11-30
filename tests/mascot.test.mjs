@@ -1,3 +1,4 @@
+import { renderMessage } from '../src/i18n/index.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -125,9 +126,9 @@ test('background questions override Git and file work, then running operations r
     { type: 'question', requestId: 'question', questions: [] },
   ]);
   const gitDone = store.begin({ animation: 'working', label: 'Git en cours' });
-  assert.equal(store.getOverview('selected').label, 'Une IA attend ta réponse');
+  assert.equal(renderMessage(store.getOverview('selected').label), 'An AI is waiting for your answer');
   store.onAgentEvents('background', [{ type: 'approvalResolved', requestId: 'question' }]);
-  assert.equal(store.getOverview('selected').label, 'Git en cours');
+  assert.equal(renderMessage(store.getOverview('selected').label), 'Git en cours');
   expire(); // Long operations do not end when a pulse timer expires.
   assert.equal(store.getOverview('selected').animation, 'working');
   const writeDone = store.begin(
@@ -135,7 +136,7 @@ test('background questions override Git and file work, then running operations r
     { animation: 'step', label: 'Enregistré' },
   );
   gitDone();
-  assert.equal(store.getOverview('selected').label, 'Enregistrement');
+  assert.equal(renderMessage(store.getOverview('selected').label), 'Enregistrement');
   writeDone();
   assert.equal(store.getOverview('selected').animation, 'step');
   expire();
@@ -162,7 +163,7 @@ test('AI file edits, searches, state-only waits and failed tools have distinct r
     { type: 'toolCompleted', itemId: 'edit', ok: true },
     { type: 'toolStarted', itemId: 'search', tool: 'search' },
   ]);
-  assert.equal(store.getOverview().label, 'L’IA explore le projet');
+  assert.equal(renderMessage(store.getOverview().label), 'AI exploring the project');
   store.onAgentEvents('a', [{ type: 'toolCompleted', itemId: 'search', ok: false }]);
   assert.equal(store.getOverview().animation, 'error');
   expire();
@@ -176,7 +177,7 @@ test('request lifecycle covers Git duration, files, errors and quiet background 
     resolve = done;
   });
   const running = trackMascotRequest('git.mutate', { action: 'push' }, () => gate, store);
-  assert.equal(store.getOverview().label, 'Publication des commits…');
+  assert.equal(renderMessage(store.getOverview().label), 'Pushing commits…');
   expire();
   assert.equal(store.getOverview().animation, 'working');
   resolve('pushed');
