@@ -1,5 +1,7 @@
 # Galeata
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/olivierlb-galeata-snaxau)](https://m8ven.ai/mcp/olivierlb-galeata-snaxau?s=readme)
+
 [Français](docs/fr/README.md) · [English](docs/en/README.md)
 
 Un IDE local pour développer avec Codex et Claude Code : fichiers, code, terminal, Git et plan vivant dans le même espace.
