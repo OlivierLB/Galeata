@@ -2,8 +2,8 @@
   "engine": "d2e40669cf0b8c218948b298b6be6b5433fd6d9862058e6ba39705a125714120",
   "pages": {
     "README.md": {
-      "source": "99a743feb46bad170d5a895e1734ad6d8cb72e45d21a14ebd5a1c534f761c6b6",
-      "translation": "2eb2d33903917731864585e88663056b632462b798379487bd27b5143769130c"
+      "source": "8d27666b7fa10a11f44a331f3999445f900aae3d88bd034d77a48a8830a80092",
+      "translation": "ba0753988f5ec92bebf41ef72d9dd7355e082bdabd178d8708d61449cfaa9c97"
     },
     "checks.md": {
       "source": "f4d02b953720bb41ff1f7d421c96445539cd2ffc251d2809f576b11b1d02818a",
@@ -490,6 +490,7 @@
     "53bb101ccd1fe1b183ba21d15fbe547427ba44974f8d947a3d4bc3befa960263": "Los cambios en el plan y las reservas pueden sustituir los datos existentes. Otras entradas añaden un evento o solicitan una pantalla. Las herramientas semánticas pueden iniciar un proceso configurado y transmitir un documento a él, por lo que no se anuncian como lecturas libres de efectos o como un entorno cerrado. Estas anotaciones describen los efectos; los controles de acceso siguen siendo aplicados por el servidor.",
     "53f6d41ced7d3283f52210651de16d069a2918148a7108f0a305267f9d7e08dd": "Requisito ignorado",
     "540d2c45c091f2dfaa439dd63eff4c546699386ae3ac7e01c968e1825b615c63": "Haskell",
+    "542cdddf0cce60e1bb70b88b767f18ea2d0c8d88733d4632fd50c13c5905115e": "página de lanzamiento",
     "545131c539bf32aacb7dd62957339314d7873010ec18ae25472ed3f30ac25b84": "Los cincuenta idiomas iniciales tienen un ejemplo de detección y una prueba de coloración en pruebas/fixturas/lengua-samples.json. Mónaco proporciona gramática integrada; gramáticas complementarias garantizan una coloración lexical básica. Ver y Svelte reconocer bloques de script",
     "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78": "Error",
     "55b3e6b12cda2ac3a968b79b49517b19ce6e52a26c702a7b2af7b2951929e439": "publicó el código y comprobó su compilación en Linux runners. Por lo tanto, la solicitud de oficina no se puso en marcha de forma interactiva en este puesto.",
@@ -698,8 +699,9 @@
     "80d8420c8f21a2575028556fecb1d4ddf846bf4d3c0261ac4e3e547a048bfaa2": "Remoto, sin cambiar archivos de trabajo.",
     "81be191d984b7e0e79e21009368dd34a5aeef8a4dfc460797148ef3a45f951c7": "Investigación y comodidad",
     "81e8c5a4bac53b48fbe81e8919a6dc55e690399c30de40b041797424436b5917": "Etapa final del plan finalizado",
-    "81e96af22d3ea205de247a25aad01562359be1073ec2ce900c597d85257d2d84": "Versión 0.1.0 en desarrollo. Linux sólo para esta primera versión.",
     "8206b47fda2403f3de072363bdaef105aa32060d7a0554abc3f67a8ab7dbd183": ": en el avivamiento, la revista del sistema del proceso muerto es releída (",
+    "824902f657cf367dcfb57bcd80b21e3f63531fa0d218bf0734cd71009ee90d3d": "Paquetes y notas de lanzamiento se publican en el",
+    "8271db426a64350e133dbef0443945c2cee83da0d89f5977d49037590e7a1916": "Linux sólo para esta primera versión.",
     "829de46ed74322474411968a23ef62ed24eb298540cf840c4c8f0bf63f761265": "y tiene el modo",
     "82a8d4dc7a9534594e07eba69adfb14127a04583a10c79c42d06e52db0e01254": "Se mantienen los campos no objetivos e históricos de los otros pasos. Una operación inválida cancela todo el lote, sin evento añadido o revisión consumida. Una revisión obsoleta produce",
     "8310d54a5dea5b6a98915ebcd56529e320177ab42cef4feb6b937caa5d8a67c3": "Integración inicial con",
@@ -865,6 +867,7 @@
     "a29c13b958388a80f2973a3997b9403eb75577334d006757eb98d6035946e7f3": "Personal temporario",
     "a29ca8d043b5c8943b3d6ab04f8df5b1ec44073cb8dbbc1f28c5d6e730484fed": "Para nativo en Ubuntu 22.04 e interfaz en Ubuntu 24.04, con Nodo 24 y Rust estable:",
     "a307b23b3ff995ab1ebe34019506676c887d020259414b9546ff247406d90853": "El servidor puede proporcionar terminación, importación, documentación, firmas, diagnósticos, implementaciones y formato. F2 y clic derecho abren el nombre; Ctrl+. muestra las correcciones disponibles cerca del código. Alt+Shift+ O o clic derecho organiza las importaciones. Las acciones que contienen cambios de texto pasan por una vista previa/después con selección de archivos. El disco y los búferes se revisan antes de la aplicación. Se rechazan versiones obsoletas, solapas y caminos fuera del proyecto. Los cambios se aplican a los buffers con cancelación y luego siguen el ajuste automático de copia de seguridad.",
+    "a319c6cf3f7955e8904a21236688ae8d8029b1f23fee03fdf21d163351552011": "después del exitoso gasoducto de publicación.",
     "a33603bf79f74b056172d43b78358a9d6a51ae59d2720741fbb33ce78e3ad607": "rápido",
     "a3ed704179619115582285a6f2658be24ceff3d7a93854c1837cf30e74a47980": "Informe técnico filtrado que se describe a continuación",
     "a41acc031f25cb7e94ef66298af95c1b064bd4fe458793e588523d218f713900": "conversación o",

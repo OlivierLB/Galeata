@@ -2,8 +2,8 @@
   "engine": "9f9b4dfa7abc9bad1aa9110d06b4f0f71356604df3669470370288f03abc2ef5",
   "pages": {
     "README.md": {
-      "source": "99a743feb46bad170d5a895e1734ad6d8cb72e45d21a14ebd5a1c534f761c6b6",
-      "translation": "930246ec2a62058098949cbcf6c5b7e23a6d3eb9758de9c68064347942343838"
+      "source": "8d27666b7fa10a11f44a331f3999445f900aae3d88bd034d77a48a8830a80092",
+      "translation": "997261e727e96ba15e631456c99d6dfa235bcc856bbcd091a89c2ecf4bb010ed"
     },
     "checks.md": {
       "source": "f4d02b953720bb41ff1f7d421c96445539cd2ffc251d2809f576b11b1d02818a",
@@ -490,6 +490,7 @@
     "53bb101ccd1fe1b183ba21d15fbe547427ba44974f8d947a3d4bc3befa960263": "Änderungen am Plan und Reservierungen können vorhandene Daten ersetzen. Andere Einträge fügen ein Ereignis hinzu oder fordern eine Anzeige an. Semantische Tools können einen konfigurierten Prozess starten und ein Dokument an ihn übermitteln, so dass sie nicht als effektfreie Lesungen oder als geschlossene Umgebung beworben werden. Diese Anmerkungen beschreiben die Auswirkungen; Zugriffskontrollen bleiben vom Server angewendet.",
     "53f6d41ced7d3283f52210651de16d069a2918148a7108f0a305267f9d7e08dd": "Anforderung ignoriert",
     "540d2c45c091f2dfaa439dd63eff4c546699386ae3ac7e01c968e1825b615c63": "Haskell",
+    "542cdddf0cce60e1bb70b88b767f18ea2d0c8d88733d4632fd50c13c5905115e": "Freigabeseite",
     "545131c539bf32aacb7dd62957339314d7873010ec18ae25472ed3f30ac25b84": "Die ersten fünfzig Sprachen haben ein Beispiel für die Erkennung und einen Farbtest in tests/fixtures/language-samples.json. Monaco bietet integrierte Grammatik; komplementäre Grammatiken sorgen für eine grundlegende lexikalische Färbung. View und Svelte erkennen Skriptblöcke",
     "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78": "Fehler",
     "55b3e6b12cda2ac3a968b79b49517b19ce6e52a26c702a7b2af7b2951929e439": "veröffentlichte den Code und überprüfte seine Zusammenstellung auf Linux-Läufern. Die Office-Anwendung wurde daher nicht interaktiv auf diesem Posten gestartet.",
@@ -698,8 +699,9 @@
     "80d8420c8f21a2575028556fecb1d4ddf846bf4d3c0261ac4e3e547a048bfaa2": "Remote, ohne Arbeitsdateien zu ändern.",
     "81be191d984b7e0e79e21009368dd34a5aeef8a4dfc460797148ef3a45f951c7": "Forschung und Komfort",
     "81e8c5a4bac53b48fbe81e8919a6dc55e690399c30de40b041797424436b5917": "Abschlussphase des Plans",
-    "81e96af22d3ea205de247a25aad01562359be1073ec2ce900c597d85257d2d84": "Version 0.1.0 befindet sich in der Entwicklung. Linux nur für dieses erste Release.",
     "8206b47fda2403f3de072363bdaef105aa32060d7a0554abc3f67a8ab7dbd183": ": bei der Wiederbelebung wird das Systemjournal des toten Prozesses erneut gelesen (",
+    "824902f657cf367dcfb57bcd80b21e3f63531fa0d218bf0734cd71009ee90d3d": "Packages und Release Notes werden auf der",
+    "8271db426a64350e133dbef0443945c2cee83da0d89f5977d49037590e7a1916": "Linux nur für dieses erste Release.",
     "829de46ed74322474411968a23ef62ed24eb298540cf840c4c8f0bf63f761265": "und hat den Modus",
     "82a8d4dc7a9534594e07eba69adfb14127a04583a10c79c42d06e52db0e01254": "Die Nichtziel- und historischen Felder der anderen Schritte bleiben erhalten. Eine ungültige Operation storniert das gesamte Los, ohne zusätzliches Ereignis oder Revision verbraucht. Eine veraltete Revision produziert",
     "8310d54a5dea5b6a98915ebcd56529e320177ab42cef4feb6b937caa5d8a67c3": "Erstintegration mit",
@@ -865,6 +867,7 @@
     "a29c13b958388a80f2973a3997b9403eb75577334d006757eb98d6035946e7f3": "Vorübergehend",
     "a29ca8d043b5c8943b3d6ab04f8df5b1ec44073cb8dbbc1f28c5d6e730484fed": "Für native auf Ubuntu 22.04 und Interface auf Ubuntu 24.04, mit Node 24 und Rust stabil:",
     "a307b23b3ff995ab1ebe34019506676c887d020259414b9546ff247406d90853": "Der Server kann Vervollständigung, Import, Dokumentation, Signaturen, Diagnosen, Implementierungen und Formatierung bereitstellen. F2 und Rechtsklick öffnen den Umnamen; Ctrl+. zeigt die verfügbaren Korrekturen in der Nähe des Codes an. Alt+Shift+ O oder Rechtsklick organisiert Importe. Aktionen, die Textänderungen enthalten, durchlaufen eine Vorher/Nachher-Vorschau mit Dateiauswahl. Die Disc und die Puffer werden vor der Anwendung erneut überprüft. Veraltete Versionen, Überlappungen und Off-Projektpfade werden abgelehnt. Die Änderungen werden auf Puffer mit Stornierung angewendet und folgen dann der automatischen Backup-Einstellung.",
+    "a319c6cf3f7955e8904a21236688ae8d8029b1f23fee03fdf21d163351552011": "Nach der erfolgreichen Publikationspipeline.",
     "a33603bf79f74b056172d43b78358a9d6a51ae59d2720741fbb33ce78e3ad607": "schnell",
     "a3ed704179619115582285a6f2658be24ceff3d7a93854c1837cf30e74a47980": "Gefilterter technischer Bericht, wie unten beschrieben",
     "a41acc031f25cb7e94ef66298af95c1b064bd4fe458793e588523d218f713900": "Gespräch oder",

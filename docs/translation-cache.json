@@ -2,8 +2,8 @@
   "engine": "e1d233f4c15da7f83676eb62a24ceb3c36601ec14eb27291c1e7004f9cf357a4",
   "pages": {
     "README.md": {
-      "source": "3047cb316f4249bb2222473513c7c62ebc0b8027721188a65a63cc3b908495a0",
-      "translation": "99a743feb46bad170d5a895e1734ad6d8cb72e45d21a14ebd5a1c534f761c6b6"
+      "source": "f3f8e1bb83759e15a0698aacfff27c7c84e391e12f27dd3f2f04522c45826bfb",
+      "translation": "8d27666b7fa10a11f44a331f3999445f900aae3d88bd034d77a48a8830a80092"
     },
     "checks.md": {
       "source": "6e4a7914dcc99d8ba5a93d85696db6a7e1c37e6ba18c9e54f50c7db25ccf41d8",
@@ -333,6 +333,7 @@
     "3292b37fe579a5406955a05965aea6592bf9e8d76fe286e36cf9d9de1b538cc2": "minor updates of a version",
     "3326c1fdb902ed214b5ab2677984866a9d37430a426811b2feea9659e990079a": ") : keep the plan up to date without being asked, with",
     "332d0120c3347f543656f758006837c990c1233d4e3c85da68e8fcbd1f02fe47": "Restore open files, palette",
+    "33494f2cb491f9dc8eb206fcf0a58db2770f55dccc73771059b00e3ffe6876b7": "release page",
     "341291df6ad1fae7f9a53814e53d0af35410da2d47ee7a8635ba6c372cdbf99e": "Machine translation does not guarantee fidelity of meaning. Review in particular the safety instructions and licence summaries before being proud; the official text of",
     "344521b6ca5c720829ff3aab598a07b7b9e1e18158033ed356c9cadf3317a7db": "Launch and resumption of",
     "3469b4edec47435dc6fe9a7004458e8171e22dfec1ff4f596934e373798906d2": "Entry messages limited to 1 Mio, gateway responses to 4 Mio, events to 128 Kio, searches to 200 results per page. The server accepts up to 16 simultaneous connections. Notifications without ID are not answered. Tool execution errors use",
@@ -382,6 +383,7 @@
     "3cdf7601ea50796acc1b31e143f49fe67706c6f8298db6bfdcedcce47fcaf029": "Each tool explicitly declares the four booleans of the",
     "3d1c002e077d6aaa5650bbe5b52f8fa9f90221e9107ad2b29463a632fbbc1f2a": "can combine these two components in the same inventory: their access must be assessed separately.",
     "3d91e3ba2dfede90050151991d60b23e1cdca4f228c19f69e1ef51217ac03d9f": ", with an entry associated with the project. They are not registered in",
+    "3daa5e81a3554c50468422ffa6a5b3da1112316afbbe90a7b8a267eb3e51cc79": "Packages and release notes are published on the",
     "3ddb130b1b5fe4dcfc928aaf8709e8fda28dd0d694f2d3574aa8839335af5d6b": "since",
     "3e19b9e7b485fc189cb3828671edc90b60f341955e10318fe0edcd43ec3db78c": ", in the Tauri application directory: normally",
     "3e237e2cae2136a97aeb30721f6ab5a04ac10de8d92accfb69397c5e8d2cd3de": "Goes through modes;",
@@ -728,6 +730,7 @@
     "8509e8b4db6671f49d3df38292ca42493d0c84930765c894558bf3bbc5cab28e": ", diffs, unindexing and deleting a folder.",
     "8523177d1a9c4bf0ac5e0c26504738cfeae66568d4fb74566500642d0ee7fecb": "did it. The results below distinguish the automatic controls from the remaining interactive tests.",
     "85663385ee8e63f3fb949d807a1bbb83d91ceac102197f7e4c25b5902d68fc04": ", backup",
+    "856cceb5568f94f3b676ffc7dd7a3f4842c180389b104b7d3989ed641fcbda8d": ". Linux only for this first release.",
     "85ff11358507cba7de5cfb14e7c3c5c0e1c8c142401176e3345337b7facd9073": "Resources panel reads short names, identifiers, CPU meters, resident memory and GPU meters available from processes",
     "863080f93caef10d94ed02715fbea14273748b0a4bb8e00be6697a8407c907c9": "A local IDE to develop with your agents: files, code, terminal, Git, live plan and resume sessions in the same space.",
     "866057d6214709a79daf9db9bcfb180df1b89e8017a9b50028f7cd01b1d0679b": "IDE data resides in the Linux application directory of Tauri, normally",
@@ -786,6 +789,7 @@
     "92bb587332cd1a896f432560e4311e237da6e1951a9ee06fb479229e65bb2f85": "Raised",
     "932827b8ab9f90ce767238942e4dae24c0ac18ac99ac7d841576f68dec7fabbd": ", the relay answers 503.",
     "935018cc4153102a020fc749e7565e9df5c51a4ddeba6f74694f0ebac1ebe5c6": "Monaco",
+    "9358ae838f20c396750d313158b98f23aac462913ce6bbd8f68160938a1124c9": "after the successful publication pipeline.",
     "938675a2c11d3f3c674e24db04791e76d0c243e3a8ffe1dec274ca50ffef398d": "Breakdance then celebration",
     "93b54a2aaefce8c887eb65277e73eb7eed5b630b2863e0394347353d47c03908": "Shared context or",
     "940c5930d92d1f507fe421744725d77788472e6bf9f600bc09d8e1da670b64a3": ". No session content is sent to a service",
@@ -1019,7 +1023,6 @@
     "c36e9946a3d831dba0d0534a87376d2d8ea065f4b29eda7762dbe969cb6db233": "common. For a",
     "c3abb7307855acc8ed52727b82acd401f09bd30beb35db17864f78ded4923137": "and choose its subdomain",
     "c3b6918ebcdb439e262f168c1113bddf0cf1a3609b027ca595f8c6b669aa05be": "connections",
-    "c3ebef58155580db46768d9f8ac0c7860996b68657a27ffb02435cc9a2a5dedf": "Version 0.1.0 under development. Linux only for this first release.",
     "c41cc9c9c584b7e110e4f78bbee88204dc5959dbadb9b8720c4bf4b2c86d2068": ", error, ongoing operation, temporary reaction and activity",
     "c41ce2cc0050e675196606540672a68c0fe6d79f330bb576f9ca3c1b5e16acbb": "Variables:",
     "c43f941a718c997baf32c0b7f8a9d0e86ee383cdf68511a428278bc3ab43548e": "default.",
