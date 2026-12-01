@@ -37,6 +37,55 @@ pub fn init(directory: PathBuf) {
 pub fn record(operation: &str, elapsed_ms: u128, ok: bool) {
     record_with_error(operation, elapsed_ms, ok, None);
 }
+pub fn record_detail(operation: &str, kind: &str, detail: &str) {
+    let safe_kind = match kind {
+        "startup" | "dom-ready" | "gtk-scroll" | "gtk-click" | "gtk-window-scroll"
+        | "gtk-window-click" | "dom-wheel" | "dom-click" | "dom-scroll" | "dom-ready-error" => kind,
+        _ => "unknown",
+    };
+    let safe_detail = if detail.len() <= 160
+        && detail
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"=.,_-".contains(&byte))
+    {
+        detail
+    } else {
+        "invalid"
+    };
+    let line = format!("{safe_kind} {safe_detail}");
+    record_local(operation, &line);
+}
+pub fn record_local(operation: &str, detail: &str) {
+    if operation != "scroll.probe"
+        || detail.len() > 200
+        || !detail
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"=.,_- ".contains(&byte))
+    {
+        return;
+    }
+    let Some(log) = LOG.get() else {
+        return;
+    };
+    let Ok(path) = log.lock() else {
+        return;
+    };
+    if fs::metadata(&*path).is_ok_and(|metadata| metadata.len() >= LIMIT) {
+        let _ = fs::write(&*path, b"");
+    }
+    let Ok(mut file) = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&*path)
+    else {
+        return;
+    };
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis();
+    let _ = writeln!(file, "{timestamp} {operation} {detail}");
+}
 fn record_with_error(operation: &str, elapsed_ms: u128, ok: bool, error: Option<&str>) {
     let safe_operation = match operation {
         "startup" | "exit" | "panic" => operation,
@@ -52,6 +101,7 @@ fn record_with_error(operation: &str, elapsed_ms: u128, ok: bool, error: Option<
         | "webview.rendering_save_failed"
         | "webview.recovery_started"
         | "webview.recovery_failed" => operation,
+        "scroll.probe" => operation,
         _ => operation_name(operation),
     };
     crate::crash::record_event(safe_operation, elapsed_ms, ok, error.unwrap_or("NONE"));
