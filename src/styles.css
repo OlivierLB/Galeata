@@ -2,6 +2,7 @@
 
 :root {
   font-family: var(--font-family-ui);
+  font-size: var(--font-size-body);
   color: var(--tone-91);
   background: var(--tone-78);
   font-synthesis: none;
