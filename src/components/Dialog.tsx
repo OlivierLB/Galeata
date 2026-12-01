@@ -3,7 +3,8 @@ import { type DisplayMessage, renderMessage } from '../i18n/index.ts';
 import { sharedText, localeFor } from '../i18n/index.ts';
 import { useLocale } from '../i18n/react.tsx';
 import { Button, Select, TextArea, TextInput } from './ui/Controls.tsx';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import DialogSurface from './DialogSurface.tsx';
 import { Icon } from './Icon.tsx';
 
 export interface DialogField {
@@ -27,7 +28,6 @@ export default function Dialog({ spec, onClose }: { spec: DialogSpec; onClose: (
   const domain = typeof spec.title === 'string' ? 'general' : spec.title.domain;
   useLocale(domain);
 
-  const dialog = useRef<HTMLDialogElement>(null);
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       spec.fields.map((field) => [field.name, field.value ?? field.options?.[0]?.value ?? '']),
@@ -37,18 +37,12 @@ export default function Dialog({ spec, onClose }: { spec: DialogSpec; onClose: (
     setValues(previous => ({ ...previous, [name]: value }));
   const [error, setError] = useState<DisplayMessage>('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   return (
-    <dialog
+    <DialogSurface
       lang={localeFor(domain)}
-      ref={dialog}
       className="dialog"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!busy) onClose();
-      }}
+      aria-label={renderMessage(spec.title)}
+      onDismiss={() => { if (!busy) onClose(); }}
     >
       <form
         onSubmit={(event) => {
@@ -127,6 +121,6 @@ export default function Dialog({ spec, onClose }: { spec: DialogSpec; onClose: (
           </Button>
         </div>
       </form>
-    </dialog>
+    </DialogSurface>
   );
 }

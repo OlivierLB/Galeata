@@ -6,7 +6,7 @@
 
 # Gerenciar o Git Galeata
 
-Clique no nome branch **inferior esquerdo** para abrir « Branches et stash », de qualquer página. A página Git oferece o mesmo acesso acima da visão geral e do comparador.
+Clique no nome branch **inferior esquerdo** para abrir o seletor rápido. Procurar um branch, use as setas em seguida, digite para ativá-la, ou selecione-a e use seu botão de ativação. Favoritos e branches recentes são prioridades e mantidas por projeto. « Gérer les branches et les stash » Abra o gerente completo. A página Git mantém o acesso ao gestor.
 
 <a id="branches-et-fusion"></a>
 
@@ -15,11 +15,23 @@ Clique no nome branch **inferior esquerdo** para abrir « Branches et stash », 
 - A lista separa o branches local e remoto. O filtro permite encontrar uma branch Pelo nome dele.
 - **`Activer`** altera a branch comum. Para uma branch distante, Galeata reutilizar a sua branch Monitorização ou criação local. Uma branch utilizado em outra worktree Não pode ser activado aqui.
 - **`Créer et activer`** cria uma branch a partir da posição atual e alternar.
-- **`Fusionner`** integra branch seleccionado na branch activo. A confirmação mostra explicitamente a origem e o destino. Para alterar o destino, primeiro ative isto branch.
+- **`Fusionner`** abre uma comparação com uma fonte local ou remota e um destino local de escolha. A visão geral lista o commits integrar (primeiros 100 exibidos), arquivos e diferenças de alterações de código do ancestral comum; Ele não prevê conflitos. A fusão gira para o destino escolhido e fica lá. Requer uma árvore de trabalho limpa e abas salvas. Uma branch ocupado por outro worktree não pode servir como destino. Se uma referência tiver mudado desde a pré-visualização, atualize a comparação antes de confirmar.
 
 Git mantém sua proteção contra esmagamento de modificações locais. Galeata pede para salvar ou fechar as abas modificadas antes de uma operação que altera os arquivos. Os arquivos abertos são lidos após a operação; uma alteração introduzida durante a operação é mantida e reportada como externa.
 
-Em caso de conflito, abra os arquivos relevantes, corrija-os e indexe-os. « Terminer la fusion » está disponível uma vez que os conflitos são indexados. « Annuler la fusion » Regressa ao estado anterior; a confirmação impede o encerramento das correcções a esta fusão. Conflitos decorrentes de stash não são apresentados como uma fusão cancelável.
+<a id="résoudre-les-conflits"></a>
+
+## Resolvendo conflitos
+
+Página **`Conflits`** listar os arquivos a serem resolvidos e permanecer acessíveis de « Suivre la résolution ». Uma mesclagem de conflitos abre esta página automaticamente.
+
+Clique em um arquivo para abrir três painéis: destino, resultado editável, fonte. Os nomes de branches são exibidos quando disponíveis. O ancestral comum é consultado separadamente. Em uma janela estreita, um seletor seleciona a versão exibida ao lado do resultado.
+
+Utilização « Conflit précédent » e « Conflit suivant », então escolha um bloco de destino, fonte ou ambos os blocos. Você também pode editar livremente o resultado. « Enregistrer et marquer résolu » escreve e, em seguida, indexa o arquivo; ele permanece desativado enquanto os marcadores de conflito permanecerem. Uma modificação externa do arquivo ou seu conflito bloqueia a escrita: feche e reabra o editor para voltar do estado atual.
+
+Os botões de versão completa substituem todo o arquivo após a confirmação; eles também permitem aceitar uma exclusão. Os arquivos binários e não UTF-8 só oferecem essas escolhas completas, preservando seus bytes. Links simbólicos, submódulos e arquivos que excedem os limites de leitura requerem uma ferramenta adequada e, em seguida, indexação manual. Os conflitos de renome são tratados de acordo com os caminhos não fundidos levantados por Git.
+
+« Terminer la fusion » está disponível uma vez que os conflitos são indexados. « Annuler la fusion » Regressa ao estado anterior; a confirmação impede o encerramento das correcções a esta fusão. Conflitos decorrentes de stash não são apresentados como uma fusão cancelável. Alterações não gravadas no resultado requerem confirmação antes de fechar o editor.
 
 <a id="mettre-des-modifications-de-côté"></a>
 

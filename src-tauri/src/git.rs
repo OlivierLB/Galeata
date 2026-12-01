@@ -3,7 +3,8 @@ use crate::{
     workspace::{run, Workspace},
 };
 use serde_json::{json, Value};
-use std::time::Duration;
+use sha2::{Digest, Sha256};
+use std::{fs, time::Duration};
 
 pub fn git(w: &Workspace, args: &[&str]) -> Result<String> {
     run(
@@ -70,7 +71,8 @@ pub fn status(w: &Workspace) -> Result<Value> {
     let merging = git(w, &["rev-parse", "--verify", "-q", "MERGE_HEAD"]).is_ok();
     let detached = git(w, &["symbolic-ref", "-q", "HEAD"]).is_err();
     Ok(json!({"isRepo":true,"branch":branch.trim(),"files":files,
-        "upstream":upstream.trim(),"ahead":ahead,"behind":behind,"merging":merging,"detached":detached}))
+        "upstream":upstream.trim(),"ahead":ahead,"behind":behind,"merging":merging,"detached":detached,
+        "mergeSource": if merging { merge_source(w) } else { String::new() }}))
 }
 
 pub fn overview(w: &Workspace) -> Result<Value> {
@@ -127,6 +129,215 @@ fn branch_ref(w: &Workspace, name: &str, remote: bool) -> Result<String> {
     git(w, &["check-ref-format", &reference])?;
     git(w, &["show-ref", "--verify", "--quiet", &reference])?;
     Ok(reference)
+}
+
+fn git_error(code: &str) -> Box<crate::error::AppError> {
+    crate::error::AppError::message(code, json!({}))
+}
+
+fn merge_source(w: &Workspace) -> String {
+    git(
+        w,
+        &[
+            "for-each-ref",
+            "--points-at=MERGE_HEAD",
+            "--format=%(refname:short)",
+            "refs/heads",
+            "refs/remotes",
+        ],
+    )
+    .ok()
+    .and_then(|text| text.lines().next().map(str::to_owned))
+    .unwrap_or_else(|| {
+        git(w, &["rev-parse", "--short", "MERGE_HEAD"])
+            .unwrap_or_default()
+            .trim()
+            .to_owned()
+    })
+}
+
+/// Compare immutable tips so the confirmation can reject a stale preview.
+pub fn compare(w: &Workspace, a: &Value) -> Result<Value> {
+    let source = branch_ref(w, a["name"].as_str().unwrap_or(""), a["remote"] == true)?;
+    let destination = branch_ref(w, a["destination"].as_str().unwrap_or(""), false)?;
+    let source_oid = git(w, &["rev-parse", "--verify", &source])?;
+    let destination_oid = git(w, &["rev-parse", "--verify", &destination])?;
+    let range = format!("{}..{}", destination_oid.trim(), source_oid.trim());
+    let count = git(w, &["rev-list", "--count", &range])?;
+    let log = git(w, &["log", "-100", "--format=%h%x00%s", &range])?;
+    let commits: Vec<Value> = log
+        .lines()
+        .filter_map(|line| {
+            let (oid, subject) = line.split_once('\0')?;
+            Some(json!({"oid":oid,"subject":subject}))
+        })
+        .collect();
+    // Three-dot comparison shows source changes since the common ancestor.
+    let diff_range = format!("{}...{}", destination_oid.trim(), source_oid.trim());
+    let files = git(
+        w,
+        &[
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--name-only",
+            "-z",
+            &diff_range,
+            "--",
+        ],
+    )?;
+    let patch = git(
+        w,
+        &[
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--no-color",
+            &diff_range,
+            "--",
+        ],
+    )?;
+    Ok(
+        json!({"sourceOid":source_oid.trim(),"destinationOid":destination_oid.trim(),
+        "count":count.trim().parse::<u64>().unwrap_or(0),"commits":commits,
+        "files":files.split('\0').filter(|p| !p.is_empty()).collect::<Vec<_>>(),"patch":patch}),
+    )
+}
+
+fn conflict_snapshot(w: &Workspace, path: &str) -> Result<(String, String)> {
+    Workspace::validate_relative(path)?;
+    let entries = git(
+        w,
+        &[
+            "--literal-pathspecs",
+            "ls-files",
+            "--unmerged",
+            "-z",
+            "--",
+            path,
+        ],
+    )?;
+    if entries.is_empty() {
+        return Err(git_error("GIT_CONFLICT_CHANGED"));
+    }
+    let target = w.resolve(path, true)?;
+    // Do not edit links, directories (submodules) or oversized files as text.
+    let mut hash = Sha256::new();
+    hash.update(entries.as_bytes());
+    match fs::symlink_metadata(w.root.join(path)) {
+        Ok(meta)
+            if meta.is_file()
+                && !meta.file_type().is_symlink()
+                && meta.len() <= 2 * 1024 * 1024 =>
+        {
+            hash.update(b"file");
+            hash.update(fs::read(target).map_err(|e| e.to_string())?);
+        }
+        Ok(_) => return Err(git_error("GIT_CONFLICT_UNSUPPORTED")),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            hash.update(b"missing");
+        }
+        Err(e) => return Err(e.to_string().into()),
+    }
+    Ok((entries, format!("{:x}", hash.finalize())))
+}
+
+pub fn conflict(w: &Workspace, path: &str) -> Result<Value> {
+    let (entries, token) = conflict_snapshot(w, path)?;
+    let mut sides = json!({"base":null,"destination":null,"source":null});
+    let mut binary = false;
+    for entry in entries.split('\0').filter(|e| !e.is_empty()) {
+        let fields: Vec<_> = entry
+            .split_once('\t')
+            .ok_or_else(|| git_error("GIT_CONFLICT_CHANGED"))?
+            .0
+            .split_whitespace()
+            .collect();
+        if fields.len() != 3 || !matches!(fields[0], "100644" | "100755") {
+            return Err(git_error("GIT_CONFLICT_UNSUPPORTED"));
+        }
+        let text = git(w, &["cat-file", "blob", fields[1]])?;
+        binary |= text.contains('\0') || text.contains('\u{fffd}');
+        let key = match fields[2] {
+            "1" => "base",
+            "2" => "destination",
+            "3" => "source",
+            _ => continue,
+        };
+        sides[key] = json!(text);
+    }
+    let working = fs::read(w.resolve(path, true)?).unwrap_or_default();
+    binary |= working.contains(&0) || std::str::from_utf8(&working).is_err();
+    let state = status(w)?;
+    Ok(
+        json!({"path":path,"token":token,"base":if binary { Value::Null } else { sides["base"].clone() },
+        "destination":if binary { Value::Null } else { sides["destination"].clone() },
+        "source":if binary { Value::Null } else { sides["source"].clone() },
+        "destinationExists":!sides["destination"].is_null(),"sourceExists":!sides["source"].is_null(),
+        "binary":binary,"content":if binary { String::new() } else { String::from_utf8(working).unwrap_or_default() },
+        "destinationName":state["branch"],"sourceName":state["mergeSource"]}),
+    )
+}
+
+fn resolve_conflict(w: &Workspace, a: &Value) -> Result<()> {
+    let path = a["path"].as_str().unwrap_or("");
+    let (entries, token) = conflict_snapshot(w, path)?;
+    if a["token"].as_str() != Some(&token) {
+        return Err(git_error("GIT_CONFLICT_CHANGED"));
+    }
+    let choice = a["choice"].as_str().unwrap_or("");
+    if choice == "result" {
+        let data = conflict(w, path)?;
+        if data["binary"] == true {
+            return Err(git_error("GIT_CONFLICT_UNSUPPORTED"));
+        }
+        let content = a["content"]
+            .as_str()
+            .ok_or_else(|| git_error("GIT_CONFLICT_UNSUPPORTED"))?;
+        if content.len() > 2 * 1024 * 1024 {
+            return Err(git_error("FILE_LARGER_THAN_2_MIB"));
+        }
+        // Git marker width is configurable, but all marker lines start with these prefixes.
+        if content.lines().any(|line| {
+            line.starts_with("<<<<<<<")
+                || line.starts_with("=======")
+                || line.starts_with(">>>>>>>")
+        }) {
+            return Err(git_error("GIT_CONFLICT_MARKERS"));
+        }
+        let target = w.resolve(path, true)?;
+        crate::atomic_file::replace(&target, content.as_bytes(), || {
+            if conflict_snapshot(w, path)?.1 != token {
+                return Err(git_error("GIT_CONFLICT_CHANGED"));
+            }
+            Ok(())
+        })?;
+        git(w, &["--literal-pathspecs", "add", "--", path])?;
+    } else if matches!(choice, "destination" | "source") {
+        let stage = if choice == "destination" { "2" } else { "3" };
+        let present = entries
+            .split('\0')
+            .filter_map(|e| e.split_once('\t'))
+            .any(|(header, _)| header.split_whitespace().nth(2) == Some(stage));
+        if present {
+            git(
+                w,
+                &[
+                    "--literal-pathspecs",
+                    "checkout",
+                    if stage == "2" { "--ours" } else { "--theirs" },
+                    "--",
+                    path,
+                ],
+            )?;
+            git(w, &["--literal-pathspecs", "add", "--", path])?;
+        } else {
+            git(w, &["--literal-pathspecs", "rm", "-f", "--", path])?;
+        }
+    } else {
+        return Err(git_error("GIT_CONFLICT_UNSUPPORTED"));
+    }
+    Ok(())
 }
 
 fn new_branch(w: &Workspace, name: &str) -> Result<()> {
@@ -257,6 +468,31 @@ pub fn mutate(w: &Workspace, action: &str, a: &Value) -> Result<Value> {
         }
         "merge" => {
             let reference = branch_ref(w, get("name")?, a["remote"] == true)?;
+            if let Some(destination) = a["destination"].as_str() {
+                let target = branch_ref(w, destination, false)?;
+                let state = status(w)?;
+                if state["merging"] == true
+                    || !state["files"]
+                        .as_array()
+                        .is_some_and(|files| files.is_empty())
+                {
+                    return Err(git_error("GIT_MERGE_REQUIRES_CLEAN_TREE"));
+                }
+                let source_oid = git(w, &["rev-parse", "--verify", &reference])?;
+                let destination_oid = git(w, &["rev-parse", "--verify", &target])?;
+                if a["sourceOid"].as_str() != Some(source_oid.trim())
+                    || a["destinationOid"].as_str() != Some(destination_oid.trim())
+                {
+                    return Err(git_error("GIT_COMPARISON_CHANGED"));
+                }
+                if reference == target {
+                    return Err(git_error("GIT_SAME_BRANCH"));
+                }
+                if state["branch"].as_str() != Some(destination) {
+                    // Git refuses branches occupied by another worktree.
+                    git(w, &["switch", "--no-guess", "--", destination])?;
+                }
+            }
             if git(w, &["symbolic-ref", "-q", "HEAD"]).is_err() {
                 return Err(crate::error::AppError::message(
                     "CHOOSE_A_DESTINATION_BRANCH_BEFORE_MERGING",
@@ -264,6 +500,9 @@ pub fn mutate(w: &Workspace, action: &str, a: &Value) -> Result<Value> {
                 ));
             }
             git(w, &["merge", "--no-edit", "--", &reference])?;
+        }
+        "resolveConflict" => {
+            resolve_conflict(w, a)?;
         }
         "mergeAbort" => {
             git(w, &["merge", "--abort"])?;
@@ -493,6 +732,158 @@ mod tests {
             fs::read_to_string(directory.path().join("base.txt")).unwrap(),
             "work\n"
         );
+    }
+
+    #[test]
+    fn destination_merge_uses_preview_and_refuses_dirty_or_stale_tips() {
+        let (directory, w) = repository();
+        mutate(&w, "branch", &json!({"name":"topic"})).unwrap();
+        fs::write(directory.path().join("feature.txt"), "feature\n").unwrap();
+        git(&w, &["add", "."]).unwrap();
+        git(&w, &["commit", "-m", "Feature"]).unwrap();
+        let mut args = json!({"name":"topic","destination":"main"});
+        let preview = compare(&w, &args).unwrap();
+        assert_eq!(preview["count"], 1);
+        assert!(preview["patch"].as_str().unwrap().contains("+feature"));
+        args["sourceOid"] = preview["sourceOid"].clone();
+        args["destinationOid"] = preview["destinationOid"].clone();
+        fs::write(directory.path().join("dirty.txt"), "dirty").unwrap();
+        assert!(mutate(&w, "merge", &args).is_err());
+        assert_eq!(status(&w).unwrap()["branch"], "topic");
+        fs::remove_file(directory.path().join("dirty.txt")).unwrap();
+        git(&w, &["commit", "--allow-empty", "-m", "Moved tip"]).unwrap();
+        assert!(mutate(&w, "merge", &args).is_err());
+        let preview = compare(&w, &args).unwrap();
+        args["sourceOid"] = preview["sourceOid"].clone();
+        mutate(&w, "merge", &args).unwrap();
+        assert_eq!(status(&w).unwrap()["branch"], "main");
+        assert!(directory.path().join("feature.txt").exists());
+    }
+
+    fn conflicting_repository() -> (tempfile::TempDir, Workspace) {
+        let (directory, w) = repository();
+        mutate(&w, "branch", &json!({"name":"topic"})).unwrap();
+        fs::write(directory.path().join("base.txt"), "topic\n").unwrap();
+        git(&w, &["commit", "-am", "Topic"]).unwrap();
+        mutate(&w, "switch", &json!({"name":"main"})).unwrap();
+        fs::write(directory.path().join("base.txt"), "main\n").unwrap();
+        git(&w, &["commit", "-am", "Main"]).unwrap();
+        assert!(mutate(&w, "merge", &json!({"name":"topic"})).is_err());
+        (directory, w)
+    }
+
+    #[test]
+    fn conflict_editor_rejects_stale_content_and_markers_then_finishes() {
+        let (directory, w) = conflicting_repository();
+        let data = conflict(&w, "base.txt").unwrap();
+        assert_eq!(data["base"], "base\n");
+        assert_eq!(data["destination"], "main\n");
+        assert_eq!(data["source"], "topic\n");
+        assert_eq!(data["sourceName"], "topic");
+        let mut args = json!({"path":"base.txt","token":data["token"],"choice":"result","content":"resolved\n"});
+        fs::write(directory.path().join("base.txt"), "external edit\n").unwrap();
+        assert!(mutate(&w, "resolveConflict", &args).is_err());
+        assert_eq!(
+            fs::read_to_string(directory.path().join("base.txt")).unwrap(),
+            "external edit\n"
+        );
+        args["token"] = conflict(&w, "base.txt").unwrap()["token"].clone();
+        args["content"] = json!("<<<<<<< HEAD\nmain\n=======\ntopic\n>>>>>>> topic\n");
+        assert!(mutate(&w, "resolveConflict", &args).is_err());
+        args["content"] = json!("resolved\n");
+        mutate(&w, "resolveConflict", &args).unwrap();
+        assert!(!status(&w).unwrap()["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|f| f["conflicted"] == true));
+        mutate(&w, "mergeContinue", &json!({})).unwrap();
+        assert_eq!(status(&w).unwrap()["merging"], false);
+        assert_eq!(
+            fs::read_to_string(directory.path().join("base.txt")).unwrap(),
+            "resolved\n"
+        );
+    }
+
+    #[test]
+    fn conflict_side_selection_and_modify_delete_are_supported() {
+        let (directory, w) = conflicting_repository();
+        let data = conflict(&w, "base.txt").unwrap();
+        mutate(
+            &w,
+            "resolveConflict",
+            &json!({"path":"base.txt","token":data["token"],"choice":"source"}),
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read_to_string(directory.path().join("base.txt")).unwrap(),
+            "topic\n"
+        );
+        mutate(&w, "mergeAbort", &json!({})).unwrap();
+        git(&w, &["rm", "base.txt"]).unwrap();
+        git(&w, &["commit", "-m", "Delete"]).unwrap();
+        assert!(mutate(&w, "merge", &json!({"name":"topic"})).is_err());
+        let data = conflict(&w, "base.txt").unwrap();
+        assert_eq!(data["destinationExists"], false);
+        assert_eq!(data["sourceExists"], true);
+        mutate(
+            &w,
+            "resolveConflict",
+            &json!({"path":"base.txt","token":data["token"],"choice":"destination"}),
+        )
+        .unwrap();
+        assert!(!directory.path().join("base.txt").exists());
+        mutate(&w, "mergeContinue", &json!({})).unwrap();
+    }
+
+    #[test]
+    fn binary_conflict_keeps_exact_bytes_from_selected_side() {
+        let (directory, w) = repository();
+        fs::write(directory.path().join("base.txt"), b"base\0\xff").unwrap();
+        git(&w, &["commit", "-am", "Binary base"]).unwrap();
+        mutate(&w, "branch", &json!({"name":"binary"})).unwrap();
+        fs::write(directory.path().join("base.txt"), b"source\0\xfe").unwrap();
+        git(&w, &["commit", "-am", "Binary source"]).unwrap();
+        mutate(&w, "switch", &json!({"name":"main"})).unwrap();
+        fs::write(directory.path().join("base.txt"), b"destination\0\xfd").unwrap();
+        git(&w, &["commit", "-am", "Binary destination"]).unwrap();
+        assert!(mutate(&w, "merge", &json!({"name":"binary"})).is_err());
+        let data = conflict(&w, "base.txt").unwrap();
+        assert_eq!(data["binary"], true);
+        assert!(mutate(
+            &w,
+            "resolveConflict",
+            &json!({"path":"base.txt","token":data["token"],"choice":"result","content":"lossy"})
+        )
+        .is_err());
+        mutate(
+            &w,
+            "resolveConflict",
+            &json!({"path":"base.txt","token":data["token"],"choice":"source"}),
+        )
+        .unwrap();
+        assert_eq!(
+            fs::read(directory.path().join("base.txt")).unwrap(),
+            b"source\0\xfe"
+        );
+    }
+
+    #[test]
+    fn destination_in_another_worktree_is_not_modified() {
+        let (_directory, w) = repository();
+        let other = tempfile::tempdir().unwrap();
+        let path = other.path().join("worktree");
+        git(
+            &w,
+            &["worktree", "add", "-b", "occupied", path.to_str().unwrap()],
+        )
+        .unwrap();
+        let mut args = json!({"name":"main","destination":"occupied"});
+        let preview = compare(&w, &args).unwrap();
+        args["sourceOid"] = preview["sourceOid"].clone();
+        args["destinationOid"] = preview["destinationOid"].clone();
+        assert!(mutate(&w, "merge", &args).is_err());
+        assert_eq!(status(&w).unwrap()["branch"], "main");
     }
 
     #[test]

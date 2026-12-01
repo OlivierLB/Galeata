@@ -3,7 +3,7 @@ import { LocalizedError } from './i18n/errors.ts';
 import { messageReference } from './i18n/index.ts';
 import { t } from './i18n/index.ts';
 import { domainForMethod, localizedFailure } from './i18n/errors.ts';
-import type { Activity, GitBranch, GitStatus, GitStash, Plan, Workspace } from './types.ts';
+import type { Activity, GitBranch, GitStatus, GitStash, GitConflict, Plan, Workspace } from './types.ts';
 import { trackMascotRequest } from './mascot/requests.ts';
 import { mascot } from './mascot/store.ts';
 
@@ -142,12 +142,15 @@ const previewGit: GitStatus = {
 };
 let previewBranches: GitBranch[] = [
   { name: 'main', remote: false, current: true, upstream: 'origin/main', inWorktree: false },
+  { name: 'feature/conflicts', remote: false, current: false, upstream: '', inWorktree: false },
   { name: 'feature/interface', remote: false, current: false, upstream: '', inWorktree: false },
   { name: 'origin/main', remote: true, current: false, upstream: '', inWorktree: false },
   { name: 'origin/feature/plan', remote: true, current: false, upstream: '', inWorktree: false },
 ];
 let previewStashes: (GitStash & { files: GitStatus['files'] })[] = [];
 let previewEvents: Activity[] = [];
+let previewConflict: GitConflict | null = null;
+let previewBeforeMerge: { branch: string; files: Record<string, string> } | null = null;
 let previewPlan: Plan;
 try {
   previewPlan =
@@ -249,6 +252,18 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
         stashes: previewStashes.map(({ files: _files, ...stash }) => stash),
         remotes: ['origin'],
       });
+    case 'git.compare': {
+      const source = previewBranches.find(branch => branch.name === args.name && branch.remote === !!args.remote);
+      const destination = previewBranches.find(branch => branch.name === args.destination && !branch.remote);
+      if (!source || !destination) throw new LocalizedError(messageReference('general', 'unknownBranch'));
+      return { sourceOid: `preview:${source.name}`, destinationOid: `preview:${destination.name}`, count: source === destination ? 0 : 1,
+        commits: [{ oid: 'abc1234', subject: source.name }], files: ['src/App.tsx'],
+        patch: `--- a/src/App.tsx\n+++ b/src/App.tsx\n@@ -1 +1 @@\n-// ${destination.name}\n+// ${source.name}\n` };
+    }
+    case 'git.conflict': {
+      if (!previewConflict || previewConflict.path !== args.path) throw new LocalizedError(messageReference('git', 'errorGitConflictChanged'));
+      return structuredClone(previewConflict);
+    }
     case 'git.mutate': {
       // Demonstration only: these actions update in-memory examples, never local Git.
       const action = String(args.action);
@@ -285,6 +300,42 @@ function previewRequest(method: string, args: Record<string, unknown>): unknown 
         }));
         previewGit.branch = name;
         previewGit.upstream = previewBranches.find((branch) => branch.current)?.upstream;
+      } else if (action === 'merge') {
+        if (args.destination && previewGit.files.length) throw new LocalizedError(messageReference('git', 'errorGitMergeRequiresCleanTree'));
+        if (args.destination && (args.sourceOid !== `preview:${args.name}` || args.destinationOid !== `preview:${args.destination}`)) throw new LocalizedError(messageReference('git', 'errorGitComparisonChanged'));
+        previewBeforeMerge = { branch: String(args.destination ?? previewGit.branch), files: structuredClone(previewFiles) };
+        if (args.destination) {
+          previewGit.branch = String(args.destination);
+          previewBranches = previewBranches.map(branch => ({ ...branch, current: !branch.remote && branch.name === previewGit.branch }));
+          previewGit.upstream = previewBranches.find(branch => branch.current)?.upstream;
+        }
+        if (args.name === 'feature/conflicts') {
+          const destination = 'export const greeting = "Hello";\n';
+          const source = 'export const greeting = "Bonjour";\n';
+          const content = `<<<<<<< HEAD\n${destination}=======\n${source}>>>>>>> feature/conflicts\n`;
+          previewConflict = { path: 'src/conflict.ts', token: 'preview-conflict', base: 'export const greeting = "Hi";\n', destination, source,
+            destinationExists: true, sourceExists: true, binary: false, content, destinationName: previewGit.branch, sourceName: 'feature/conflicts' };
+          previewFiles['src/conflict.ts'] = content;
+          previewGit.merging = true; previewGit.mergeSource = 'feature/conflicts';
+          previewGit.files = [{ path: 'src/conflict.ts', index: 'U', worktree: 'U', conflicted: true }];
+          throw new LocalizedError(messageReference('git', 'conflictsToResolve'));
+        }
+      } else if (action === 'resolveConflict') {
+        if (!previewConflict || previewConflict.token !== args.token || previewConflict.path !== args.path) throw new LocalizedError(messageReference('git', 'errorGitConflictChanged'));
+        const content = args.choice === 'result' ? String(args.content ?? '') : args.choice === 'destination' ? previewConflict.destination : previewConflict.source;
+        if (args.choice === 'result' && /^(?:<{7,}|={7,}|>{7,})/m.test(content ?? '')) throw new LocalizedError(messageReference('git', 'errorGitConflictMarkers'));
+        previewFiles[previewConflict.path] = content ?? '';
+        previewGit.files = previewGit.files.map(file => file.path === args.path ? { ...file, index: 'M', worktree: ' ', conflicted: false } : file);
+        previewConflict = null;
+      } else if (action === 'mergeContinue') {
+        if (!previewGit.merging || previewGit.files.some(file => file.conflicted)) throw new LocalizedError(messageReference('git', 'conflictsToResolve'));
+        previewGit.merging = false; previewGit.mergeSource = ''; previewGit.files = []; previewBeforeMerge = null;
+      } else if (action === 'mergeAbort') {
+        if (previewBeforeMerge) {
+          for (const path of Object.keys(previewFiles)) delete previewFiles[path];
+          Object.assign(previewFiles, previewBeforeMerge.files);
+        }
+        previewGit.merging = false; previewGit.mergeSource = ''; previewGit.files = []; previewConflict = null; previewBeforeMerge = null;
       } else if (action === 'stash') {
         if (!previewGit.files.length) throw new LocalizedError(messageReference('general', 'noChangesToStash'));
         previewStashes.unshift({

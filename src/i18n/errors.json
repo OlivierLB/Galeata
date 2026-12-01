@@ -1738,5 +1738,59 @@
     "de": "{program} konnte nicht gestartet werden: {error}",
     "es": "No se puede iniciar {program}: {error}",
     "pt-BR": "Incapaz de iniciar o {program}: {error}"
+  },
+  "GIT_SAME_BRANCH": {
+    "domain": "git",
+    "key": "errorGitSameBranch",
+    "en": "Choose two different branches.",
+    "fr": "Choisissez deux branches différentes.",
+    "es": "Elige dos ramas diferentes.",
+    "pt-BR": "Escolha duas branches diferentes.",
+    "de": "Wählen Sie zwei unterschiedliche Branches."
+  },
+  "GIT_MERGE_REQUIRES_CLEAN_TREE": {
+    "domain": "git",
+    "key": "errorGitMergeRequiresCleanTree",
+    "en": "Commit or stash your local changes before merging into the selected destination.",
+    "fr": "Commitez ou mettez de côté vos modifications locales avant de fusionner vers la destination choisie.",
+    "es": "Confirma o guarda tus cambios locales en un stash antes de fusionar en el destino elegido.",
+    "pt-BR": "Faça commit ou stash das alterações locais antes de mesclar no destino escolhido.",
+    "de": "Committen oder stashen Sie lokale Änderungen vor dem Merge in das gewählte Ziel."
+  },
+  "GIT_COMPARISON_CHANGED": {
+    "domain": "git",
+    "key": "errorGitComparisonChanged",
+    "en": "A branch changed since the preview. Refresh the comparison before merging.",
+    "fr": "Une branche a changé depuis l’aperçu. Actualisez la comparaison avant de fusionner.",
+    "es": "Una rama cambió desde la vista previa. Actualiza la comparación antes de fusionar.",
+    "pt-BR": "Uma branch mudou desde a prévia. Atualize a comparação antes do merge.",
+    "de": "Ein Branch hat sich seit der Vorschau geändert. Aktualisieren Sie den Vergleich vor dem Merge."
+  },
+  "GIT_CONFLICT_CHANGED": {
+    "domain": "git",
+    "key": "errorGitConflictChanged",
+    "en": "The file or conflict changed externally. Close and reopen the conflict editor before saving.",
+    "fr": "Le fichier ou le conflit a changé à l’extérieur. Fermez puis rouvrez l’éditeur de conflits avant d’enregistrer.",
+    "es": "El archivo o conflicto cambió externamente. Cierra y vuelve a abrir el editor antes de guardar.",
+    "pt-BR": "O arquivo ou conflito mudou externamente. Feche e reabra o editor antes de salvar.",
+    "de": "Datei oder Konflikt wurde extern geändert. Schließen und öffnen Sie den Konflikteditor vor dem Speichern erneut."
+  },
+  "GIT_CONFLICT_UNSUPPORTED": {
+    "domain": "git",
+    "key": "errorGitConflictUnsupported",
+    "en": "This conflict cannot be edited here (link, submodule or oversized file). Resolve it with an appropriate tool, then stage it.",
+    "fr": "Ce conflit ne peut pas être édité ici (lien, sous-module ou fichier volumineux). Résolvez-le avec un outil adapté, puis indexez-le.",
+    "es": "Este conflicto no se puede editar aquí (enlace, submódulo o archivo grande). Resuélvelo con una herramienta adecuada y añádelo al índice.",
+    "pt-BR": "Este conflito não pode ser editado aqui (link, submódulo ou arquivo grande). Resolva com uma ferramenta adequada e adicione ao índice.",
+    "de": "Dieser Konflikt kann hier nicht bearbeitet werden (Link, Submodul oder große Datei). Lösen Sie ihn mit einem geeigneten Werkzeug und stagen Sie ihn."
+  },
+  "GIT_CONFLICT_MARKERS": {
+    "domain": "git",
+    "key": "errorGitConflictMarkers",
+    "en": "Remove all conflict markers before marking the file resolved.",
+    "fr": "Retirez tous les marqueurs de conflit avant de marquer le fichier résolu.",
+    "es": "Elimina todos los marcadores de conflicto antes de marcar el archivo resuelto.",
+    "pt-BR": "Remova todos os marcadores de conflito antes de marcar o arquivo como resolvido.",
+    "de": "Entfernen Sie alle Konfliktmarkierungen, bevor Sie die Datei als gelöst markieren."
   }
 }

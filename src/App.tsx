@@ -28,6 +28,7 @@ import { languageFor, languageExtensions } from './domain.ts';
 import type {
   Activity,
   GitStatus,
+  GitBranch,
   OpenFile,
   Plan,
   Provider,
@@ -46,6 +47,7 @@ import Splitter, { usePanelSize } from './components/Splitter.tsx';
 import AgentWorkspace from './components/AgentWorkspace.tsx';
 import { FilesHome, FileSearch, GitOverview } from './components/WorkspacePages.tsx';
 import ToolConfiguration from './components/ToolConfiguration.tsx';
+import BranchPicker from './components/BranchPicker.tsx';
 import GitManager, { GitToolbar, type GitTab } from './components/GitManager.tsx';
 import { sendToAgent } from './agents/api.ts';
 import { agentStore } from './agents/store.ts';
@@ -241,6 +243,8 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
     requestAnimationFrame(() => document.getElementById('project-content-search')?.focus());
   }
   const [commitMessage, setCommitMessage] = useState('');
+  const [branchPicker, setBranchPicker] = useState(false);
+  const [gitMergeSource, setGitMergeSource] = useState<GitBranch | null>(null);
   const [gitManager, setGitManager] = useState<GitTab | null>(null);
   const gitRunning = useRef(false);
   const [palette, setPalette] = useState(false);
@@ -985,7 +989,7 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
   }
   async function mutateGit(action: string, args: Record<string, unknown> = {}) {
     if (gitRunning.current) throw new LocalizedError(messageReference('git', 'aGitOperationIsAlreadyRunning'));
-    const changesFiles = ['branch', 'switch', 'merge', 'mergeAbort', 'mergeContinue', 'stash', 'stashPop', 'stashApply', 'pull'].includes(action);
+    const changesFiles = ['branch', 'switch', 'merge', 'mergeAbort', 'mergeContinue', 'resolveConflict', 'stash', 'stashPop', 'stashApply', 'pull'].includes(action);
     if (changesFiles && tabsRef.current.some((file) => file.content !== file.savedContent)) {
       const message = t('git', 'saveOrCloseYourModifiedTabsBeforeThisGitOperation');
       error(message);
@@ -1619,7 +1623,7 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
                       </div>
                       <Button className="sidebar-action" onClick={() => setGitManager('branches')}><Icon name="branch" size={15} /> {t('git', 'branchesAndSynchronization')}</Button>
                       <Button className="sidebar-action" onClick={() => setGitManager('stashes')}><Icon name="history" size={15} /> {t('git', 'stashRestore')}</Button>
-                      {git.merging || git.files.some((file) => file.conflicted) ? <div className="git-notice"><strong>{git.merging ? t('git', 'mergeInProgress') : t('git', 'conflictsToResolve')}</strong><p>{t('git', 'fixTheConflictingFilesThenStageThem')}</p><Button className="text-button" onClick={() => setGitManager('branches')}>{t('git', 'trackResolution')}</Button></div> : null}
+                      {git.merging || git.files.some((file) => file.conflicted) ? <div className="git-notice"><strong>{git.merging ? t('git', 'mergeInProgress') : t('git', 'conflictsToResolve')}</strong><p>{t('git', 'resolveConflictsHelp')}</p><Button className="text-button" onClick={() => setGitManager('conflicts')}>{t('git', 'trackResolution')}</Button></div> : null}
                       <TextArea
                         className="commit-input"
                         aria-label={t('git', 'commitMessage')}
@@ -2008,13 +2012,17 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
         onThemeChange={value => { applyTheme(value); setTheme(value); }}
         onAgentChange={value => { writeDefaultAgent(value); setDefaultAgent(value); }}
         onClose={() => setPreferencesOpen(false)} /> : null}
+      {branchPicker && workspace ? <BranchPicker key={workspace.id} workspaceId={workspace.id} git={git} busy={!!busy}
+        dirty={tabs.some(file => file.content !== file.savedContent)} onClose={() => setBranchPicker(false)} onMutate={mutateGit}
+        onManage={tab => { setBranchPicker(false); setGitMergeSource(null); setGitManager(tab); }}
+        onMerge={branch => { setBranchPicker(false); setGitMergeSource(branch); setGitManager('branches'); }} /> : null}
       {gitManager && workspace ? <GitManager key={workspace.id} workspaceId={workspace.id} git={git}
-        initialTab={gitManager} busy={!!busy} dirty={tabs.some((file) => file.content !== file.savedContent)}
-        onClose={() => setGitManager(null)} onMutate={mutateGit} /> : null}
+        initialTab={gitManager} initialMerge={gitMergeSource} busy={!!busy} dirty={tabs.some((file) => file.content !== file.savedContent)}
+        onClose={() => { setGitManager(null); setGitMergeSource(null); }} onMutate={mutateGit} /> : null}
       <footer className="statusbar">
         <div>
           {git.isRepo ? (
-            <Button aria-label={t('git', 'manageBranchesValue', { p0: String(git.branch) })} title={t('git', 'switchBranchesMergeAndManageStashes')} onClick={() => setGitManager('branches')}>
+            <Button aria-label={t('git', 'manageBranchesValue', { p0: String(git.branch) })} title={t('git', 'switchBranchesMergeAndManageStashes')} onClick={() => setBranchPicker(true)}>
               <Icon name="branch" size={12} />
               {git.branch}
             </Button>

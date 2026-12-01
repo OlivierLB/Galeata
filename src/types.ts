@@ -52,6 +52,7 @@ export interface GitStatus {
   behind?: number;
   detached?: boolean;
   merging?: boolean;
+  mergeSource?: string;
 }
 export interface GitBranch {
   name: string;
@@ -123,4 +124,26 @@ export interface RemoteConnection {
   host: string;
   project: string;
   connected: boolean;
+}
+
+export interface GitComparison {
+  sourceOid: string;
+  destinationOid: string;
+  count: number;
+  commits: { oid: string; subject: string }[];
+  files: string[];
+  patch: string;
+}
+export interface GitConflict {
+  path: string;
+  token: string;
+  base: string | null;
+  destination: string | null;
+  source: string | null;
+  destinationExists: boolean;
+  sourceExists: boolean;
+  binary: boolean;
+  content: string;
+  destinationName: string;
+  sourceName: string;
 }
