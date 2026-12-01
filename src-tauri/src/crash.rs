@@ -682,7 +682,7 @@ fn transmit(directory: &Path, endpoint: &str) {
         let Some(report) = read_report(&entry.path()) else {
             continue;
         };
-        if client
+        let result = client
             .post(endpoint)
             .set(
                 "User-Agent",
@@ -692,9 +692,18 @@ fn transmit(directory: &Path, endpoint: &str) {
                     " (+https://github.com/OlivierLB/Galeata)"
                 ),
             )
-            .send_json(&report)
-            .is_ok()
-        {
+            .send_json(&report);
+        // Only the relay's explicit acknowledgement permits removing a report.
+        // Keep technical failures visible without logging bodies or endpoints.
+        let operation = match &result {
+            Ok(response) if response.status() == 204 => "crash.report_sent",
+            Err(ureq::Error::Status(400 | 413, _)) => "crash.report_rejected",
+            Err(ureq::Error::Status(429 | 500..=599, _)) => "crash.report_deferred",
+            _ => "crash.report_failed",
+        };
+        let sent = operation == "crash.report_sent";
+        crate::diagnostics::record(operation, 0, sent);
+        if sent {
             let _ = fs::remove_file(entry.path());
         }
     }
@@ -816,7 +825,7 @@ mod tests {
         let report = new_report();
         let pending = directory.path().join("pending-test.json");
         fs::write(&pending, serde_json::to_vec(&report).unwrap()).unwrap();
-        for status in [503, 204] {
+        for status in [200, 400, 413, 429, 503, 204] {
             let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             listener.set_nonblocking(true).unwrap();
             let endpoint = format!("http://{}/crashes", listener.local_addr().unwrap());

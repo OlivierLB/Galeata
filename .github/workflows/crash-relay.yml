@@ -26,6 +26,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --prefix services/crash-relay/cloudflare
+      - run: node --test tests/crash-relay.test.mjs
       - run: npm test --prefix services/crash-relay/cloudflare
   deploy:
     needs: test

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRelay, normalizeReport, reportSignature } from '../services/crash-relay/server.mjs';
 import { issueBody, issueTitle } from '../services/crash-relay/core.mjs';
 
@@ -78,6 +79,16 @@ test('GitHub issue receives useful details and concurrent failures do not acknow
 
 const native = () => ({ ...detailed(), schema: 3, reason: 'fatal_signal', panic: null, signal: 'SIGABRT',
   native: { domain: 'Gtk', level: 'ERROR', source: 'gtk/gtkiconhelper.c', line: 494, function: 'ensure_surface_for_gicon', libraries: ['libpixbufloader-svg.so'], hints: ['gtk_assertion', 'missing_library'] } });
+
+test('relay accepts every operation emitted by native diagnostics', () => {
+  const source = readFileSync(new URL('../src-tauri/src/diagnostics.rs', import.meta.url), 'utf8').split('#[cfg(test)]')[0];
+  const operations = new Set(['startup', 'exit', 'panic', ...[...source.matchAll(/"([a-z]+(?:[._][a-z]+)+)"/g)].map(match => match[1])]);
+  for (const operation of operations) {
+    const report = { ...detailed(), schema: 3, reason: 'webview_crash', panic: null, webview: 'crashed',
+      events: [{ atMs: 1500, operation, elapsedMs: 0, ok: true, code: 'NONE' }] };
+    assert.ok(normalizeReport(report), `Native operation rejected by relay: ${operation}`);
+  }
+});
 
 test('WebKit crash reports accept recovery metadata without accepting arbitrary operations', () => {
   const report = { ...detailed(), schema: 3, reason: 'webview_crash', panic: null, webview: 'crashed' };

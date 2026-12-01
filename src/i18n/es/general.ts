@@ -231,5 +231,5 @@ export default {
   "nativeRendererStopped": "Galeata — el motor de renderización paró",
   "nativeStopAndReload": "Parar y recargar",
   "nativeLeaveOpen": "Deja abierta",
-  "nativeRecoveryPrompt": "El motor de renderización se detuvo. Puede volver a cargar la interfaz utilizando la renderización de software para trabajar en torno a temas de composición gráfica.\n\nEsto dejará de funcionar a agentes, terminales y cheques. Se conservan archivos y conversaciones guardados; se pueden perder objetos no guardados. El proyecto reabrirá y reanudará las sesiones guardadas."
+  "nativeRecoveryPrompt": "El motor de renderización se detuvo. Puede volver a cargar la interfaz utilizando la renderización de software para trabajar en torno a temas de composición gráfica. El renderizado por software también se utilizará en los próximos inicios. Reinicia Galeata después de la recarga para aplicar este modo por completo.\n\nEsto dejará de funcionar a agentes, terminales y cheques. Se conservan archivos y conversaciones guardados; se pueden perder objetos no guardados. El proyecto reabrirá y reanudará las sesiones guardadas."
 } satisfies Record<keyof typeof en, string>;

@@ -859,6 +859,8 @@ fn open_project_window(path: String) -> Result<()> {
 }
 
 pub fn run() {
+    let context = tauri::generate_context!();
+    let software_rendering = webview_recovery::prepare_environment(&context.config().identifier);
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(webview_recovery::init())
@@ -869,11 +871,14 @@ pub fn run() {
             ui_language,
             open_project_window
         ])
-        .setup(|app| {
+        .setup(move |app| {
             let directory = app.path().app_data_dir()?;
             fs::create_dir_all(&directory)?;
             diagnostics::init(directory.join("diagnostics"));
             crash::start(&directory);
+            if software_rendering {
+                diagnostics::record("webview.software_rendering", 0, true);
+            }
             #[cfg(unix)]
             {
                 use std::os::unix::fs::PermissionsExt;
@@ -897,7 +902,7 @@ pub fn run() {
             mcp::serve(app.handle().clone(), state).map_err(std::io::Error::other)?;
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("Impossible de démarrer Galeata");
     app.run(|handle, event| {
         if matches!(event, tauri::RunEvent::Exit) {

@@ -1,4 +1,5 @@
 //! Recover a lost WebKit process without silently discarding frontend state.
+use std::path::Path;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,
@@ -9,6 +10,36 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use webkit2gtk::{
     HardwareAccelerationPolicy, SettingsExt, WebProcessTerminationReason, WebViewExt,
 };
+
+const SOFTWARE_RENDERING_MARKER: &str = "software-rendering";
+
+fn software_rendering_enabled(directory: &Path) -> bool {
+    directory.join(SOFTWARE_RENDERING_MARKER).is_file()
+}
+
+/// Must run on the startup thread, before Tauri or WebKit starts any threads.
+pub fn prepare_environment(identifier: &str) -> bool {
+    let enabled = software_rendering_enabled(&webkit2gtk::glib::user_data_dir().join(identifier));
+    if enabled {
+        // HardwareAccelerationPolicy only controls composition. Skia painting
+        // has its own GPU resource cache and reads this at WebProcess startup.
+        std::env::set_var("WEBKIT_SKIA_ENABLE_CPU_RENDERING", "1");
+    }
+    enabled
+}
+
+fn remember_software_rendering(directory: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(directory)?;
+    std::fs::write(directory.join(SOFTWARE_RENDERING_MARKER), b"1\n")
+}
+
+fn apply_saved_rendering(view: &webkit2gtk::WebView, directory: &Path) {
+    if software_rendering_enabled(directory) {
+        if let Some(settings) = view.settings() {
+            settings.set_hardware_acceleration_policy(HardwareAccelerationPolicy::Never);
+        }
+    }
+}
 
 fn failure_operation(reason: WebProcessTerminationReason) -> &'static str {
     match reason {
@@ -83,8 +114,19 @@ fn recover(handle: tauri::Webview, pending: Arc<AtomicBool>) {
             return;
         }
         let finished = Arc::clone(&pending);
+        let directory = handle.app_handle().path().app_data_dir();
         let result = handle.with_webview(move |platform| {
             let ok = reload_without_acceleration(&platform.inner()).is_ok();
+            if ok {
+                // Remember only an accepted recovery, never a crash alone.
+                // A failed write must not prevent recovery of the current view.
+                let saved = directory
+                    .as_ref()
+                    .is_ok_and(|directory| remember_software_rendering(directory).is_ok());
+                if !saved {
+                    crate::diagnostics::record("webview.rendering_save_failed", 0, false);
+                }
+            }
             let operation = if ok {
                 "webview.recovery_started"
             } else {
@@ -126,7 +168,11 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
         .on_webview_ready(|webview| {
             let app = webview.app_handle().clone();
             let label = webview.label().to_owned();
+            let directory = app.path().app_data_dir();
             let result = webview.with_webview(move |platform| {
+                if let Ok(directory) = directory {
+                    apply_saved_rendering(&platform.inner(), &directory);
+                }
                 // This signal is native: it still works when JavaScript and the
                 // renderer have disappeared. Do not reload without consent.
                 let prompt_open = Arc::new(AtomicBool::new(false));
@@ -161,6 +207,69 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saved_mode_configures_skia_in_a_fresh_process() {
+        let directory = tempfile::tempdir().unwrap();
+        for enabled in [false, true] {
+            if enabled {
+                remember_software_rendering(&directory.path().join("dev.olivierlb.galeata"))
+                    .unwrap();
+            }
+            let result = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "webview_recovery::tests::early_rendering_fixture",
+                ])
+                .env("XDG_DATA_HOME", directory.path())
+                .env("WEBKIT_SKIA_ENABLE_CPU_RENDERING", "0")
+                .env("GALEATA_RENDERING_FIXTURE", if enabled { "1" } else { "0" })
+                .output()
+                .unwrap();
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+        }
+    }
+
+    #[test]
+    fn early_rendering_fixture() {
+        let Ok(expected) = std::env::var("GALEATA_RENDERING_FIXTURE") else {
+            return;
+        };
+        assert_eq!(
+            prepare_environment("dev.olivierlb.galeata"),
+            expected == "1"
+        );
+        assert_eq!(
+            std::env::var("WEBKIT_SKIA_ENABLE_CPU_RENDERING").unwrap(),
+            expected
+        );
+    }
+
+    #[test]
+    fn software_rendering_survives_restart_and_can_be_reset() {
+        let directory = tempfile::tempdir().unwrap();
+        let data = directory.path().join("app-data");
+        assert!(!software_rendering_enabled(&data));
+        remember_software_rendering(&data).unwrap();
+        assert!(software_rendering_enabled(&data));
+        // A new launch reads the same app directory; unrelated installs stay accelerated.
+        let reopened = data.clone();
+        assert!(software_rendering_enabled(&reopened));
+        assert!(!software_rendering_enabled(
+            &directory.path().join("other-app")
+        ));
+        std::fs::remove_file(data.join(SOFTWARE_RENDERING_MARKER)).unwrap();
+        assert!(!software_rendering_enabled(&reopened));
+        // An unwritable location is reported to the caller, without a false saved state.
+        let file = directory.path().join("file");
+        std::fs::write(&file, b"").unwrap();
+        assert!(remember_software_rendering(&file).is_err());
+        assert!(!software_rendering_enabled(&file));
+    }
 
     #[test]
     fn termination_metadata_is_fixed_and_distinguishes_memory_pressure() {
@@ -228,6 +337,15 @@ mod tests {
         });
         assert_eq!(
             WebViewExt::settings(&view)
+                .unwrap()
+                .hardware_acceleration_policy(),
+            HardwareAccelerationPolicy::Never
+        );
+        remember_software_rendering(directory.path()).unwrap();
+        let restarted = webkit2gtk::WebView::new();
+        apply_saved_rendering(&restarted, directory.path());
+        assert_eq!(
+            WebViewExt::settings(&restarted)
                 .unwrap()
                 .hardware_acceleration_policy(),
             HardwareAccelerationPolicy::Never
