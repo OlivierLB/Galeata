@@ -13,6 +13,7 @@ mod mcp;
 mod opener;
 mod remote;
 mod resources;
+mod scroll_diagnostics;
 mod sessions;
 mod skills;
 pub mod store;
@@ -867,6 +868,20 @@ fn ui_language(locale: String) {
 }
 
 #[tauri::command]
+fn scroll_probe(
+    kind: String,
+    target: String,
+    hit: String,
+    prevented: bool,
+    dx: f64,
+    dy: f64,
+    before: f64,
+    after: f64,
+) {
+    scroll_diagnostics::from_frontend(&kind, &target, &hit, prevented, dx, dy, before, after);
+}
+
+#[tauri::command]
 fn open_project_window(path: String) -> Result<()> {
     let workspace = Workspace::open(&path)?;
     let executable = std::env::current_exe().map_err(|e| e.to_string())?;
@@ -892,12 +907,14 @@ pub fn run() {
             open_workspace,
             startup_project,
             ui_language,
+            scroll_probe,
             open_project_window
         ])
         .setup(move |app| {
             let directory = app.path().app_data_dir()?;
             fs::create_dir_all(&directory)?;
             diagnostics::init(directory.join("diagnostics"));
+            scroll_diagnostics::record("startup", "native-diagnostics-ready");
             crash::start(&directory);
             if software_rendering {
                 diagnostics::record("webview.software_rendering", 0, true);
