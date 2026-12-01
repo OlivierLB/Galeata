@@ -1,70 +1,53 @@
 import { LanguageDomain } from '../i18n/react.tsx';
-import { errorMessage } from '../i18n/errors.ts';
 import { type DisplayMessage, renderMessage } from '../i18n/index.ts';
 import { t } from '../i18n/index.ts';
 import { useLocale } from '../i18n/react.tsx';
-import { Button, Checkbox } from './ui/Controls.tsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { request, subscribe } from '../api.ts';
-import { conversationSubagents } from '../agents/subagents.ts';
-import type { ChatItem, Conversation } from '../agents/types.ts';
-import type { Activity } from '../types.ts';
+import { Button } from './ui/Controls.tsx';
+import { useId, useState } from 'react';
 import ModalDialog from './ModalDialog.tsx';
 import { Icon } from './Icon.tsx';
 
-export default function Subagents({ conversation }: { conversation: Conversation }) {
+import type { Subagent } from '../agents/subagents.ts';
+
+export default function Subagents({ agents, error }: { agents: Subagent[]; error: DisplayMessage }) {
   useLocale('agents');
 
-  const [events, setEvents] = useState<Activity[]>([]);
-  const [error, setError] = useState<DisplayMessage>('');
+  const uid = useId();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState('');
-  const [includeDone, setIncludeDone] = useState(false);
-  useEffect(() => {
-    let disposed = false;
-    let cleanup: (() => void) | undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const load = () => { void request<Activity[]>('activity.list', { conversationId: conversation.id })
-      .then(value => { if (!disposed) { setEvents(value); setError(''); } })
-      .catch(reason => { if (!disposed) setError(errorMessage(reason, 'agents')); }); };
-    load();
-    void subscribe('activity:changed', () => { clearTimeout(timer); timer = setTimeout(load, 100); })
-      .then(stop => { if (disposed) stop(); else cleanup = stop; })
-      .catch(reason => { if (!disposed) setError(errorMessage(reason, 'agents')); });
-    return () => { disposed = true; clearTimeout(timer); cleanup?.(); };
-  }, [conversation.id]);
-  const delegationItems = useRef<ChatItem[]>([]);
-  const tools = conversation.items.filter(item => item.kind === 'tool' && item.tool === 'agent');
-  if (tools.length !== delegationItems.current.length || tools.some((item, index) => item !== delegationItems.current[index])) delegationItems.current = tools;
-  const agents = useMemo(() => conversationSubagents({ ...conversation, items: delegationItems.current }, events, true),
-    [conversation.id, conversation.sessionId, conversation.provider, delegationItems.current, events]);
+  const [filter, setFilter] = useState<'all' | 'active' | 'finished'>('all');
   const active = agents.filter(agent => agent.active);
-  const shown = includeDone ? agents : active;
+  const shown = agents.filter(agent => filter === 'all' || (filter === 'active' ? agent.active : !agent.active));
   const current = shown.find(agent => agent.id === selected) ?? shown[0];
   return <LanguageDomain domain="agents"><>
-    <Button className="text-button subagents-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog">
-      <Icon name="agents" size={13} /> {t('agents', 'subagents')} {active.length} {t('agents', 'active')}{active.length === 1 ? '' : 's'} · {agents.length} {t('agents', 'used')}{agents.length === 1 ? '' : 's'}
+    <Button className="subagents-trigger" onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <Icon name="agents" size={13} /> {t('agents', 'subagents2')} <strong>{agents.length}</strong><span className="subagent-status" data-active={active.length > 0}>{t('agents', 'subagentActiveCount', { count: String(active.length) })}</span>
     </Button>
     {open ? <ModalDialog title={t('agents', 'subagentsInThisConversation')} closeLabel={t('agents', 'closeSubagents')}
       className="subagents-dialog" onClose={() => setOpen(false)}>
       <div className="subagents-content">
-        <label><Checkbox checked={includeDone} onChange={event => setIncludeDone(event.target.checked)} /> {t('agents', 'includeFinished')}</label>
+        <div className="subagent-filters" role="group" aria-label={t('agents', 'filterSubagents')}>
+          {(['all', 'active', 'finished'] as const).map(value => <Button key={value} aria-pressed={filter === value}
+            onClick={() => setFilter(value)}>{t('agents', `subagentFilter_${value}`)} <strong>{value === 'all' ? agents.length : value === 'active' ? active.length : agents.length - active.length}</strong></Button>)}
+        </div>
         {error ? <p role="alert">{t('agents', 'couldNotLoadReportedTracking')} {renderMessage(error)}</p> : null}
-        <div className="subagent-tabs" role="tablist" aria-label={t('agents', 'subagents2')}>
-          {shown.map((agent, index) => <Button key={agent.id} id={`subagent-tab-${index}`} role="tab"
-            aria-selected={agent.id === current?.id} aria-controls="subagent-details"
+        <div className="subagents-layout"><div className="subagent-tabs" role="tablist" aria-orientation="vertical" aria-label={t('agents', 'subagents2')}>
+          {shown.map((agent, index) => <Button key={agent.id} id={`${uid}-tab-${index}`} role="tab"
+            aria-selected={agent.id === current?.id} aria-controls={`${uid}-details`}
             onClick={() => setSelected(agent.id)} onKeyDown={event => {
-              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+              if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
               event.preventDefault();
               const next = event.key === 'Home' ? 0 : event.key === 'End' ? shown.length - 1
-                : (index + (event.key === 'ArrowRight' ? 1 : shown.length - 1)) % shown.length;
-              setSelected(shown[next].id); document.getElementById(`subagent-tab-${next}`)?.focus();
+                : (index + (['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : shown.length - 1)) % shown.length;
+              setSelected(shown[next].id); document.getElementById(`${uid}-tab-${next}`)?.focus();
             }} tabIndex={agent.id === current?.id ? 0 : -1}>
-            {agent.name} <small>{agent.status}</small>
+            <span className="subagent-identity"><Icon name="agents" size={16} /><strong>{agent.name}</strong></span>
+            <span className="subagent-status" data-active={agent.active}>{agent.status}</span>
+            <small>{agent.tasks[0] || agent.prompt}</small>
           </Button>)}
         </div>
-        {current ? <section id="subagent-details" role="tabpanel" aria-labelledby={`subagent-tab-${shown.indexOf(current)}`}>
-          <p className="muted">{current.id} · {current.status}</p>
+        {current ? <section id={`${uid}-details`} role="tabpanel" aria-labelledby={`${uid}-tab-${shown.indexOf(current)}`}>
+          <h3 className="subagent-identity"><Icon name="agents" /><span>{current.name}</span><span className="subagent-status" data-active={current.active}>{current.status}</span></h3><p className="muted subagent-id">{current.id}</p>
           <h3>{t('agents', 'initialPrompt')}</h3>
           <pre>{current.prompt || t('agents', 'theProviderDidNotSendTheInitialPrompt')}</pre>
           <h3>{t('agents', 'currentTasks')}</h3>
@@ -72,8 +55,8 @@ export default function Subagents({ conversation }: { conversation: Conversation
             : <p>{current.active ? t('agents', 'noTaskDetailsReportedYet') : t('agents', 'noActiveTasks')}</p>}
           {current.updates.length ? <><h3>{t('agents', 'updates')}</h3>{current.updates.map((update, index) => <pre key={index}>{update}</pre>)}</> : null}
           {current.result ? <><h3>{t('agents', 'lastReportedResult')}</h3><pre>{current.result}</pre></> : null}
-        </section> : <p>{t('agents', 'noSubagents')} {includeDone ? t('agents', 'used') : 'actif'} {t('agents', 'inThisConversation')}</p>}
-      </div>
+        </section> : <p className="subagent-empty">{t('agents', filter === 'all' ? 'subagentEmpty' : filter === 'active' ? 'subagentEmptyActive' : 'subagentEmptyFinished')}</p>}
+      </div></div>
     </ModalDialog> : null}
   </></LanguageDomain>;
 }

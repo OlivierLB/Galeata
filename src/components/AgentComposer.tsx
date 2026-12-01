@@ -5,7 +5,6 @@ import { messageReference, type DisplayMessage, renderMessage } from '../i18n/in
 import { t } from '../i18n/index.ts';
 import { useLocale } from '../i18n/react.tsx';
 import { Button, TextArea, TextInput } from './ui/Controls.tsx';
-import Subagents from './Subagents.tsx';
 import MessageQueue from './MessageQueue.tsx';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { request } from '../api.ts';
@@ -24,10 +23,12 @@ export function AgentComposer({
   conversation,
   onSend,
   children,
+  subagents,
 }: {
   conversation: Conversation;
   onSend: (text: string, images?: string[]) => Promise<void>;
   children: ReactNode;
+  subagents?: ReactNode;
 }) {
   useLocale('agents');
 
@@ -526,7 +527,7 @@ export function AgentComposer({
         </div>
       </div>
       <div className="composer-meta">
-        <Subagents conversation={conversation} />
+        {subagents}
         <details className="composer-help">
           <summary>{t('agents', 'shortcuts')}</summary>
           <p> {t('agents', 'shiftEnterNewLineShiftTabMode')} <br /> {t('agents', 'ctrlAltFFileCtrlAltSSkill')} <br /> {t('agents', 'ctrlAltPPlanCtrlAltCCompact')} </p>

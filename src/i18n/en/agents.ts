@@ -269,5 +269,16 @@ export default {
   "alwaysRules": "Always allow {rules} {scope}",
   "alwaysEdits": "Accept all file edits {scope}",
   "alwaysMode": "Switch to {mode} mode {scope}",
-  "alwaysDirectory": "Allow this folder {scope}"
+  "alwaysDirectory": "Allow this folder {scope}",
+  "delegationCallCompleted": "Call completed",
+  "filterSubagents": "Filter subagents",
+  "subagentFilter_all": "All",
+  "subagentFilter_active": "Active",
+  "subagentFilter_finished": "Finished",
+  "subagentActiveCount": "{count} active",
+  "subagentEmpty": "No subagents in this conversation.",
+  "subagentEmptyActive": "No active subagents.",
+  "subagentEmptyFinished": "No finished subagents.",
+  "messageFromSubagent": "From subagent · {name}",
+  "messageToSubagent": "To subagent · {name}",
 } as const;
