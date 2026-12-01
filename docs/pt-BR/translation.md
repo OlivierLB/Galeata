@@ -57,12 +57,14 @@ Com Python 3.11 e curl, crie um ambiente dedicado:
 ```sh
 python3.11 -m venv .venv-docs
 . .venv-docs/bin/activate
-python -m pip install -r scripts/requirements-docs.txt
+python -m pip install --no-deps -r scripts/requirements-docs.txt
 npm run docs:translate
 npm run docs:check
 npm run docs:check-translations
 python -m unittest discover -s tests -p 'test_translate_docs.py' -v
 ```
+
+`scripts/requirements-docs.txt` congela todas as dependências, incluindo as dependências indirectas. Opção `--no-deps` instala exatamente estas versões. É necessário porque `argostranslate` 1.11.0 exige `stanza` 1.10.1, que é vulnerável (CVE-2026-54499). Ver [Dependabot](dependabot.md#écarts-de-dépendances-imposés).
 
 A primeira geração instala um modelo de cerca de 67 MB. O esconderijo dele está dentro. `~/.cache/galeata-docs`, editável com `GALEATA_DOCS_CACHE`. Ambiente Python e modelos permanecem fora dos arquivos rastreados. Segue-se o cache dos fragmentos traduzidos para evitar refazer o texto inalterado entre duas máquinas ou execuções. Excluir uma fonte remove sua tradução na próxima geração.
 

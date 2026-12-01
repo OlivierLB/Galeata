@@ -48,7 +48,7 @@ jobs:
           path: ~/.cache/galeata-docs
           key: docs-argos-linux-v1-${{ hashFiles('scripts/requirements-docs.txt', 'docs/translation.json') }}
       - run: npm ci
-      - run: python -m pip install -r scripts/requirements-docs.txt
+      - run: python -m pip install --no-deps -r scripts/requirements-docs.txt
       - name: Test documentation tooling
         run: |
           python -m unittest discover -s tests -p 'test_translate_docs.py' -v

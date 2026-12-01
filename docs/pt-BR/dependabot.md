@@ -36,6 +36,14 @@ quebrar a compatibilidade e não deve ser fundido em um lote.
 | --- | --- | --- | --- |
 | `monaco-editor` | menor (`0.x`) | 0.58 movimentosAPI TypeScript (`typescriptDefaults`, `getTypeScriptWorker`...) utilizado por `EditorSurface.tsx` e `languageClient.ts` ; PR #29 quebrou a construção. | Remover regra `ignore` da `.github/dependabot.yml` com migração Mónaco. |
 
+<a id="écarts-de-dépendances-imposés"></a>
+
+### Diferenças de dependência impostas
+
+| Pacote | Versão instalada | Necessidade ignorada | Justificação | Criado |
+| --- | --- | --- | --- | --- |
+| `stanza` ( ferramenta de tradução doc) | 1.12.2 | `argostranslate` 1.11.0 exige `stanza==1.10.1` | 1.10.1 é vulnerável ao GHSA-v5jw-96jm-7h2c (CVE-2026-54499): carregamento de modelo por picles inseguros. `scripts/requirements-docs.txt` é, portanto, instalado com `pip install --no-deps`. | Voltar à instalação normal quando nova versão do pacote `argostranslate` aceitar `stanza >= 1.12.2`. |
+
 <a id="alertes-de-sécurité-acceptées"></a>
 
 ## Alertas de segurança aceites

@@ -1,5 +1,5 @@
 {
-  "engine": "c147ab24db41e45de7a2bd2e8ad7f479f3b23be07a253679912361371336a157",
+  "engine": "e1d233f4c15da7f83676eb62a24ceb3c36601ec14eb27291c1e7004f9cf357a4",
   "pages": {
     "README.md": {
       "source": "3047cb316f4249bb2222473513c7c62ebc0b8027721188a65a63cc3b908495a0",
@@ -18,8 +18,8 @@
       "translation": "ed24ecf398f17d48e3711181ef34a74e54b5cc297d5bdf81ab7a4c5e48200644"
     },
     "dependabot.md": {
-      "source": "c0bf700db85273fee746e6f4d66dc6f2c33b36623765f2917712aa9838f603f5",
-      "translation": "0eef5b6b2a7b94cee15444732848d34f8365b3822183954eb387e946c8975822"
+      "source": "33640758f27640089dcbf63e23ece9903bd4a894f55e5c835ce10897f1c99189",
+      "translation": "07af32103de3cef72e6656efffe26b71dc1af55a25cf40a8c4330b6928feeee8"
     },
     "development.md": {
       "source": "580228005d59fb73c3cd3701aed8aee3df7664c41ccedb78faf329cba2526b6e",
@@ -58,8 +58,8 @@
       "translation": "c7e823bfb4c166744c60bbe89b8cae7db1f52d20b667b75931e67b615afe6b43"
     },
     "translation.md": {
-      "source": "e1660c3c15ce53f9b4ec50dd8e9abe76fb1d948dec967f94f3296b8025cd0296",
-      "translation": "258d2152f63c926c94c7bc5aa29c9152a77b640d4f7e4ea24dc08aa12bcbb4f4"
+      "source": "4858d64a40d622552d5a60c77f1d3e66d7696d6fca7edad396b9819c490c1bd1",
+      "translation": "b426f310c2481d59f86934ed5f41e67e8b29c5bd810776458e093f4991d70473"
     },
     "validation.md": {
       "source": "9f0e4cefbbe5d75f99572aadcf70fbf706d19ba6ae0bcdd89ce5cc4c1dcce7f7",
@@ -142,6 +142,7 @@
     "0e2774d98bcf85f98c880bbc983a893d35844bf2051c33d47754d96c385946da": "in the project;",
     "0e8f4f397dc94acc2f41fb3c45422e2df4747cad13963f9eff11318101508802": "uses the native compaction of the conversation at rest.",
     "0ec2d57acb2ed5e7d1d305522b5f73c45ab78e350a0d2641c799d788388d691f": ": Disconnect services before deleting local data.",
+    "0ed745716ee4ea67fdc6cad9398f6fa49dbcc6fdbb0500e8c1fe8456086d0d63": "installs exactly these versions. It is necessary because",
     "0fe969bff10c0e856353e81580c092a2f3c9af1ed5ba7f29e9c56fd3dbce7964": ". The model uses the CPU. Texts are not sent to",
     "0ff3bf88426f36dbc7a30850698154eabff3eae986880253adfccc25c09a0ac8": ". Before",
     "0ff8658056a3ebfe96e670dcc8a28c03b96380ae0a74c9345e7af9d13cadf306": "or near expiry. Enable personal notifications",
@@ -251,6 +252,7 @@
     "21a5a8ff3f1d77a979bedf414572f518d3bac728112da2853145ba89d4a27376": "and lavender",
     "21b111cbfe6e8fca2d181c43f53ad548b22e38aca955b9824706a504b0a07a2d": "Default",
     "222f9de9e7926b13f89c86abd82329f60bccb16af852ab47f60e9533664af1e8": "Function",
+    "2282a5cdca9123691b500db69fdf4159445c9f766939e03b0b07cf967c194ae3": "Dependency differences imposed",
     "22fe4b953a6cb09eb5300ec8f435785946524a701a69d1a47ee7e6986c2e14a1": "; identical copies share the same file.",
     "230c6e630e08d086e83b730243df0681523054972586ddac2ade640ca76f3f53": "Commit,",
     "230d8ed852d19b05b55e945c08f089aa509457358f51c988109e0a619c943fd5": "Asm",
@@ -454,7 +456,9 @@
     "5084114e283dd0771c8f2f141b884ad5f578aa7ff8d0b5534dd402450134d340": "chosen.",
     "508c992dd5d5faf5cb8ee1263232d71bb2ef6e67010d32e0f34bfd7839efe85a": "does not give access to the safe",
     "50acb76e80c8e21ca3efb8c2e1aec3b7c523b1b159be7ac53a62ee6882882dd4": ") or PR (",
+    "50c13b7188a6eb4a085739739942b8a55b0eca3fad52a5ca170bd35222a38bec": "Dependabot",
     "50dff0aff913614c53e619bf9b983704863379b4bbee3bd0894674e5a8cfba7d": ". The Playwright courses check the specific lists of each provider and the retention of the choice by conversation.",
+    "517bee962cbe40583f4679d472a926f936a8e62583f10d5afc05f84fbab329d0": "is therefore installed with",
     "5180a01d18f14a31295011120702601d3ff15dc12b0bfd541c1d94d7163310b8": "). There is still a need to read by hand: major updates and",
     "521fe5c9ece1aa1f8b66228171598263574aefc6fa4ba06a61747ec81ee9f5a3": "rough",
     "524e34696ca82cefc45744f87e9e56005381ec978f28e48262cb4cbb0e8e0a62": ") are regenerated with the",
@@ -567,6 +571,7 @@
     "6a21415d52a5fb1ffde9a7da98756eb81dd9b6b312a372c9ea5f099a74c93c5e": "Standardised events",
     "6a2dcc9303371cce329722025fc87fc7147b79ab135948d8ba84aa250ce0de84": "(present configuration), then",
     "6a311d5be1eaee4359ba921609908bb0e7d170c280bd7312686ffc0ae310c8c9": "Breakdance",
+    "6a32f9a5204abd0c401487067f19d767f4a23e9d32f228be08e5fc6891834363": "Requirement ignored",
     "6a98896e2ff9729ede3eda264488b2659d61699093101dc32335d7ee9396e412": "is a statement by the author, independent of the checks.",
     "6ab88f80c542752f9706b01ffa92a07aea64288daa8b32f57e21181a2b5849eb": "are optional: install them and authenticate them separately to use here.",
     "6aed2de9cb46d10f2fbbc6dbc3a189aca39a6180bc6bced1871c7426f40e8f42": ", merger,",
@@ -612,9 +617,11 @@
     "719afd84807dd8ddf90502c51f33b3b248fd397de41d8ce9dead7ffe837d649d": "Trigger a reaction from code",
     "719cf3ca421e714c8033df17271281f8ae335a39e3c78f8c186fa45497e9bed6": "UTF-8 files up to 2 Mio. Different binary files and encodings are reported.",
     "71b0d25b8eef23cfb0f56efb5108893f5ca61815bba82ac2354f55aad951c9e4": "Follow-up is based on events, without periodic questioning at rest. The lock limits the number of simultaneous commands; each tool remains responsible for its own parallel processes. The browser preview mode allows you to discover the selection and profiles, but does not run any controls.",
+    "71b55add4840fcdead2c15b581b7b71f954c1405c841e0d9762c2dd0cbac1ee6": "1.10.1, which is vulnerable (CVE-2026-54499). See",
     "71c88a90f11f770dcb1505866696b324af84a408e8a24f5be7ddde90fd2a799e": ". The project change cancels the reactions and ignores the late responses of the old project. Commands typed freely in a terminal are not guessed from its text; known commands come from Git actions and agent tools.",
     "7200f446728096178df6e497ac026e87660e1fa0d33563575851c29547e67e7e": "The cyan background is made transparent in memory. The poses are separated and prepared once per board, then shared between conversations. The rendering uses a canvas and does not cause React to be returned to each image or fragment of response. The animation follows the clock of the screen, with a limited rendering of 30 images per second and a short melt between the poses to soften the movements.",
     "7267586581f3359616ae4eb5df90c77ec7dab37dbd5fe97908cfe3799a7b1a28": ": persistence and atomicity plan/event, revision conflict, plan validation, containment of paths and symbolic links, conflict with external modification.",
+    "727d663c1de1a648bc8d7e1735d7e8e2a541808cc0b326883055a6754711a0f5": "freezes all dependencies, including indirect dependencies. Option",
     "72a81fef2ae837db9033870a7419896d2614ae2ef87a847ffa482bc9cf9d08ea": "Git command in progress (",
     "72d01ef010027cf3d46ea7c4fac96de1ac1c63cece2edaee374df0990e92b72c": "a fatal signal or native library identifiers. Recovery can read a limited portion of the process system log; only the technical identifiers selected are included in the report.",
     "730f8488c6200be9fdfb8178be9107c8dfec99e0ee9d7723ef953b76b70b5092": "Or his addictions.",
@@ -624,6 +631,7 @@
     "733d9f29d8a6900c2d32275b5453bc1986a92b04a746339b5bcd6162e2ca116d": "do not receive separate patches.",
     "7343ac7a27fba7a1679bab9090d4a96c48e04c7e101e1510112d8f61bcb38a8d": "Eyes around her",
     "73529bb389d481f4401d396ec1f744c8d62c105512f3630f71bb7f01312a4c0b": "French in",
+    "73bb16eb66855943c09542c4f30a61ccc0eadf0668cf8f83f205180e42f0eedd": "1.10.1 is vulnerable to GHSA-v5jw-96jm-7h2c (CVE-2026-54499): model loading by unsafe pickle.",
     "7487e209df15dd02f90f2ef2da5d2b6c7dc0a8f39314d834148cf11028284821": "Format of MR/PR",
     "74af74225b14941a96147b67b5fadd44550db71a9e9626cda0bc875a2d2b4a66": "Forks for contributions are welcome: see",
     "74b00382ea48cbf06bf9736c531caf2889c7ad2db2c61fe30a142f961994e101": "Enable separately",
@@ -657,6 +665,7 @@
     "7bd0615aec25c85edead51f7e454ddda4d7714651e206305804679ffbed5d4aa": "In the browser preview, no recording on disk is attempted: the interface indicates",
     "7bded0306b145ebe8afec60e88ded226629d362dd19263ee5ff4606e08bc16e4": "in secret",
     "7bfdf4cbf2598e6bfb1a46b8e6fec672ace91980a6e5dcdb313697b6a910d6ad": "This restriction applies to the server",
+    "7c2289608e22dfa02739fdc5854285479f3e2d2586debbbaf8b419771895a9bb": "(doc translation tool)",
     "7c345b5f41aefcd1f97e300e510c6ec5e56f4a0fa48b9ec522ae721f8afc438b": "). It does not require any account from users. No actual report is sent by the tests:",
     "7c55179daf998938df7477cf429a69b14c3560fb36f4c78ebed066232a75b86a": "Verification started since",
     "7cca7f7b3a9e2ee03ca01242a0c4823a6e63c6e34b822139bc90273dd99aca1f": "is possible. A divergence remains to be addressed explicitly.",
@@ -704,6 +713,7 @@
     "870fe324262b7de5ce3c1b9c6d60f0fedc89c0b02a829f244028fc76993e863b": ". It uses a free HTTPS subdomain",
     "87631667fa4338ad15eba161b8d73fc0421a7836e3f162d431a4d993714751df": "The preferred relay is now in",
     "8776b1943ab53a2fa868bb4e9cefbc9cc3891dfc72e31a6adefacb3a036c8397": "; the model is used without modification.",
+    "879252ec38e54041315bbc86570e9d764571e91fe23d0378d659ff9f7555fce0": "Return to normal installation when new version of package",
     "879d0aeb55ee141b9ffcf5e59a09a3d98755c4bd80497dc612ab84ef889151a1": ". A process carried out under the same account remains within this confidence area; another user with administrative privileges may also circumvent these permissions.",
     "879dcfe50f066aff734316d4208956f9cf20ebee22b17d1e0aafc64d07db0544": "Transitive Dependence of Tauri 2 →",
     "87cac6e1935d720c1812d7d85ca428d814e0587d65c1c0b54c91420cc6f0c134": ", transmitted to the compilation of releases (it takes precedence over the default address). A tag publication fails if it is missing.",
@@ -887,6 +897,7 @@
     "ae5ec44a894a554776889fc280bb0f74c79449368968ea90b08fd1f7cd92b22c": "Panic Rust",
     "af23db77ea39b1c7dca38995fbd0294d4b5afdb394e20488f044bcd485905c27": "allows you to continue reading. For the very big plan events,",
     "af3eaf6e973d19a45e6b90c682941b37d96e8bc1e2bd7422ed20822e6f415d0f": ", process group shutdown and start failure of a turn",
+    "af7ba5aa234b354d97c792d7ccb8133d97b8f21f33bb2f02739f1efa649c82ea": "1.11.0 requires",
     "af845394ff39283bf8210d4048a10d5ba8e7fcf37aa4d728966053cd59d9d290": "Read",
     "af993c2233a60265bc751a28110abe060409cd6efebf4a18f2165ae476aef279": ". These permissions protect access between Linux users; they do not block another process run under your own account. See",
     "afa878ce14f03762d88916ebdddae8f752802b257106d50b3dfaf35e14c45384": "The default relay only listens on",
@@ -897,11 +908,13 @@
     "b122aca4f16da7ebdf8290e41813dba6dfcddc18f1b3f6d4656f7cadb62d4ce2": "Keep",
     "b122bcc1e5dc19c5ffef7dec66084bd0832105f3470f8cdbdd6de1096df8b440": "Display request",
     "b12db015bc63a498ac3d9f4a631d8fa93399db3db82fb18f4e53ceadf08f477c": "Supplier and tools configured in this",
+    "b1599ed0a2dd56a295e17e9dc2bd67e3b975c25995ff3478bcc5d7f5bdb88a8a": "accept",
     "b1c9421cf2f44f6a60667148cb7f0250d52719be1d9a584be9891e60aea629d9": "Workers quotas",
     "b1ce942639384627bbde1f449a0435b194177e7a0c0dd098199b26ed648d2106": "Git retains its protection against crushing of local modifications.",
     "b2123be9f57a887355cc1b08d63ae683d2f349b9fee5e4372ace662f5ae9b5fd": "receive a bridge",
     "b2a32a81991feca07ebb43d343485f1e08012bb754a568bdff02deb9edb71f02": "temporary. It monitors the effects of the 27 tools, the persistence of plans and events, revision conflicts, socket permissions, forbidden paths and interface operations. It does not launch a supplier",
     "b2a390ee12329cd4b4c4f33e0c3267dbea0542d2cf6dd275ee52a008ed0d62b0": "The list separates the",
+    "b32165b024409acf47a25487ce78716e31b6eb59395c36142354b719a037020f": "Installed version",
     "b3221fdca93f57363c7ab3435ac57930ffe14cc2c89219a9dfc9df1c9bec81e3": ". Sound",
     "b3277c702812db0a6d4f97a4ae4fcf2573e04307e24069a40be54ba80520a5c7": "Publish version: align",
     "b3656265b718ffe0af6fe73e4ca3038943823c999661bc38c23c4afee9122ed7": "and its bridge",
