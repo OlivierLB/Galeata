@@ -6,7 +6,7 @@ import { useLocale } from '../i18n/react.tsx';
 import { Button, TextArea } from './ui/Controls.tsx';
 import ChatMessage from './ChatMessage.tsx';
 import { ChoicePicker } from './ChoicePicker.tsx';
-import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useMemo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { agentStore } from '../agents/store.ts';
 import {
   answerAgent,
@@ -23,6 +23,9 @@ import type { Approval, ChatItem, Conversation, Decision, Provider } from '../ag
 import { providerNames } from '../agents/types.ts';
 import { Markdown } from './Markdown.tsx';
 import { Icon } from './Icon.tsx';
+import Subagents from './Subagents.tsx';
+import SubagentExchange, { SubagentMessage } from './SubagentExchange.tsx';
+import { useSubagents } from '../agents/useSubagents.ts';
 import { AgentComposer } from './AgentComposer.tsx';
 
 const toolLabels: Record<string, string> = {
@@ -295,6 +298,25 @@ export default function AgentChat({
   useLocale('agents');
 
   const conversation = useSyncExternalStore(agentStore.subscribe, () => agentStore.get(id));
+  const tracking = useSubagents(conversation);
+  const names = useMemo(() => new Map(tracking.agents.map(agent => [agent.id, agent.name])), [tracking.agents]);
+  const reports = useMemo(() => tracking.events
+    .filter(event => event.kind === 'activity' && names.has(String(event.data.sessionId)) && event.message)
+    .sort((a, b) => a.createdAt - b.createdAt), [tracking.events, names]);
+  const timeline = useMemo(() => {
+    type Entry = { id: string; item?: ChatItem; report?: typeof reports[number] };
+    const result: Entry[] = [];
+    let index = 0;
+    for (const item of conversation?.items ?? []) {
+      while (index < reports.length && reports[index].createdAt <= (item.createdAt ?? 0)) {
+        const report = reports[index++];
+        result.push({ id: `activity:${report.id}`, report });
+      }
+      result.push({ id: item.id, item });
+    }
+    for (; index < reports.length; index++) result.push({ id: `activity:${reports[index].id}`, report: reports[index] });
+    return result;
+  }, [conversation?.items, reports]);
   const scroller = useRef<HTMLDivElement>(null);
   const [historyWindow, setHistoryWindow] = useState({ id, count: 100 });
   const visibleCount = historyWindow.id === id ? historyWindow.count : 100;
@@ -383,19 +405,19 @@ export default function AgentChat({
               ) : null}
             </div>
           ) : null}
-          {conversation.items.length > visibleCount ? (
+          {timeline.length > visibleCount ? (
             <Button className="text-button" onClick={() => {
               stick.current = false;
               setHistoryWindow({ id, count: visibleCount + 100 });
             }}>{t('agents', 'show100EarlierItems')}</Button>
           ) : null}
-          {conversation.items.filter((item, index) =>
-            index >= conversation.items.length - visibleCount || item.status === 'pending',
-          ).map((item) =>
-            showTools || (item.kind !== 'tool' && item.kind !== 'reasoning') ? (
-              <ItemView key={item.id} item={item} actions={stableActions} />
-            ) : null,
-          )}
+          {timeline.filter((entry, index) => index >= timeline.length - visibleCount || entry.item?.status === 'pending').map(entry => {
+            if (entry.report) return <div className="chat-item" key={entry.id}><SubagentMessage
+              name={names.get(String(entry.report.data.sessionId))!} text={entry.report.message} onOpenFile={stableActions.onOpenFile} /></div>;
+            const item = entry.item!;
+            if (item.kind === 'tool' && item.tool === 'agent') return <SubagentExchange key={entry.id} item={item} names={names} onOpenFile={stableActions.onOpenFile} />;
+            return showTools || (item.kind !== 'tool' && item.kind !== 'reasoning') ? <ItemView key={entry.id} item={item} actions={stableActions} /> : null;
+          })}
           {conversation.approvals.map((approval) => (
             <ApprovalCard
               key={approval.requestId}
@@ -409,6 +431,7 @@ export default function AgentChat({
       </div>
       <AgentComposer
         conversation={conversation}
+        subagents={<Subagents key={conversation.id} agents={tracking.agents} error={tracking.error} />}
         onSend={async (text, images) => {
           stick.current = true;
           await sendToAgent(id, text, images);

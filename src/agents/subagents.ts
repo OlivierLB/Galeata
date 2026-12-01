@@ -43,7 +43,7 @@ export function conversationSubagents(conversation: Conversation, events: Activi
     for (const id of ids) {
       const agent = ensure(id);
       if (spawn) {
-        agent.name = text(input.name) || text(input.description) || agent.name;
+        agent.name = text(input.name) || text(input.task_name) || text(input.description) || agent.name;
         if (!agent.prompt) agent.prompt = text(input.prompt) || text(input.message);
         if (conversation.provider === 'claude' && !input.run_in_background && !item.running) {
           agent.active = false; agent.status = item.ok === false ? t('agents', 'error') : t('agents', 'finished');
@@ -58,7 +58,7 @@ export function conversationSubagents(conversation: Conversation, events: Activi
       }
       const message = text(input.message) || (!spawn ? text(input.prompt) : '');
       if (message) agent.updates.push(message);
-      if (item.output) agent.result = agent.result || item.output;
+      if (item.output && !Object.keys(data).length && !item.running) agent.result = item.output;
     }
   }
   // Follow explicit ancestry; unowned historical project missions are excluded.
@@ -90,4 +90,29 @@ export function conversationSubagents(conversation: Conversation, events: Activi
     if (!agent.prompt) agent.prompt = text(event.data.initialPrompt);
   }
   return [...agents.values()];
+}
+
+export interface DelegationExchange {
+  outgoing: string;
+  replies: { id: string; text: string }[];
+}
+
+/** Extract only attributed replies, never present transport JSON as an agent message. */
+export function delegationExchange(item: ChatItem): DelegationExchange {
+  const data = report(item), input = item.input ?? {};
+  const outgoing = text(input.message) || text(input.prompt);
+  const replies: DelegationExchange['replies'] = [];
+  if (data.agents && typeof data.agents === 'object' && !Array.isArray(data.agents)) {
+    for (const [id, state] of Object.entries(data.agents)) {
+      if (!state || typeof state !== 'object') continue;
+      const message = text((state as Record<string, unknown>).message);
+      if (message) replies.push({ id, text: message });
+    }
+  }
+  // Claude returns foreground Agent/Task output as text, with an optional agentId footer.
+  if (!Object.keys(data).length && item.output && !item.running && item.ok !== false && input.prompt) {
+    const id = item.output.match(/agentId\s*[:=]\s*([\w-]+)/i)?.[1] || `call:${item.id}`;
+    replies.push({ id, text: item.output });
+  }
+  return { outgoing, replies };
 }

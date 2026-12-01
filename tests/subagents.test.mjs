@@ -1,9 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conversationSubagents } from '../src/agents/subagents.ts';
+import { conversationSubagents, delegationExchange } from '../src/agents/subagents.ts';
 const conversation = (id, items = []) => ({ id, sessionId: `session-${id}`, provider: 'codex', items });
 const tool = (id, input, output, running = false) => ({ id, kind: 'tool', tool: 'agent', input, output: JSON.stringify(output), running, ok: true });
 const report = (id, parentId, message, status, createdAt = 1) => ({ id: `${id}-${createdAt}`, kind: 'activity', message, createdAt, data: { sessionId: id, parentId, status } });
+
+test('attributes parallel replies and keeps outgoing instructions separate', () => {
+  const exchange = delegationExchange(tool('wait', { message: 'Please verify' }, { agents: {
+    alpha: { status: 'completed', message: 'Alpha result' }, beta: { status: 'running' }, gamma: { status: 'completed', message: 'Gamma result' },
+  } }));
+  assert.equal(exchange.outgoing, 'Please verify');
+  assert.deepEqual(exchange.replies, [{ id: 'alpha', text: 'Alpha result' }, { id: 'gamma', text: 'Gamma result' }]);
+});
+
+test('launch acknowledgements and errors are not replies', () => {
+  assert.deepEqual(delegationExchange(tool('spawn', { prompt: 'Inspect' }, { agent_id: 'alpha' })).replies, []);
+  assert.deepEqual(delegationExchange({ ...tool('spawn', { prompt: 'Inspect' }, {}), ok: false, output: 'Launch failed' }).replies, []);
+});
+
+test('keeps the complete Claude foreground result with its agent identity', () => {
+  const output = 'Complete investigation result\nagentId: alpha-1';
+  assert.deepEqual(delegationExchange({ ...tool('spawn', { prompt: 'Inspect' }, {}), output }).replies, [{ id: 'alpha-1', text: output }]);
+});
 
 test('isolates conversations, preserves the complete initial prompt and deduplicates wait calls', () => {
   const prompt = 'Consigne complète '.repeat(100);

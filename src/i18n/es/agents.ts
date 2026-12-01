@@ -270,5 +270,16 @@ export default {
   "alwaysRules": "Permite siempre {rules} {scope}",
   "alwaysEdits": "Aceptar todas las ediciones de archivos {scope}",
   "alwaysMode": "Cambiar a modo {mode} {scope}",
-  "alwaysDirectory": "Permita esta carpeta {scope}"
+  "alwaysDirectory": "Permita esta carpeta {scope}",
+  "delegationCallCompleted": "Llamada finalizada",
+  "filterSubagents": "Filtrar subagentes",
+  "subagentFilter_all": "Todos",
+  "subagentFilter_active": "En curso",
+  "subagentFilter_finished": "Finalizados",
+  "subagentActiveCount": "En curso: {count}",
+  "subagentEmpty": "No hay subagentes en esta conversación.",
+  "subagentEmptyActive": "No hay subagentes en curso.",
+  "subagentEmptyFinished": "No hay subagentes finalizados.",
+  "messageFromSubagent": "Del subagente · {name}",
+  "messageToSubagent": "Al subagente · {name}",
 } satisfies Record<keyof typeof en, string>;
