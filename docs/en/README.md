@@ -8,9 +8,11 @@
 
 A local IDE to develop with your agents: files, code, terminal, Git, live plan and resume sessions in the same space.
 
-**Version 0.1.0 under development. Linux only for this first release.** The compilation, testing and Debian package are validated in the CI. Interactive testing and account connections are still required; see [verification status](validation.md).
+**Release `0.1.0`. Linux only for this first release.** The compilation, testing and Debian package are validated in the CI. Interactive testing and account connections are still required; see [verification status](validation.md).
 
 The interface starts in English. French, Spanish, Brazilian Portuguese, German and domain exceptions are available in the preferences. README and wiki present English documentation first; the French version remains accessible by language links.
+
+Packages and release notes are published on the [release page `0.1.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.1.0) after the successful publication pipeline.
 
 <a id="documentation"></a>
 

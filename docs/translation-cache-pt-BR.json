@@ -2,8 +2,8 @@
   "engine": "f4ec69bb47cf3c8f541f80a28649accd23c53428374235bea1c43c8ef7c76d95",
   "pages": {
     "README.md": {
-      "source": "99a743feb46bad170d5a895e1734ad6d8cb72e45d21a14ebd5a1c534f761c6b6",
-      "translation": "d1db5ee492c539070714568252439fd53489a92faeb709625dbacce666bea695"
+      "source": "8d27666b7fa10a11f44a331f3999445f900aae3d88bd034d77a48a8830a80092",
+      "translation": "c11faf5c8815d71cc591f91925bd390e837c20c21bbe02c85cede286780c17b8"
     },
     "checks.md": {
       "source": "f4d02b953720bb41ff1f7d421c96445539cd2ffc251d2809f576b11b1d02818a",
@@ -490,6 +490,7 @@
     "53bb101ccd1fe1b183ba21d15fbe547427ba44974f8d947a3d4bc3befa960263": "Alterações no plano e reservas podem substituir os dados existentes. Outros itens adicionam um evento ou solicitam uma exibição. Ferramentas semânticas podem iniciar um processo configurado e transmitir um documento para ele, de modo que eles não são anunciados como leituras livres de efeitos ou como um ambiente fechado. Estas anotações descrevem os efeitos; os controles de acesso permanecem aplicados pelo servidor.",
     "53f6d41ced7d3283f52210651de16d069a2918148a7108f0a305267f9d7e08dd": "Necessidade ignorada",
     "540d2c45c091f2dfaa439dd63eff4c546699386ae3ac7e01c968e1825b615c63": "Haskell",
+    "542cdddf0cce60e1bb70b88b767f18ea2d0c8d88733d4632fd50c13c5905115e": "página de lançamento",
     "545131c539bf32aacb7dd62957339314d7873010ec18ae25472ed3f30ac25b84": "As primeiras cinquenta línguas têm um exemplo de detecção e um teste de coloração em tests/fixtures/language-samples.json. Mônaco oferece gramática integrada; gramáticas complementares garantem uma coloração lexical básica. Ver e Svelte reconhecer blocos de script",
     "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78": "Erro",
     "55b3e6b12cda2ac3a968b79b49517b19ce6e52a26c702a7b2af7b2951929e439": "publicou o código e verificou sua compilação em corredores Linux. A aplicação de escritório não foi, portanto, lançada interactivamente neste posto.",
@@ -698,8 +699,9 @@
     "80d8420c8f21a2575028556fecb1d4ddf846bf4d3c0261ac4e3e547a048bfaa2": "Remoto, sem alterar arquivos de trabalho.",
     "81be191d984b7e0e79e21009368dd34a5aeef8a4dfc460797148ef3a45f951c7": "Investigação e conforto",
     "81e8c5a4bac53b48fbe81e8919a6dc55e690399c30de40b041797424436b5917": "Fase final do plano concluído",
-    "81e96af22d3ea205de247a25aad01562359be1073ec2ce900c597d85257d2d84": "Versão 01.0 em desenvolvimento. Linux apenas para esta primeira versão.",
     "8206b47fda2403f3de072363bdaef105aa32060d7a0554abc3f67a8ab7dbd183": ": no reavivamento, o periódico do sistema do processo morto é releado (",
+    "824902f657cf367dcfb57bcd80b21e3f63531fa0d218bf0734cd71009ee90d3d": "Pacotes e notas de lançamento são publicados no",
+    "8271db426a64350e133dbef0443945c2cee83da0d89f5977d49037590e7a1916": "Linux apenas para esta primeira versão.",
     "829de46ed74322474411968a23ef62ed24eb298540cf840c4c8f0bf63f761265": "e tem o modo",
     "82a8d4dc7a9534594e07eba69adfb14127a04583a10c79c42d06e52db0e01254": "Os campos não visados e históricos das outras etapas são mantidos. Uma operação inválida cancela todo o lote, sem evento adicionado ou revisão consumida. Uma revisão desatualizada produz",
     "8310d54a5dea5b6a98915ebcd56529e320177ab42cef4feb6b937caa5d8a67c3": "Integração inicial com",
@@ -865,6 +867,7 @@
     "a29c13b958388a80f2973a3997b9403eb75577334d006757eb98d6035946e7f3": "Temporário",
     "a29ca8d043b5c8943b3d6ab04f8df5b1ec44073cb8dbbc1f28c5d6e730484fed": "Para nativos em Ubuntu 22.04 e interface em Ubuntu 24.04, com Node 24 e Rust estável:",
     "a307b23b3ff995ab1ebe34019506676c887d020259414b9546ff247406d90853": "O servidor pode fornecer conclusão, importação, documentação, assinaturas, diagnósticos, implementações e formatação. F2 e clique com o botão direito abrir o renomear; Ctrl+. mostra as correções disponíveis perto do código. Alt+Shift+ O ou clique direito organiza importações. Ações contendo alterações de texto passam por uma antevisão Antes/Após com a seleção de arquivos. O disco e buffers são novamente verificados antes da aplicação. Versões ultrapassadas, sobreposições e caminhos fora do projeto são rejeitados. As alterações são aplicadas em buffers com cancelamento e, em seguida, siga a configuração de backup automático.",
+    "a319c6cf3f7955e8904a21236688ae8d8029b1f23fee03fdf21d163351552011": "após o bem sucedido oleoduto de publicação.",
     "a33603bf79f74b056172d43b78358a9d6a51ae59d2720741fbb33ce78e3ad607": "rápido",
     "a3ed704179619115582285a6f2658be24ceff3d7a93854c1837cf30e74a47980": "Relatório técnico filtrado descrito abaixo",
     "a41acc031f25cb7e94ef66298af95c1b064bd4fe458793e588523d218f713900": "conversação ou",

@@ -6,7 +6,9 @@
 
 A local IDE for developing with Codex and Claude Code: files, code, terminal, Git and a live plan in one workspace.
 
-**Linux x86_64 · Version 0.1.0 in development.**
+**Linux x86_64 · Release 0.1.0.**
+
+The first release brings files, the editor, terminals, Git, agent sessions and a live plan into one workspace. Packages and release notes are published on the [0.1.0 release page](https://github.com/OlivierLB/Galeata/releases/tag/v0.1.0) after the release pipeline succeeds.
 
 ## Installation
 

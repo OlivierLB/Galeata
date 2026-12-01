@@ -8,9 +8,11 @@
 
 Eine lokale IDE, die Sie mit Ihren Agenten entwickeln können: Dateien, Code, Terminal, Git, Live-Plan und Lebenslaufsitzungen im selben Bereich.
 
-**Version 0.1.0 befindet sich in der Entwicklung. Linux nur für dieses erste Release.** Das Compilation-, Test- und Debian-Paket wird im CIInteraktives Testen und Kontoverbindungen sind weiterhin erforderlich; siehe [Prüfstatus](validation.md).
+**Freigabe `0.1.0`Linux nur für dieses erste Release.** Das Compilation-, Test- und Debian-Paket wird im CIInteraktives Testen und Kontoverbindungen sind weiterhin erforderlich; siehe [Prüfstatus](validation.md).
 
 Das Interface beginnt auf Englisch. Französische, spanische, brasilianische portugiesische, deutsche und Domain-Ausnahmen sind in den Präferenzen verfügbar. README und Wiki präsentieren zuerst die englische Dokumentation; die französische Version bleibt über Sprachlinks zugänglich.
+
+Packages und Release Notes werden auf der [Freigabeseite `0.1.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.1.0) Nach der erfolgreichen Publikationspipeline.
 
 <a id="documentation"></a>
 
