@@ -49,3 +49,19 @@ python3 -I scripts/probe/codex_mcp_probe.py DOSSIER JOURNAL -c 'mcp_servers.gale
 ```
 
 La versión del navegador no puede acceder a archivos locales, ejecutar un terminal o conectar un servicio. Presenta la interfaz con un proyecto de ejemplo. Su plan de demostración se mantiene en el almacenamiento del navegador, independientemente de SQLite.
+
+<a id="ressources-et-budgets-mémoire"></a>
+
+## Recursos de memoria y presupuestos
+
+El botón Recursos en la barra de estado abre el seguimiento RAM, CPU y GPU. La medida se refiere al proceso Galeata y sus descendientes actuales, incluyendo WebKit, agentes, terminales y servidores de idiomas. Se actualiza cada dos segundos durante la pantalla del panel y luego se suspende cuando la ventana está oculta o el panel cerrado. La historia gráfica conserva un máximo de 30 mediciones.
+
+RAM es la suma de los Memoranda Residente RSS: páginas compartidas se pueden contar varias veces. La CPU se calcula por diferencia de metros Linux, con 100% para un núcleo; la primera medida no está disponible. La tabla muestra no más de cien procesos, ordenados por RAM. Los procesos separados y los que se convierten en niños de otro proceso ya no forman parte del perímetro.
+
+Las mediciones de GPU utilizan metros DRM disponibles en archivos Linux `fdinfo`. Descriptores duplicados del mismo cliente y periférico son deduplicados. La actividad es una suma de los tiempos del motor GPU y puede superar el 100%; no representa un porcentaje general de ocupación del mapa. VRAM puede ser parcial y algunos pilotos no publican medidores compatibles. Un valor no disponible se muestra explícitamente, nunca reemplazado por cero. No se activa ningún control externo o instalación piloto.
+
+Cada conversación apunta un presupuesto de doscientos artículos o cuatro Mio estimado en memoria. Los artículos terminados anteriores se registran en SQLite antes de su remoción, después se puede buscar en páginas de cincuenta artículos. Se mantienen mensajes continuos, instrumentos activos y solicitudes de procesamiento; Por consiguiente, este presupuesto es flexible. Un fallo de almacenamiento mantiene los originales en memoria y muestra una advertencia. Una página histórica reemplaza al anterior para limitar la memoria de consulta. El caché local puede contener texto e imágenes; cerrar explícitamente una conversación elimina su caché después de los escritos actuales. Los archivos dejados por una parada de aplicación permanecen en su base local.
+
+Cada terminal permite un máximo de 64 Kio de salida en tránsito a xterm. Los bytes se pagan después del procesamiento, luego la lectura nativa reanuda: un comando chatty puede frenar en lugar de acumular su salida en la memoria. Las terminales permanecen activas en pestañas ocultas; el cursor deja de parpadear. Las vistas de conversaciones ocultas deja de recibir actualizaciones visuales, sin interrumpir agentes o colas de mensajes.
+
+El mismo panel le permite elegir el renderizado automático, hardware o software. La renderización de software puede aumentar el costo de la CPU. Los ajustes de Skia se aplican en el inicio: siga el mensaje para reiniciar Galeata. El modo automático conserva el plegado de software aceptado al recuperarse después de estrellarse. Estos límites no constituyen una medida de ganancia RAM o GPU en un controlador dado; compare los mismos escenarios antes y después de la modificación.

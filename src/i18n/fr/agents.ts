@@ -282,4 +282,9 @@ export default {
   "subagentEmptyFinished": "Aucun sous-agent terminé.",
   "messageFromSubagent": "Sous-agent · {name}",
   "messageToSubagent": "Vers le sous-agent · {name}",
+  "historySaveFailed": "Impossible d’archiver les anciens messages. Ils restent en mémoire ; le budget mémoire peut être dépassé.",
+  "historyReadFailed": "Impossible de lire les messages archivés. Les mises à jour reçues seront réessayées.",
+  "historyOlder": "Lire les messages archivés plus anciens",
+  "historyRecent": "Revenir aux messages récents",
+  "errorHistoryStorageFailed": "Impossible d’accéder aux archives locales des conversations."
 } satisfies Record<keyof typeof en, string>;

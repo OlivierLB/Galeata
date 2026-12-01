@@ -1,6 +1,7 @@
 mod agent_tools;
 mod agents;
 mod atomic_file;
+mod chat_history;
 mod check_runner;
 mod checks;
 mod crash;
@@ -11,6 +12,7 @@ mod language;
 mod mcp;
 mod opener;
 mod remote;
+mod resources;
 mod sessions;
 mod skills;
 pub mod store;
@@ -562,9 +564,25 @@ impl State {
                 )?;
                 Ok(Value::Null)
             }
+            "terminal.ack" if !agent => {
+                terminal::acknowledge(
+                    &self.terminals,
+                    required(&args, "id")?,
+                    args["sequence"].as_u64().unwrap_or(0),
+                )?;
+                Ok(Value::Null)
+            }
             "terminal.close" if !agent => {
                 terminal::close(&self.terminals, required(&args, "id")?)?;
                 Ok(Value::Null)
+            }
+            "agent.history.save"
+            | "agent.history.page"
+            | "agent.history.get"
+            | "agent.history.clear"
+                if !agent =>
+            {
+                chat_history::dispatch(&self.store, &w.id, method, &args)
             }
             "agent.start" if !agent => agents::start(
                 app,
@@ -633,6 +651,11 @@ impl State {
                     serde_json::json!({}),
                 ))?,
             ),
+            "resources.snapshot" if !agent => Ok(resources::snapshot()),
+            "resources.rendering" if !agent => {
+                let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
+                webview_recovery::rendering_settings(&directory, args["mode"].as_str())
+            }
             "preferences.get" if !agent => self.store.preference(&w.id, "layout"),
             "preferences.save" if !agent => {
                 self.store.set_preference(&w.id, "layout", &args)?;

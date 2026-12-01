@@ -93,6 +93,7 @@ export type AgentEvent =
 
 export interface ChatItem {
   id: string;
+  historyOrder?: number;
   createdAt?: number;
   images?: string[];
   kind: 'user' | 'assistant' | 'reasoning' | 'tool' | 'notice' | 'error' | 'plan' | 'question';
@@ -139,6 +140,9 @@ export interface Conversation {
   model?: string | null;
   models: ModelOption[];
   items: ChatItem[];
+  historyArchived?: boolean;
+  historyError?: MessageReference;
+  firstUserText?: string;
   approvals: Approval[];
   turnDiff?: string;
   costUsd: number;

@@ -4,9 +4,10 @@ import { t } from '../i18n/index.ts';
 import { useLocale } from '../i18n/react.tsx';
 import { Text, Button, TextInput } from './ui/Controls.tsx';
 import type { Activity, Plan } from '../types.ts';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { desktop } from '../api.ts';
 import { agentStore } from '../agents/store.ts';
+import { useVisibleAgentSnapshot } from '../agents/useVisibleStore.ts';
 import { closeAgent, listenToAgents, startAgent } from '../agents/api.ts';
 import { readShowTools, resolveAgent, writeShowTools } from '../agents/preferences.ts';
 import { providerNames, type Provider } from '../agents/types.ts';
@@ -33,6 +34,7 @@ const install: Record<Provider, { command: string; docs: string }> = {
  */
 export default function AgentWorkspace({
   workspaceId,
+  visible = true,
   providers,
   sessions,
   defaultAgent,
@@ -45,6 +47,7 @@ export default function AgentWorkspace({
   onActiveChange,
 }: {
   workspaceId?: string;
+  visible?: boolean;
   missionEvents?: Activity[];
   missionPlan?: Plan;
   providers: ProviderInfo[];
@@ -60,7 +63,7 @@ export default function AgentWorkspace({
 }) {
   useLocale('agents');
 
-  const conversations = useSyncExternalStore(agentStore.subscribe, agentStore.getAll);
+  const conversations = useVisibleAgentSnapshot(agentStore.getAll, visible);
   const { active, select: setActive } = useConversationLayout(conversations.map(c => c.id), workspaceId, onError);
   useEffect(() => { onActiveChange(active); }, [active, onActiveChange]);
   const [names, setNames] = useState<Record<string, string>>(() => {
@@ -77,7 +80,7 @@ export default function AgentWorkspace({
   function label(id: string) {
     const conversation = agentStore.get(id);
     if (!conversation) return '';
-    const first = conversation.items.find(item => item.kind === 'user')?.text.trim().split('\n')[0];
+    const first = (conversation.firstUserText ?? conversation.items.find(item => item.kind === 'user')?.text)?.trim().split('\n')[0];
     const number = conversations.filter(c => c.provider === conversation.provider).findIndex(c => c.id === id) + 1;
     return names[`${conversation.provider}:${conversation.sessionId ?? id}`] || names[id] || first?.slice(0, 60) || `${providerNames[conversation.provider]} ${number}`;
   }
@@ -201,7 +204,7 @@ export default function AgentWorkspace({
 
       {active ? (
         <div className="agent-panes">
-          <AgentChat key={active} id={active} showTools={showTools}
+          <AgentChat key={active} id={active} showTools={showTools} visible={visible}
             onOpenFile={onOpenFile} onShowDiff={onShowDiff} />
         </div>
       ) : (

@@ -34,7 +34,9 @@ impl Store {
           CREATE TABLE IF NOT EXISTS check_runs (id TEXT PRIMARY KEY, workspace TEXT NOT NULL, updated_at INTEGER NOT NULL, body TEXT NOT NULL);
           CREATE INDEX IF NOT EXISTS check_runs_workspace ON check_runs(workspace, updated_at DESC);
           CREATE TABLE IF NOT EXISTS file_claims (workspace TEXT NOT NULL,path TEXT NOT NULL,scope TEXT NOT NULL,session TEXT NOT NULL,claim TEXT NOT NULL,expires INTEGER NOT NULL,PRIMARY KEY(workspace,path));
-          CREATE INDEX IF NOT EXISTS file_claims_expiry ON file_claims(expires);").map_err(|e| e.to_string())?;
+          CREATE INDEX IF NOT EXISTS file_claims_expiry ON file_claims(expires);
+          CREATE TABLE IF NOT EXISTS chat_history(workspace TEXT NOT NULL,conversation TEXT NOT NULL,item TEXT NOT NULL,ordinal INTEGER NOT NULL,body TEXT NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(workspace,conversation,item));
+          CREATE INDEX IF NOT EXISTS chat_history_page ON chat_history(workspace,conversation,ordinal);").map_err(|e| e.to_string())?;
         Ok(Self(Mutex::new(connection)))
     }
     pub fn plan(&self, workspace: &str) -> Result<Value> {

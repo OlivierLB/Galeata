@@ -92,6 +92,8 @@ jobs:
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --workspace
       - name: Exercise all MCP tools through the native Unix socket
         run: timeout 60 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_mcp_socket -- --ignored --test-threads=1
+      - name: Exercise bounded terminal output through a real PTY
+        run: timeout 60 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_terminal_flow -- --ignored --test-threads=1
       - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --workspace --all-targets
       # The release build and .deb check run on main, tags, and on branches
       # touching what goes into the package. Fails safe: any doubt packages.

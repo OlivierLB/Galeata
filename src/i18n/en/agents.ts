@@ -281,4 +281,9 @@ export default {
   "subagentEmptyFinished": "No finished subagents.",
   "messageFromSubagent": "From subagent · {name}",
   "messageToSubagent": "To subagent · {name}",
+  "historySaveFailed": "Could not archive older messages. They remain in memory; memory usage may exceed the budget.",
+  "historyReadFailed": "Could not read archived messages. Incoming updates will be retried.",
+  "historyOlder": "Read older archived messages",
+  "historyRecent": "Return to recent messages",
+  "errorHistoryStorageFailed": "Could not access the local conversation archive."
 } as const;

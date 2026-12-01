@@ -32,6 +32,9 @@ export default function TerminalView({
 
   const container = useRef<HTMLDivElement>(null);
   const fitRef = useRef<FitAddon | null>(null);
+  const termRef = useRef<Terminal | null>(null);
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const [error, setError] = useState<DisplayMessage>('');
   const callbacks = useRef({ onReady, onExit });
   callbacks.current = { onReady, onExit };
@@ -41,14 +44,25 @@ export default function TerminalView({
     let id = '';
     let cleanOutput: (() => void) | undefined;
     let cleanExit: (() => void) | undefined;
-    const pending: { id: string; data: string }[] = [];
     const pendingExits: { id: string; code: number }[] = [];
     const term = new Terminal({
-      cursorBlink: true,
+      cursorBlink: activeRef.current,
       fontSize: readUiNumber('--terminal-font-size', container.current),
       fontFamily: readUiToken('--font-family-terminal', container.current),
       scrollback: 5000,
 
+    });
+    termRef.current = term;
+    let acknowledgement: ReturnType<typeof setTimeout> | undefined;
+    let processed = 0;
+    const acknowledge = () => {
+      acknowledgement = undefined;
+      if (!disposed && id) void request('terminal.ack', { id, sequence: processed }).catch(() => {});
+    };
+    const write = (event: { data: string; sequence: number }) => term.write(event.data, () => {
+      if (disposed) return;
+      processed = event.sequence;
+      if (acknowledgement === undefined) acknowledgement = setTimeout(acknowledge, 16);
     });
     const syncTheme = () => {
       const night = document.documentElement.dataset.theme === 'night';
@@ -63,11 +77,15 @@ export default function TerminalView({
     };
     syncTheme();
     window.addEventListener('galeata:theme', syncTheme);
+    const syncVisibility = () => { term.options.cursorBlink = activeRef.current && !document.hidden; };
+    document.addEventListener('visibilitychange', syncVisibility);
+    syncVisibility();
     const fit = new FitAddon();
     fitRef.current = fit;
     term.loadAddon(fit);
     term.open(container.current);
     const resize = () => {
+      if (!activeRef.current) return;
       try {
         fit.fit();
         if (id)
@@ -99,10 +117,8 @@ export default function TerminalView({
       }
     });
     void (async () => {
-      cleanOutput = await subscribe<{ id: string; data: string }>('terminal:output', (event) => {
-        if (!id) {
-          if (pending.length < 200) pending.push(event);
-        } else if (event.id === id) term.write(event.data);
+      cleanOutput = await subscribe<{ id: string; data: string; sequence: number }>('terminal:output', (event) => {
+        if (event.id === id) write(event);
       });
       if (disposed) {
         cleanOutput();
@@ -133,12 +149,11 @@ export default function TerminalView({
         return;
       }
       callbacks.current.onReady(launch.key, id);
+      await request('terminal.ack', { id, sequence: 0 });
       if (launch.kind !== 'shell' && !result.mcpConnected)
         term.writeln(t('general', '33minternalMcpUnavailableCompileTheGaleataMcpBinary0m'));
-      pending.filter((event) => event.id === id).forEach((event) => term.write(event.data));
-      pending.length = 0;
       resize();
-      term.focus();
+      if (activeRef.current) term.focus();
       pendingExits.forEach(exited);
       pendingExits.length = 0;
     })().catch((e) => {
@@ -149,13 +164,17 @@ export default function TerminalView({
       cleanOutput?.();
       cleanExit?.();
       observer.disconnect();
+      clearTimeout(acknowledgement);
       input.dispose();
       window.removeEventListener('galeata:theme', syncTheme);
+      document.removeEventListener('visibilitychange', syncVisibility);
       term.dispose();
+      termRef.current = null;
       if (id) void request('terminal.close', { id }).catch(() => {});
     };
   }, [launch]);
   useEffect(() => {
+    if (termRef.current) termRef.current.options.cursorBlink = active && !document.hidden;
     if (active)
       requestAnimationFrame(() => {
         try {

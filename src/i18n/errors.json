@@ -1792,5 +1792,32 @@
     "es": "Elimina todos los marcadores de conflicto antes de marcar el archivo resuelto.",
     "pt-BR": "Remova todos os marcadores de conflito antes de marcar o arquivo como resolvido.",
     "de": "Entfernen Sie alle Konfliktmarkierungen, bevor Sie die Datei als gelöst markieren."
+  },
+  "INVALID_RENDERING_MODE": {
+    "domain": "general",
+    "key": "errorInvalidRenderingMode",
+    "en": "Invalid rendering mode.",
+    "fr": "Mode de rendu invalide.",
+    "es": "Modo de renderizado no válido.",
+    "pt-BR": "Modo de renderização inválido.",
+    "de": "Ungültiger Darstellungsmodus."
+  },
+  "RENDERING_SAVE_FAILED": {
+    "domain": "general",
+    "key": "errorRenderingSaveFailed",
+    "en": "Could not save the rendering mode.",
+    "fr": "Impossible d’enregistrer le mode de rendu.",
+    "es": "No se pudo guardar el modo de renderizado.",
+    "pt-BR": "Não foi possível salvar o modo de renderização.",
+    "de": "Der Darstellungsmodus konnte nicht gespeichert werden."
+  },
+  "HISTORY_STORAGE_FAILED": {
+    "domain": "agents",
+    "key": "errorHistoryStorageFailed",
+    "en": "Could not access the local conversation archive.",
+    "fr": "Impossible d’accéder aux archives locales des conversations.",
+    "es": "No se pudo acceder al archivo local de conversaciones.",
+    "pt-BR": "Não foi possível acessar o arquivo local de conversas.",
+    "de": "Auf das lokale Gesprächsarchiv konnte nicht zugegriffen werden."
   }
 }

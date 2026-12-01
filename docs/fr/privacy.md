@@ -2,11 +2,15 @@
 
 # Politique de confidentialité
 
-Cette page décrit les traitements présents dans le code de Galeata 0.1.0 au 30 novembre 2026. Galeata est une application Linux locale maintenue dans le dépôt [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata). Elle ne demande pas de compte Galeata. Ses fonctions peuvent lancer des programmes et contacter les services décrits ci-dessous.
+Cette page décrit les traitements présents dans le code de Galeata 0.1.0 au 1er décembre 2026. Galeata est une application Linux locale maintenue dans le dépôt [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata). Elle ne demande pas de compte Galeata. Ses fonctions peuvent lancer des programmes et contacter les services décrits ci-dessous.
 
 ## Données conservées sur votre machine
 
 Les plans, événements d’activité, passations, préférences et résultats de contrôles sont conservés dans SQLite, dans le répertoire applicatif Tauri : normalement `$XDG_DATA_HOME/dev.olivierlb.galeata`, ou `~/.local/share/dev.olivierlb.galeata`. Les métadonnées peuvent contenir des chemins de projets et les textes que vous ou vos agents avez déclarés. Elles ne sont pas synchronisées vers un compte Galeata.
+
+Les anciens éléments des conversations sont également archivés dans cette base pour limiter la RAM. Ce cache peut contenir messages, images, entrées et sorties d’outils, diffs et décisions. Il est isolé par projet et conversation. Fermer explicitement une conversation retire son cache après les écritures en cours ; les caches laissés par un arrêt de l’application restent conservés sans expiration automatique. Ils ne sont pas exposés par les outils MCP internes ni transmis dans les diagnostics.
+
+Le panneau Ressources lit les noms courts, identifiants, compteurs CPU, mémoire résidente et compteurs GPU disponibles des processus Galeata et de ses descendants dans Linux. Il ne lit pas leurs arguments de commande. Les mesures et le graphique restent en mémoire, avec au plus trente échantillons, et ne sont pas envoyés à un service externe. Le mode de rendu choisi est enregistré dans le répertoire applicatif.
 
 L’éditeur lit et écrit les fichiers dans les projets que vous ouvrez. Les sessions Codex et Claude Code sont lues depuis leurs répertoires locaux pour permettre leur découverte et leur reprise ; leurs fichiers et leur conservation restent gérés par ces outils. Les configurations d’outils et serveurs de langage sélectionnées par l’utilisateur peuvent aussi être lues ou modifiées localement.
 

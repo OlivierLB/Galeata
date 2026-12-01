@@ -12,25 +12,93 @@ use webkit2gtk::{
 };
 
 const SOFTWARE_RENDERING_MARKER: &str = "software-rendering";
+static SOFTWARE_ACTIVE: AtomicBool = AtomicBool::new(false);
+static INHERITED_SOFTWARE: AtomicBool = AtomicBool::new(false);
+
+fn saved_mode(directory: &Path) -> String {
+    fs_mode(directory).unwrap_or_else(|| "auto".into())
+}
+
+fn fs_mode(directory: &Path) -> Option<String> {
+    let mode = std::fs::read_to_string(directory.join("rendering-mode")).ok()?;
+    matches!(mode.as_str(), "auto" | "hardware" | "software").then_some(mode)
+}
+
+pub fn rendering_settings(
+    directory: &Path,
+    mode: Option<&str>,
+) -> crate::store::Result<serde_json::Value> {
+    if let Some(mode) = mode {
+        if !matches!(mode, "auto" | "hardware" | "software") {
+            return Err(crate::error::AppError::message(
+                "INVALID_RENDERING_MODE",
+                serde_json::json!({}),
+            ));
+        }
+        std::fs::create_dir_all(directory).map_err(|_| {
+            crate::error::AppError::message("RENDERING_SAVE_FAILED", serde_json::json!({}))
+        })?;
+        let target = directory.join("rendering-mode");
+        let temporary = directory.join(format!(".rendering-{}.tmp", uuid::Uuid::new_v4()));
+        let result = (|| {
+            std::fs::write(&temporary, mode)?;
+            std::fs::rename(&temporary, target)
+        })();
+        if result.is_err() {
+            let _ = std::fs::remove_file(temporary);
+            return Err(crate::error::AppError::message(
+                "RENDERING_SAVE_FAILED",
+                serde_json::json!({}),
+            ));
+        }
+    }
+    let software = SOFTWARE_ACTIVE.load(Ordering::Relaxed);
+    let desired = software_rendering_enabled(directory)
+        || (saved_mode(directory) == "auto" && INHERITED_SOFTWARE.load(Ordering::Relaxed));
+    Ok(
+        serde_json::json!({"mode":saved_mode(directory),"softwareActive":software,
+        "restartRequired":desired != software}),
+    )
+}
 
 fn software_rendering_enabled(directory: &Path) -> bool {
-    directory.join(SOFTWARE_RENDERING_MARKER).is_file()
+    match saved_mode(directory).as_str() {
+        "software" => true,
+        "hardware" => false,
+        _ => directory.join(SOFTWARE_RENDERING_MARKER).is_file(),
+    }
 }
 
 /// Must run on the startup thread, before Tauri or WebKit starts any threads.
 pub fn prepare_environment(identifier: &str) -> bool {
-    let enabled = software_rendering_enabled(&webkit2gtk::glib::user_data_dir().join(identifier));
+    INHERITED_SOFTWARE.store(
+        std::env::var("WEBKIT_SKIA_ENABLE_CPU_RENDERING").is_ok_and(|value| value == "1"),
+        Ordering::Relaxed,
+    );
+    let directory = webkit2gtk::glib::user_data_dir().join(identifier);
+    if saved_mode(&directory) == "hardware" {
+        std::env::set_var("WEBKIT_SKIA_ENABLE_CPU_RENDERING", "0");
+    }
+    let enabled = software_rendering_enabled(&directory)
+        || std::env::var("WEBKIT_SKIA_ENABLE_CPU_RENDERING").is_ok_and(|value| value == "1");
     if enabled {
         // HardwareAccelerationPolicy only controls composition. Skia painting
         // has its own GPU resource cache and reads this at WebProcess startup.
         std::env::set_var("WEBKIT_SKIA_ENABLE_CPU_RENDERING", "1");
     }
+    SOFTWARE_ACTIVE.store(enabled, Ordering::Relaxed);
     enabled
 }
 
 fn remember_software_rendering(directory: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(directory)?;
-    std::fs::write(directory.join(SOFTWARE_RENDERING_MARKER), b"1\n")
+    std::fs::write(directory.join(SOFTWARE_RENDERING_MARKER), b"1\n")?;
+    // A user-approved recovery takes precedence over an earlier explicit mode.
+    match std::fs::remove_file(directory.join("rendering-mode")) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error),
+    }
 }
 
 fn apply_saved_rendering(view: &webkit2gtk::WebView, directory: &Path) {
@@ -207,6 +275,24 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn explicit_modes_override_fallback_and_invalid_modes_do_not_write() {
+        let directory = tempfile::tempdir().unwrap();
+        remember_software_rendering(directory.path()).unwrap();
+        rendering_settings(directory.path(), Some("hardware")).unwrap();
+        assert!(!software_rendering_enabled(directory.path()));
+        rendering_settings(directory.path(), Some("software")).unwrap();
+        assert!(software_rendering_enabled(directory.path()));
+        assert!(rendering_settings(directory.path(), Some("bad")).is_err());
+        assert_eq!(saved_mode(directory.path()), "software");
+        rendering_settings(directory.path(), Some("auto")).unwrap();
+        assert!(software_rendering_enabled(directory.path()));
+        rendering_settings(directory.path(), Some("hardware")).unwrap();
+        remember_software_rendering(directory.path()).unwrap();
+        assert_eq!(saved_mode(directory.path()), "auto");
+        assert!(software_rendering_enabled(directory.path()));
+    }
 
     #[test]
     fn saved_mode_configures_skia_in_a_fresh_process() {

@@ -6,13 +6,17 @@
 
 # Privacy Policy
 
-This page describes the treatments in the code of Galeata 0.10 to 30 November 2026. Galeata is a local Linux application maintained in the repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata). She's not asking for an account. Galeata. Its functions can initiate programs and contact the services described below.
+This page describes the treatments in the code of Galeata 0.1.0 at 1 December 2026. Galeata is a local Linux application maintained in the repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata). She's not asking for an account. Galeata. Its functions can initiate programs and contact the services described below.
 
 <a id="données-conservées-sur-votre-machine"></a>
 
 ## Data stored on your machine
 
 Plans, events of activity, handoffs, preferences and control results are kept in SQLite, in the Tauri application directory: normally `$XDG_DATA_HOME/dev.olivierlb.galeata`, or `~/.local/share/dev.olivierlb.galeata`. Metadata may contain project paths and texts that you or your agents have reported. They are not synchronized to an account Galeata.
+
+The old elements of the conversations are also archived in this database to limit the RAM. This cache can contain messages, images, input and output of tools, diffs and decisions. It is isolated by project and conversation. Explicitly close a conversation removes its cache after the current writings; caches left by an application stop remain retained without automatic expiry. They are not exposed by the tools MCP and transmitted in diagnostics.
+
+Resources panel reads short names, identifiers, CPU meters, resident memory and GPU meters available from processes Galeata and its descendants in Linux. He doesn't read their command arguments. The measurements and graph remain in memory, with no more than 30 samples, and are not sent to an external department. The chosen rendering mode is saved in the application directory.
 
 The editor reads and writes files in projects you open. Sessions Codex and Claude Code are read from their local directories to allow their discovery and recovery; their files and preservation remain managed by these tools. User-selected language tool and server configurations can also be read or modified locally.
 

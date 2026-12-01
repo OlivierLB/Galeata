@@ -17,12 +17,18 @@ import type {
 import demo from '../preview/agent-demo.json';
 import { readStartMode, writeStartMode } from './preferences.ts';
 
+if (desktop) agentStore.setHistory({
+  save: (id, items) => request('agent.history.save', { id, items }),
+  get: (id, ids) => request('agent.history.get', { id, ids }),
+  page: (id, before) => request('agent.history.page', { id, before }),
+});
+
 let listening: Promise<() => void> | null = null;
 
 /** Routes `agent:events` batches to the store (once per app). */
 export function listenToAgents() {
   listening ??= subscribe<{ agentId: string; events: AgentEvent[] }>('agent:events', (payload) =>
-    agentStore.apply(payload.agentId, payload.events),
+    void agentStore.receive(payload.agentId, payload.events).catch(error => agentStore.apply(payload.agentId, [agentErrorEvent(error)])),
   );
   return listening;
 }
@@ -144,8 +150,13 @@ export async function setAgentModel(id: string, model: string) {
 
 export async function closeAgent(id: string) {
   const conversation = agentStore.get(id);
+  const archiving = agentStore.historyIdle(id);
   agentStore.remove(id);
-  if (conversation && !conversation.demo) await request('agent.close', { id });
+  if (conversation && !conversation.demo) {
+    await request('agent.close', { id });
+    await archiving;
+    await request('agent.history.clear', { id });
+  }
 }
 
 // ---- Browser preview: replay of a captured session -------------------------
