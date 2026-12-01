@@ -22,6 +22,26 @@ function runtime(directory, outbound, limit = 1000) {
 const report = version => ({ version, platform: 'linux', reason: 'abnormal_exit' });
 const send = (mf, value) => mf.dispatchFetch('https://relay.test/crashes', { method: 'POST', body: JSON.stringify(value) });
 
+test('native WebKit report reaches GitHub with editor and check diagnostics', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'galeata-native-report-'));
+  let issue;
+  const mf = runtime(directory, async request => {
+    issue = await request.json();
+    return Response.json({ number: 42 }, { status: 201 });
+  });
+  try {
+    const data = { schema: 3, reportId: '12345678-1234-4234-8234-123456789abc', version: '0.1.0', build: 'abcdef123456',
+      platform: 'linux', arch: 'x86_64', kernel: '7.1.1', display: 'x11', startedAtMs: 1000, observedAtMs: 2000,
+      uptimeSeconds: 1, memoryKib: 250000, reason: 'webview_crash', webview: 'crashed', panic: null,
+      events: ['checks.status', 'editor.sharing.get', 'editor.publish_context', 'activity.claim_files', 'webview.crashed']
+        .map(operation => ({ atMs: 2000, operation, elapsedMs: 0, ok: true, code: 'NONE' })) };
+    assert.equal((await send(mf, data)).status, 204);
+    assert.match(issue.title, /WebKit/);
+    for (const event of data.events) assert.ok(issue.body.includes(event.operation));
+    assert.equal((await send(mf, { ...data, events: [{ ...data.events[0], operation: 'private.arbitrary' }] })).status, 400);
+  } finally { await mf.dispose(); await rm(directory, { recursive: true, force: true }); }
+});
+
 test('real Worker runtime validates, retries GitHub errors and persists deduplication and daily caps', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'galeata-worker-'));
   let calls = 0;

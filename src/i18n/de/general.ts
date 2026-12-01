@@ -231,5 +231,5 @@ export default {
   "nativeRendererStopped": "Galeata — Stillstand des Tierkörperbeseitigungsmotors",
   "nativeStopAndReload": "Anhalten und erneutes Laden",
   "nativeLeaveOpen": "Offen lassen",
-  "nativeRecoveryPrompt": "Der Rendering-Motor blieb stehen. Sie können die Schnittstelle mit Software-Rendering neu laden, um Grafikkompositionsprobleme zu umgehen.\n\nDadurch werden Agenten, Terminals und Schecks gestoppt. Gespeicherte Dateien und Gespräche bleiben erhalten; nicht gespeicherte Elemente können verloren gehen. Das Projekt wird wieder geöffnet und gespeicherte Sitzungen werden wieder aufgenommen."
+  "nativeRecoveryPrompt": "Der Rendering-Motor blieb stehen. Sie können die Schnittstelle mit Software-Rendering neu laden, um Grafikkompositionsprobleme zu umgehen. Die Softwaredarstellung wird auch bei zukünftigen Starts verwendet. Starten Sie Galeata nach dem Neuladen neu, um diesen Modus vollständig anzuwenden.\n\nDadurch werden Agenten, Terminals und Schecks gestoppt. Gespeicherte Dateien und Gespräche bleiben erhalten; nicht gespeicherte Elemente können verloren gehen. Das Projekt wird wieder geöffnet und gespeicherte Sitzungen werden wieder aufgenommen."
 } satisfies Record<keyof typeof en, string>;

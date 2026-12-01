@@ -40,10 +40,16 @@ pub fn record(operation: &str, elapsed_ms: u128, ok: bool) {
 fn record_with_error(operation: &str, elapsed_ms: u128, ok: bool, error: Option<&str>) {
     let safe_operation = match operation {
         "startup" | "exit" | "panic" => operation,
+        "crash.report_sent"
+        | "crash.report_rejected"
+        | "crash.report_deferred"
+        | "crash.report_failed" => operation,
         "webview.crashed"
         | "webview.memory_limit"
         | "webview.terminated"
         | "webview.monitor_failed"
+        | "webview.software_rendering"
+        | "webview.rendering_save_failed"
         | "webview.recovery_started"
         | "webview.recovery_failed" => operation,
         _ => operation_name(operation),
