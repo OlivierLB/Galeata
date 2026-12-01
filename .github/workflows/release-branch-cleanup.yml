@@ -1,0 +1,34 @@
+name: Remove tagged release branch
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const tag = context.ref.replace('refs/tags/', '');
+            if (!/^v\d+\.\d+\.\d+$/.test(tag)) return;
+            const branch = `release/${tag.slice(1)}`;
+            let head;
+            try {
+              head = (await github.rest.git.getRef({ owner, repo, ref: `heads/${branch}` })).data.object.sha;
+            } catch (error) {
+              if (error.status === 404) return;
+              throw error;
+            }
+            // Refuse to discard commits absent from the immutable release tag.
+            const tagged = (await github.rest.repos.compareCommits({ owner, repo, base: head, head: tag })).data;
+            if (!['ahead', 'identical'].includes(tagged.status))
+              throw new Error('Release branch contains commits absent from the tag.');
+            const merged = (await github.rest.repos.compareCommits({ owner, repo, base: tag, head: 'main' })).data;
+            if (!['ahead', 'identical'].includes(merged.status))
+              throw new Error('Release tag must belong to main.');
+            const current = (await github.rest.git.getRef({ owner, repo, ref: `heads/${branch}` })).data.object.sha;
+            if (current !== head) throw new Error('Release branch changed during verification.');
+            await github.rest.git.deleteRef({ owner, repo, ref: `heads/${branch}` });
