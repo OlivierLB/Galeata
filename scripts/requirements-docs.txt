@@ -1,4 +1,8 @@
 # Translation runtime, Python 3.11 / Linux CPU. No paid service.
+# Full lock of every transitive dependency: install with
+#   python -m pip install --no-deps -r scripts/requirements-docs.txt
+# argostranslate 1.11.0 pins stanza==1.10.1, which is vulnerable to
+# CVE-2026-54499 (GHSA-v5jw-96jm-7h2c); --no-deps keeps the patched stanza.
 --extra-index-url https://download.pytorch.org/whl/cpu
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -11,6 +15,7 @@ charset-normalizer==3.5.3
 click==8.5.1
 cloudpathlib==0.26.0
 cloudpickle==3.1.3
+colorama==0.4.6
 confection==1.3.4
 ctranslate2==4.9.1
 cymem==2.0.16
@@ -34,6 +39,7 @@ networkx==3.6.1
 numpy==2.4.6
 onnxruntime==1.32.0
 packaging==26.4
+platformdirs==4.14.9
 preshed==3.0.15
 protobuf==7.36.2
 pydantic==2.14.4
@@ -52,14 +58,17 @@ spacy==3.8.18
 spacy-legacy==3.0.12
 spacy-loggers==1.0.5
 srsly==2.5.6
-stanza==1.10.1
+stanza==1.12.2
 sympy==1.14.0
+termcolor==3.3.0
 thinc==8.3.14
 torch==2.15.0+cpu
 tqdm==4.70.1
 typer==0.29.3
 typing-extensions==4.16.0
 typing-inspection==0.4.5
+udapi==0.5.2
+udtools==0.2.9
 urllib3==2.8.0
 wasabi==1.1.3
 weasel==1.0.1

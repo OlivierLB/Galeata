@@ -36,6 +36,14 @@ break compatibility and should not be merged into a batch.
 | --- | --- | --- | --- |
 | `monaco-editor` | minor (`0.x`) | 0.58 movesAPI TypeScript (`typescriptDefaults`, `getTypeScriptWorker`...) used by `EditorSurface.tsx` and `languageClient.ts` ; PR #29 broke the build. | Remove Rule `ignore` of the `.github/dependabot.yml` with migration Monaco. |
 
+<a id="écarts-de-dépendances-imposés"></a>
+
+### Dependency differences imposed
+
+| Package | Installed version | Requirement ignored | Reason | Raised |
+| --- | --- | --- | --- | --- |
+| `stanza` (doc translation tool) | 1.12.2 | `argostranslate` 1.11.0 requires `stanza==1.10.1` | 1.10.1 is vulnerable to GHSA-v5jw-96jm-7h2c (CVE-2026-54499): model loading by unsafe pickle. `scripts/requirements-docs.txt` is therefore installed with `pip install --no-deps`. | Return to normal installation when new version of package `argostranslate` accept `stanza >= 1.12.2`. |
+
 <a id="alertes-de-sécurité-acceptées"></a>
 
 ## Security alerts accepted

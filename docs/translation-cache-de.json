@@ -1,5 +1,5 @@
 {
-  "engine": "18f300de62f91a20c8900363958a288de2ad7df0b3a7ccb1b67e03e5d13ed934",
+  "engine": "9f9b4dfa7abc9bad1aa9110d06b4f0f71356604df3669470370288f03abc2ef5",
   "pages": {
     "README.md": {
       "source": "99a743feb46bad170d5a895e1734ad6d8cb72e45d21a14ebd5a1c534f761c6b6",
@@ -18,8 +18,8 @@
       "translation": "164f3eff16107710304ff38d95726bccf18d3ec41e24c624e5cecc412a126735"
     },
     "dependabot.md": {
-      "source": "0eef5b6b2a7b94cee15444732848d34f8365b3822183954eb387e946c8975822",
-      "translation": "62a571dec509b3d4d47122ed89ba428dd4ff60062f75a6b3a6920e3d2f1aa6d3"
+      "source": "07af32103de3cef72e6656efffe26b71dc1af55a25cf40a8c4330b6928feeee8",
+      "translation": "472eb055c616003caa2000759e76f904abdd98c20ab16a492d6bb0b8f842d355"
     },
     "development.md": {
       "source": "6a2a76361e4a12e6c491979ce148caa23ce4d46d80d111729193f17a69d55838",
@@ -58,8 +58,8 @@
       "translation": "be2114773fc8d8af4da084c149fe28abaf04795a987d947f9507205c9f0630ec"
     },
     "translation.md": {
-      "source": "258d2152f63c926c94c7bc5aa29c9152a77b640d4f7e4ea24dc08aa12bcbb4f4",
-      "translation": "fd6b09519245111553a22e234011dd4c02e3fd67d380f715906629a033cecf1b"
+      "source": "b426f310c2481d59f86934ed5f41e67e8b29c5bd810776458e093f4991d70473",
+      "translation": "b8820a4168f8564d90449e037ee175c7a61da12313aad509551aa27b8cbefb7c"
     },
     "validation.md": {
       "source": "c3e7dd3673a8ce1312d2cfdf23d7c6d568d9ad2874469147b8abc5171260e020",
@@ -84,6 +84,7 @@
     "03d4fe77f202b1c1fc4021ab1543affc013cdadb7e78e9ef13ae65e288c04c9f": "sind für die Schnittstelle reserviert, ohne neues Tool",
     "03d89705e2b1fabba7b9380971896572993d116cd005084782ae41a0b46d45bf": "Was geht nach oben (Zeitplanberichte 3)",
     "03faef5c342fb0191f251f6595d525c744e54b65f4c22d0c8f0b9aef321180d5": "Für eine Schwachstelle oder ein geheimes Leck verwenden Sie die",
+    "0461e23e80ffb19157e6d19be8554eb16d036f4625c0b6947222bf6f29dc422f": "1.10.1, die anfällig ist (CVE-2026-54499). Siehe",
     "048f584679b547993aac0d6abb81a4539d1c97b175c697a4d374f9c67bb25812": "Ausgabe #44, die Kernelzeitung vom 27. November 2026 zeigt um 17:00:39 einen Fehler an",
     "049599a5edaa28723037daab14afcbc768e5faf50a4b5e9a8c574b6611312cdf": "Die Entwürfe werden lokal nach 300 ms ohne Eingabe, bei der Seitenveröffentlichung und vor dem Öffnen eines anderen Projekts aufbewahrt. Eine Wiedereröffnung bringt sie zurück. Wenn sich die Festplatte geändert hat, wird das automatische Backup ausgesetzt: Vergleichen ermöglicht das erneute Lesen der Versionen, Meine Änderungen beibehalten nimmt die neue Version der Festplatte explizit als Basis an, Reload lässt lokale Änderungen nach Bestätigung zurück. Entwürfe, deren Datei verschwunden ist, werden nach der Neuerstellung zur Wiederherstellung aufbewahrt.",
     "04bb5fddab70d68199786f69f033aa05ee8edae402ff68ff615f10d6bd9d0819": ". Dateien und Diffs bleiben auf das Projekt beschränkt, wobei übergeordnete Pfade, absolute Pfade, Metadaten abgelehnt werden",
@@ -178,6 +179,7 @@
     "137f03577fcf281492acdf2eb344f83c66fce8fd03d1d8035da7ba14c23d5364": "Ein unter demselben Konto ausgeführter Prozess verbleibt in diesem Vertrauensbereich; ein anderer Benutzer mit administrativen Privilegien kann diese Berechtigungen ebenfalls umgehen.",
     "139609114f8b55def7cb04c5fa9f854ff394f84af6fdf77f3b37984967bd8d08": "Unter expliziten Namen.",
     "13de039dea77ccae8e89c6fca57100f7140011443917c4f78d9ea8061ab6b56d": "Wann man es benutzt",
+    "14165ab7bf590034538153a40260a2e377922b2da03b2c7e79416bd6f7e340bf": "Einfrieren aller Abhängigkeiten, einschließlich indirekter Abhängigkeiten. Option",
     "14a7f7332d6b278f0aac12543ae203c21a8c084e8e4b185d6d9e983c2e98ab40": "Überprüfen Sie JSX-Schlüssel, Einstellungen und Texte mit",
     "14b55e41f173bce25346f5e152e1364b806f69651097f133ba268d5932ed8411": "Breakdance bis zum Ende der Anfrage",
     "14cfcd27cee7f0d2b0790f6c43f0326d3b4db2e6a283e7406e4dea79a5f56f3d": "verloren nach dem Erstellen eines Tickets kann ausnahmsweise ein Duplikat bei der Wiederherstellung erzeugen; Das Erstellungsprotokoll ist nicht unbedingt ideal.",
@@ -193,6 +195,7 @@
     "167447fdc8f4b5a494baee90f55ed50f44246fc25cd21fbdf94704efe22b7ff9": "IDE-Daten befinden sich im Linux-Anwendungsverzeichnis von Tauri, normalerweise",
     "16a62799796c6f10ea388094d34fe875dcf57cfa4ff5bcb13a3189a5b62ac97b": "Mit einem kurzen Grund.",
     "16a8731e46dede5d85e8abbc6748bab8488608a29cfda825dde75957c1d1cfd6": "genaue Begriffe ersetzen; Einträge",
+    "16a9177006aa16faadeacdb72ae1e20515a1011fba929da4a35bb1149dfa9918": "Installierte Version",
     "178d093737ae91b76159f88d092bff8dcce7d863fee77dc801ecf710ce01ca29": "Sprache des Antrags",
     "179755f01c337151cf6f38838a0d4f5dc6158c4845862635c006ecbfe4880f3f": "Forks für Beiträge sind willkommen: siehe",
     "17aa4af29fd197f6d91c826b02dc34868900ac616144a7c16637835c907ab238": "Durch Vorlage eines zu integrierenden Beitrags",
@@ -421,6 +424,7 @@
     "4893e1a2a5bf8084ec36adba8698970b3b7bedb13731b08e30e6eb4e38a75ff5": "Wie Claude. Nachrichten beginnen nacheinander nach dem vollständigen Ende der vorherigen Runde, einschließlich in einem anderen Tab; wenn der Agent bereits in Ruhe ist, sofort den ersten Teil. Eine ausstehende Genehmigung oder Frage blockiert die Sendung. Ausfall oder Unterbrechung pausiert die Zeile; Sie können es zurücknehmen oder eine Nachricht entfernen.",
     "489691a23cc3b67c54b2724a813c98604f5bd436c797c849ab7777ba50d36bc1": "Secret Service Box und Account-Verbindungen",
     "48a84fdbdb9e53bf9981560699794205fe48e2671253ee901adf5f0cdb281695": "Am 2026-11-25 wurde die Auswahl des Modells ohne Rückschlussanforderung überprüft:",
+    "48b974bb56abb73076a2d1733572de087ca9a48da8208bc682d643689643fe1b": "Installiert genau diese Versionen. Es ist notwendig, weil",
     "48d7f6f5166bde6d47957b49e7e803e9551058275ae94259a8c32ce68715682c": "Aufbewahrung und Löschung",
     "48dc70c43c42dcbcb748520f718a03c2411f9de4033937a9b761c6cdea1f48f8": "Das Neuladen erfordert eine Bestätigung: Bereits gespeicherte Dateien und Gespräche werden aufbewahrt, aber nicht aufgezeichnete Elemente können verloren gehen.",
     "48dd2e844e156d34e43a64e34bee5bce73628fac423f4a4af8919b22fa47f92c": "Fehlende Daten bleiben als nicht übermittelt gemeldet.",
@@ -454,6 +458,7 @@
     "506ff394621596dd88138642eddfc1e41833b3ae92d95e5c77c94327098abd9a": "Datenschutzpolitik",
     "5077381d08b6d2248cbf64f9deaa6f174468f41f338d38c590e766c382498306": "Trennen Sie Dienste, bevor Sie lokale Daten löschen.",
     "50b5effc99b7c4a8dc400eed353729b17fa65df0c3796192e2b6c7424980f5b1": "alternativer Plan und Auto.",
+    "50c13b7188a6eb4a085739739942b8a55b0eca3fad52a5ca170bd35222a38bec": "Dependabot",
     "511b4cf2e9880552581111f68d3241a9523b96bafdd30c4515bb5d90836708e3": "Bug mit Verhalten erwartet, sich zu erholen",
     "513c89b97a61f38f6533bcc4dd665f68f4b82b65e4a3593208d42d45d1ccfc80": "Ein Agent-Status ist eine datierte Erklärung, kein Abzug vom Text des Terminals.",
     "515d0586967534ccd5e72aad4bbccb13faec55607decbcc134ce0792f8ac28c9": "verloren nach der Erstellung kann ausnahmsweise noch ein Duplikat produzieren.",
@@ -471,6 +476,7 @@
     "5381f93a319e52e81c7e8b6b105ad9d3509b28adefa8b0de38377f1ec3618d1f": "Presets erkennen Rost-Analyzer, Pyright-Langserver, Typescript-Sprachen-Server, Gopls, Clangd, vscode-html-language-Server, vscode-css-language-Server, vscode-json-language-Server, yaml-language-Server, bash-language-Server, view-language-Server, svelteserver, lua-language-server, zls, Solargraph und Intelephense. Jede anerkannte Sprache kann einen explizit konfigurierten Server verwenden. Die Verfügbarkeit wird in Preferences → Publisher → Language Tools angezeigt; Der Neustart des Tools erzwingt seine Neuerstellung zur nächsten Anforderung.",
     "53882980f927794a2fdc199308b73f8d9ab84f64a93b67c11b06e3676cbb95da": "Keines dieser Tools verwendet eine Änderungs-, Umbenennungs- oder Code-Aktion.",
     "53bb101ccd1fe1b183ba21d15fbe547427ba44974f8d947a3d4bc3befa960263": "Änderungen am Plan und Reservierungen können vorhandene Daten ersetzen. Andere Einträge fügen ein Ereignis hinzu oder fordern eine Anzeige an. Semantische Tools können einen konfigurierten Prozess starten und ein Dokument an ihn übermitteln, so dass sie nicht als effektfreie Lesungen oder als geschlossene Umgebung beworben werden. Diese Anmerkungen beschreiben die Auswirkungen; Zugriffskontrollen bleiben vom Server angewendet.",
+    "53f6d41ced7d3283f52210651de16d069a2918148a7108f0a305267f9d7e08dd": "Anforderung ignoriert",
     "540d2c45c091f2dfaa439dd63eff4c546699386ae3ac7e01c968e1825b615c63": "Haskell",
     "545131c539bf32aacb7dd62957339314d7873010ec18ae25472ed3f30ac25b84": "Die ersten fünfzig Sprachen haben ein Beispiel für die Erkennung und einen Farbtest in tests/fixtures/language-samples.json. Monaco bietet integrierte Grammatik; komplementäre Grammatiken sorgen für eine grundlegende lexikalische Färbung. View und Svelte erkennen Skriptblöcke",
     "54a0e8c17ebb21a11f8a25b8042786ef7efe52441e6cc87e92c67e0c4c0c6e78": "Fehler",
@@ -808,6 +814,7 @@
     "9d705034cf91b0a776a874e63bd75f34862bf6b950c7c0deef3a063160705732": "Strg + C",
     "9d9515a1632f03b683f52b79920226d999ea0b52cb5e64073f04a4b10e156ff2": "Abrufen,",
     "9daf09c8ca7a89822af071d229779f31330816d7edd54bc1bb2098f090cf44f4": "tcl",
+    "9dc243aeb651f1b2662b65eaf2f17dd17fc4dd55f47dd9cf527ae49170de81d1": "Verhängte Abhängigkeitsunterschiede",
     "9df05686ba03ac5b6a5fb5f4b1ca60e273157a7eef16d6a4cf5bf4b5e794fa20": "Ordner, progressiver Baum, Registerkarten, Monaco Edition und fortlaufende Rippgrep-Suche.",
     "9e01b02e4090822d6fad3558797de13f51cdc81af33551ee78e7e16725306896": "Eingabenachrichten auf 1 Mio. begrenzt, Gateway-Antworten auf 4 Mio., Ereignisse auf 128 Kio, Suchen auf 200 Ergebnisse pro Seite. Der Server akzeptiert bis zu 16 gleichzeitige Verbindungen. Benachrichtigungen ohne ID werden nicht beantwortet. Verwendung von Werkzeugausführungsfehlern",
     "9e1d4ed11f49081eae5d7117b91b70781de81980bc3eba589b9c75ba25d1bf9c": "Terminal, Steuerungen, Sprachserver und andere Programme gestartet",
@@ -845,6 +852,7 @@
     "a5d4c14105444f436ad7b93f36d53716fe164a7c518e200baf64efdc25df4a60": "Kann hier nicht aktiviert werden.",
     "a5d6c52d2226c43d9c3f9f7f27e732c5e959032081619b9e118240c8490e4b9c": "verwendet stdin/stdout und dann einen lokalen Unix-Socket. Es stellt keinen öffentlichen HTTP-Dienst zur Verfügung. Tools können Anweisungen, Suchergebnisse und Projektdiffs lesen oder Aussagen aus dem Plan und den Agenten aufzeichnen. Ihre Antworten werden für den Kunden zugänglich",
     "a5e00d141d0a9c8a15e801d69451753c36653b79d3944f4ca973b3723f582ca6": "0.10 bis 30. November 2026.",
+    "a5e72626758f788ceba4572cbd18e5654b135c3711592714f3359c2295015aa3": "1.11.0 erfordert",
     "a5fedc3faadb7944382ea49cb3a79eda3097d292a8f77081c1c021d5fc8fb168": "Meldung und Aufdeckung",
     "a6b01b156bcdc4b8d922c3585fb028c5b39851352d787bbbc5bb5f677d9453a1": "Die Fusion erfolgt erst nach Verabschiedung der obligatorischen Kontrollen.",
     "a6be61da6a497ec1a97546e998b9bf676fefb89e2517b41f52bd7501536cc07e": "Meldung einer Schwachstelle",
@@ -866,6 +874,7 @@
     "aa67f5298761f3f68b4469a0aef80a7738c68e451fa27dc0f8e118172c85fc73": "Installieren Sie die systemd Einheit, dann laufen",
     "aa762e5aa8d386af973e5d4d30f6c14f6eb687043c3707be67b74bff03bcb73a": "bevor Sie einen Schritt ändern. Übergeben Sie die Read Revision an",
     "aa8ca5a5cac3c88c6ad75ac174f1d9df064532aaf20cfb5b38e4b06ae7c51b6c": "Erfolgreich unter Xvfb und D-Bus isoliert: JSON-RPC ruft den echten Unix-Sockel auf, Effekte der 14 Tools auf ein Git-Projekt und eine Basis",
+    "aa997f85de12dc43a03128a87e9200d2794f36b2881bc0ceb45254c2e3111137": "Rückkehr zur normalen Installation, wenn neue Version des Pakets",
     "aadfdf9a0be0f042a87034b7d3281ed7502de5ec7d59173503439148f04210e1": "verwendet in einem anderen",
     "aae687415b64628689a47f7a9d38150eb22a0a82d1e615ef8ede3a603a1d0b4b": ", dann",
     "ab1942d492ab7880ee4947cc9a0cd70dd1524ca32438900389bcb296a56d4877": "0.172.0 erfasst, transportiert von Ende zu Ende mit falsch",
@@ -949,6 +958,7 @@
     "ba4fb805afa24ed148271dc405879501075aa606467656415efb6b2b3bb28a66": "die letzte Zusammenstellung des",
     "ba564eb12e424e2eeb5a780fc5bebf239566739eb284b92b95b805ec774794e8": "10 Rostprüfungen",
     "ba64218933053aea02363c9c8dc12b10d7a540a206ff1337e51f4a720d7d6513": "und seine Brücke",
+    "baad81fa55f2a2ca04026ff3a1f2ce025208d36d161d9be1488e656eb9dd3dc7": "wird daher mit",
     "baaddf70fb5d432b8bd948ef91d6f910124a6d138edae4d5f000c4610ddc8eae": "Typ",
     "bb0f62f9d38afd1095af957a9dad78084c3c16eea831dae3c1871ed3d3e444d6": "Andere nutzen ihren Server oder den konfigurierten Trainer.",
     "bb7057eaf60639b25ba6f9077aa56ac9e49f78da29a3c6a428bc6f11e2e83431": "Es hält auch die von einem Fenster oder einem Hilfsprozess verwendeten Versionen noch offen, um ihre Bibliotheken zu erhalten. Sie werden bei einer späteren Installation nach dem Schließen gereinigt. Relaunch",
@@ -983,6 +993,7 @@
     "c0842719f4be8d044e405f266b0434563032f1bcc77156d7fae4212568fa3524": "Der Root des Servers ist der nächste Ordner mit einem Marker, der auf das Projekt beschränkt ist. Die Standardmarkierungen umfassen Cargo.toml, go.mod, pyproject.toml, pyrightconfig.json, tsconfig.json, jsconfig.json und package.json je nach Sprache. Unterprojekte können ihre eigenen Foren haben.",
     "c1063828537a050291e0dd5489002d6521de3ed3be509a8fa4b93db4981562ac": "Ein Konflikt Merge öffnet diesen Tab automatisch.",
     "c118c73357347c44891ab9ca74c23cc486152cc76ac81209d95146c5b0b25dfb": "Führen Sie Vitest mit jsdom and Testing Library aus; diese Suite ist auch in",
+    "c125d0397b605657bc89340953f5f2897a7e00a9b7d3474fa53720c8ccbbb3e3": "akzeptieren",
     "c15d83cdbeb8fbb4ecc4fc722b9f1bd7a47d337ef1f5a68bc2af7584d5c9641c": "2026-11-30, Erweiterungen",
     "c1eeefd6c301ee2f86d1d80896e1ba99be5180beb1d7ee1cc1f8c7d1636e88c6": ". Es erfordert kein Konto von Benutzern. Es wird kein tatsächlicher Bericht von den Tests gesendet:",
     "c205924de0fe636ccdde4ed616fef66f75b78e98b03620637965c033fd161141": "Dokumentation",
@@ -1107,6 +1118,7 @@
     "dbd5faa4d373c4587b2eff1c19d98816d0f3772f3b8f09fb738402ccd0c43d86": "Erstellen oder Verwenden eines Kontos",
     "dc436b329f4da6c88b0b6ce79d829ac4fc33746b454604e2bcbad25a8e2985fe": "Lua",
     "dc937b59892604f5a86ac96936cd7ff09e25f18ae6b758e8014a24c7fa039e91": "Keine",
+    "dcab17c02df9f5da8db6b57750de2dcfccffa63aae1416f15679c27a70c2f835": "1.10.1 ist anfällig für GHSA-v5jw-96jm-7h2c (CVE-2026-54499): Modellladung durch unsichere Gurke.",
     "dccd19d016e362e6f9ae5856cf2900ae130553a246c078d671457bacbd02399e": "Lizenzierung von Beiträgen",
     "dcf6037896be921b21cdd7c77a340f159ae6b96f4f1b1c1ab7a2eef40e557cb6": "Bestehende Kontrollen, Erklärungen und Indikatoren",
     "dcf9b8ec315073fb6825b3884e2a5bd9b1cb91eefee284d0813e8c0bd96b2bb1": "Speicher und Start- / Suchbudgets. Die Werte des Plans bleiben Ziele, nicht die erzielten Maßnahmen.",
@@ -1229,6 +1241,7 @@
     "f4ed8fa656b74c5ddf5a54eca0f9aa9629d6c192225a85a5a0abb1a607285523": "Endgültig",
     "f57a54e23d8dc321555920820f47a96afe2c227245a22d5357258b5cfe3485e3": "vorwärts",
     "f57a6994480d6e3386b48d4b55d7c89377a9b4d3f831b4a5fcdd1eff284a0ef2": "Share Editor Kontext",
+    "f57ce4d61370ca7fd41ac6f7902fa21f0867d4799a75ad82951684ec4c3c4bb0": "(Doc Übersetzungstool)",
     "f59f28a2d3f38763b11976f29ab4365a8d4bfd76c1a52f5cb0f8caf1835e6ff8": "), Französisch (",
     "f67edd7f2fd77da93c151f220e3990a6d52ef25a54f58322c95d4c0e894c5665": ", diffs, Unindexieren und Löschen eines Ordners.",
     "f6853187077ced821e46aba27376a706c2f187ab90420c07ed0b0fe2998f262f": "Definitionen im Projekt",
