@@ -7,7 +7,7 @@ const symbol = value => token(value, /^(galeata_lib|galeata_agent_protocol)::[a-
 const operations = new Set(['startup', 'exit', 'panic', 'request.unknown',
   'crash.report_sent', 'crash.report_rejected', 'crash.report_deferred', 'crash.report_failed',
   'webview.crashed', 'webview.memory_limit', 'webview.terminated', 'webview.monitor_failed', 'webview.recovery_started', 'webview.recovery_failed',
-  'webview.software_rendering', 'webview.rendering_save_failed',
+  'webview.software_rendering', 'webview.rendering_save_failed', 'scroll.probe',
   'checks.status', 'checks.output', 'editor.get_context', 'editor.publish_context', 'editor.sharing.get', 'editor.sharing.set',
   'session.get_handoff', 'plan.patch', 'activity.claim_files', 'activity.release_files', 'activity.list_claims',
   'code.symbols', 'code.definition', 'code.references', 'code.diagnostics',

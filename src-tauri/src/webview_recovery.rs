@@ -78,6 +78,7 @@ pub fn prepare_environment(identifier: &str) -> bool {
     let directory = webkit2gtk::glib::user_data_dir().join(identifier);
     if saved_mode(&directory) == "hardware" {
         std::env::set_var("WEBKIT_SKIA_ENABLE_CPU_RENDERING", "0");
+        std::env::remove_var("WEBKIT_DISABLE_COMPOSITING_MODE");
     }
     let enabled = software_rendering_enabled(&directory)
         || std::env::var("WEBKIT_SKIA_ENABLE_CPU_RENDERING").is_ok_and(|value| value == "1");
@@ -85,6 +86,9 @@ pub fn prepare_environment(identifier: &str) -> bool {
         // HardwareAccelerationPolicy only controls composition. Skia painting
         // has its own GPU resource cache and reads this at WebProcess startup.
         std::env::set_var("WEBKIT_SKIA_ENABLE_CPU_RENDERING", "1");
+        // Create the scrolling tree in software mode too: changing composition
+        // after loading can prevent wheel events from reaching the page.
+        std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
     }
     SOFTWARE_ACTIVE.store(enabled, Ordering::Relaxed);
     enabled
@@ -241,6 +245,87 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
                 if let Ok(directory) = directory {
                     apply_saved_rendering(&platform.inner(), &directory);
                 }
+                crate::scroll_diagnostics::record("startup", "gtk-webview-ready");
+                {
+                    use gtk::prelude::*;
+                    let widget = platform.inner().clone();
+                    crate::scroll_diagnostics::record(
+                        "startup",
+                        if widget.events().contains(gtk::gdk::EventMask::SCROLL_MASK) {
+                            "gtk-webview-scroll-mask=yes"
+                        } else {
+                            "gtk-webview-scroll-mask=no"
+                        },
+                    );
+                    let mut ancestor = widget.parent();
+                    while let Some(parent) = ancestor {
+                        if let Ok(window) = parent.clone().downcast::<gtk::Window>() {
+                            let mask = window.events();
+                            crate::scroll_diagnostics::record(
+                                "startup",
+                                if mask.contains(gtk::gdk::EventMask::SCROLL_MASK) {
+                                    "gtk-window-scroll-mask=yes"
+                                } else {
+                                    "gtk-window-scroll-mask=no"
+                                },
+                            );
+                            window.connect_event_after(move |_, event| {
+                                if event.event_type() == gtk::gdk::EventType::Scroll {
+                                    crate::scroll_diagnostics::record(
+                                        "gtk-window-scroll",
+                                        "event-after",
+                                    );
+                                } else if event.event_type() == gtk::gdk::EventType::ButtonPress {
+                                    crate::scroll_diagnostics::record(
+                                        "gtk-window-click",
+                                        "event-after",
+                                    );
+                                }
+                            });
+                            break;
+                        }
+                        ancestor = parent.parent();
+                    }
+                    widget.connect_event_after(move |_, event| match event.event_type() {
+                        gtk::gdk::EventType::Scroll => {
+                            if let Some(scroll) = event.downcast_ref::<gtk::gdk::EventScroll>() {
+                                let (dx, dy) = scroll.delta();
+                                let direction = match scroll.direction() {
+                                    gtk::gdk::ScrollDirection::Up => "up",
+                                    gtk::gdk::ScrollDirection::Down => "down",
+                                    gtk::gdk::ScrollDirection::Left => "left",
+                                    gtk::gdk::ScrollDirection::Right => "right",
+                                    gtk::gdk::ScrollDirection::Smooth => "smooth",
+                                    _ => "other",
+                                };
+                                let detail = format!(
+                                    "direction={direction},dx={},dy={}",
+                                    dx.round() as i32,
+                                    dy.round() as i32
+                                );
+                                crate::scroll_diagnostics::record("gtk-scroll", &detail);
+                            } else {
+                                crate::scroll_diagnostics::record(
+                                    "gtk-scroll",
+                                    "event-scroll-cast-failed",
+                                );
+                            }
+                        }
+                        gtk::gdk::EventType::ButtonPress => {
+                            if let Some(button) = event.downcast_ref::<gtk::gdk::EventButton>() {
+                                crate::scroll_diagnostics::record(
+                                    "gtk-click",
+                                    if button.button() == 1 {
+                                        "button=left"
+                                    } else {
+                                        "button=other"
+                                    },
+                                );
+                            }
+                        }
+                        _ => {}
+                    });
+                }
                 // This signal is native: it still works when JavaScript and the
                 // renderer have disappeared. Do not reload without consent.
                 let prompt_open = Arc::new(AtomicBool::new(false));
@@ -309,6 +394,7 @@ mod tests {
                 ])
                 .env("XDG_DATA_HOME", directory.path())
                 .env("WEBKIT_SKIA_ENABLE_CPU_RENDERING", "0")
+                .env_remove("WEBKIT_DISABLE_COMPOSITING_MODE")
                 .env("GALEATA_RENDERING_FIXTURE", if enabled { "1" } else { "0" })
                 .output()
                 .unwrap();
@@ -332,6 +418,12 @@ mod tests {
         assert_eq!(
             std::env::var("WEBKIT_SKIA_ENABLE_CPU_RENDERING").unwrap(),
             expected
+        );
+        assert_eq!(
+            std::env::var("WEBKIT_DISABLE_COMPOSITING_MODE")
+                .ok()
+                .as_deref(),
+            if expected == "1" { Some("1") } else { None }
         );
     }
 
