@@ -61,7 +61,8 @@ if [ "${1:-}" = "check" ]; then
         cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
         cargo clippy --locked --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings
         cargo test --locked --manifest-path src-tauri/Cargo.toml --workspace
-        timeout 60 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_mcp_socket -- --ignored --test-threads=1'
+        timeout 60 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_mcp_socket -- --ignored --test-threads=1
+        timeout 60 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_terminal_flow -- --ignored --test-threads=1'
     step "Vérification réussie"
     exit 0
 fi

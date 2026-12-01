@@ -6,13 +6,17 @@
 
 # Política de privacidad
 
-Esta página describe los tratamientos en el código de Galeata 0.10 a 30 de noviembre de 2026. Galeata es una aplicación local Linux que se mantiene en repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)No está pidiendo una cuenta. Galeata. Sus funciones pueden iniciar programas y ponerse en contacto con los servicios descritos a continuación.
+Esta página describe los tratamientos en el código de Galeata 0,1.0 al 1 de diciembre de 2026. Galeata es una aplicación local Linux que se mantiene en repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)No está pidiendo una cuenta. Galeata. Sus funciones pueden iniciar programas y ponerse en contacto con los servicios descritos a continuación.
 
 <a id="données-conservées-sur-votre-machine"></a>
 
 ## Datos almacenados en su máquina
 
 Planes, eventos de actividad, handoffs, preferencias y resultados de control se mantienen en SQLite, en el directorio de aplicaciones de Tauri: normalmente `$XDG_DATA_HOME/dev.olivierlb.galeata`o `~/.local/share/dev.olivierlb.galeata`Los metadatos pueden contener caminos y textos de proyectos que usted o sus agentes han reportado. No se sincronizan con una cuenta Galeata.
+
+Los antiguos elementos de las conversaciones también se archivan en esta base de datos para limitar la RAM. Este caché puede contener mensajes, imágenes, entrada y salida de herramientas, diffs y decisiones. Está aislado por proyecto y conversación. Cierre explícitamente una conversación elimina su caché después de los escritos actuales; los caches dejados por una parada de aplicación permanecen retenidos sin expiración automática. No están expuestos por las herramientas MCP y transmitido en diagnóstico.
+
+Panel de recursos lee nombres cortos, identificadores, metros CPU, memoria residente y metros GPU disponibles a partir de procesos Galeata y sus descendientes en Linux. No lee sus argumentos de mando. Las mediciones y el gráfico permanecen en memoria, sin más de 30 muestras, y no se envían a un departamento externo. El modo de renderización elegido se guarda en el directorio de aplicación.
 
 El editor lee y escribe archivos en proyectos que abre. Período de sesiones Codex y Claude Code son leídos por sus directorios locales para permitir su descubrimiento y recuperación; sus archivos y conservación siguen siendo gestionados por estas herramientas. Las configuraciones de herramientas de lenguaje seleccionadas por el usuario y servidor también se pueden leer o modificar localmente.
 

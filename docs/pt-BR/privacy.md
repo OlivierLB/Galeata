@@ -6,13 +6,17 @@
 
 # Política de Privacidade
 
-Esta página descreve os tratamentos no código de Galeata 0.10 a 30 de Novembro de 2026. Galeata é uma aplicação Linux local mantida na repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)Ela não está a pedir uma conta. GaleataSuas funções podem iniciar programas e contatar os serviços descritos abaixo.
+Esta página descreve os tratamentos no código de Galeata 01.0 a 1 de Dezembro de 2026. Galeata é uma aplicação Linux local mantida na repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)Ela não está a pedir uma conta. GaleataSuas funções podem iniciar programas e contatar os serviços descritos abaixo.
 
 <a id="données-conservées-sur-votre-machine"></a>
 
 ## Dados armazenados na sua máquina
 
 Planos, eventos de atividade, handoffs, preferências e resultados de controle são mantidos em SQLite, no diretório de aplicativos Tauri: normalmente `$XDG_DATA_HOME/dev.olivierlb.galeata`, ou `~/.local/share/dev.olivierlb.galeata`. Metadados podem conter caminhos de projeto e textos que você ou seus agentes relataram. Eles não estão sincronizados para uma conta Galeata.
+
+Os elementos antigos das conversas também estão arquivados neste banco de dados para limitar a RAM. Este cache pode conter mensagens, imagens, entrada e saída de ferramentas, diferenças e decisões. É isolado por projeto e conversa. Fecha explicitamente uma conversa remove seu cache após os escritos atuais; caches deixadas por uma parada de aplicativo permanecem retidos sem expiração automática. Eles não são expostos pelas ferramentas MCP e transmitida em diagnósticos.
+
+Painel de recursos lê nomes curtos, identificadores, medidores de CPU, memória residente e medidores GPU disponíveis a partir de processos Galeata e seus descendentes no Linux. Ele não lê os argumentos deles. As medições e gráficos permanecem na memória, com no máximo 30 amostras, e não são enviados para um departamento externo. O modo de renderização escolhido é salvo no diretório da aplicação.
 
 O editor lê e escreve arquivos em projetos que você abre. Sessões Codex e Claude Code são lidos de seus diretórios locais para permitir sua descoberta e recuperação; seus arquivos e preservação permanecem gerenciados por essas ferramentas. A ferramenta de linguagem selecionada pelo usuário e as configurações do servidor também podem ser lidas ou modificadas localmente.
 

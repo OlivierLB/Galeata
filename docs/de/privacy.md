@@ -6,13 +6,17 @@
 
 # Datenschutzpolitik
 
-Diese Seite beschreibt die Behandlungen im Code des Galeata 0.10 bis 30. November 2026. Galeata ist eine lokale Linux-Anwendung, die in der repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)Sie fragt nicht nach einem Konto. GaleataSeine Funktionen können Programme initiieren und die unten beschriebenen Dienste kontaktieren.
+Diese Seite beschreibt die Behandlungen im Code des Galeata 0.1.0 am 1. Dezember 2026. Galeata ist eine lokale Linux-Anwendung, die in der repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)Sie fragt nicht nach einem Konto. GaleataSeine Funktionen können Programme initiieren und die unten beschriebenen Dienste kontaktieren.
 
 <a id="données-conservées-sur-votre-machine"></a>
 
 ## Daten auf Ihrer Maschine gespeichert
 
 Pläne, Aktivitäten, handoffsVorlieben und Kontrollergebnisse werden in SQLite, im Tauri-Anwendungsverzeichnis: normalerweise `$XDG_DATA_HOME/dev.olivierlb.galeata`, oder `~/.local/share/dev.olivierlb.galeata`Metadaten können Projektpfade und Texte enthalten, die Sie oder Ihre Agenten gemeldet haben. Sie werden nicht mit einem Konto synchronisiert Galeata.
+
+Die alten elemente der gespräche werden auch in dieser datenbank archiviert, um den ram zu begrenzen. Dieser Cache kann Nachrichten, Bilder, Eingabe und Ausgabe von Tools, Diffs und Entscheidungen enthalten. Es ist durch Projekt und Konversation isoliert. Ausdrückliches Schließen einer Konversation entfernt ihren Cache nach den aktuellen Schriften; Caches, die durch einen Anwendungsstopp hinterlassen wurden, bleiben ohne automatischen Ablauf erhalten. Sie werden nicht durch die Werkzeuge ausgesetzt MCP und in der Diagnostik übertragen.
+
+Ressourcen-Panel liest kurze Namen, Identifikatoren, CPU-Meter, Resident-Speicher und GPU-Meter aus Prozessen Galeata und seine Nachkommen unter Linux. Er liest ihre Befehlsargumente nicht. Die Messungen und das Diagramm bleiben mit nicht mehr als 30 Proben im Speicher und werden nicht an eine externe Abteilung gesendet. Der gewählte Rendermodus wird im Anwendungsverzeichnis gespeichert.
 
 Der Editor liest und schreibt Dateien in Projekten, die Sie öffnen. Sitzungen Codex und Claude Code werden aus ihren lokalen Verzeichnissen gelesen, um ihre Entdeckung und Wiederherstellung zu ermöglichen; ihre Dateien und Aufbewahrung bleiben von diesen Tools verwaltet. Benutzerselektierte Sprachtool- und Serverkonfigurationen können auch lokal gelesen oder geändert werden.
 

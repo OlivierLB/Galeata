@@ -10,6 +10,15 @@ import type { AgentEvent, ChatItem, Conversation, Provider } from './types.ts';
 import { mascot } from '../mascot/store.ts';
 
 const MAX_OUTPUT = 256 * 1024;
+const MAX_RESIDENT_ITEMS = 200;
+const MAX_RESIDENT_BYTES = 4 * 1024 * 1024;
+
+export interface HistoryPage { items: ChatItem[]; before: number; hasMore: boolean }
+export interface ChatHistory {
+  save(id: string, items: ChatItem[]): Promise<void>;
+  get(id: string, ids: string[]): Promise<ChatItem[]>;
+  page(id: string, before?: number): Promise<HistoryPage>;
+}
 
 type Listener = () => void;
 
@@ -23,6 +32,102 @@ function keepTail(text: string): string {
 }
 
 export class AgentStore {
+  private history?: ChatHistory;
+  private compacting = new Map<string, Promise<void>>();
+  private receiving = new Map<string, Promise<void>>();
+  private itemSizes = new WeakMap<ChatItem, number>();
+
+  setHistory(history: ChatHistory) { this.history = history; }
+  historyIdle(id: string) { return this.compacting.get(id) ?? Promise.resolve(); }
+  historyPage(id: string, before?: number) { return this.history!.page(id, before); }
+
+  /** Serialize native batches with archive reads, including late updates to old items. */
+  receive(id: string, events: AgentEvent[]) {
+    const previous = this.receiving.get(id) ?? Promise.resolve();
+    const task = previous.then(async () => {
+      const owner = this.positions.get(id);
+      await this.compacting.get(id);
+      if (owner && this.positions.get(id) !== owner) return;
+      const current = this.get(id);
+      const positions = this.positions.get(id);
+      if (current?.historyArchived && this.history && positions) {
+        const ids = [...new Set(events.flatMap(event => 'itemId' in event ? [event.itemId] : 'requestId' in event ? [event.requestId] : []))]
+          .filter(item => !positions.has(item));
+        if (ids.length) {
+          let restored: ChatItem[] = [];
+          while (this.positions.get(id) === positions) {
+            try {
+              for (let start = 0; start < ids.length; start += 32)
+                restored.push(...await this.history.get(id, ids.slice(start, start + 32)));
+              break;
+            } catch {
+              restored = [];
+              this.conversations.set(id, { ...this.get(id)!, historyError: messageReference('agents', 'historyReadFailed') });
+              this.changed();
+              await new Promise(resolve => setTimeout(resolve, 2000));
+            }
+          }
+          if (this.positions.get(id) !== positions) return;
+          if (this.get(id)?.historyError?.key === 'historyReadFailed')
+            this.conversations.set(id, { ...this.get(id)!, historyError: undefined });
+          if (restored.length) {
+            const latest = this.get(id)!;
+            const items = [...restored, ...latest.items].sort((a,b) => (a.historyOrder ?? 0) - (b.historyOrder ?? 0));
+            this.conversations.set(id, { ...latest, items });
+            positions.clear(); items.forEach((item,index) => positions.set(item.id,index));
+          }
+        }
+      }
+      this.apply(id, events);
+    });
+    this.receiving.set(id, task);
+    void task.finally(() => { if (this.receiving.get(id) === task) this.receiving.delete(id); }).catch(() => {});
+    return task;
+  }
+
+  private compact(id: string) {
+    if (!this.history || this.compacting.has(id)) return;
+    const history = this.history;
+    const positions = this.positions.get(id);
+    const task = Promise.resolve().then(async () => {
+      while (this.positions.get(id) === positions) {
+        const current = this.get(id);
+        if (!current) return;
+        let bytes = 0;
+        for (const item of current.items) {
+          let size = this.itemSizes.get(item);
+          if (size === undefined) { size = JSON.stringify(item).length * 2; this.itemSizes.set(item, size); }
+          bytes += size;
+        }
+        let count = current.items.length;
+        const candidates: ChatItem[] = [];
+        for (const item of current.items.slice(0, -1)) {
+          if (count <= MAX_RESIDENT_ITEMS && bytes <= MAX_RESIDENT_BYTES) break;
+          if (item.streaming || item.running || item.status === 'pending' || item.status === 'ready') continue;
+          if (candidates.length >= 32) break;
+          candidates.push(item); count--; bytes -= this.itemSizes.get(item) ?? 0;
+        }
+        if (!candidates.length) return;
+        try { await history.save(id, candidates); }
+        catch {
+          if (this.positions.get(id) === positions) {
+            this.conversations.set(id, { ...this.get(id)!, historyError: messageReference('agents', 'historySaveFailed') });
+            this.changed();
+          }
+          return; // Keep the originals in RAM when durable storage fails.
+        }
+        if (this.positions.get(id) !== positions) return;
+        const latest = this.get(id)!;
+        const removed = new Set(candidates);
+        const items = latest.items.filter(item => !removed.has(item));
+        positions!.clear(); items.forEach((item,index) => positions!.set(item.id,index));
+        this.conversations.set(id, { ...latest, items, historyArchived: true, historyError: undefined });
+        this.changed();
+      }
+    });
+    this.compacting.set(id, task);
+    void task.finally(() => { if (this.compacting.get(id) === task) this.compacting.delete(id); }).catch(() => {});
+  }
   private conversations = new Map<string, Conversation>();
   private positions = new Map<string, Map<string, number>>();
   private order: string[] = [];
@@ -256,7 +361,7 @@ export class AgentStore {
       const position = positions.get(itemId);
       if (position === undefined) {
         positions.set(itemId, list.length);
-        list.push(update({ ...create(), createdAt: Date.now() }));
+        list.push(update({ ...create(), createdAt: Date.now(), historyOrder: ++this.sequence }));
       } else {
         list[position] = update(list[position]);
       }
@@ -265,7 +370,7 @@ export class AgentStore {
       const list = writable();
       const itemId = `local-${++this.sequence}`;
       positions.set(itemId, list.length);
-      list.push({ id: itemId, createdAt: Date.now(), ...item });
+      list.push({ id: itemId, createdAt: Date.now(), historyOrder: ++this.sequence, ...item });
     };
     for (const item of extra) push(item);
     for (const event of events) {
@@ -467,9 +572,11 @@ export class AgentStore {
       }
     }
     if (items) next.items = items;
+    next.firstUserText ??= next.items.find(item => item.kind === 'user')?.text.slice(0, 60);
     this.conversations.set(id, next);
     mascot.onAgentEvents(id, events);
     this.changed();
+    this.compact(id);
   }
 
   private changed() {

@@ -2,6 +2,7 @@
 
 :root {
   font-family: var(--font-family-ui);
+  font-size: var(--font-size-body);
   color: var(--tone-91);
   background: var(--tone-78);
   font-synthesis: none;
@@ -125,6 +126,19 @@ pre {
 [hidden] {
   display: none !important;
 }
+
+.resources-panel { width: min(94vw, 680px); }
+.resource-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+.resource-summary > div { padding: var(--space-lg); border: var(--stroke-1) solid var(--border); border-radius: var(--radius-control); }
+.resource-summary dt { font-size: var(--font-size-caption); }
+.resource-summary dd { margin: var(--space-md) 0 0; font-size: var(--font-size-title); overflow-wrap: anywhere; }
+.resource-chart { display: flex; align-items: flex-end; gap: var(--space-xxs); height: var(--space-64); margin-block: var(--space-xl); }
+.resource-chart > span { flex: 1; background: var(--accent); min-height: var(--space-xxs); }
+.resource-table-scroll { max-height: 30vh; overflow: auto; margin-block: var(--space-md); }
+.resource-processes table { width: 100%; border-collapse: collapse; font-size: var(--font-size-compact); }
+.resource-processes th, .resource-processes td { text-align: start; padding: var(--space-sm); overflow-wrap: anywhere; }
+.resource-processes summary { cursor: pointer; }
+.resources-panel .preference-section select { width: 100%; margin-top: var(--space-md); }
 .app-shell {
   height: 100dvh;
   display: flex;

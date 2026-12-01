@@ -63,6 +63,7 @@ const EditorSurface = lazy(() =>
   import('./components/EditorSurface.tsx').catch(() => import('./components/SimpleEditor.tsx')),
 );
 const TerminalView = lazy(() => import('./components/TerminalView.tsx'));
+const ResourcesPanel = lazy(() => import('./components/ResourcesPanel.tsx'));
 const initialPlan: Plan = { revision: 0, objective: '', steps: [] };
 // Resizable panels. Absolute bounds here; the editor keeps a minimum share at drag time.
 const wide = typeof window !== 'undefined' && window.innerWidth >= 1650;
@@ -143,6 +144,7 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
   // Code is secondary: a right-hand panel opened on demand (file, diff, agent request).
   const [defaultAgent, setDefaultAgent] = useState<AgentProvider>(readDefaultAgent);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [resourcesOpen, setResourcesOpen] = useState(false);
   const [preferencesSection, setPreferencesSection] = useState<'general' | 'editor'>('general');
   const [checksOpen, setChecksOpen] = useState(false);
   const layoutRef = useRef<HTMLElement>(null);
@@ -1756,7 +1758,7 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
           {workspace && toolsVisited ? <div className="tools-layer" hidden={panel !== 'tools'}><ToolConfiguration key={workspace.id} onConnect={provider => launchAgent(`${provider}-login`)} /></div> : null}
           {workspace ? (
             <div className="agent-layer" hidden={!agentPage}>
-              <AgentWorkspace key={workspace.id} workspaceId={workspace.id}
+              <AgentWorkspace key={workspace.id} workspaceId={workspace.id} visible={agentPage}
                 providers={providers}
                 missionEvents={activities}
                 missionPlan={plan}
@@ -2019,6 +2021,7 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
       {gitManager && workspace ? <GitManager key={workspace.id} workspaceId={workspace.id} git={git}
         initialTab={gitManager} initialMerge={gitMergeSource} busy={!!busy} dirty={tabs.some((file) => file.content !== file.savedContent)}
         onClose={() => { setGitManager(null); setGitMergeSource(null); }} onMutate={mutateGit} /> : null}
+      {resourcesOpen && workspace ? <Suspense fallback={null}><ResourcesPanel key={workspace.id} onClose={() => setResourcesOpen(false)} /></Suspense> : null}
       <footer className="statusbar">
         <div>
           {git.isRepo ? (
@@ -2033,6 +2036,9 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
             </span>
           )}
           <ChecksStatusButton workspaceId={workspace?.id} open={checksOpen} onClick={runVerification} />
+          <Button disabled={!workspace} aria-haspopup="dialog" onClick={() => setResourcesOpen(true)} title={t('general', 'resourceTitle')}>
+            {t('general', 'resourceTitle')}
+          </Button>
         </div>
         <div>
           <span className="status-message">

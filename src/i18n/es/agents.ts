@@ -282,4 +282,9 @@ export default {
   "subagentEmptyFinished": "No hay subagentes finalizados.",
   "messageFromSubagent": "Del subagente · {name}",
   "messageToSubagent": "Al subagente · {name}",
+  "historySaveFailed": "No se pudieron archivar mensajes antiguos. Permanecen en memoria; puede superarse el presupuesto de memoria.",
+  "historyReadFailed": "No se pudieron leer los mensajes archivados. Se reintentarán las actualizaciones recibidas.",
+  "historyOlder": "Leer mensajes archivados anteriores",
+  "historyRecent": "Volver a los mensajes recientes",
+  "errorHistoryStorageFailed": "No se pudo acceder al archivo local de conversaciones."
 } satisfies Record<keyof typeof en, string>;

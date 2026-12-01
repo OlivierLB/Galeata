@@ -1,13 +1,15 @@
 import { agentErrorEvent } from '../i18n/errors.ts';
 import { LanguageDomain } from '../i18n/react.tsx';
 import { localeFor } from '../i18n/index.ts';
-import { t, storedMessage } from '../i18n/index.ts';
+import { t, storedMessage, renderMessage, type DisplayMessage } from '../i18n/index.ts';
+import { errorMessage } from '../i18n/errors.ts';
 import { useLocale } from '../i18n/react.tsx';
 import { Button, TextArea } from './ui/Controls.tsx';
 import ChatMessage from './ChatMessage.tsx';
 import { ChoicePicker } from './ChoicePicker.tsx';
-import { memo, useMemo, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { agentStore } from '../agents/store.ts';
+import { memo, useMemo, useLayoutEffect, useRef, useState, useCallback } from 'react';
+import { useVisibleAgentSnapshot } from '../agents/useVisibleStore.ts';
+import { agentStore, type HistoryPage } from '../agents/store.ts';
 import {
   answerAgent,
   interruptAgent,
@@ -293,30 +295,48 @@ function ModelSwitch({ conversation }: { conversation: Conversation }) {
 export default function AgentChat({
   id,
   showTools = true,
+  visible = true,
   ...actions
-}: { id: string; showTools?: boolean } & Actions) {
+}: { id: string; showTools?: boolean; visible?: boolean } & Actions) {
   useLocale('agents');
 
-  const conversation = useSyncExternalStore(agentStore.subscribe, () => agentStore.get(id));
+  const conversation = useVisibleAgentSnapshot(useCallback(() => agentStore.get(id), [id]), visible);
   const tracking = useSubagents(conversation);
   const names = useMemo(() => new Map(tracking.agents.map(agent => [agent.id, agent.name])), [tracking.agents]);
   const reports = useMemo(() => tracking.events
     .filter(event => event.kind === 'activity' && names.has(String(event.data.sessionId)) && event.message)
     .sort((a, b) => a.createdAt - b.createdAt), [tracking.events, names]);
+  const [archivePage, setArchivePage] = useState<HistoryPage | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<DisplayMessage>('');
+  const historyRequest = useRef(0);
+  const displayItems = useMemo(() => archivePage
+    ? [...archivePage.items, ...(conversation?.items.filter(item => item.status === 'pending') ?? [])]
+    : conversation?.items, [archivePage, conversation?.items]);
+  async function loadHistory() {
+    const generation = ++historyRequest.current;
+    setHistoryLoading(true); setHistoryError('');
+    try {
+      const page = await agentStore.historyPage(id, archivePage?.before);
+      if (generation === historyRequest.current) { setArchivePage(page); stick.current = false; }
+    } catch (reason) { if (generation === historyRequest.current) setHistoryError(errorMessage(reason, 'agents')); }
+    finally { if (generation === historyRequest.current) setHistoryLoading(false); }
+  }
   const timeline = useMemo(() => {
     type Entry = { id: string; item?: ChatItem; report?: typeof reports[number] };
     const result: Entry[] = [];
     let index = 0;
-    for (const item of conversation?.items ?? []) {
-      while (index < reports.length && reports[index].createdAt <= (item.createdAt ?? 0)) {
-        const report = reports[index++];
+    const visibleReports = archivePage ? [] : reports;
+    for (const item of displayItems ?? []) {
+      while (index < visibleReports.length && visibleReports[index].createdAt <= (item.createdAt ?? 0)) {
+        const report = visibleReports[index++];
         result.push({ id: `activity:${report.id}`, report });
       }
       result.push({ id: item.id, item });
     }
-    for (; index < reports.length; index++) result.push({ id: `activity:${reports[index].id}`, report: reports[index] });
+    for (; index < visibleReports.length; index++) result.push({ id: `activity:${visibleReports[index].id}`, report: visibleReports[index] });
     return result;
-  }, [conversation?.items, reports]);
+  }, [displayItems, reports, archivePage]);
   const scroller = useRef<HTMLDivElement>(null);
   const [historyWindow, setHistoryWindow] = useState({ id, count: 100 });
   const visibleCount = historyWindow.id === id ? historyWindow.count : 100;
@@ -356,21 +376,21 @@ export default function AgentChat({
 
   useLayoutEffect(() => {
     const element = scroller.current;
-    if (element && !pointerDown.current && Date.now() - lastScroll.current > 3000) {
+    if (element && !archivePage && !pointerDown.current && Date.now() - lastScroll.current > 3000) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [conversation, showTools]);
+  }, [conversation, showTools, archivePage]);
   useLayoutEffect(() => {
     const element = scroller.current;
     const column = element?.firstElementChild;
     if (!element || !column) return;
     const observer = new ResizeObserver(() => {
-      if (!pointerDown.current && Date.now() - lastScroll.current > 3000)
+      if (!archivePage && !pointerDown.current && Date.now() - lastScroll.current > 3000)
         element.scrollTop = element.scrollHeight;
     });
     observer.observe(column);
     return () => observer.disconnect();
-  }, [id, !!conversation]);
+  }, [id, !!conversation, archivePage]);
 
   if (!conversation) return null;
   return (
@@ -395,6 +415,10 @@ export default function AgentChat({
         }}
       >
         <div className="chat-column">
+          {conversation.historyError ? <p role="alert" className="inline-error">{renderMessage(conversation.historyError)}</p> : null}
+          {historyError ? <p role="alert" className="inline-error">{renderMessage(historyError)}</p> : null}
+          {conversation.historyArchived && (!archivePage || archivePage.hasMore) ? <Button disabled={historyLoading} className="text-button" onClick={() => void loadHistory()}>{t('agents', 'historyOlder')}</Button> : null}
+          {archivePage ? <Button className="text-button" onClick={() => { historyRequest.current++; setHistoryLoading(false); setArchivePage(null); setHistoryError(''); }}>{t('agents', 'historyRecent')}</Button> : null}
           {!conversation.items.length ? (
             <div className="chat-empty">
               <span className="eyebrow">{providerNames[conversation.provider].toUpperCase()}</span>
