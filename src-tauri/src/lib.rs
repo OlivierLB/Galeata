@@ -504,6 +504,8 @@ impl State {
                 )?;
                 Ok(result)
             }
+            "git.compare" if !agent => git::compare(&w, &args),
+            "git.conflict" if !agent => git::conflict(&w, required(&args, "path")?),
             "git.overview" => git::overview(&w),
             "git.branches" => Ok(json!(git::git(
                 &w,

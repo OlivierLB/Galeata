@@ -1,5 +1,6 @@
 import { Button } from './ui/Controls.tsx';
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import DialogSurface from './DialogSurface.tsx';
 import { Icon } from './Icon.tsx';
 import { useDomain } from '../i18n/react.tsx';
 import { localeFor } from '../i18n/index.ts';
@@ -9,18 +10,11 @@ export default function ModalDialog({ title, closeLabel, className = '', onClose
   title: string; closeLabel: string; className?: string; onClose: () => void; children: ReactNode;
 }) {
   const domain = useDomain();
-  const dialog = useRef<HTMLDialogElement>(null);
   const heading = useId();
-  const returnFocus = useRef(document.activeElement instanceof HTMLElement ? document.activeElement : null);
-  useEffect(() => {
-    const node = dialog.current;
-    node?.showModal();
-    return () => { node?.close(); if (returnFocus.current?.isConnected) returnFocus.current.focus(); };
-  }, []);
-  return <dialog lang={localeFor(domain)} ref={dialog} className={`dialog preferences-dialog ${className}`} aria-labelledby={heading}
-    onCancel={event => { event.preventDefault(); onClose(); }}
+  return <DialogSurface lang={localeFor(domain)} className={`dialog preferences-dialog ${className}`} aria-labelledby={heading}
+    onDismiss={onClose}
     onKeyDown={event => {
-      if (event.key !== 'Tab') return;
+      if (event.key !== 'Tab' || (event.target as Element).closest('dialog') !== event.currentTarget) return;
       const elements = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
         'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]',
       )).filter(element => element.getClientRects().length > 0);
@@ -32,5 +26,5 @@ export default function ModalDialog({ title, closeLabel, className = '', onClose
       <Button autoFocus variant="icon" aria-label={closeLabel} onClick={onClose}><Icon name="close" /></Button>
     </div>
     {children}
-  </dialog>;
+  </DialogSurface>;
 }

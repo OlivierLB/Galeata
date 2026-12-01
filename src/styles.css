@@ -4023,3 +4023,70 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .editor-change-detail pre { white-space: pre-wrap; }
 .composer-images { display: flex; gap: var(--space-md); flex-wrap: wrap; }
 .composer-images img, .chat-image { max-width: 12em; max-height: 8em; object-fit: contain; }
+
+
+/* Branch quick switcher and explicit merge workflow, using the workshop palette. */
+.branch-picker {
+  position: fixed; inset: auto auto var(--space-40) var(--space-lg); margin: 0;
+  width: min(480px, calc(100vw - var(--space-2xl))); max-height: calc(100vh - var(--space-64));
+  padding: var(--space-xl); display: flex; flex-direction: column; gap: var(--space-lg);
+}
+.branch-picker:not([open]) { display: none; }
+.branch-picker .dialog-heading { margin: 0; }
+.branch-picker-current { display: flex; align-items: center; gap: var(--space-md); margin: 0; flex-wrap: wrap; }
+.branch-picker-current small { margin-left: auto; color: var(--muted); }
+.branch-picker input { width: 100%; }
+.branch-picker-list { overflow-y: auto; max-height: 42vh; border: var(--stroke-1) solid var(--border); }
+.branch-picker-row { display: flex; align-items: center; width: 100%; text-align: left; gap: var(--space-lg); padding: var(--space-control); }
+.branch-picker-row span { display: flex; flex-direction: column; min-width: 0; gap: var(--space-xs); }
+.branch-picker-row strong { overflow-wrap: anywhere; font-weight: var(--font-weight-500); }
+.branch-picker-row small { color: var(--muted); font-size: var(--font-size-caption); }
+.branch-picker-row[aria-selected=true] { background: var(--pistachio); color: var(--ink); }
+.branch-picker-actions { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.git-manager.has-comparison { width: min(960px, calc(100vw - var(--space-40))); max-width: 960px; }
+.branch-merge { border-top: var(--stroke-1) solid var(--border); padding-top: var(--space-lg); }
+.branch-merge-selectors { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl); }
+.branch-merge-selectors label { display: flex; flex-direction: column; gap: var(--space-md); }
+.branch-merge-selectors select { width: 100%; min-width: 0; }
+.branch-merge details { border-bottom: var(--stroke-1) solid var(--border); padding: var(--space-lg) 0; }
+.branch-merge summary, .conflict-base summary { cursor: pointer; }
+.branch-commit-list { max-height: 20vh; overflow: auto; padding-left: var(--space-section); font-size: var(--font-size-body); overflow-wrap: anywhere; }
+.branch-commit-list code { color: var(--accent); }
+.branch-comparison-patch { max-height: 30vh; overflow: auto; background: var(--editor); padding: var(--space-lg); font-family: var(--font-family-code); font-size: var(--font-size-code); }
+.git-conflict-file { width: 100%; display: flex; gap: var(--space-lg); align-items: center; padding: var(--space-lg); border-bottom: var(--stroke-1) solid var(--border); text-align: left; }
+.git-conflict-file span { flex: 1; overflow-wrap: anywhere; }
+.git-conflict-file strong { color: var(--accent); font-size: var(--font-size-body); }
+.merge-conflicts-dialog {
+  width: calc(100vw - var(--space-40)); max-width: none; height: calc(100vh - var(--space-40));
+  max-height: none; display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-xl); overflow: auto;
+}
+.merge-conflicts-dialog:not([open]) { display: none; }
+.merge-conflicts-dialog .dialog-heading { margin: 0; flex-shrink: 0; }
+.merge-conflicts-dialog .dialog-heading h2 { overflow-wrap: anywhere; font-size: var(--font-size-heading); }
+.conflict-toolbar, .conflict-block-actions, .conflict-footer, .conflict-footer > div { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap; }
+.conflict-toolbar > span { margin-right: auto; }
+.conflict-block-actions { background: var(--raised); padding: var(--space-md); border: var(--stroke-1) solid var(--border); }
+.conflict-panes { flex: 1; min-height: 240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-md); }
+.conflict-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; border: var(--stroke-1) solid var(--border); background: var(--editor); }
+.conflict-pane h3 { font-size: var(--font-size-body); padding: var(--space-control); margin: 0; border-bottom: var(--stroke-1) solid var(--border); overflow-wrap: anywhere; }
+.conflict-pane h3 small { display: block; color: var(--muted); font-weight: var(--font-weight-400); margin-top: var(--space-xs); }
+.conflict-result { border-color: var(--accent); }
+.conflict-result h3 { background: var(--pistachio); color: var(--ink); }
+.conflict-code-editor { flex: 1; min-height: 180px; }
+.conflict-base { flex-shrink: 0; }
+.conflict-base pre { max-height: 20vh; overflow: auto; font-family: var(--font-family-code); font-size: var(--font-size-code); }
+.conflict-footer { justify-content: space-between; }
+.merge-conflict-block { background: var(--tone-3); }
+.conflict-side-toggle { display: none; }
+@media (max-width: 1000px) {
+  .conflict-panes { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .conflict-side-toggle { display: flex; align-items: center; gap: var(--space-md); }
+  .conflict-panes.show-destination .conflict-source, .conflict-panes.show-source .conflict-destination { display: none; }
+  .conflict-source { grid-column: 1; grid-row: 1; }
+  .conflict-result { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 600px) {
+  .branch-merge-selectors { grid-template-columns: minmax(0, 1fr); }
+  .branch-picker { left: var(--space-md); width: calc(100vw - var(--space-xl)); }
+  .conflict-toolbar .button, .conflict-block-actions .button, .conflict-footer .button { font-size: var(--font-size-compact); }
+}

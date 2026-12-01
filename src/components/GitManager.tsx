@@ -9,8 +9,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { request } from '../api.ts';
 import type { GitBranch, GitOverview, GitStatus } from '../types.ts';
 import { Icon } from './Icon.tsx';
+import BranchMerge from './BranchMerge.tsx';
+import MergeConflicts from './MergeConflicts.tsx';
+import DialogSurface from './DialogSurface.tsx';
 
-export type GitTab = 'branches' | 'stashes';
+export type GitTab = 'branches' | 'stashes' | 'conflicts';
 type Operation = {
   action: string;
   args: Record<string, unknown>;
@@ -69,6 +72,7 @@ export default function GitManager({
   git,
   workspaceId,
   initialTab,
+  initialMerge,
   dirty,
   busy,
   onClose,
@@ -77,6 +81,7 @@ export default function GitManager({
   git: GitStatus;
   workspaceId: string;
   initialTab: GitTab;
+  initialMerge?: GitBranch | null;
   dirty: boolean;
   busy: boolean;
   onClose: () => void;
@@ -84,7 +89,6 @@ export default function GitManager({
 }) {
   useLocale('git');
 
-  const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState(initialTab);
   const [data, setData] = useState<GitOverview>({ branches: [], stashes: [], remotes: [] });
   const [loading, setLoading] = useState(true);
@@ -95,6 +99,8 @@ export default function GitManager({
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [remote, setRemote] = useState('');
+  const [mergeSource, setMergeSource] = useState<GitBranch | null>(initialMerge ?? null);
+  const [conflictPath, setConflictPath] = useState<string | null>(null);
   const [pending, setPending] = useState<Operation | null>(null);
   const generation = useRef(0);
   const running = useRef(false);
@@ -102,9 +108,6 @@ export default function GitManager({
   const blocked = busy || working;
   // Status requests return fresh objects even when nothing in Git has changed.
   const gitRevision = JSON.stringify(git);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   const load = useCallback(async () => {
     const expected = ++generation.current;
     setLoading(true);
@@ -149,8 +152,15 @@ export default function GitManager({
       setName('');
       setMessage('');
       setFeedback(success);
+      if (action === 'mergeContinue' || action === 'mergeAbort') setTab('branches');
+      return true;
     } catch (value) {
       setError(errorMessage(value, 'git'));
+      if (action === 'merge') {
+        const state = await request<GitStatus>('git.status').catch(() => null);
+        if (state?.merging || state?.files.some(file => file.conflicted)) { setTab('conflicts'); setMergeSource(null); }
+      }
+      return false;
     } finally {
       await load();
       running.current = false;
@@ -169,13 +179,8 @@ export default function GitManager({
     });
   }
   function mergeBranch(branch: GitBranch) {
-    setPending({
-      action: 'merge',
-      args: { name: branch.name, remote: branch.remote },
-      title: messageReference('git', 'mergeBranches'),
-      description: messageReference('git', 'sourceValueDestinationValueActiveBranchCommitsFromValueWillBe', { p0: String(branch.name), p1: String(git.branch), p2: String(branch.name), p3: String(git.branch) }),
-      submit: messageReference('git', 'mergeIntoValue', { p0: String(git.branch) }),
-    });
+    setMergeSource(branch);
+    setPending(null);
   }
   const conflicts = git.files.filter((file) => file.conflicted).length;
   const branches = data.branches.filter((branch) =>
@@ -183,14 +188,10 @@ export default function GitManager({
   );
   const canChange = !blocked && !loading && !dirty && !git.merging && !conflicts;
   return (
-    <LanguageDomain domain="git"><dialog lang={localeFor('git')} data-language-domain="git"
-      ref={dialog}
-      className="dialog git-manager"
+    <LanguageDomain domain="git"><DialogSurface lang={localeFor('git')} data-language-domain="git"
+      className={`dialog git-manager ${mergeSource ? 'has-comparison' : ''}`}
       aria-labelledby="git-manager-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!blocked) onClose();
-      }}
+      onDismiss={() => { if (!blocked) onClose(); }}
     >
       <div className="dialog-heading">
         <div>
@@ -225,7 +226,7 @@ export default function GitManager({
       {git.merging || conflicts ? (
         <div className="git-notice">
           <strong>{conflicts ? t('git', 'valueConflictingFileS', { p0: String(conflicts) }) : t('git', 'mergeInProgress')}</strong>
-          <p> {t('git', 'resolveConflictsInTheFilesThenStageTheFixesFromThe')}{!git.merging ? t('git', 'theStashIsKeptIfRestoringItFails') : ''}
+          <p> {t('git', 'resolveConflictsHelp')}{!git.merging ? t('git', 'theStashIsKeptIfRestoringItFails') : ''}
           </p>
           {git.merging ? (
             <div className="git-toolbar-group">
@@ -253,7 +254,7 @@ export default function GitManager({
         </div>
       ) : null}
       <div className="git-manager-tabs" role="tablist" aria-label={t('git', 'repositoryManagement')}>
-        {(['branches', 'stashes'] as const).map((value) => (
+        {(['branches', 'stashes', ...(git.merging || conflicts ? ['conflicts' as const] : [])] as const).map((value) => (
           <Button
             key={value}
             role="tab"
@@ -262,12 +263,13 @@ export default function GitManager({
             onClick={() => {
               setTab(value);
               setPending(null);
+              setMergeSource(null);
               setError('');
             }}
           >
             {value === 'branches'
               ? t('git', 'branchesValue', { p0: String(data.branches.length) })
-              : t('git', 'stashesValue', { p0: String(data.stashes.length) })}
+              : value === 'stashes' ? t('git', 'stashesValue', { p0: String(data.stashes.length) }) : t('git', 'conflicts')}
           </Button>
         ))}
         <Button
@@ -290,7 +292,8 @@ export default function GitManager({
           {renderMessage(feedback)}
         </p>
       ) : null}
-      {pending ? (
+      {mergeSource ? <BranchMerge branches={data.branches} initialSource={mergeSource} git={git} disabled={blocked || dirty || !!git.merging || !!conflicts}
+        onClose={() => setMergeSource(null)} onMerge={async args => !!(await perform('merge', args))} /> : pending ? (
         <section className="git-operation-confirm">
           <h3>{renderMessage(pending.title)}</h3>
           <p>{renderMessage(pending.description)}</p>
@@ -312,7 +315,13 @@ export default function GitManager({
             </Button>
           </div>
         </section>
-      ) : tab === 'branches' ? (
+      ) : tab === 'conflicts' ? <section className="git-conflict-list" aria-label={t('git', 'conflicts')}>
+        <p>{t('git', 'resolveConflictsHelp')}</p>
+        {git.files.filter(file => file.conflicted).map(file => <Button key={file.path} className="git-conflict-file" disabled={blocked} onClick={() => setConflictPath(file.path)}>
+          <Icon name="files" size={16} /><span>{file.path}</span><strong>{t('git', 'resolve')}</strong>
+        </Button>)}
+        {!conflicts ? <p role="status">{t('git', git.merging ? 'allConflictsResolved' : 'noConflictsRemaining')}</p> : null}
+      </section> : tab === 'branches' ? (
         <>
           <form
             className="git-inline-form"
@@ -373,7 +382,7 @@ export default function GitManager({
               }
             > {t('git', 'push2')} </Button>
           </div>
-          <p className="small-copy muted"> {t('git', 'toMergeIntoAnotherDestinationActivateItFirstThenChooseThe')} </p>
+          <p className="small-copy muted">{t('git', 'chooseMergeSourceHelp')}</p>
           <div className="search-input">
             <Icon name="search" size={15} />
             <TextInput
@@ -419,13 +428,15 @@ export default function GitManager({
                             > {t('git', 'switch')} </Button>
                             <Button
                               className="text-button"
-                              disabled={!canChange || git.detached}
+                              disabled={!canChange}
                               aria-label={t('git', 'mergeValueIntoValue', { p0: String(branch.name), p1: String(git.branch) })}
                               onClick={() => mergeBranch(branch)}
                             > {t('git', 'merge')} </Button>
                           </div>
                         ) : (
-                          <Icon name="check" size={16} />
+                          <div className="git-toolbar-group"><Icon name="check" size={16} />
+                            <Button className="text-button" disabled={!canChange} onClick={() => mergeBranch(branch)}>{t('git', 'mergeOrCompare')}</Button>
+                          </div>
                         )}
                       </div>
                     ))}
@@ -512,6 +523,8 @@ export default function GitManager({
       <div className="dialog-actions">
         <Button variant="secondary" disabled={blocked} onClick={onClose}> {t('git', 'close')} </Button>
       </div>
-    </dialog></LanguageDomain>
+      {conflictPath ? <MergeConflicts key={conflictPath} path={conflictPath} blocked={blocked || dirty}
+        onClose={() => setConflictPath(null)} onResolve={async args => { await onMutate('resolveConflict', args); await load(); }} /> : null}
+    </DialogSurface></LanguageDomain>
   );
 }

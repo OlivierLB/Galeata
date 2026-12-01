@@ -6,7 +6,7 @@
 
 # Verwalten von Git in Galeata
 
-Klick auf den Namen branch **Unten links** zu öffnen « Branches et stash »von jeder Seite. Die Git-Seite bietet den gleichen Zugriff oberhalb der Übersicht und des Vergleichers.
+Klick auf den Namen branch **Unten links** um den Quick Selector zu öffnen. Suchen Sie nach einem branchVerwenden Sie die Pfeile dann eingeben, um zu aktivieren, oder wählen Sie es aus und verwenden Sie seine Aktivierungstaste. Favoriten und branches Neu sind Prioritäten und werden vom Projekt beibehalten. « Gérer les branches et les stash » Öffnen Sie den kompletten Manager. Die Git-Seite behält den Zugriff auf den Manager.
 
 <a id="branches-et-fusion"></a>
 
@@ -15,11 +15,23 @@ Klick auf den Namen branch **Unten links** zu öffnen « Branches et stash »von
 - Die Liste trennt die branches lokal und remote. Der Filter ermöglicht es, eine branch Bei seinem Namen.
 - **`Activer`** Änderungen branch gemeinsam. Für a branch fern, Galeata Wiederverwendung seiner branch lokale Überwachung oder erstellen. 1 branch verwendet in einem anderen worktree Kann hier nicht aktiviert werden.
 - **`Créer et activer`** schafft eine branch von der aktuellen Position und Umschalten.
-- **`Fusionner`** integriert branch ausgewählt in der branch aktiv. Die Bestätigung zeigt explizit Quelle und Ziel an. Um das Ziel zu ändern, aktivieren Sie zuerst diese branch.
+- **`Fusionner`** öffnet einen Vergleich mit einer lokalen oder entfernten Quelle und einem lokalen Ziel Ihrer Wahl. Die Übersicht listet die commits Integration (erste 100 angezeigt), Dateien und Diff der Quelländerungen gegenüber dem gemeinsamen Vorfahren; Er sagt keine Konflikte voraus. Die Fusion wendet sich dem gewählten Ziel zu und bleibt dort. Es erfordert einen sauberen Arbeitsbaum und gespeicherte Tabs. 1 branch Besetzt durch einen anderen worktree kann nicht als Ziel dienen. Wenn sich eine Referenz seit der Vorschau geändert hat, aktualisieren Sie den Vergleich, bevor Sie bestätigen.
 
 Git behält seinen Schutz vor Zerkleinerung lokaler Modifikationen. Galeata fordert Sie auf, die geänderten Registerkarten vor einer Operation, die die Dateien ändert, zu speichern oder zu schließen. Offene Dateien werden nach der Operation gelesen; eine während der Operation eingegebene Änderung wird beibehalten und als extern gemeldet.
 
-Im Falle eines Konflikts öffnen Sie die entsprechenden Dateien, korrigieren Sie sie und indizieren Sie sie. « Terminer la fusion » ist verfügbar, sobald Konflikte indexiert sind. « Annuler la fusion » kehrt in den vorherigen Zustand zurück; die Bestätigung verhindert die Beendigung der Korrekturen dieser Fusion. Konflikte, die aus stash nicht als annullierbare Fusion dargestellt werden.
+<a id="résoudre-les-conflits"></a>
+
+## Konfliktlösung
+
+Tab. **`Conflits`** Listen Sie die zu lösenden Dateien auf und bleiben Sie von « Suivre la résolution »Ein Konflikt Merge öffnet diesen Tab automatisch.
+
+Klicken Sie auf eine Datei, um drei Panels zu öffnen: Ziel, editierbares Ergebnis, Quelle. Die Namen der branches werden angezeigt, wenn verfügbar. Der gemeinsame Vorfahr wird separat konsultiert. In einem engen Fenster wählt ein Selektor die neben dem Ergebnis angezeigte Version aus.
+
+Verwendung « Conflit précédent » und « Conflit suivant »Wählen Sie dann einen Zielblock, eine Quelle oder beide Blöcke. Sie können das Ergebnis auch frei bearbeiten. « Enregistrer et marquer résolu » schreibt und indiziert die Datei; sie bleibt deaktiviert, solange Konfliktmarker bestehen bleiben. Eine externe Änderung der Datei oder ihres Konflikts blockiert das Schreiben: Schließen und erneutes Öffnen des Editors, um aus dem aktuellen Zustand zurückzukehren.
+
+Vollversionsschaltflächen ersetzen die gesamte Datei nach der Bestätigung; sie erlauben auch, eine Löschung zu akzeptieren. Die Binärdateien und nicht UTF-8 bieten nur diese vollständige Auswahl, wobei ihre Bytes erhalten bleiben. Symbolische Verknüpfungen, Submodule und Dateien, die die Lesegrenzen überschreiten, erfordern ein geeignetes Werkzeug und dann eine manuelle Indexierung. Umbenennungskonflikte werden nach den ungesicherten Pfaden behandelt, die von Git aufgeworfen werden.
+
+« Terminer la fusion » ist verfügbar, sobald Konflikte indexiert sind. « Annuler la fusion » kehrt in den vorherigen Zustand zurück; die Bestätigung verhindert die Beendigung der Korrekturen dieser Fusion. Konflikte, die aus stash nicht als annullierbare Fusion dargestellt werden. Nicht aufgezeichnete Änderungen am Ergebnis erfordern eine Bestätigung, bevor der Editor geschlossen wird.
 
 <a id="mettre-des-modifications-de-côté"></a>
 
