@@ -118,6 +118,123 @@ fn native_mcp_socket_exercises_all_tools_and_access_boundaries() {
         fs::metadata(&state.socket).unwrap().permissions().mode() & 0o777,
         0o600
     );
+    use galeata_agent_protocol::{Agent, Claude, Launch};
+    let script = fixture.path().join("memory-agent.py");
+    fs::write(&script, r#"
+import json, socket, sys
+from pathlib import Path
+sock, workspace, target, out, write = sys.argv[1:]
+capture = Path(out)
+for line in sys.stdin:
+    message = json.loads(line)
+    if message.get('type') != 'user':
+        continue
+    with capture.open('a') as f:
+        f.write(line)
+    if write == 'yes':
+        with socket.socket(socket.AF_UNIX) as conn:
+            conn.connect(sock)
+            conn.sendall((json.dumps(dict(workspaceId=workspace, conversationId=target,
+                request=dict(id=1, method='tools/call', params=dict(name='project_memory.remember',
+                    arguments=dict(key='testing', text='Testing uses focused smoke checks'))))) + '\n').encode())
+            capture.with_suffix('.reply').write_bytes(conn.makefile('rb').readline())
+"#).unwrap();
+    let launch = |id: &str, target: &str, write: bool, worker| {
+        let capture = fixture.path().join(format!("{id}.jsonl"));
+        let args = vec![
+            script.display().to_string(),
+            state.socket.display().to_string(),
+            w.id.clone(),
+            target.to_owned(),
+            capture.display().to_string(),
+            if write { "yes" } else { "no" }.to_owned(),
+        ];
+        let agent = Agent::spawn(
+            Launch::new("python3", args, &project),
+            Box::new(Claude::new(project.to_str().unwrap())),
+            Arc::new(|_| {}),
+        )
+        .unwrap();
+        state.agents.lock().unwrap().insert(
+            id.to_owned(),
+            crate::agents::Running {
+                worker,
+                last_images: Vec::new(),
+                agent,
+                provider: "claude".into(),
+                workspace: w.id.clone(),
+                root: project.clone(),
+                plan_scope: format!("{}:conversation:{id}", w.id),
+            },
+        );
+        capture
+    };
+    let wait = |path: &Path| {
+        for _ in 0..200 {
+            if let Ok(value) = fs::read_to_string(path) {
+                if value.ends_with('\n') {
+                    return value;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("No response at {}", path.display());
+    };
+    let pilot = launch("memory-pilot", "memory-pilot", true, None);
+    let worker = launch(
+        "memory-worker",
+        "memory-pilot",
+        true,
+        Some(crate::agents::WorkerContext {
+            parent_id: "memory-pilot".into(),
+            owner_scope: "scope".into(),
+            mission_id: "mission".into(),
+        }),
+    );
+    state
+        .dispatch(
+            app.handle(),
+            "agent.send",
+            json!({"id":"memory-worker","text":"Testing"}),
+            false,
+        )
+        .unwrap();
+    let denied: Value = serde_json::from_str(&wait(&worker.with_extension("reply"))).unwrap();
+    assert_eq!(denied["result"]["isError"], true, "{denied}");
+    assert!(state
+        .store
+        .preference(&w.id, "project-memory-auto")
+        .unwrap()
+        .is_null());
+    state
+        .dispatch(
+            app.handle(),
+            "agent.send",
+            json!({"id":"memory-pilot","text":"Testing must use focused smoke checks"}),
+            false,
+        )
+        .unwrap();
+    let saved: Value = serde_json::from_str(&wait(&pilot.with_extension("reply"))).unwrap();
+    assert_eq!(saved["result"]["isError"], false, "{saved}");
+    let later = launch("memory-later", "memory-later", false, None);
+    state
+        .dispatch(
+            app.handle(),
+            "agent.send",
+            json!({"id":"memory-later","text":"Update the testing suite"}),
+            false,
+        )
+        .unwrap();
+    let recall = wait(&later);
+    assert_eq!(recall.lines().count(), 1);
+    assert!(
+        recall.contains("Testing uses focused smoke checks"),
+        "{recall}"
+    );
+    assert!(recall.contains("conversation:memory-pilot"), "{recall}");
+    for id in ["memory-pilot", "memory-worker", "memory-later"] {
+        crate::agents::close(&state.agents, id).unwrap();
+    }
     let initialize = rpc(
         &state.socket,
         &w.id,
@@ -125,6 +242,55 @@ fn native_mcp_socket_exercises_all_tools_and_access_boundaries() {
     );
     assert_eq!(initialize["result"]["protocolVersion"], "2025-06-18");
     let listed = rpc(&state.socket, &w.id, json!({"id":1,"method":"tools/list"}));
+    let send = listed["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["name"] == "mission.send")
+        .unwrap();
+    assert_eq!(send["inputSchema"]["additionalProperties"], false);
+    assert_eq!(
+        send["inputSchema"]["properties"]["taskProfile"]["enum"],
+        json!(["simple", "complex", "parent"])
+    );
+    assert_eq!(send["inputSchema"]["properties"]["model"]["type"], "string");
+    assert_eq!(
+        send["inputSchema"]["properties"]["escalationReason"]["maxLength"],
+        2000
+    );
+    assert_eq!(
+        send["annotations"],
+        json!({"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true})
+    );
+    let integration = listed["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|tool| tool["name"] == "mission.propose_integration")
+        .unwrap();
+    assert_eq!(integration["annotations"]["readOnlyHint"], false);
+    assert_eq!(integration["annotations"]["destructiveHint"], true);
+    assert_eq!(integration["inputSchema"]["additionalProperties"], false);
+    assert_eq!(
+        integration["inputSchema"]["properties"]["resolutionId"]["type"],
+        "string"
+    );
+    assert_eq!(
+        integration["inputSchema"]["properties"]["fingerprint"]["minLength"],
+        64
+    );
+    for args in [
+        json!({"resolutionId":17}),
+        json!({"fingerprint":"stale"}),
+        json!({"unknown":true}),
+    ] {
+        let rejected = rpc(
+            &state.socket,
+            &w.id,
+            json!({"id":1,"method":"tools/call","params":{"name":"mission.propose_integration","arguments":args}}),
+        );
+        assert_eq!(rejected["result"]["isError"], true);
+    }
     let names: BTreeSet<_> = listed["result"]["tools"]
         .as_array()
         .unwrap()
@@ -132,6 +298,13 @@ fn native_mcp_socket_exercises_all_tools_and_access_boundaries() {
         .map(|tool| tool["name"].as_str().unwrap())
         .collect();
     let exercised = BTreeSet::from([
+        "project_memory.remember",
+        "mission.interrupt",
+        "mission.ensure",
+        "mission.send",
+        "mission.status",
+        "mission.results",
+        "mission.propose_integration",
         "checks.status",
         "checks.output",
         "activity.list",
@@ -164,6 +337,45 @@ fn native_mcp_socket_exercises_all_tools_and_access_boundaries() {
         names, exercised,
         "Add a real handler exercise for every new tool"
     );
+    for arguments in [
+        json!({"key":"tests","text":"Use local tests"}),
+        json!({"key":"tests","text":"Use local tests","source":"forged"}),
+    ] {
+        let reply = rpc(
+            &state.socket,
+            &w.id,
+            json!({"id":1,"method":"tools/call","params":{"name":"project_memory.remember","arguments":arguments}}),
+        );
+        assert_eq!(reply["result"]["isError"], true, "{reply}");
+    }
+    assert_eq!(
+        state
+            .store
+            .preference(&w.id, "project-memory-auto")
+            .unwrap()
+            .as_object()
+            .unwrap()
+            .len(),
+        1
+    );
+    for (name, args) in [
+        ("mission.ensure", json!({"objective":"must be scoped"})),
+        (
+            "mission.send",
+            json!({"requestId":"one","text":"must be scoped"}),
+        ),
+        ("mission.interrupt", json!({})),
+        ("mission.status", json!({})),
+        ("mission.results", json!({})),
+        ("mission.propose_integration", json!({})),
+    ] {
+        let denied = rpc(
+            &state.socket,
+            &w.id,
+            json!({"id":1,"method":"tools/call","params":{"name":name,"arguments":args}}),
+        );
+        assert_eq!(denied["result"]["isError"], true, "{name}: {denied}");
+    }
     let tool = |name: &str, args| call(&state.socket, &w.id, name, args);
     let index_before = fs::read(project.join(".git/index")).unwrap();
     assert_eq!(

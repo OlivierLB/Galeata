@@ -83,7 +83,7 @@ export async function restoreProjectConversations(id: string, onError: (error: u
   const flush = () => {
     clearTimeout(timer);
     try {
-      saveProjectSession(id, { conversations: agentStore.getAll().map<SavedConversation>(conversation => ({
+      saveProjectSession(id, { conversations: agentStore.getAll().filter(conversation => !conversation.missionId).map<SavedConversation>(conversation => ({
         id: conversation.id, provider: conversation.provider, sessionId: conversation.sessionId,
         draft: agentStore.getDraft(conversation.id), mode: conversation.mode,
         queue: conversation.queuedMessages.map(message => message.text),

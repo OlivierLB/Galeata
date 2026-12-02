@@ -22,6 +22,8 @@ The editor reads and writes files in projects you open. Sessions Codex and Claud
 
 The tokens connections GitHub and GitLab embedded in the Linux Secret Service safe, under the service `dev.olivierlb.galeata`, with an entry associated with the project. They are not registered in SQLite. The disconnect function deletes this entry. Git uses your existing Git authentication mechanisms separately.
 
+The [Missions](missions.md) also retain a private copy, instructions, abstracts, and recapture metadata. Integration and resolution logs can keep the necessary versions for recovery. After full integration, the copy is cleaned and a receipt remains retained; closing a conversation does not automatically delete its copy. The copy's sensitive file filter does not detect all secrets.
+
 <a id="services-que-vous-utilisez-depuis-galeata"></a>
 
 ## Services you use since Galeata

@@ -4129,3 +4129,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .branch-picker { left: var(--space-md); width: calc(100vw - var(--space-xl)); }
   .conflict-toolbar .button, .conflict-block-actions .button, .conflict-footer .button { font-size: var(--font-size-compact); }
 }
+
+.mission-context, .task-reliability { min-width: 0; flex-shrink: 0; border: 1px solid var(--border); padding: var(--space-lg); }
+.mission-actions, .mission-change { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+.mission-executor { height: min(60vh, 36rem); overflow: auto; }
+.mission-context > p { overflow-wrap: anywhere; }
+
+.task-reliability { min-width: 0; max-height: 35vh; overflow: auto; flex-shrink: 0; overflow-wrap: anywhere; }
+.task-reliability pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20em; overflow: auto; }
+.task-reliability fieldset { min-width: 0; }
+.task-reliability textarea, .task-reliability input { display: block; width: 100%; box-sizing: border-box; }
+.task-reliability button { white-space: normal; }
+
+.composer-inspectors { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-sm); min-width: 0; }
+.project-memory-notes { display: grid; gap: var(--space-md); list-style: none; padding: 0; }
+.project-memory-notes li { padding: var(--space-control); border: var(--stroke-1) solid var(--border); border-radius: var(--radius-control); background: var(--tone-85); white-space: pre-wrap; overflow-wrap: anywhere; }

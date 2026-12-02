@@ -18,6 +18,7 @@ Les paquets et les notes de version sont publiés sur la [page de la release `0.
 - [Git](git.md)
 - [Configuration des outils IA](tool-configuration.md)
 - [Tests et contrôles](checks.md)
+- [Missions locales](missions.md)
 - [Contrat MCP](mcp.md)
 - [État des vérifications](validation.md)
 - [Mascotte](mascot.md)

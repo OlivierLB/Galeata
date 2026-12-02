@@ -273,8 +273,9 @@ export class AgentStore {
     return this.conversations.get(id);
   }
 
-  create(id: string, provider: Provider, demo = false) {
+  create(id: string, provider: Provider, demo = false, missionId?: string, workerParentId?: string) {
     this.conversations.set(id, {
+      missionId, workerParentId,
       id,
       provider,
       demo,

@@ -69,6 +69,12 @@ try {
 
 The register `src/mascot/animations.ts` defines the board, poses, rate and duration of reactions. The component `TurtleMascot` accept a `agentId` and one alternative `compact` for the navigation bar.
 
+<a id="missions-et-mcp"></a>
+
+## Missions and MCP
+
+Calls MCP the existing reactions: `mission.ensure` and `mission.status` trigger the reflection, `mission.send` and `mission.results` writing, `mission.interrupt` waiting and `mission.propose_integration` the great celebration. Errors, authorizations, preferences and reduction of animations remain taken into account. A response to a call does not prove successful integration; see [mission guide](missions.md).
+
 <a id="images"></a>
 
 ## Images

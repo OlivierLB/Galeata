@@ -86,3 +86,29 @@ Los requisitos de Linux son detallados en README. El paquete está disponible en
 Pruebas aisladas cubren la selección, condición discapacitada, cierre, enfoque y navegación del teclado.
 Las pruebas de Playwright conservan los cheques de conexión a conversaciones, persistencia y curso.
 Una prueba de componente no reemplaza la validación visual nativa o las trayectorias de carrera.
+
+<a id="parcours-des-missions"></a>
+
+## Visitas sobre el terreno
+
+El [Guía de misión](missions.md) describe el curso actual, la declaración final del piloto, la integración automática, los conflictos y la recuperación limitada. Un secuencial por intérprete de conversación está disponible. Los resultados históricos de las pruebas anteriores no prueban solo esta ruta instalada; los controles reportados por un agente permanecen `agent_reported`.
+
+
+<a id="signaux-locaux-bilan-et-mémoire-projet"></a>
+
+## Signos locales, balance y memoria del proyecto
+
+La conversación muestra una señal después de tres fallos explícitos de un comando de la misma redacción entre los últimos 64 artículos cargados con demanda actual, con reajuste a cero después de un cambio observado. Un éxito restablece el contador a cero. Después de estos fallos, seis lecturas o búsquedas con la misma redacción y final de salida también activan una señal indicativa; un cambio de archivo observado devuelve este contador a cero. Esta señal no demuestra una falta de progreso profesional; No detecta bucles semánticos o comandos reputables. El enmascaramiento es local a la vista. Sólo una solicitud de diagnóstico limitada se puede enviar desde esta vista, sobre acción explícita y cuando el agente está disponible. No se imponen llamadas modelo adicionales a tareas normales.
+
+El balance opcional muestra sólo los comandos de prueba, compilación o control reconocidos en la demanda actual con una salida disponible. No incluye la respuesta del asistente ni los artefactos generales del proyecto. The exits remain reported by the agent, without independent verification. Sin control reconocido, no se muestra ningún balance. No se deduce ningún estado de integración.
+
+
+La memoria del proyecto funciona en el fondo. El botón de memoria, derecho del contador subagents, abre una consulta de sólo lectura y carga notas en la apertura. El piloto puede registrar una decisión sostenible durante una vuelta normal. Galeata selecciona hasta cuatro notas relevantes y limita su tamaño total. Las instrucciones repository y la demanda actual sigue siendo una prioridad. Las viejas notas permanecen almacenadas, con su estado inicial.
+
+<a id="diagnostic-de-latence-des-missions"></a>
+
+### Diagnóstico de latencia Misión
+
+La lectura de código muestra cuatro escaneos durante la preparación (fuente inicial, dos copias y fuente final) con la piratería de contenido. Protegen la consistencia ante cambios simultáneos. Se excluyen los acontecimientos de texto agravante de la persistencia del tiempo de ejecución. La vista de la misión reúne notificaciones para 150 ms. Los únicos fragmentos de contenido incremental ya no activan la notificación de estado, por lo que ya no releen el estado asociado; su pantalla permanece asegurada por el flujo de conversación. Iniciar y cambiar el modelo espera la confirmación del proveedor, con plazos limitados. El catálogo ya disponible de un intérprete reutilizado ahora evita una nueva solicitud y su espera máxima de dos segundos. Un Python proxy de escaneo y hash en esta copia (929 archivos, 23.2 MB) dio 767, 292 y luego 81 ms, con efecto desde el caché de disco; no mide la preparación de Rust o latencia completa. Todavía no se ha medido ninguna ganancia real en el tiempo. Los aranceles y la capacidad no prueban latencia: una política económica puede cambiar el tiempo total y debe evaluarse en tareas comparables. Los pasajes piloto/ejecutivos y la duplicación de contexto siguen siendo costos posibles, sin medición comparativa aquí. Se mantienen controles de integración y permisos.
+
+Instalación local desde una copia privada sin metadatos Git utiliza un ID `snapshot` calculado sobre la huella del paquete `.deb`. Este identificador describe el paquete construido y no pretende designar un commit fuente.

@@ -63,6 +63,10 @@ try {
 
 Le registre `src/mascot/animations.ts` définit la planche, les poses, la cadence et la durée des réactions. Le composant `TurtleMascot` accepte un `agentId` facultatif et une variante `compact` pour la barre de navigation.
 
+## Missions et MCP
+
+Les appels MCP de mission alimentent les réactions existantes : `mission.ensure` et `mission.status` déclenchent la réflexion, `mission.send` et `mission.results` l’écriture, `mission.interrupt` l’attente et `mission.propose_integration` la grande célébration. Les erreurs, autorisations, préférences et la réduction des animations restent prises en compte. Une réaction à un appel ne prouve pas une intégration réussie ; voir le [guide des missions](missions.md).
+
 ## Images
 
 Les 33 PNG fournis dans le dossier `turtle` contiennent huit planches distinctes. Elles sont copiées sans modification dans `public/mascot/turtle`, sous des noms explicites. `manifest.json` associe chaque original à sa planche et conserve son empreinte SHA-256 ; les copies identiques partagent le même fichier.

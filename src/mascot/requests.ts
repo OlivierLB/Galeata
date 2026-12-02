@@ -21,6 +21,18 @@ function gitLabels(): Record<string, [DisplayMessage, DisplayMessage]> { return 
 }; }
 
 function reactionFor(method: string, args: Record<string, unknown>): RequestReaction | undefined {
+  const missions: Record<string, MascotSnapshot['animation']> = {
+    'mission.ensure': 'thinking',
+    'mission.send': 'responding',
+    'mission.interrupt': 'waiting',
+    'mission.status': 'thinking',
+    'mission.results': 'responding',
+    'mission.propose_integration': 'goal',
+  };
+  if (missions[method]) return {
+    start: { animation: missions[method], label: messageReference('general', 'atWork') },
+    completed: { animation: missions[method], label: messageReference('general', 'operationCompleted') },
+  };
   if (method === 'git.mutate') {
     const action = String(args.action);
     const [start, completed] = gitLabels()[action] ?? [

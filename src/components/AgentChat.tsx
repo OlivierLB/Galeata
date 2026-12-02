@@ -1,3 +1,5 @@
+import TaskReliability from './TaskReliability.tsx';
+import MissionContext from './MissionContext.tsx';
 import { agentErrorEvent } from '../i18n/errors.ts';
 import { LanguageDomain } from '../i18n/react.tsx';
 import { localeFor } from '../i18n/index.ts';
@@ -26,6 +28,7 @@ import { providerNames } from '../agents/types.ts';
 import { Markdown } from './Markdown.tsx';
 import { Icon } from './Icon.tsx';
 import Subagents from './Subagents.tsx';
+import ProjectMemory from './ProjectMemory.tsx';
 import SubagentExchange, { SubagentMessage } from './SubagentExchange.tsx';
 import { useSubagents } from '../agents/useSubagents.ts';
 import { AgentComposer } from './AgentComposer.tsx';
@@ -296,12 +299,17 @@ export default function AgentChat({
   id,
   showTools = true,
   visible = true,
+  embedded = false,
+  dirty = false,
+  onApplied = () => {},
   ...actions
-}: { id: string; showTools?: boolean; visible?: boolean } & Actions) {
+}: { id: string; showTools?: boolean; visible?: boolean; embedded?: boolean; dirty?: boolean; onApplied?: () => void } & Actions) {
   useLocale('agents');
 
   const conversation = useVisibleAgentSnapshot(useCallback(() => agentStore.get(id), [id]), visible);
-  const tracking = useSubagents(conversation);
+  const [missionActivity, setMissionActivity] = useState<{ id: string; state: 'idle' | 'working' | 'waitingApproval' }>();
+  const reportMissionActivity = useCallback((id: string, state: 'idle' | 'working' | 'waitingApproval') => setMissionActivity(previous => previous?.id === id && previous.state === state ? previous : { id, state }), []);
+  const tracking = useSubagents(embedded ? undefined : conversation);
   const names = useMemo(() => new Map(tracking.agents.map(agent => [agent.id, agent.name])), [tracking.agents]);
   const reports = useMemo(() => tracking.events
     .filter(event => event.kind === 'activity' && names.has(String(event.data.sessionId)) && event.message)
@@ -343,12 +351,13 @@ export default function AgentChat({
   const stick = useRef(true);
   const lastScroll = useRef(0);
   const pointerDown = useRef(false);
+  const missionFile = useRef<((path: string) => void) | null>(null);
   const actionsRef = useRef(actions);
   actionsRef.current = actions;
   // Stable object so memoized items do not re-render when the parent does.
   const [stableActions] = useState<ItemActions>(() => ({
-    onOpenFile: (path) => actionsRef.current.onOpenFile(path),
-    onShowDiff: (path) => actionsRef.current.onShowDiff(path),
+    onOpenFile: (path) => missionFile.current ? missionFile.current(path) : actionsRef.current.onOpenFile(path),
+    onShowDiff: (path) => missionFile.current ? missionFile.current(path) : actionsRef.current.onShowDiff(path),
     onAnswer: (item, answer, status, summary) => {
       stick.current = true;
       // A plan that is not a request (Codex, history): nothing to answer, only mark it.
@@ -385,7 +394,7 @@ export default function AgentChat({
     const column = element?.firstElementChild;
     if (!element || !column) return;
     const observer = new ResizeObserver(() => {
-      if (!archivePage && !pointerDown.current && Date.now() - lastScroll.current > 3000)
+      if (stick.current && !archivePage && !pointerDown.current && Date.now() - lastScroll.current > 3000)
         element.scrollTop = element.scrollHeight;
     });
     observer.observe(column);
@@ -453,9 +462,10 @@ export default function AgentChat({
           ))}
         </div>
       </div>
-      <AgentComposer
+      <TaskReliability key={id} conversation={conversation} onDiagnostic={text => sendToAgent(id, text)} />
+      {!embedded ? <AgentComposer
         conversation={conversation}
-        subagents={<Subagents key={conversation.id} agents={tracking.agents} error={tracking.error} />}
+        subagents={conversation.demo ? <Subagents agents={tracking.agents} error={tracking.error} /> : <MissionContext conversationId={id} visible={visible} dirty={dirty} onApplied={onApplied} fileOpener={missionFile} onActivity={reportMissionActivity} render={(mission, content) => <Subagents agents={tracking.agents} error={tracking.error} mission={mission} missionContent={content} inspector={<ProjectMemory key={id} />} onOpenFile={path => missionFile.current?.(path)} />} />}
         onSend={async (text, images) => {
           stick.current = true;
           await sendToAgent(id, text, images);
@@ -463,14 +473,14 @@ export default function AgentChat({
       >
         <ModelSwitch conversation={conversation} />
         <ModeSwitch id={id} provider={conversation.provider} mode={conversation.mode} />
-        <span className={`agent-state state-${conversation.state}`}>
-          <span className="status-dot" /> {stateLabels[conversation.state]}
+        <span className={`agent-state state-${tracking.state === 'waitingApproval' || (missionActivity?.id === id && missionActivity.state === 'waitingApproval') ? 'waitingApproval' : missionActivity?.id === id && missionActivity.state === 'working' ? 'working' : tracking.state}`}>
+          <span className="status-dot" /> {stateLabels[tracking.state === 'waitingApproval' || (missionActivity?.id === id && missionActivity.state === 'waitingApproval') ? 'waitingApproval' : missionActivity?.id === id && missionActivity.state === 'working' ? 'working' : tracking.state]}
           {conversation.costUsd ? ` · ${conversation.costUsd.toFixed(2)} $` : ''}
         </span>
         {conversation.busy ? (
           <Button className="text-button" onClick={() => void interruptAgent(id)}> {t('agents', 'interrupt')} </Button>
         ) : null}
-      </AgentComposer>
+      </AgentComposer> : null}
     </section></LanguageDomain>
   );
 }

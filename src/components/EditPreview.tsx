@@ -8,8 +8,8 @@ import { useState } from 'react';
 import DialogSurface from './DialogSurface.tsx';
 import { Button } from './ui/Controls.tsx';
 import type { ProposedFileEdit } from '../editorEdits.ts';
-export default function EditPreview({ title, files, onApply, onClose }: {
-  title: string; files: ProposedFileEdit[]; onApply: (files: ProposedFileEdit[]) => Promise<void>; onClose: () => void;
+export default function EditPreview({ title, files, onApply, onClose, readOnly = false }: {
+  readOnly?: boolean; title: string; files: ProposedFileEdit[]; onApply: (files: ProposedFileEdit[]) => Promise<void>; onClose: () => void;
 }) {
   useLocale('editor');
 
@@ -17,16 +17,16 @@ export default function EditPreview({ title, files, onApply, onClose }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<DisplayMessage>('');
   return <LanguageDomain domain="editor"><DialogSurface lang={localeFor('editor')} data-language-domain="editor" className="edit-preview" aria-label={title} onDismiss={() => { if (!busy) onClose(); }}><section>
-    <h2>{title}</h2><p>{t('editor', 'reviewTheChangesAndChooseWhichFilesToEditVersionsWill')}</p>
+    <h2>{title}</h2>{!readOnly ? <p>{t('editor', 'reviewTheChangesAndChooseWhichFilesToEditVersionsWill')}</p> : null}
     <div className="edit-preview-files">{files.map(file => <details key={file.path} open={files.length === 1}>
-      <summary><label><input type="checkbox" checked={selected.has(file.path)} onChange={event => setSelected(previous => {
+      <summary><label><input type="checkbox" disabled={readOnly} checked={selected.has(file.path)} onChange={event => setSelected(previous => {
         const next = new Set(previous); if (event.target.checked) next.add(file.path); else next.delete(file.path); return next;
       })} />{file.path}</label></summary>
       <div className="edit-preview-columns"><div><h3>{t('editor', 'before')}</h3><pre>{file.before}</pre></div><div><h3>{t('editor', 'after')}</h3><pre>{file.after}</pre></div></div>
     </details>)}</div>
     {error ? <p role="alert">{renderMessage(error)}</p> : null}
-    <div className="dialog-actions"><Button disabled={busy} onClick={onClose}>{t('editor', 'cancel')}</Button><Button disabled={busy || !selected.size} onClick={() => {
+    <div className="dialog-actions"><Button disabled={busy} onClick={onClose}>{t('editor', 'cancel')}</Button>{!readOnly ? <Button disabled={busy || !selected.size} onClick={() => {
       setBusy(true); setError(''); void onApply(files.filter(file => selected.has(file.path))).then(onClose).catch(error => setError(errorMessage(error, 'editor'))).finally(() => setBusy(false));
-    }}>{busy ? t('editor', 'applying') : t('editor', 'applyChanges')}</Button></div>
+    }}>{busy ? t('editor', 'applying') : t('editor', 'applyChanges')}</Button> : null}</div>
   </section></DialogSurface></LanguageDomain>;
 }

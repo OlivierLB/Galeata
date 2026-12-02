@@ -86,3 +86,29 @@ Die Linux-Voraussetzungen sind in README detailliert beschrieben. Das Paket ist 
 Einzelne Tests umfassen Auswahl, deaktivierter Zustand, Schließen, Fokus und Tastaturnavigation.
 Die playwright-tests behalten die kontrollen der verbindung zu gesprächen, beharrlichkeit und verlauf.
 Ein Komponententest ersetzt keine native visuelle Validierung oder Karrierewege.
+
+<a id="parcours-des-missions"></a>
+
+## Feldbesichtigungen
+
+Die [Missionsführer](missions.md) beschreibt den aktuellen Kurs, die Endaussage des Piloten, automatische Integration, Konflikte und begrenzte Wiederherstellung. Ein sequentieller pro Conversation Performer ist verfügbar. Die historischen Ergebnisse der oben genannten Tests beweisen nicht allein diese Route installiert; Kontrollen von einem Agenten gemeldet bleiben `agent_reported`.
+
+
+<a id="signaux-locaux-bilan-et-mémoire-projet"></a>
+
+## Lokale Schilder, Bilanz und Projektspeicher
+
+Das Gespräch zeigt ein Signal nach drei expliziten Ausfällen eines Befehls des gleichen Wortlauts unter den letzten 64 Elementen, die mit dem aktuellen Bedarf geladen wurden, mit dem Zurücksetzen auf Null nach einer beobachteten Änderung. Ein Erfolg setzt den Zähler auf Null zurück. Nach diesen Fehlern lösen auch sechs Lesungen oder Suchen mit dem gleichen Wortlaut und Ende der Ausgabe ein indikatives Signal aus; ein beobachteter Dateiwechsel gibt diesen Zähler auf Null zurück. Dieses Signal beweist keinen Mangel an beruflichem Fortschritt; Es erkennt keine semantischen Schleifen oder seriöse Befehle. Die Maskierung ist lokal für den Anblick. Von dieser Ansicht aus kann nur eine eingeschränkte Diagnoseanforderung gesendet werden, bei expliziter Aktion und wenn der Agent verfügbar ist. Es werden keine zusätzlichen Modellaufrufe für normale Aufgaben auferlegt.
+
+In der optionalen Bilanz werden nur die im aktuellen Bedarf erkannten Test-, Compilation- oder Steuerbefehle mit einer verfügbaren Ausgabe angezeigt. Es enthält nicht die Antwort des Assistenten oder die gesamten Artefakte des Projekts. Die Exits bleiben vom Agenten ohne unabhängige Überprüfung gemeldet. Ohne anerkannte Kontrolle wird keine Bilanz angezeigt. Es wird kein Integrationszustand abgezogen.
+
+
+Project Memory arbeitet im Hintergrund. Der Memory-Button, rechts vom Zähler subagents, öffnet eine Read-Only-Konsultation und lädt Notizen bei der Eröffnung. Der Pilot kann eine nachhaltige Entscheidung während einer normalen Runde aufzeichnen. Galeata wählt bis zu vier relevante Notizen aus und begrenzt deren Gesamtgröße. Die Anweisungen repository Die aktuelle Nachfrage bleibt eine Priorität. Die alten Notizen bleiben mit ihrem ursprünglichen Status gespeichert.
+
+<a id="diagnostic-de-latence-des-missions"></a>
+
+### Mission Latency Diagnose
+
+Die Codelesung zeigt vier Scans während der Vorbereitung (Anfangsquelle, zwei Kopien und Endquelle) mit Inhalts-Hashing. Sie schützen die Konsistenz angesichts gleichzeitiger Veränderungen. Inkrementelle Textereignisse sind von der Persistenz der Laufzeit ausgeschlossen. Die Missionsansicht sammelt Benachrichtigungen für 150 ms. Die einzigen Fragmente von inkrementellen Inhalten lösen keine Statusbenachrichtigung mehr aus und lesen somit den zugehörigen Status nicht mehr erneut; ihre Anzeige bleibt durch den Gesprächsfluss gewährleistet. Das Starten und Ändern des Modells wartet mit begrenzten Fristen auf die Bestätigung durch den Lieferanten. Der bereits verfügbare Katalog eines wiederverwendeten Darstellers vermeidet nun eine neue Anfrage und eine maximale Wartezeit von zwei Sekunden. Ein Python-Proxy von Scan und Hash auf dieser Kopie (929 Dateien, 23,2 MB) gab 767, 292 und dann 81 ms, mit Wirkung vom Festplatten-Cache; es misst keine Rust-Vorbereitung oder vollständige Latenz. Es wurde noch kein wirklicher Zeitgewinn gemessen. Tarife und Kapazität beweisen keine Latenz: Eine Wirtschaftspolitik kann die Gesamtzeit verändern und muss auf vergleichbare Aufgaben bewertet werden. Pilot-/Ausführungspassagen und Kontextduplizierung bleiben hier mögliche Kosten, ohne vergleichende Messung. Integrationskontrollen und Berechtigungen bleiben erhalten.
+
+Lokale Installation aus einer privaten Kopie ohne Git-Metadaten verwendet eine ID `snapshot` berechnet anhand des Paketfußabdrucks `.deb`Diese Kennung beschreibt das gebaute Paket und gibt nicht vor, eine commit Quelle.

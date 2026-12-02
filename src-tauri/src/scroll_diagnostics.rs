@@ -36,6 +36,7 @@ pub fn record(kind: &str, detail: &str) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn from_frontend(
     kind: &str,
     target: &str,

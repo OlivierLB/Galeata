@@ -59,3 +59,7 @@ Chaque conversation vise un budget de deux cents éléments ou quatre Mio estim�
 Chaque terminal autorise au maximum 64 Kio de sortie en transit vers xterm. Les octets sont acquittés après traitement, puis la lecture native reprend : une commande bavarde peut donc ralentir plutôt qu’accumuler sa sortie en mémoire. Les terminaux restent actifs dans les onglets masqués ; le curseur cesse de clignoter. Les vues des conversations masquées cessent de recevoir les mises à jour visuelles, sans interrompre les agents ni les files de messages.
 
 Le même panneau permet de choisir le rendu automatique, matériel ou logiciel. Le rendu logiciel peut augmenter le coût CPU. Les réglages de Skia sont appliqués au démarrage : suivre le message demandant de redémarrer Galeata. Le mode automatique conserve le repli logiciel accepté lors d’une récupération après plantage. Ces limites ne constituent pas une mesure de gain RAM ou GPU sur un pilote donné ; comparer les mêmes scénarios avant et après modification.
+
+## Parcours des missions
+
+Le [guide des missions](missions.md) décrit le parcours actuel, la déclaration de fin par le pilote, l’intégration automatique, les conflits et la reprise bornée. Un exécutant séquentiel par conversation est disponible. Les résultats historiques de tests ci-dessus ne prouvent pas à eux seuls ce parcours installé ; les contrôles rapportés par un agent restent `agent_reported`.

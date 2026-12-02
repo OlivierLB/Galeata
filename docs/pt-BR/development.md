@@ -65,3 +65,9 @@ Cada conversa visa um orçamento de duzentos itens ou quatro Mio estimado em mem
 Cada terminal permite um máximo de 64 Kio de saída em trânsito para xterm. Bytes são pagos após o processamento, em seguida, a leitura nativa retoma: um comando chatty pode desacelerar em vez de acumular sua saída na memória. Terminais permanecem ativos em abas ocultas; o cursor para de piscar. As visualizações de conversas ocultas deixam de receber atualizações visuais, sem interromper agentes ou filas de mensagens.
 
 O mesmo painel permite que você escolha a renderização automática, hardware ou software. A renderização de software pode aumentar o custo da CPU. As configurações da Skia são aplicadas na inicialização: siga a mensagem para reiniciar Galeata. O modo automático retém a dobra de software aceito ao recuperar após bater. Esses limites não constituem uma medida de ganho de RAM ou GPU em um determinado driver; compare os mesmos cenários antes e depois da modificação.
+
+<a id="parcours-des-missions"></a>
+
+## Visitas de campo
+
+A [guia de missão](missions.md) descreve o curso atual, a declaração final do piloto, integração automática, conflitos e recuperação limitada. Um performer sequencial por conversação está disponível. Os resultados históricos dos testes acima não provam apenas esta rota instalada; os controles comunicados por um agente permanecem `agent_reported`.

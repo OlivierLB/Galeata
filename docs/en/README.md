@@ -24,6 +24,7 @@ Packages and release notes are published on the [release page `0.1.0`](https://g
 - [Git](git.md)
 - [Tool Configuration AI](tool-configuration.md)
 - [Tests and checks](checks.md)
+- [Local missions](missions.md)
 - [Contract MCP](mcp.md)
 - [Verification status](validation.md)
 - [Mascot](mascot.md)
