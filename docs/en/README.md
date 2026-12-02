@@ -34,6 +34,7 @@ Packages and release notes are published on the [release page `0.1.0`](https://g
 - [Security](security.md)
 - [Privacy Policy](privacy.md)
 - [Translation of documentation](translation.md)
+- [Public website and automatic publication](publication.md)
 
 <a id="fonctions-de-cette-version"></a>
 

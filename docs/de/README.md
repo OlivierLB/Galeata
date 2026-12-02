@@ -34,6 +34,7 @@ Packages und Release Notes werden auf der [Freigabeseite `0.1.0`](https://github
 - [Sicherheit](security.md)
 - [Datenschutzpolitik](privacy.md)
 - [Übersetzung der Unterlagen](translation.md)
+- [Öffentliche Website und automatische Veröffentlichung](publication.md)
 
 <a id="fonctions-de-cette-version"></a>
 

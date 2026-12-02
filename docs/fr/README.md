@@ -28,6 +28,7 @@ Les paquets et les notes de version sont publiés sur la [page de la release `0.
 - [Sécurité](security.md)
 - [Politique de confidentialité](privacy.md)
 - [Traduction de la documentation](translation.md)
+- [Site public et publication automatique](publication.md)
 
 ## Fonctions de cette version
 
