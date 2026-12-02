@@ -18,7 +18,8 @@
     "docs:translate": "python3 scripts/translate-docs.py",
     "docs:check": "node scripts/check-docs.mjs",
     "docs:check-translations": "python3 scripts/translate-docs.py --check && node scripts/check-docs.mjs --translations",
-    "i18n:check": "node scripts/check-ui-translations.mjs"
+    "i18n:check": "node scripts/check-ui-translations.mjs",
+    "site:build": "node scripts/build-site.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.8.0",

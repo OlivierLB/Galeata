@@ -17,3 +17,5 @@ test-results/
 release-local/
 /services/crash-relay/cloudflare/.wrangler/
 /services/crash-relay/cloudflare/.dev.vars*
+
+site-dist/

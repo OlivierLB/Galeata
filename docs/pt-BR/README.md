@@ -34,6 +34,7 @@ Pacotes e notas de lançamento são publicados no [página de lançamento `0.1.0
 - [Segurança](security.md)
 - [Política de Privacidade](privacy.md)
 - [Tradução da documentação](translation.md)
+- [Sítio Web público e publicação automática](publication.md)
 
 <a id="fonctions-de-cette-version"></a>
 

@@ -1,0 +1,54 @@
+name: Public website
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    # GITHUB_TOKEN release publications do not emit another workflow event.
+    workflows: ['Documentation and wiki', 'Release Galeata']
+    types: [completed]
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-website
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'OlivierLB/Galeata' && github.event.repository.private == false && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/capture-site.mjs
+      - name: Fetch public release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate --slurp repos/OlivierLB/Galeata/releases | jq 'add' > /tmp/galeata-releases.json
+      - run: npm run docs:check-translations
+      - run: node --test tests/site.test.mjs
+      - run: node scripts/build-site.mjs /tmp/galeata-releases.json
+        env:
+          SITE_GOOGLE_VERIFICATION: ${{ vars.SITE_GOOGLE_VERIFICATION }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site-dist
+      - uses: actions/deploy-pages@v4
+        id: deploy
