@@ -19,9 +19,9 @@ jobs:
               return match && match.slice(1).map(Number);
             };
             const compare = (a, b) => a[0]-b[0] || a[1]-b[1] || a[2]-b[2];
-            const releases = await github.paginate(github.rest.repos.listReleases, { owner, repo });
-            const published = releases.filter(r => !r.draft && !r.prerelease)
-              .map(r => version(r.tag_name)).filter(Boolean).sort(compare);
+            const tags = await github.paginate(github.rest.repos.listTags, { owner, repo });
+            const published = tags.filter(t => /^v\d+\.\d+\.\d+$/.test(t.name))
+              .map(t => version(t.name)).filter(Boolean).sort(compare);
             const latest = published.at(-1);
             const primary = 'main';
             if (!latest) {
