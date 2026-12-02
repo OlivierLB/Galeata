@@ -1,5 +1,6 @@
 import type en from '../en/editor.ts';
 export default {
+  "markdownPreview": "Markdown-Vorschau",
   "thisActionContainsAnUnsupportedFileOperation": "Diese Aktion enthält eine nicht unterstützte Dateioperation.",
   "aPreviewCanContainUpTo100Files": "Eine Vorschau kann bis zu 100 Dateien enthalten.",
   "fileValueHasChangedOnDisk": "Die Datei {p0} hat sich auf der Festplatte geändert.",

@@ -1,4 +1,8 @@
+<<<<<<< Updated upstream
+=======
+import { MarkdownPreview } from './components/MarkdownPreview.tsx';
 import { trackMascotRequest } from './mascot/requests.ts';
+>>>>>>> Stashed changes
 import { LanguageDomain } from './i18n/react.tsx';
 import { localeFor } from './i18n/index.ts';
 import { errorMessage, LocalizedError } from './i18n/errors.ts';
@@ -93,7 +97,7 @@ const navigation: { id: Panel; icon: string; label: string }[] = [
   { id: 'files', icon: 'files', get label() { return t('files', 'files'); } },
   { id: 'git', icon: 'git', get label() { return t('git', 'git'); } },
   { id: 'agents', icon: 'agents', get label() { return t('agents', 'agentsAndSessions'); } },
-  { id: 'tools', icon: 'chip', get label() { return t('integrations', 'aiTools'); } },
+  { id: 'tools', icon: 'settings', get label() { return t('integrations', 'aiTools'); } },
 ];
 
 export default function App() {
@@ -259,11 +263,6 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
     (value: unknown) => setToast(errorMessage(value)),
     [],
   );
-  const missionDirty = tabs.some(file => file.content !== file.savedContent);
-  useEffect(() => {
-    if (desktop && workspace) void request('workspace.editor_dirty', { dirty: missionDirty }).catch(error);
-  }, [workspace?.id, missionDirty, error]);
-
 
   const refresh = useCallback(async () => {
     const expected = getActiveWorkspace()?.id;
@@ -655,19 +654,6 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
         setTreeRevision((value) => value + 1);
       }, 300);
     };
-    const pendingMascot = new Map<string, (ok: boolean) => void>();
-    void register<{ workspaceId: string; id: string; method: string; phase: string; ok?: boolean }>('mcp:request', event => {
-      if (event.workspaceId !== workspace.id) return;
-      if (event.phase === 'started') {
-        void trackMascotRequest(event.method, {}, () => new Promise<void>((resolve, reject) => {
-          pendingMascot.set(event.id, ok => ok ? resolve() : reject(new Error(event.method)));
-        })).catch(() => {});
-      } else {
-        pendingMascot.get(event.id)?.(event.ok === true);
-        pendingMascot.delete(event.id);
-      }
-    }).catch(error);
-    cleanups.push(() => { pendingMascot.forEach(finish => finish(true)); pendingMascot.clear(); });
     void register('workspace:changed', changed).catch(error);
     // Plan/activity events do not change files: avoid Git and directory rescans.
     const planChanged = (event: { workspaceId: string }) => {
@@ -1453,7 +1439,8 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
               onSave={() => void saveFile(active).catch(() => {})}
             />
           </Suspense>
-          {!diff && splitFile && tabs.find(file => file.path === splitFile) ? <Suspense fallback={null}>
+          {!diff && /\.md$/i.test(displayFile.path) ? <MarkdownPreview key={displayFile.path} text={displayFile.content} /> : null}
+          {!diff && !/\.md$/i.test(displayFile.path) && splitFile && tabs.find(file => file.path === splitFile) ? <Suspense fallback={null}>
             <EditorSurface key={`${workspace?.id}:${splitFile}:second`} modelKey={`${workspace?.id}:${splitFile}`}
               projectRoot={workspace?.root ?? ''} preferences={editorPreferences}
               onOpen={(path, line, column) => void openFile(path, line, true, column)} file={tabs.find(file => file.path === splitFile)!}
@@ -1777,7 +1764,7 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
           {workspace && toolsVisited ? <div className="tools-layer" hidden={panel !== 'tools'}><ToolConfiguration key={workspace.id} onConnect={provider => launchAgent(`${provider}-login`)} /></div> : null}
           {workspace ? (
             <div className="agent-layer" hidden={!agentPage}>
-              <AgentWorkspace dirty={tabs.some(file => file.content !== file.savedContent)} onApplied={() => void refresh()} key={workspace.id} workspaceId={workspace.id} visible={agentPage}
+              <AgentWorkspace key={workspace.id} workspaceId={workspace.id} visible={agentPage}
                 providers={providers}
                 missionEvents={activities}
                 missionPlan={plan}

@@ -4129,6 +4129,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .branch-picker { left: var(--space-md); width: calc(100vw - var(--space-xl)); }
   .conflict-toolbar .button, .conflict-block-actions .button, .conflict-footer .button { font-size: var(--font-size-compact); }
 }
+<<<<<<< Updated upstream
+=======
 
 .mission-context, .task-reliability { min-width: 0; flex-shrink: 0; border: 1px solid var(--border); padding: var(--space-lg); }
 .mission-actions, .mission-change { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
@@ -4144,3 +4146,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .composer-inspectors { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-sm); min-width: 0; }
 .project-memory-notes { display: grid; gap: var(--space-md); list-style: none; padding: 0; }
 .project-memory-notes li { padding: var(--space-control); border: var(--stroke-1) solid var(--border); border-radius: var(--radius-control); background: var(--tone-85); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.file-markdown-preview { flex: 1; min-width: 0; overflow: auto; padding: var(--space-xl); border-left: var(--stroke-1) solid var(--border); overflow-wrap: anywhere; }
+.file-markdown-preview img { max-width: 100%; }
+>>>>>>> Stashed changes

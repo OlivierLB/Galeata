@@ -1,4 +1,5 @@
 export default {
+  "markdownPreview": "Markdown preview",
   "thisActionContainsAnUnsupportedFileOperation": "This action contains an unsupported file operation.",
   "aPreviewCanContainUpTo100Files": "A preview can contain up to 100 files.",
   "fileValueHasChangedOnDisk": "File {p0} has changed on disk.",
