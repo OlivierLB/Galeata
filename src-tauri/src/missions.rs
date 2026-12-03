@@ -86,17 +86,29 @@ fn stamp(path: &Path) -> Result<Option<Stamp>> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(io(e)),
     };
-    if !meta.is_file() || meta.len() > MAX_FILE {
+    if !meta.is_file() {
         return Err(failure());
     }
-    let mut input = fs::File::open(path).map_err(io)?.take(MAX_FILE + 1);
-    let mut bytes = vec![];
-    input.read_to_end(&mut bytes).map_err(io)?;
-    if bytes.len() as u64 > MAX_FILE {
+    // Hash fixed-size chunks; pre-existing assets are not executor output.
+    let mut input = fs::File::open(path)
+        .map_err(io)?
+        .take(meta.len().saturating_add(1));
+    let mut hash = Sha256::new();
+    let mut buffer = [0; 64 * 1024];
+    let mut length = 0u64;
+    loop {
+        let n = input.read(&mut buffer).map_err(io)?;
+        if n == 0 {
+            break;
+        }
+        length += n as u64;
+        hash.update(&buffer[..n]);
+    }
+    if length != meta.len() {
         return Err(failure());
     }
     Ok(Some(Stamp {
-        hash: format!("{:x}", Sha256::digest(&bytes)),
+        hash: format!("{:x}", hash.finalize()),
         mode: meta.permissions().mode() & 0o777,
     }))
 }
@@ -150,6 +162,53 @@ fn scan(root: &Path) -> Result<Manifest> {
     walk(root, root, &mut result, &mut 0, &mut 0)?;
     Ok(result)
 }
+/// Deletions have no output payload. Renames retain the existing delete/add contract.
+fn scan_result(root: &Path, base: &Manifest) -> Result<Manifest> {
+    let current = scan(root)?;
+    for path in changes(base, &current) {
+        if current.contains_key(&path)
+            && fs::symlink_metadata(root.join(&path)).map_err(io)?.len() > MAX_FILE
+        {
+            return Err(failure());
+        }
+    }
+    Ok(current)
+}
+
+fn read_output(path: &Path) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    fs::File::open(path)
+        .map_err(io)?
+        .take(MAX_FILE + 1)
+        .read_to_end(&mut bytes)
+        .map_err(io)?;
+    if bytes.len() as u64 > MAX_FILE {
+        return Err(failure());
+    }
+    Ok(bytes)
+}
+
+fn prepare_copy(w: &Workspace, dir: &Path) -> Result<Manifest> {
+    let base = scan(&w.root)?;
+    fs::create_dir(dir.join("working")).map_err(io)?;
+    fs::create_dir(dir.join("base")).map_err(io)?;
+    for path in base.keys() {
+        let source = safe_target(w, path)?;
+        for name in ["base", "working"] {
+            let target = dir.join(name).join(path);
+            fs::create_dir_all(target.parent().ok_or_else(failure)?).map_err(io)?;
+            fs::copy(&source, &target).map_err(io)?;
+        }
+    }
+    if scan(&dir.join("base"))? != base
+        || scan(&dir.join("working"))? != base
+        || scan(&w.root)? != base
+    {
+        return Err(failure());
+    }
+    Ok(base)
+}
+
 fn save(store: &Store, w: &Workspace, body: &mut Value) -> Result<Value> {
     body["updated"] = json!(store::now());
     let mut db = store.0.lock().map_err(io)?;
@@ -260,23 +319,7 @@ fn filesystem_dispatch(
         let mut body = json!({"id":id,"objective":objective,"criteria":args["criteria"].as_str().unwrap_or(""),"status":"preparing","agentId":null,"ownerScope":args["ownerScope"],"path":dir.join("working"),"created":store::now(),"updated":store::now()});
         save(&state.store, w, &mut body)?;
         let result = (|| -> Result<()> {
-            let base = scan(&w.root)?;
-            fs::create_dir(dir.join("working")).map_err(io)?;
-            fs::create_dir(dir.join("base")).map_err(io)?;
-            for path in base.keys() {
-                let source = safe_target(w, path)?;
-                for name in ["base", "working"] {
-                    let target = dir.join(name).join(path);
-                    fs::create_dir_all(target.parent().ok_or_else(failure)?).map_err(io)?;
-                    fs::copy(&source, &target).map_err(io)?;
-                }
-            }
-            if scan(&dir.join("base"))? != base
-                || scan(&dir.join("working"))? != base
-                || scan(&w.root)? != base
-            {
-                return Err(failure());
-            }
+            let base = prepare_copy(w, &dir)?;
             durable_write(
                 &dir.join("manifest.json"),
                 serde_json::to_vec(&base).map_err(io)?,
@@ -299,7 +342,7 @@ fn filesystem_dispatch(
         "missions.results" => {
             let private = private_workspace(w, &dir)?;
             let base = read_manifest(&dir.join("manifest.json"))?;
-            let current = scan(&private.root)?;
+            let current = scan_result(&private.root, &base)?;
             let paths = changes(&base, &current);
             let mut items = vec![];
             for path in paths.iter().take(500) {
@@ -400,7 +443,7 @@ fn reconcile(w: &Workspace, dir: &Path, resolution: Option<&str>) -> Result<Opti
         serde_json::from_slice(&fs::read(&pointer).map_err(io)?).map_err(io)?
     } else {
         let base = read_manifest(&dir.join("manifest.json"))?;
-        let current = scan(&private.root)?;
+        let current = scan_result(&private.root, &base)?;
         let mut entries = vec![];
         let id = uuid::Uuid::new_v4().to_string();
         let archive = plans.join(&id);
@@ -418,7 +461,7 @@ fn reconcile(w: &Workspace, dir: &Path, resolution: Option<&str>) -> Result<Opti
                 ("result", safe_target(&private, &path)?),
             ] {
                 if source.exists() {
-                    durable_write(&slot.join(name), fs::read(&source).map_err(io)?).map_err(io)?;
+                    durable_copy(&source, &slot.join(name)).map_err(io)?;
                     fs::set_permissions(
                         slot.join(name),
                         fs::metadata(source).map_err(io)?.permissions(),
@@ -434,7 +477,7 @@ fn reconcile(w: &Workspace, dir: &Path, resolution: Option<&str>) -> Result<Opti
                 return Err(failure());
             }
             let text = ["base", "original", "result"].iter().all(|name| {
-                fs::read(slot.join(name))
+                read_output(&slot.join(name))
                     .is_ok_and(|bytes| !bytes.contains(&0) && std::str::from_utf8(&bytes).is_ok())
             });
             let mode_conflict = original
@@ -519,7 +562,7 @@ fn reconcile(w: &Workspace, dir: &Path, resolution: Option<&str>) -> Result<Opti
             {
                 return Err(failure());
             }
-            let bytes = fs::read(slot.join("merged")).map_err(io)?;
+            let bytes = read_output(&slot.join("merged"))?;
             crate::atomic_file::replace(&target, &bytes, || {
                 if stamp(&target)?
                     != serde_json::from_value::<Option<Stamp>>(entry["result"].clone())
@@ -535,7 +578,7 @@ fn reconcile(w: &Workspace, dir: &Path, resolution: Option<&str>) -> Result<Opti
             serde_json::from_value(entry["original"].clone()).map_err(io)?;
         if let Some(original) = original {
             fs::create_dir_all(snapshot.parent().ok_or_else(failure)?).map_err(io)?;
-            durable_write(&snapshot, fs::read(slot.join("original")).map_err(io)?).map_err(io)?;
+            durable_copy(&slot.join("original"), &snapshot).map_err(io)?;
             fs::set_permissions(&snapshot, fs::Permissions::from_mode(original.mode))
                 .map_err(io)?;
             base.insert(path.to_owned(), original);
@@ -589,7 +632,7 @@ fn validate_resolution(dir: &Path, args: &Value) -> Result<()> {
     {
         return Err(failure());
     }
-    let current = scan(&dir.join("working"))?;
+    let current = scan_result(&dir.join("working"), &baseline)?;
     let fingerprint = format!(
         "{:x}",
         Sha256::digest(serde_json::to_vec(&current).map_err(io)?)
@@ -619,7 +662,7 @@ fn copy_version(source: &Path, target: &Path, expected: Option<&Stamp>) -> Resul
     }
     if let Some(expected) = expected {
         fs::create_dir_all(target.parent().ok_or_else(failure)?).map_err(io)?;
-        durable_write(target, fs::read(source).map_err(io)?).map_err(io)?;
+        durable_copy(source, target).map_err(io)?;
         fs::set_permissions(target, fs::Permissions::from_mode(expected.mode)).map_err(io)?;
         if stamp(target)?.as_ref() != Some(expected) {
             return Err(failure());
@@ -740,7 +783,7 @@ fn integrate(
     } else {
         read_manifest(&dir.join("manifest.json"))?
     };
-    let current = scan(&private.root)?;
+    let current = scan_result(&private.root, &base)?;
     if recovery && serde_json::to_value(&current).map_err(io)? != journal["result"] {
         return Err(failure());
     }
@@ -816,7 +859,7 @@ fn integrate(
             if stamp(&source)?.as_ref() != current.get(path) {
                 return Err(failure());
             }
-            let bytes = fs::read(source).map_err(io)?;
+            let bytes = read_output(&source)?;
             fs::create_dir_all(target.parent().ok_or_else(failure)?).map_err(io)?;
             if target.exists() {
                 crate::atomic_file::replace(&target, &bytes, || {
@@ -875,6 +918,15 @@ fn integrate(
     let result = save(store, w, body)?;
     fs::remove_file(dir.join("integration.json")).map_err(io)?;
     Ok(result)
+}
+
+// Copy snapshots without allocating an asset-sized buffer, preserving durability.
+fn durable_copy(source: &Path, target: &Path) -> std::io::Result<()> {
+    let tmp = target.with_extension("pending");
+    fs::copy(source, &tmp)?;
+    fs::File::open(&tmp)?.sync_all()?;
+    fs::rename(tmp, target)?;
+    fs::File::open(target.parent().unwrap())?.sync_all()
 }
 
 fn durable_write(path: &Path, bytes: Vec<u8>) -> std::io::Result<()> {
@@ -1013,6 +1065,174 @@ mod tests {
         let current = scan(&dir.join("working")).unwrap();
         json!({"paths":changes(&base,&current),"fingerprint":format!("{:x}",Sha256::digest(serde_json::to_vec(&current).unwrap()))})
     }
+    fn large_file(path: &Path, size: u64) {
+        // Sparse fixture exercises large files without an asset-sized allocation.
+        let file = fs::File::create(path).unwrap();
+        file.set_len(size).unwrap();
+    }
+
+    #[test]
+    fn preexisting_large_assets_survive_creation_results_and_integration() {
+        let (temp, store, w, old_dir, _) = fixture();
+        let assets = w.root.join("tests/e2e/fixtures/files");
+        fs::create_dir_all(&assets).unwrap();
+        large_file(&assets.join("image-4.jpg"), 4 * 1024 * 1024);
+        large_file(&assets.join("portfolio.pdf"), 47 * 1024 * 1024);
+        let dir = temp.path().join("large-mission");
+        fs::create_dir(&dir).unwrap();
+        let base = prepare_copy(&w, &dir).unwrap();
+        durable_write(
+            &dir.join("manifest.json"),
+            serde_json::to_vec(&base).unwrap(),
+        )
+        .unwrap();
+        let mut body =
+            json!({"id":old_dir.file_name().unwrap().to_str().unwrap(),"status":"review"});
+        assert_eq!(scan_result(&dir.join("working"), &base).unwrap(), base);
+        assert!(changes(&base, &scan_result(&dir.join("working"), &base).unwrap()).is_empty());
+        // A concurrent, even larger original must not be overwritten by unrelated work.
+        large_file(&assets.join("portfolio.pdf"), 48 * 1024 * 1024);
+        let concurrent = stamp(&assets.join("portfolio.pdf")).unwrap();
+        fs::write(dir.join("working/edit.txt"), "agent edit").unwrap();
+        assert!(reconcile(&w, &dir, None).unwrap().is_none());
+        integrate(&store, &w, &dir, &arguments(&dir), &mut body, false).unwrap();
+        assert_eq!(body["status"], "done");
+        assert_eq!(stamp(&assets.join("portfolio.pdf")).unwrap(), concurrent);
+        for name in ["base", "working"] {
+            assert_eq!(
+                stamp(
+                    &dir.join(name)
+                        .join("tests/e2e/fixtures/files/portfolio.pdf")
+                )
+                .unwrap()
+                .as_ref(),
+                base.get("tests/e2e/fixtures/files/portfolio.pdf")
+            );
+        }
+        assert_eq!(
+            fs::read_to_string(w.root.join("edit.txt")).unwrap(),
+            "agent edit"
+        );
+    }
+
+    #[test]
+    fn executor_large_additions_edits_modes_and_renames_are_rejected_but_deletions_work() {
+        let (_temp, store, w, dir, mut body) = fixture();
+        for root in [&w.root, &dir.join("base"), &dir.join("working")] {
+            large_file(&root.join("asset.bin"), MAX_FILE + 1);
+        }
+        let base = scan(&w.root).unwrap();
+        durable_write(
+            &dir.join("manifest.json"),
+            serde_json::to_vec(&base).unwrap(),
+        )
+        .unwrap();
+        let working = dir.join("working");
+        large_file(&working.join("added.bin"), MAX_FILE + 1);
+        assert!(scan_result(&working, &base).is_err());
+        assert!(integrate(&store, &w, &dir, &arguments(&dir), &mut body, false).is_err());
+        fs::remove_file(working.join("added.bin")).unwrap();
+        large_file(&working.join("edit.txt"), MAX_FILE + 1);
+        assert!(scan_result(&working, &base).is_err());
+        fs::write(working.join("edit.txt"), "original").unwrap();
+        use std::io::{Seek, SeekFrom, Write};
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .open(working.join("asset.bin"))
+            .unwrap();
+        file.seek(SeekFrom::End(-1)).unwrap();
+        file.write_all(&[1]).unwrap();
+        assert!(scan_result(&working, &base).is_err());
+        file.seek(SeekFrom::End(-1)).unwrap();
+        file.write_all(&[0]).unwrap();
+        let mode = fs::metadata(working.join("asset.bin"))
+            .unwrap()
+            .permissions()
+            .mode();
+        fs::set_permissions(
+            working.join("asset.bin"),
+            fs::Permissions::from_mode(mode ^ 0o100),
+        )
+        .unwrap();
+        assert!(scan_result(&working, &base).is_err());
+        fs::set_permissions(working.join("asset.bin"), fs::Permissions::from_mode(mode)).unwrap();
+        fs::rename(working.join("asset.bin"), working.join("renamed.bin")).unwrap();
+        assert!(scan_result(&working, &base).is_err());
+        fs::remove_file(working.join("renamed.bin")).unwrap();
+        assert_eq!(
+            changes(&base, &scan_result(&working, &base).unwrap()),
+            vec!["asset.bin"]
+        );
+        integrate(&store, &w, &dir, &arguments(&dir), &mut body, false).unwrap();
+        assert!(!w.root.join("asset.bin").exists());
+        // The large deleted base remains available in the integration journal versions.
+        let versions = fs::read_dir(dir.join("integration-versions"))
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .path();
+        assert_eq!(
+            stamp(&versions.join("base/asset.bin")).unwrap().as_ref(),
+            base.get("asset.bin")
+        );
+    }
+
+    #[test]
+    fn interrupted_large_deletion_recovers_with_preserved_base_version() {
+        let (_temp, store, w, dir, mut body) = fixture();
+        for root in [&w.root, &dir.join("base"), &dir.join("working")] {
+            large_file(&root.join("asset.bin"), 4 * 1024 * 1024);
+        }
+        let base = scan(&w.root).unwrap();
+        durable_write(
+            &dir.join("manifest.json"),
+            serde_json::to_vec(&base).unwrap(),
+        )
+        .unwrap();
+        fs::remove_file(dir.join("working/asset.bin")).unwrap();
+        interrupted_fixture(&dir);
+        let result = recover_or_rebase(&store, &w, &dir, &mut body)
+            .unwrap()
+            .unwrap();
+        assert_eq!(result["status"], "done");
+        assert!(!w.root.join("asset.bin").exists());
+        assert_eq!(
+            stamp(&dir.join("integration-versions/test/base/asset.bin"))
+                .unwrap()
+                .as_ref(),
+            base.get("asset.bin")
+        );
+    }
+
+    #[test]
+    fn concurrent_large_original_is_archived_without_automatic_merge_or_overwrite() {
+        let (_temp, store, w, dir, mut body) = fixture();
+        fs::write(dir.join("working/edit.txt"), "agent").unwrap();
+        large_file(&w.root.join("edit.txt"), 47 * 1024 * 1024);
+        let original = stamp(&w.root.join("edit.txt")).unwrap();
+        let conflict = reconcile(&w, &dir, None).unwrap().unwrap();
+        assert_eq!(conflict["status"], "resolution_required");
+        let archive = PathBuf::from(
+            conflict["entries"][0]["versions"]["original"]
+                .as_str()
+                .unwrap(),
+        );
+        assert_eq!(stamp(&archive).unwrap(), original);
+        assert!(integrate(&store, &w, &dir, &arguments(&dir), &mut body, false).is_err());
+        assert_eq!(stamp(&w.root.join("edit.txt")).unwrap(), original);
+        // Explicit resolution may replace the large original with a bounded result.
+        assert!(reconcile(&w, &dir, conflict["resolutionId"].as_str())
+            .unwrap()
+            .is_none());
+        integrate(&store, &w, &dir, &arguments(&dir), &mut body, false).unwrap();
+        assert_eq!(
+            fs::read_to_string(w.root.join("edit.txt")).unwrap(),
+            "agent"
+        );
+        assert_eq!(stamp(&archive).unwrap(), original);
+    }
+
     #[test]
     fn reconciles_nonoverlapping_changes_and_preserves_snapshots() {
         let (_temp, store, w, dir, mut body) = fixture();
@@ -1273,7 +1493,7 @@ mod tests {
     }
 
     #[test]
-    fn refuses_links_outside_paths_and_large_files_and_scopes_records() {
+    fn refuses_links_outside_paths_and_total_size_overflow_and_scopes_records() {
         use std::os::unix::fs::symlink;
         let (temp, store, w, dir, body) = fixture();
         let mut other = w.clone();
@@ -1286,7 +1506,7 @@ mod tests {
         assert!(safe_target(&w, "linked/file").is_err());
         fs::remove_file(w.root.join("linked")).unwrap();
         let large = fs::File::create(w.root.join("large")).unwrap();
-        large.set_len(MAX_FILE + 1).unwrap();
+        large.set_len(MAX_BYTES + 1).unwrap();
         assert!(scan(&w.root).is_err());
         assert!(dir.exists());
     }
@@ -1306,6 +1526,12 @@ mod native_tests {
         let project = temp.path().join("project");
         fs::create_dir(&project).unwrap();
         fs::write(project.join("source.txt"), "uncommitted source").unwrap();
+        let asset = project.join("image-4.jpg");
+        fs::File::create(&asset)
+            .unwrap()
+            .set_len(4 * 1024 * 1024)
+            .unwrap();
+        let asset_stamp = stamp(&asset).unwrap();
         let w = Workspace::open(project.to_str().unwrap()).unwrap();
         let state = State {
             editor_context: Mutex::new(Value::Null),
@@ -1335,6 +1561,11 @@ mod native_tests {
         );
         let id = mission["id"].as_str().unwrap();
         let private = PathBuf::from(mission["path"].as_str().unwrap());
+        assert_eq!(call("missions.results", json!({"id":id}))["total"], 0);
+        assert_eq!(stamp(&private.join("image-4.jpg")).unwrap(), asset_stamp);
+        let preview = call("missions.file", json!({"id":id,"path":"image-4.jpg"}));
+        assert_eq!(preview["before"]["binary"], true);
+        assert_eq!(preview["after"]["binary"], true);
         assert!(!private.starts_with(&project));
         assert!(!project.join(".git").exists());
         assert_eq!(
@@ -1355,6 +1586,7 @@ mod native_tests {
             fs::read_to_string(project.join("source.txt")).unwrap(),
             "agent result"
         );
+        assert_eq!(stamp(&asset).unwrap(), asset_stamp);
         call("missions.clean", json!({"id":id}));
         assert!(!private.exists());
         let receipt = get(&state.store, &w, id).unwrap();
@@ -1977,7 +2209,7 @@ pub fn conversation_dispatch(
                     )?;
                     let base = read_manifest(&dir.join("manifest.json"))?;
                     let private = private_workspace(w, &dir)?;
-                    let all_paths = changes(&base, &scan(&private.root)?);
+                    let all_paths = changes(&base, &scan_result(&private.root, &base)?);
                     let integrated = if all_paths.is_empty() {
                         body["status"] = json!("done");
                         save(&state.store, w, &mut body)?
