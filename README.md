@@ -31,6 +31,8 @@ No sudo required. Claude Code or Codex is required to use agents. The interface 
 | Contributing | [Guide](docs/en/contributing.md) | [Guide](docs/fr/contributing.md) | [Guide](docs/es/contributing.md) | [Guide](docs/pt-BR/contributing.md) | [Guide](docs/de/contributing.md) |
 | Security | [Guide](docs/en/security.md) | [Guide](docs/fr/security.md) | [Guide](docs/es/security.md) | [Guide](docs/pt-BR/security.md) | [Guide](docs/de/security.md) |
 
+Isolated work stays in the agent conversation: the pilot delegates to one sequential executor, verifies the result and explicitly declares completion to trigger automatic integration. Reviewing the diff is optional. See the [mission guide](docs/en/missions.md) ([français](docs/fr/missions.md)) for conflict recovery, unsaved-buffer protection and execution limits.
+
 ## License
 
 [PolyForm Shield 1.0.0](LICENSE). Source available; this is not an OSI-approved open source license. The official license text governs.

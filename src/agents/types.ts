@@ -127,6 +127,8 @@ export interface Approval {
 }
 
 export interface Conversation {
+  missionId?: string;
+  workerParentId?: string;
   id: string;
   provider: Provider;
   demo: boolean;

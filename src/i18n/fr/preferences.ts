@@ -1,5 +1,10 @@
 import type en from '../en/preferences.ts';
 export default {
+  "metadataSourceFailed": "Source non enregistrée : choisir le chemin absolu d’un catalogue valide.",
+  "metadataSource": "Source des métadonnées modèles",
+  "metadataSourceHelp": "Chemin absolu du catalogue local vérifié. Vide : politique livrée et catalogue global. Actualiser avec scripts/update-model-metadata.py.",
+  "metadataSourceSave": "Enregistrer la source",
+  "metadataSourceSaved": "Source enregistrée",
   "unavailable": "indisponible",
   "couldNotSaveTheseSettingsFreeUpSomeSpaceAndTry": "Impossible d’enregistrer ces réglages. Libérez de l’espace et réessayez.",
   "couldNotSaveTheSaveMode": "Impossible d’enregistrer le mode de sauvegarde.",

@@ -72,3 +72,23 @@ Les prérequis Linux sont détaillés dans le README. Le paquet est disponible d
 Les tests isolés couvrent sélection, état désactivé, fermeture, focus et navigation clavier.
 Les tests Playwright conservent les vérifications de branchement aux conversations, de persistance et de parcours.
 Un test de composant ne remplace pas la validation visuelle native ni les parcours métier.
+
+## Parcours des missions
+
+Le [guide des missions](missions.md) décrit le parcours actuel, la déclaration de fin par le pilote, l’intégration automatique, les conflits et la reprise bornée. Un exécutant séquentiel par conversation est disponible. Les résultats historiques de tests ci-dessus ne prouvent pas à eux seuls ce parcours installé ; les contrôles rapportés par un agent restent `agent_reported`.
+
+
+## Signaux locaux, bilan et mémoire projet
+
+La conversation affiche un signal après trois échecs explicites d’une commande de même libellé parmi les 64 derniers éléments chargés de la demande courante, avec remise à zéro après une modification observée. Un succès remet le compteur de cette commande à zéro. Après ces échecs, six lectures ou recherches avec le même libellé et la même fin de sortie déclenchent aussi un signal indicatif ; une modification de fichier observée remet ce compteur à zéro. Ce signal ne prouve pas une absence de progression métier ; il ne détecte pas les boucles sémantiques ni les commandes renommées. Le masquage est local à la vue. Une seule demande de diagnostic borné peut être envoyée depuis cette vue, sur action explicite et quand l’agent est disponible. Aucun appel de modèle supplémentaire n’est imposé aux tâches normales.
+
+Le bilan facultatif affiche uniquement les commandes de test, compilation ou contrôle reconnues dans la demande courante avec une sortie disponible. Il ne reprend ni la réponse de l’assistant ni les artefacts globaux du projet. Les sorties restent rapportées par l’agent, sans vérification indépendante. Sans contrôle reconnu, aucun bilan n’est affiché. Aucun état d’intégration n’est déduit.
+
+
+La mémoire projet fonctionne en arrière-plan. Le bouton Mémoire, à droite du compteur de sous-agents, ouvre une consultation en lecture seule et charge les notes à l’ouverture. Le pilote peut enregistrer une décision durable pendant un tour normal. Galeata sélectionne jusqu’à quatre notes pertinentes et limite leur taille totale. Les consignes du dépôt et la demande actuelle restent prioritaires. Les anciennes notes restent stockées, avec leur statut initial.
+
+### Diagnostic de latence des missions
+
+La lecture du code montre quatre scans lors de la préparation (source initiale, deux copies et source finale) avec hachage du contenu. Ils protègent la cohérence face aux changements simultanés. Les événements de texte incrémental sont exclus de la persistance du runtime. La vue de mission regroupe les notifications pendant 150 ms. Les seuls fragments de contenu incrémental ne déclenchent plus de notification de statut, donc plus de relecture de statut associée ; leur affichage reste assuré par le flux de conversation. Le démarrage et le changement de modèle attendent des confirmations du fournisseur, avec délais bornés. Le catalogue déjà disponible d’un exécutant réutilisé évite désormais une nouvelle demande et son attente maximale de deux secondes. Un proxy Python de scan et hachage sur cette copie (929 fichiers, 23,2 Mo) a donné 767, 292 puis 81 ms, avec effet du cache disque ; il ne mesure ni la préparation Rust ni la latence complète. Aucun gain réel de temps n’a encore été mesuré. Les tarifs et la capacité ne prouvent pas la latence : une politique économique peut changer le temps total et doit être évaluée sur des tâches comparables. Les passages pilote/exécutant et la duplication de contexte restent des coûts possibles, sans mesure comparative ici. Les contrôles d’intégration et les permissions sont conservés.
+
+L’installation locale depuis une copie privée sans métadonnées Git utilise un identifiant `snapshot` calculé sur l’empreinte du paquet `.deb`. Cet identifiant décrit le paquet construit et ne prétend pas désigner un commit source.

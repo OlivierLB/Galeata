@@ -86,3 +86,29 @@ The Linux prerequisites are detailed in README. The package is available in work
 Isolated tests cover selection, disabled condition, closure, focus and keyboard navigation.
 The Playwright tests retain the checks of connection to conversations, persistence and course.
 A component test does not replace native visual validation or career paths.
+
+<a id="parcours-des-missions"></a>
+
+## Field visits
+
+The [mission guide](missions.md) describes the current course, the end statement by the pilot, automatic integration, conflicts and limited recovery. A sequential per conversation performer is available. The historical results of the above tests do not alone prove this route installed; controls reported by an agent remain `agent_reported`.
+
+
+<a id="signaux-locaux-bilan-et-mémoire-projet"></a>
+
+## Local signs, balance sheet and project memory
+
+The conversation displays a signal after three explicit failures of a command of the same wording among the last 64 items loaded with current demand, with reset to zero after an observed change. A success resets the counter to zero. After these failures, six readings or searches with the same wording and end of output also trigger an indicative signal; an observed file change returns this counter to zero. This signal does not prove a lack of professional progress; It does not detect semantic loops or reputable commands. The masking is local to the sight. Only one limited diagnostic request can be sent from this view, on explicit action and when the agent is available. No additional model calls are imposed on normal tasks.
+
+The optional balance sheet displays only the test, compilation or control commands recognized in the current demand with an available output. It does not include the assistant's response or the overall artifacts of the project. The exits remain reported by the agent, without independent verification. Without recognised control, no balance sheet is displayed. No state of integration is deducted.
+
+
+Project memory works in the background. The Memory button, right of the counter subagents, opens a read-only consultation and loads notes at the opening. The pilot can record a sustainable decision during a normal lap. Galeata selects up to four relevant notes and limits their total size. The instructions repository and the current demand remains a priority. The old notes remain stored, with their initial status.
+
+<a id="diagnostic-de-latence-des-missions"></a>
+
+### Mission Latency Diagnosis
+
+The code reading shows four scans during preparation (initial source, two copies and final source) with content hashing. They protect consistency in the face of simultaneous changes. Incremental text events are excluded from the persistence of runtime. The mission view gathers notifications for 150 ms. The only fragments of incremental content no longer trigger status notification, thus no longer rereading associated status; their display remains assured by the conversation flow. Starting and changing the model await confirmation from the supplier, with limited deadlines. The already available catalogue of a reused performer now avoids a new request and its maximum wait of two seconds. A Python proxy of scan and hash on this copy (929 files, 23.2 MB) gave 767, 292 and then 81 ms, with effect from disk cache; it does not measure Rust preparation or complete latency. No real gain in time has yet been measured. Tariffs and capacity do not prove latency: an economic policy can change the total time and must be evaluated on comparable tasks. Pilot/executing passages and duplication of context remain possible costs, without comparative measurement here. Integration controls and permissions are retained.
+
+Local installation from a private copy without Git metadata uses an ID `snapshot` calculated on the packet footprint `.deb`. This identifier describes the package built and does not purport to designate a commit source.

@@ -65,3 +65,9 @@ Each conversation targets a budget of two hundred items or four Mio estimated in
 Each terminal allows a maximum of 64 Kio of output in transit to xterm. Bytes are paid after processing, then the native reading resumes: a chatty command can slow down rather than accumulate its output in memory. Terminals remain active in hidden tabs; the cursor stops flashing. The views of hidden conversations cease to receive visual updates, without interrupting agents or message queues.
 
 The same panel allows you to choose the automatic rendering, hardware or software. Software rendering can increase the CPU cost. Skia settings are applied on startup: follow the message to restart Galeata. The automatic mode retains the accepted software fold when recovering after crashing. These limits do not constitute a RAM or GPU gain measure on a given driver; compare the same scenarios before and after modification.
+
+<a id="parcours-des-missions"></a>
+
+## Field visits
+
+The [mission guide](missions.md) describes the current course, the end statement by the pilot, automatic integration, conflicts and limited recovery. A sequential per conversation performer is available. The historical results of the above tests do not alone prove this route installed; controls reported by an agent remain `agent_reported`.

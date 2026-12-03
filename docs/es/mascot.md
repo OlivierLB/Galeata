@@ -69,6 +69,12 @@ try {
 
 El registro `src/mascot/animations.ts` define el tablero, poses, tasa y duración de las reacciones. El componente `TurtleMascot` aceptar un `agentId` y una alternativa `compact` para la barra de navegación.
 
+<a id="missions-et-mcp"></a>
+
+## Misiones y MCP
+
+Llamadas MCP las reacciones existentes: `mission.ensure` y `mission.status` desencadenar la reflexión, `mission.send` y `mission.results` escribiendo, `mission.interrupt` esperando y `mission.propose_integration` la gran celebración. Se siguen teniendo en cuenta errores, autorizaciones, preferencias y reducción de animaciones. Una respuesta a una llamada no demuestra una integración exitosa; véase [Guía de misión](missions.md).
+
 <a id="images"></a>
 
 ## Imágenes

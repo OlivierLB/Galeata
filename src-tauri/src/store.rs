@@ -26,6 +26,9 @@ impl Store {
     pub fn open(path: &Path) -> Result<Self> {
         let connection = Connection::open(path).map_err(|e| e.to_string())?;
         connection.execute_batch("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
+          CREATE TABLE IF NOT EXISTS missions (id TEXT PRIMARY KEY, workspace TEXT NOT NULL, updated INTEGER NOT NULL, body TEXT NOT NULL);
+          CREATE INDEX IF NOT EXISTS missions_workspace ON missions(workspace,updated DESC);
+          CREATE INDEX IF NOT EXISTS missions_owner ON missions(workspace,json_extract(body,'$.ownerScope'),updated DESC);
           CREATE TABLE IF NOT EXISTS plans (workspace TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL);
           CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, workspace TEXT NOT NULL, kind TEXT NOT NULL, author TEXT NOT NULL, message TEXT NOT NULL, created_at INTEGER NOT NULL, data TEXT NOT NULL);
           CREATE INDEX IF NOT EXISTS events_workspace ON events(workspace, created_at DESC);
@@ -292,6 +295,38 @@ impl Store {
         Ok(body
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or(Value::Null))
+    }
+    pub fn compare_preference(
+        &self,
+        workspace: &str,
+        key: &str,
+        expected: &Value,
+        value: &Value,
+    ) -> Result<()> {
+        let mut connection = self.0.lock().map_err(|e| e.to_string())?;
+        let db = connection
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(|e| e.to_string())?;
+        let body: Option<String> = db
+            .query_row(
+                "SELECT body FROM preferences WHERE workspace=?1 AND key=?2",
+                params![workspace, key],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(|e| e.to_string())?;
+        let current = body
+            .and_then(|body| serde_json::from_str::<Value>(&body).ok())
+            .unwrap_or(Value::Null);
+        if &current != expected {
+            return Err(crate::error::AppError::message(
+                "REVISION_CONFLICT",
+                json!({"current":key}),
+            ));
+        }
+        db.execute("INSERT INTO preferences VALUES (?1,?2,?3) ON CONFLICT(workspace,key) DO UPDATE SET body=excluded.body", params![workspace,key,value.to_string()]).map_err(|e| e.to_string())?;
+        db.commit().map_err(|e| e.to_string())?;
+        Ok(())
     }
     pub fn set_preference(&self, workspace: &str, key: &str, value: &Value) -> Result<()> {
         self.0.lock().map_err(|e|e.to_string())?.execute("INSERT INTO preferences VALUES (?1,?2,?3) ON CONFLICT(workspace,key) DO UPDATE SET body=excluded.body",params![workspace,key,value.to_string()]).map_err(|e|e.to_string())?;

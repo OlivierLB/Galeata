@@ -22,6 +22,8 @@ El editor lee y escribe archivos en proyectos que abre. Período de sesiones Cod
 
 El tokens conexiones GitHub y GitLab integrado en el Servicio Secreto de Linux seguro, bajo el servicio `dev.olivierlb.galeata`, con una entrada asociada con el proyecto. No están registrados en SQLite. La función de desconexión elimina esta entrada. Git utiliza sus mecanismos de autenticación Git existentes por separado.
 
+El [Misiones](missions.md) También conserva una copia privada, instrucciones, resúmenes y metadatos de recaptura. Los registros de integración y resolución pueden mantener las versiones necesarias para la recuperación. Después de la integración completa, se limpia la copia y se mantiene un recibo; cerrar una conversación no elimina automáticamente su copia. El filtro de archivo sensible de la copia no detecta todos los secretos.
+
 <a id="services-que-vous-utilisez-depuis-galeata"></a>
 
 ## Servicios que utiliza desde entonces Galeata

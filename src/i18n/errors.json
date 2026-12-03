@@ -1819,5 +1819,41 @@
     "es": "No se pudo acceder al archivo local de conversaciones.",
     "pt-BR": "Não foi possível acessar o arquivo local de conversas.",
     "de": "Auf das lokale Gesprächsarchiv konnte nicht zugegriffen werden."
+  },
+  "MISSION_UNAVAILABLE": {
+    "domain": "agents",
+    "key": "errorMissionUnavailable",
+    "en": "Mission operation unavailable. Check its state, file types and size limits.",
+    "fr": "Opération de mission indisponible. Vérifiez son état, les types de fichiers et les limites de taille.",
+    "es": "Operación de misión no disponible. Revisa su estado, tipos de archivo y límites.",
+    "pt-BR": "Operação de missão indisponível. Verifique o estado, os tipos de arquivo e os limites.",
+    "de": "Missionsvorgang nicht verfügbar. Prüfen Sie Status, Dateitypen und Größenlimits."
+  },
+  "MISSION_CONFLICT": {
+    "domain": "agents",
+    "key": "errorMissionConflict",
+    "en": "File changed in the original project: {path}",
+    "fr": "Fichier modifié dans le projet original : {path}",
+    "es": "Archivo modificado en el proyecto original: {path}",
+    "pt-BR": "Arquivo alterado no projeto original: {path}",
+    "de": "Datei im ursprünglichen Projekt geändert: {path}"
+  },
+  "MISSION_UNSAVED_BUFFERS": {
+    "domain": "agents",
+    "key": "errorMissionUnsavedBuffers",
+    "en": "Save modified editor buffers before preparing isolated work or applying changes.",
+    "fr": "Enregistrez les fichiers modifiés dans l’éditeur avant de préparer le travail isolé ou d’appliquer ses changements.",
+    "es": "Guarda los archivos modificados del editor antes de preparar el trabajo aislado o aplicar cambios.",
+    "pt-BR": "Salve os arquivos alterados no editor antes de preparar o trabalho isolado ou aplicar mudanças.",
+    "de": "Speichern Sie geänderte Editorpuffer vor der Vorbereitung isolierter Arbeit oder der Übernahme von Änderungen."
+  },
+  "PROJECT_MEMORY_INVALID": {
+    "domain": "agents",
+    "key": "errorProjectMemoryInvalid",
+    "en": "Invalid or oversized project memory",
+    "fr": "Mémoire projet invalide ou trop volumineuse",
+    "es": "Memoria del proyecto no válida o demasiado grande",
+    "pt-BR": "Memória do projeto inválida ou muito grande",
+    "de": "Ungültiges oder zu großes Projektgedächtnis"
   }
 }

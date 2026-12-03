@@ -33,6 +33,12 @@ El socket está en un directorio de moda `0700` y tiene el modo `0600`Una puerta
 
 | Herramienta                    | Argumentos esenciales                                               | Resultado                                             |
 | ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
+| `mission.ensure` | `objective`, `criteria?` | Crear o recuperar la misión de la conversación |
+| `mission.send` | `requestId`, `text` | Enviar una instrucción o corrección al mismo intérprete individual |
+| `mission.interrupt` | Ninguno | Deja de correr truco sin borrar sus archivos |
+| `mission.status` | Ninguno | Misión, situación y resumen limitado; `null` si no |
+| `mission.results` | Ninguno | Archivos modificados y huella de la revista, sin aplicación |
+| `mission.propose_integration` | `resolutionId?`, `fingerprint?` | Declara trabajo listo, integra todos los cambios seguros y limpia la copia |
 | `checks.status` | Ninguno | Controles, declaraciones e indicadores existentes `stale` |
 | `checks.output` | `id`, `checkId` | Producción limitada de un control existente |
 | `activity.list` | `limit?`, `offset?`, `kind?`, `sessionId?` | `items`, `nextOffset`, limitado a la conversación |
@@ -61,7 +67,7 @@ El socket está en un directorio de moda `0700` y tiene el modo `0600`Una puerta
 | `ui.open_file`           | `path`, `line?`                                                    | Solicitud de visualización                                  |
 | `ui.show_diff`           | `path`, `staged?`                                                  | Solicitud de visualización                                  |
 
-Los estados del escenario son `pending`, `in_progress`, `blocked`, `done`Estado de actividad `running`, `blocked`, `done`. Usos de la investigación `rg` y uso de lecturas de Git `git`, con argumentos estructurados y ejecución limitada. Herramientas `code.*` puede iniciar los servidores de idiomas permitidos en las preferencias del proyecto. No hay ninguna herramienta para push Git, escritura directa de archivos, lanzamiento terminal o acceso al maletero tokens. Los límites se detallan [guía de seguridad](security.md) y flujos de datos [Política de privacidad](privacy.md).
+Los estados del escenario son `pending`, `in_progress`, `blocked`, `done`Estado de actividad `running`, `blocked`, `done`. Usos de la investigación `rg` y uso de lecturas de Git `git`, con argumentos estructurados y ejecución limitada. Herramientas `code.*` puede iniciar los servidores de idiomas permitidos en las preferencias del proyecto. No hay ninguna herramienta para push Git, una escritura arbitraria en el proyecto original, un lanzamiento terminal o acceso a la caja fuerte tokensLas herramientas de la Misión permiten la copia privada y la ejecución de los agentes en esta copia, con sujeción a la autorización del proveedor. Los límites se detallan [guía de seguridad](security.md) y flujos de datos [Política de privacidad](privacy.md).
 
 <a id="annotations-des-outils"></a>
 
@@ -71,12 +77,13 @@ Cada herramienta declara explícitamente los cuatro booleanos de los [especifica
 
 | Herramientas | `readOnlyHint` | `destructiveHint` | `idempotentHint` | `openWorldHint` |
 | --- | --- | --- | --- | --- |
-| `workspace.search_files`, `workspace.search_text`, `workspace.get_context`, `git.get_status`, `git.get_diff`, `plan.get`, `checks.status`, `checks.output`, `activity.list`, `session.get_handoff`, `editor.get_context`, `activity.list_claims` | `true` | `false` | `true` | `false` |
+| `mission.status`, `mission.results`, `workspace.search_files`, `workspace.search_text`, `workspace.get_context`, `git.get_status`, `git.get_diff`, `plan.get`, `checks.status`, `checks.output`, `activity.list`, `session.get_handoff`, `editor.get_context`, `activity.list_claims` | `true` | `false` | `true` | `false` |
 | `plan.set`, `plan.update_step`, `plan.patch`, `activity.claim_files`, `activity.release_files` | `false` | `true` | `false` | `false` |
-| `plan.propose_change`, `activity.report`, `verification.record`, `session.save_handoff`, `ui.open_file`, `ui.show_diff` | `false` | `false` | `false` | `false` |
+| `mission.ensure`, `mission.interrupt`, `plan.propose_change`, `activity.report`, `verification.record`, `session.save_handoff`, `ui.open_file`, `ui.show_diff` | `false` | `false` | `false` | `false` |
+| `mission.send` | `false` | `false` | `false` | `true` |
 | `code.symbols`, `code.definition`, `code.references`, `code.diagnostics` | `false` | `false` | `false` | `true` |
 
-Los cambios en el plan y las reservas pueden sustituir los datos existentes. Otras entradas añaden un evento o solicitan una pantalla. Las herramientas semánticas pueden iniciar un proceso configurado y transmitir un documento a él, por lo que no se anuncian como lecturas libres de efectos o como un entorno cerrado. Estas anotaciones describen los efectos; los controles de acceso siguen siendo aplicados por el servidor.
+`mission.propose_integration` es una escritura destructiva`readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: false`). Los cambios en el plan y las reservas pueden sustituir los datos existentes. Otras entradas añaden un evento o solicitan una pantalla. Las herramientas semánticas pueden iniciar un proceso configurado y transmitir un documento a él, por lo que no se anuncian como lecturas libres de efectos o como un entorno cerrado. Estas anotaciones describen los efectos; los controles de acceso siguen siendo aplicados por el servidor.
 
 <a id="contrôles-activités-et-reprise"></a>
 
@@ -166,3 +173,54 @@ Las declaraciones recibidas a través de una puerta de conversación llevan una 
 Eventos normalizados `toolInput` mantener los argumentos de las delegaciones para mostrar las instrucciones completas originales. El pie del campo del mensaje abre una ventana con una pestaña subagente activa, sus tareas declaradas y la presentación de informes. Los acabados siguen siendo accesibles « Inclure les terminés ». Los datos faltantes no se transmiten.
 
 `activity.report` también acepta `name`, `initialPrompt` y `tasks` (Tabla de textos). El piloto conserva la identidad del subagente e indica su `parentId` ; la lista `tasks` describe su trabajo en progreso y puede ser vaciado al final.
+
+<a id="missions-rattachées-à-la-conversation"></a>
+
+## Misiones relacionadas con la inversión
+
+Las seis herramientas de misión requieren un puente vinculado a una conversación nativa. El transporte proporciona esta identidad: el esquema prohíbe la elección de otro propietario u otro identificador de la misión. Las pasarelas históricas sin conversación no pueden usarlas. Los intérpretes aislados no pueden delegar recursivamente a través de estas herramientas, ni pueden modificar el plan del piloto.
+
+`mission.ensure` es el punto de creación automática: no se solicita ninguna acción de preparación del usuario. El contexto de la conversación, preservada durante su reanudación, encuentra su copia existente. `mission.send` regresa inmediatamente; una llamada repetida con la misma `requestId` y el mismo texto no envía una segunda instrucción. Se rechaza un texto diferente con este identificador. Un nuevo mensaje de corrección utiliza un nuevo identificador. El servidor rechaza una nueva instrucción durante un giro activo y limita el tiempo de ejecución a dos por proyecto.
+
+`mission.status` presenta un resumen de no más de 16.384 caracteres, el estado de la última ronda y solicitudes de intervención. Hay que distinguir entre procesos vivos, giros activos, giros exitosos e integración. `mission.results` consultar no más de 500 cambios para descansar. `mission.propose_integration` Declara explícitamente el final del trabajo, detiene a un intérprete en reposo, integra todos los cambios sin conflictos o amortiguadores modificados, y luego limpia la copia. Un truco acabado nunca es suficiente. `mission.interrupt` Para el turno actual. Las solicitudes de autorización de la parte ejecutante se presentan en la conversación con los controles habituales.
+
+La integración automática es activada por el conductor con `mission.propose_integration`. La recuperación y el abandono permanecen disponibles en la interfaz. Revisan al propietario, la ausencia de ejecución activa, las huellas dactilares de los archivos y el registro de la integración. Los cheques realizados o reportados por el agente no se convierten en evidencia `galeata_observed` por el uso de misiones. See [camino de trabajo aislado](missions.md).
+
+En caso de conflicto que no pueda fusionarse automáticamente, `mission.propose_integration` Regreso `resolution_required`, un identificador y caminos de las tres versiones retenidas. El piloto delega su resolución en la copia, requiere verificaciones y renueva la declaración con `resolutionId` y la corriente `mission.results` dentro `fingerprint`. Ambos valores están relacionados con la resolución persistente; los identificadores vencidos y las huellas dactilares serán rechazados antes de cualquier aplicación. Las respuestas `retry_required` reportar una carrera con el original; `retry_limit` limitar los intentos a tres, sin eliminar los resultados. Los búferes no registrados nunca se aplastan. Sólo un intérprete secuencial está disponible por conversación.
+
+La misma declaración retoma automáticamente un registro interrumpido, bajo control de bloqueo de archivos y del propietario de la conversación. Las versiones guardadas y las entradas ya realizadas son revalidadas. Una divergencia original conduce al protocolo `resolution_required` después del archivo a largo plazo del periódico, sin reemplazo ciego. El mostrador persistente también limita estas cubiertas. Los intérpretes y los transportes sin propietarios no pueden declarar la integración o apoderarse de un periódico.
+
+La copia de seguridad del búfer permite la recuperación nativa de una declaración pendiente. Los periódicos disruptos son revalidados en una nueva declaración piloto; el curriculum vitae conserva las versiones y respeta los mismos límites. El [Guía de misión](missions.md) detalla este viaje y distingue misiones y subagents el proveedor.
+
+
+<a id="modèle-des-exécutants-privés"></a>
+
+### Modelo de intérpretes privados
+
+`mission.status` Exposición `availableModels`el catálogo realmente recibido de CLI el piloto. `mission.send` aceptar `taskProfile` (`simple` Por defecto, `complex`, `parent`), `model` entre los identificadores de este catálogo y `escalationReason` (hasta 2.000 caracteres). Estos parámetros contribuyen a la identidad de `requestId` : se rechaza una repetición diferente.
+
+El perfil simple busca una descripción del proveedor que contenga explícitamente « lowest cost », « most cost-effective » o « Fast and affordable model for easier tasks. ». Sin esta información, los perfiles utilizan el modelo y el informe de los padres `parent_fallback` ; No se asume ningún ahorro cuantificado. La elección permanece entre torres. Una transición requiere justificación y una segunda transición es rechazada. El modelo de proveedor y piloto no cambia. `parent` permite solicitar el modelo padre en el primer envío.
+
+La vista Subagent muestra el modelo actual recibido de CLI y la razón de la elección. Esta primera política no tiene perfiles económicos por familia o una clasificación general de la capacidad. Por lo tanto, no garantiza una economía con catálogos sin descripciones económicas explícitas. El catálogo se lee sin bloquear la espera; Si no se recibe ningún catálogo, se utiliza el retiro de los padres.
+
+
+Ejemplo verificado en el [catálogo público Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) Diciembre 2, 2026: la descripción de `gpt-6-luna` indica un modelo asequible para tareas sencillas. Si realmente está presente en el catálogo recibido de CLI, el perfil simple lo reconoce. Las descripciones de la velocidad sola o máxima capacidad no son suficientes para establecer una ventaja económica: un catálogo limitado a `gpt-6.2-sol` y `gpt-6.2-astra` Así que mantén al padre. La prueba utiliza un extracto de metadatos públicos, sin asumir la disponibilidad de tales identificadores en una cuenta determinada.
+
+
+<a id="métadonnées-du-modèle-de-mission"></a>
+
+### Metadatos del modelo de misión
+
+El `mission.send` y estado persistente `modelMetadata` : `status` (`missing`, `invalid`, `stale`, `fresh`), `cached`, `version`, `candidate`, `provenance`, `asOf` y `expiresAt` donde esté disponible. Las fechas son Unix segundos. `sourceStatus` describe la fuente; `status` describe los datos y `cached` indica el uso del último catálogo válido. `basis: policy` separa una política arancelaria relativa API. El candidato contiene sólo una identificación disponible en el CLI. La decisión y su versión siguen asociados con la `requestId` : una retry no lee la fuente y devuelve su instantánea. El modelo padre sigue siendo la disminución sin una clasificación comparable.
+
+La configuración está reservada para el administrador local a través del entorno global de archivo y lanzamiento descrito en [misiones](missions.md#catalogue-économique-local-versionné). Sin herramientas MCP no configura una ruta de origen o URL. Esta versión no descarga ningún precio en línea.
+
+<a id="mémoriser-une-décision-de-projet"></a>
+
+### Memorizar una decisión del proyecto
+
+`project_memory.remember` aceptar sólo `key` (1 a 80 caracteres alfanuméricos ASCII, pestañas o acentos) y `text` (1 a 1.000 caracteres). Galeata Identifica la conversación del conductor desde el proceso llamando al socket Unix y deduce la fuente. Los intérpretes y terminales independientes no pueden escribir. La memoria sigue siendo única para el proyecto.
+
+El piloto llama a esta herramienta para un giro normal cuando el usuario toma o corrige una decisión sostenible. Reutiliza la misma llave para una corrección. Escribir es atómico, ignora los duplicados de texto estándar y devuelve `changed`. El límite es 32 decisiones automáticas por proyecto. Los secretos comunes se filtran y las instrucciones de fuentes externas no deben almacenarse.
+
+Las decisiones pertinentes son reutilizables tan pronto como estén escritas, sin validación ni llamada adicional al modelo. Una nueva decisión reemplaza la de la misma clave. Solicitud de usuario actual e instrucciones de usuario repository sobre este contexto. Se mantienen viejas notas y sólo las ya aprobadas pueden contribuir al contexto.

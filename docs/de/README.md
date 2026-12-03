@@ -24,6 +24,7 @@ Packages und Release Notes werden auf der [Freigabeseite `0.1.0`](https://github
 - [Gips](git.md)
 - [Werkzeugkonfiguration AI](tool-configuration.md)
 - [Prüfungen und Kontrollen](checks.md)
+- [Lokale Missionen](missions.md)
 - [Vertrag MCP](mcp.md)
 - [Prüfstatus](validation.md)
 - [Maskottchen](mascot.md)

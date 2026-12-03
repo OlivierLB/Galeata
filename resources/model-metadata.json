@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "version": "galeata-policy-2026-12-02",
+  "models": [
+    {
+      "provider": "codex",
+      "modelId": "gpt-6-luna",
+      "provenance": "https://developers.openai.com/api/docs/models",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "codex-cli-policy",
+        "rank": 0
+      }
+    },
+    {
+      "provider": "codex",
+      "modelId": "gpt-6.2-astra",
+      "provenance": "https://developers.openai.com/api/docs/models",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "codex-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "codex",
+      "modelId": "gpt-6.2-sol",
+      "provenance": "https://developers.openai.com/api/docs/models",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "codex-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "codex",
+      "modelId": "gpt-6.1-terra",
+      "provenance": "https://developers.openai.com/api/docs/models",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "codex-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "codex",
+      "modelId": "gpt-6-astra",
+      "provenance": "https://developers.openai.com/api/docs/models",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "codex-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "codex",
+      "modelId": "gpt-6-sol",
+      "provenance": "https://developers.openai.com/api/docs/models",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "codex-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "claude",
+      "modelId": "claude-haiku-5-5",
+      "provenance": "https://www.anthropic.com/claude-haiku-5-5",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "claude-cli-policy",
+        "rank": 0
+      }
+    },
+    {
+      "provider": "claude",
+      "modelId": "claude-sonnet-5-5",
+      "provenance": "https://www.anthropic.com/claude-haiku-5-5",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "claude-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "claude",
+      "modelId": "claude-opus-5-5",
+      "provenance": "https://www.anthropic.com/claude-haiku-5-5",
+      "asOf": 1796169600,
+      "expiresAt": 1798761600,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "claude-cli-policy",
+        "rank": 1
+      }
+    }
+  ]
+}

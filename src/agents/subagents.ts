@@ -81,6 +81,8 @@ export function conversationSubagents(conversation: Conversation, events: Activi
   for (const event of ordered) {
     const id = text(event.data.sessionId);
     if (event.kind !== 'activity' || !relevant.has(id) || roots.has(id)) continue;
+    const latestTool = conversation.items.filter(item => item.kind === 'tool' && item.tool === 'agent' && item.createdAt && item.createdAt > event.createdAt && (Object.hasOwn((report(item).agents as object) ?? {}, id))).at(-1);
+    if (latestTool) continue;
     const agent = ensure(id), status = text(event.data.status);
     agent.status = labels[status] ?? (status || agent.status);
     agent.active = !terminal.test(status);

@@ -65,3 +65,9 @@ Jedes Gespräch zielt auf ein Budget von zweihundert Elementen oder vier Million
 Jedes Terminal erlaubt maximal 64 Kio Ausgabe intransit zu xterm. Bytes werden nach der Verarbeitung bezahlt, dann wird das native Lesen fortgesetzt: Ein gesprächiger Befehl kann sich verlangsamen, anstatt seine Ausgabe im Speicher zu akkumulieren. Terminals bleiben in versteckten Tabs aktiv; der Cursor blinkt nicht mehr. Die ansichten von versteckten gesprächen erhalten keine visuellen updates mehr, ohne agenten oder nachrichtenwarteschlangen zu unterbrechen.
 
 Mit dem gleichen Panel können Sie das automatische Rendering, die Hardware oder die Software auswählen. Software-Rendering kann die CPU-Kosten erhöhen. Skia-Einstellungen werden beim Start angewendet: Folgen Sie der Nachricht zum Neustart Galeata. Der automatische Modus behält die akzeptierte Softwarefalte bei der Wiederherstellung nach dem Absturz. Diese Grenzwerte stellen kein RAM- oder GPU-Gewinnmaß für einen bestimmten Treiber dar; vergleichen Sie die gleichen Szenarien vor und nach der Änderung.
+
+<a id="parcours-des-missions"></a>
+
+## Feldbesichtigungen
+
+Die [Missionsführer](missions.md) beschreibt den aktuellen Kurs, die Endaussage des Piloten, automatische Integration, Konflikte und begrenzte Wiederherstellung. Ein sequentieller pro Conversation Performer ist verfügbar. Die historischen Ergebnisse der oben genannten Tests beweisen nicht allein diese Route installiert; Kontrollen von einem Agenten gemeldet bleiben `agent_reported`.

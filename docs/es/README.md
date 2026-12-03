@@ -24,6 +24,7 @@ Paquetes y notas de lanzamiento se publican en el [página de lanzamiento `0.1.0
 - [Git](git.md)
 - [Configuración de la herramienta AI](tool-configuration.md)
 - [Pruebas y cheques](checks.md)
+- [Misiones locales](missions.md)
 - [Contrato MCP](mcp.md)
 - [Estado de verificación](validation.md)
 - [Mascotas](mascot.md)

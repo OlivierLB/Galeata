@@ -1,5 +1,10 @@
 import type en from '../en/preferences.ts';
 export default {
+  "metadataSourceFailed": "Fuente no guardada: elija una ruta absoluta a un catálogo válido.",
+  "metadataSource": "Fuente de metadatos de modelos",
+  "metadataSourceHelp": "Ruta absoluta al catálogo local revisado. Vacío: política incluida y catálogo global. Actualizar con scripts/update-model-metadata.py.",
+  "metadataSourceSave": "Guardar fuente",
+  "metadataSourceSaved": "Fuente guardada",
   "unavailable": "no disponible",
   "couldNotSaveTheseSettingsFreeUpSomeSpaceAndTry": "No se pudieron guardar los ajustes. Libera espacio y vuelve a intentarlo.",
   "couldNotSaveTheSaveMode": "No se pudo guardar el modo de guardado.",

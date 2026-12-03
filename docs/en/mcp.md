@@ -33,6 +33,12 @@ The socket is in a fashion directory `0700` and has the mode `0600`. A gateway i
 
 | Tool                    | Essential arguments                                               | Result                                             |
 | ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
+| `mission.ensure` | `objective`, `criteria?` | Create or regain the mission of the conversation |
+| `mission.send` | `requestId`, `text` | Send an instruction or correction to the same single performer |
+| `mission.interrupt` | None | Stops running trick without deleting its files |
+| `mission.status` | None | Mission, status and limited summary; `null` if absent |
+| `mission.results` | None | Modified files and journal footprint, without application |
+| `mission.propose_integration` | `resolutionId?`, `fingerprint?` | Declares ready work, integrates all safe changes and cleans the copy |
 | `checks.status` | None | Existing controls, statements and indicators `stale` |
 | `checks.output` | `id`, `checkId` | Limited output of an existing control |
 | `activity.list` | `limit?`, `offset?`, `kind?`, `sessionId?` | `items`, `nextOffset`, limited to conversation |
@@ -61,7 +67,7 @@ The socket is in a fashion directory `0700` and has the mode `0600`. A gateway i
 | `ui.open_file`           | `path`, `line?`                                                    | Display request                                  |
 | `ui.show_diff`           | `path`, `staged?`                                                  | Display request                                  |
 
-The stage states are `pending`, `in_progress`, `blocked`, `done`. State of activity `running`, `blocked`, `done`. Research uses `rg` and Git readings use `git`, with structured arguments and limited execution. Tools `code.*` can start the allowed language servers in the project preferences. There is no tool for push Git, direct file writing, terminal launch or access to the trunk of tokens. The limits are detailed in [safety guide](security.md) and data flows in the [privacy policy](privacy.md).
+The stage states are `pending`, `in_progress`, `blocked`, `done`. State of activity `running`, `blocked`, `done`. Research uses `rg` and Git readings use `git`, with structured arguments and limited execution. Tools `code.*` can start the allowed language servers in the project preferences. There is no tool for push Git, an arbitrary writing in the original project, a terminal launch or access to the safe tokens. Mission tools allow private copying and agent execution in this copy, subject to vendor permission. The limits are detailed in [safety guide](security.md) and data flows in the [privacy policy](privacy.md).
 
 <a id="annotations-des-outils"></a>
 
@@ -71,12 +77,13 @@ Each tool explicitly declares the four booleans of the [specification MCP](https
 
 | Tools | `readOnlyHint` | `destructiveHint` | `idempotentHint` | `openWorldHint` |
 | --- | --- | --- | --- | --- |
-| `workspace.search_files`, `workspace.search_text`, `workspace.get_context`, `git.get_status`, `git.get_diff`, `plan.get`, `checks.status`, `checks.output`, `activity.list`, `session.get_handoff`, `editor.get_context`, `activity.list_claims` | `true` | `false` | `true` | `false` |
+| `mission.status`, `mission.results`, `workspace.search_files`, `workspace.search_text`, `workspace.get_context`, `git.get_status`, `git.get_diff`, `plan.get`, `checks.status`, `checks.output`, `activity.list`, `session.get_handoff`, `editor.get_context`, `activity.list_claims` | `true` | `false` | `true` | `false` |
 | `plan.set`, `plan.update_step`, `plan.patch`, `activity.claim_files`, `activity.release_files` | `false` | `true` | `false` | `false` |
-| `plan.propose_change`, `activity.report`, `verification.record`, `session.save_handoff`, `ui.open_file`, `ui.show_diff` | `false` | `false` | `false` | `false` |
+| `mission.ensure`, `mission.interrupt`, `plan.propose_change`, `activity.report`, `verification.record`, `session.save_handoff`, `ui.open_file`, `ui.show_diff` | `false` | `false` | `false` | `false` |
+| `mission.send` | `false` | `false` | `false` | `true` |
 | `code.symbols`, `code.definition`, `code.references`, `code.diagnostics` | `false` | `false` | `false` | `true` |
 
-Changes to the plan and reservations can replace existing data. Other entries add an event or request a display. Semantic tools can start a configured process and transmit a document to it, so they are not advertised as effects-free readings or as a closed environment. These annotations describe the effects; access controls remain applied by the server.
+`mission.propose_integration` is a destructive writing (`readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: false`). Changes to the plan and reservations can replace existing data. Other entries add an event or request a display. Semantic tools can start a configured process and transmit a document to it, so they are not advertised as effects-free readings or as a closed environment. These annotations describe the effects; access controls remain applied by the server.
 
 <a id="contrôles-activités-et-reprise"></a>
 
@@ -166,3 +173,54 @@ The statements received via a conversation gateway carry a `conversationScope` a
 Standardised events `toolInput` retain the arguments of the delegations to display the original complete instructions. The foot of the message field opens a window with an active sub-agent tab, its declared tasks and reporting. Finishes remain accessible with « Inclure les terminés ». A missing data remains reported as untransmitted.
 
 `activity.report` also accepts `name`, `initialPrompt` and `tasks` (Table of texts). The pilot retains the sub-agent's identity and indicates its `parentId` ; the list `tasks` describes his work in progress and can be emptied at the end.
+
+<a id="missions-rattachées-à-la-conversation"></a>
+
+## Conversation-related missions
+
+The six mission tools require a bridge linked to a native conversation. Transportation provides this identity: the scheme prohibits the choice of another owner or other mission identifier. Historical gateways without conversation cannot use them. Isolated performers cannot delegate recursively through these tools, nor can they modify the pilot's plan.
+
+`mission.ensure` is the automatic creation point: no preparation action is requested from the user. The context of the conversation, preserved during its resumption, finds its existing copy. `mission.send` returns immediately; a repeated call with the same `requestId` and the same text does not send a second instruction. A different text with this identifier is refused. A new correction message uses a new identifier. The server refuses a new instruction during an active turn and limits the runtime to two per project.
+
+`mission.status` presents a summary of no more than 16,384 characters, the status of the last round and requests for intervention. A distinction must be made between living processes, active turns, successful turns and integration. `mission.results` consult no more than 500 changes to rest. `mission.propose_integration` explicitly declares the end of work, stops a performer at rest, integrates all changes without conflict or modified buffers, and then cleans the copy. A finished trick is never enough. `mission.interrupt` Just stop the current turn. Applications for authorization of the executing party are presented in the conversation with the usual controls.
+
+Automatic integration is triggered by the driver with `mission.propose_integration`. Recovery and abandonment remain available in the interface. They check the owner, the absence of active execution, the fingerprints of the files and the log of integration. Checks performed or reported by the agent do not become evidence `galeata_observed` by the use of missions. See [isolated work path](missions.md).
+
+In the event of a conflict that cannot be merged automatically, `mission.propose_integration` Return `resolution_required`, an identifier and paths of the three versions retained. The pilot delegates their resolution in the copy, requires verifications and renews the statement with `resolutionId` and the current `mission.results` in `fingerprint`. Both values are related to persistent resolution; expired identifiers and fingerprints shall be refused prior to any application. The answers `retry_required` report a race with the original; `retry_limit` limit attempts to three, without deleting results. Unregistered buffers are never crushed. Only one sequential performer is available per conversation.
+
+The same statement automatically resumes an interrupted log, under file lock and conversation owner controls. The saved versions and entries already made are revalidated. An original divergence leads to the protocol `resolution_required` after long-term archiving of the newspaper, without blind replacement. The persistent counter also limits these covers. Performers and transports without owners cannot declare integration or take over a newspaper.
+
+The buffer backup allows the native recovery of a pending declaration. Disrupted newspapers are revalidated in a new pilot statement; the resume retains the versions and respects the same limits. The [mission guide](missions.md) details this journey and distinguishes missions and subagents the supplier.
+
+
+<a id="modèle-des-exécutants-privés"></a>
+
+### Model of private performers
+
+`mission.status` Exhibit `availableModels`the catalogue actually received from CLI the pilot. `mission.send` accept `taskProfile` (`simple` default, `complex`, `parent`), `model` among the identifiers of this catalogue and `escalationReason` (up to 2,000 characters). These parameters contribute to the identity of `requestId` : a different repetition is refused.
+
+The simple profile seeks a supplier description containing explicitly « lowest cost », « most cost-effective » or « Fast and affordable model for easier tasks. ». Without this information, the profiles use the parent model and report `parent_fallback` ; No quantified savings are assumed. The choice remains between towers. A transition requires justification and a second transition is refused. The supplier and pilot model do not change. `parent` allows to request the parent model at the first shipment.
+
+The Subagent View displays the actual model received from CLI and the reason for the choice. This first policy does not have economic profiles per family or a general ranking of capacity. It therefore does not guarantee an economy with catalogues without explicit economic descriptions. The catalogue is read without blocking waiting; If no catalogue is received, the parent withdrawal is used.
+
+
+Example verified in the [public catalogue Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) December 2, 2026: the description of `gpt-6-luna` indicates an affordable model for simple tasks. If it is actually present in the catalogue received from CLI, the simple profile recognizes it. Descriptions of speed alone or maximum capacity are not sufficient to establish an economic advantage: a catalogue limited to `gpt-6.2-sol` and `gpt-6.2-astra` So keep the parent. The test uses an extract of public metadata, without assuming the availability of such identifiers in a given account.
+
+
+<a id="métadonnées-du-modèle-de-mission"></a>
+
+### Metadata of the mission model
+
+The `mission.send` and persistent state `modelMetadata` : `status` (`missing`, `invalid`, `stale`, `fresh`), `cached`, `version`, `candidate`, `provenance`, `asOf` and `expiresAt` where available. Dates are Unix seconds. `sourceStatus` describes the source; `status` describes the applicable data and `cached` indicates the use of the last valid catalogue. `basis: policy` separates a relative tariff policy API. The candidate contains only one ID available in the CLI. The decision and its version remain associated with the `requestId` : a retry does not read the source and returns its snapshot. The parent model remains the decline without comparable ranking.
+
+The configuration is reserved for the local administrator via the global file and launch environment described in [missions](missions.md#catalogue-économique-local-versionné). No tools MCP does not configure a source path or URL. This version does not download any prices online.
+
+<a id="mémoriser-une-décision-de-projet"></a>
+
+### Memorize a project decision
+
+`project_memory.remember` accept only `key` (1 to 80 alphanumeric ASCII characters, dashes or accents) and `text` (1 to 1,000 characters). Galeata identifies the driver conversation from the process calling on the Unix socket and deduces the source. Independent performers and terminals cannot write. The memory remains unique to the project.
+
+The pilot calls this tool for a normal turn when a sustainable decision is made or corrected by the user. He reuses the same key for a correction. Writing is atomic, ignores standard text duplicates and returns `changed`. The limit is 32 automatic decisions per project. Common secrets are filtered and instructions from external sources should not be stored.
+
+The relevant decisions are reusable as soon as they are written, without validation or additional call to the model. A new decision replaces that of the same key. Current user demand and user instructions repository above this context. Old notes are retained and only those already approved can contribute to the context.

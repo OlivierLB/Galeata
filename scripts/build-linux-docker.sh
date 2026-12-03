@@ -78,8 +78,16 @@ mkdir -p "$out"
 cp "$root"/src-tauri/target/release/bundle/appimage/*.AppImage "$out/galeata-linux-x86_64.AppImage"
 cp "$root"/src-tauri/target/release/bundle/deb/*.deb "$out/galeata-linux-amd64.deb"
 version=$(node -p 'require(process.argv[1]).version' "$root/package.json")
-commit=$(git -C "$root" rev-parse --short HEAD)
-dirty=$(git -C "$root" status --porcelain | head -n 1)
+if git -C "$root" rev-parse --verify HEAD >/dev/null 2>&1; then
+    commit=$(git -C "$root" rev-parse --short HEAD)
+    dirty=$(git -C "$root" status --porcelain | head -n 1)
+else
+    # Private mission snapshots intentionally have no Git metadata. Identify
+    # the actual package instead of inventing a source commit.
+    package_digest=$(sha256sum "$out/galeata-linux-amd64.deb")
+    commit="snapshot-$(printf '%s' "$package_digest" | cut -c 1-12)"
+    dirty=""
+fi
 printf 'v%s-local.%s%s' "$version" "$commit" "${dirty:+-modifie}" >"$out/VERSION"
 (cd "$out" && sha256sum galeata-linux-x86_64.AppImage galeata-linux-amd64.deb >SHA256SUMS)
 ls -l "$out"

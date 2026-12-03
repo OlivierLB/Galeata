@@ -1,4 +1,9 @@
 export default {
+  "metadataSourceFailed": "Source not saved: choose an absolute path to a valid catalog.",
+  "metadataSource": "Model metadata source",
+  "metadataSourceHelp": "Absolute path to a reviewed local catalog. Leave empty to use the built-in policy and global catalog. Update it with scripts/update-model-metadata.py.",
+  "metadataSourceSave": "Save source",
+  "metadataSourceSaved": "Source saved",
   "unavailable": "unavailable",
   "couldNotSaveTheseSettingsFreeUpSomeSpaceAndTry": "Could not save these settings. Free up some space and try again.",
   "couldNotSaveTheSaveMode": "Could not save the save mode.",
