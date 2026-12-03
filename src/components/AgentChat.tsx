@@ -331,8 +331,16 @@ export default function AgentChat({
     const generation = ++historyRequest.current;
     setHistoryLoading(true); setHistoryError('');
     try {
-      const reader = archiveReader.current ??= new GroupHistory(sources, (owner, before) => agentStore.historyPage(owner, before), entries[Math.max(0, entries.length - visibleCount)]);
-      const page = await reader.next();
+      // A single conversation has a separate control for earlier resident items:
+      // its archive control must start on disk and keep the native 50-item pages.
+      // Groups also merge resident tails to bridge participants' archive cutoffs.
+      const grouped = sources.length > 1;
+      const reader = archiveReader.current ??= new GroupHistory(
+        grouped ? sources : sources.map(source => ({ ...source, items: [] })),
+        (owner, before) => agentStore.historyPage(owner, before),
+        grouped ? entries[Math.max(0, entries.length - visibleCount)] : undefined,
+      );
+      const page = await reader.next(grouped ? 100 : 50);
       if (generation === historyRequest.current) { setArchivePage(page); stick.current = false; }
     } catch (reason) { if (generation === historyRequest.current) setHistoryError(errorMessage(reason, 'agents')); }
     finally { if (generation === historyRequest.current) setHistoryLoading(false); }

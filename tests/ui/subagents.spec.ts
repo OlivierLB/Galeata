@@ -27,10 +27,13 @@ test('composer opens conversation-scoped subagent tabs with complete prompts and
   await page.getByRole('button', { name: /Sous-agents 2.*En cours : 2/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Sous-agents de cette conversation' });
   await expect(dialog.getByRole('tab')).toHaveCount(2);
-  await expect(dialog.getByRole('tabpanel')).toContainText('Mission A complète');
+  await expect(dialog.getByRole('tab', { name: /^Agent Alpha En cours/ })).toBeVisible();
+  await expect(dialog.getByRole('tabpanel').locator('pre').first()).toHaveText('Mission A complète : analyser les permissions et vérifier les règles.');
+  await expect(dialog.getByRole('tabpanel').locator('.subagent-id')).toHaveText('child-a');
   await expect(dialog).not.toContainText('Mission B secrète');
-  await dialog.getByRole('tab', { name: /child-c/ }).click();
-  await expect(dialog.getByRole('tabpanel')).toContainText('Mission C');
+  await dialog.getByRole('tab', { name: /^Agent Beta En cours/ }).click();
+  await expect(dialog.getByRole('tabpanel').locator('pre').first()).toHaveText('Mission C : tester les commandes.');
+  await expect(dialog.getByRole('tabpanel').locator('.subagent-id')).toHaveText('child-c');
   await page.evaluate(async () => {
     const { agentStore } = await import('/src/agents/store.ts');
     agentStore.apply('parent-a', [
@@ -45,25 +48,26 @@ test('composer opens conversation-scoped subagent tabs with complete prompts and
   await expect(dialog.getByRole('tab')).toHaveCount(1);
   await dialog.getByRole('button', { name: 'Terminés 1', exact: true }).click();
   await expect(dialog.getByRole('tab')).toHaveCount(1);
-  await dialog.getByRole('tab', { name: /child-c/ }).click();
+  await dialog.getByRole('tab', { name: /^Agent Beta Terminé/ }).click();
   await expect(dialog.getByRole('tabpanel')).toContainText('Tests réussis');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  const branch = page.locator('.subagent-delegation').last();
-  await expect(branch).not.toHaveAttribute('open', '');
-  await branch.locator(':scope > summary').click();
-  const reply = page.getByRole('region', { name: 'Sous-agent · child-c', exact: true });
-  await expect(reply).toContainText('Tests réussis');
-  await expect(reply.locator('summary')).toContainText('Sous-agent · child-c');
-  await reply.locator('summary').click();
+  const chat = page.locator('.agent-panes > .agent-chat');
+  const reply = chat.locator('.group-entry[data-speaker="Agent Beta"]').filter({ hasText: 'Tests réussis' });
+  await expect(reply).toHaveCount(1);
+  await expect(reply.locator('.group-speaker')).toContainText('Agent Beta');
   await expect(reply.locator('.markdown')).toContainText('Tests réussis');
+  await expect(chat.locator('[data-speaker="principal"] .group-speaker strong')).toHaveCount(0);
   await page.locator('.agent-view-toggle').click();
   await expect(reply).toBeVisible();
   await expect(reply).toContainText('Tests réussis');
   await page.getByRole('tab', { name: 'Codex 2', exact: true }).click();
   await page.getByRole('button', { name: /Sous-agents 1.*En cours : 1/ }).click();
   await expect(page.getByRole('dialog').getByRole('tab')).toHaveCount(1);
-  await expect(page.getByRole('tabpanel')).toContainText('Mission B secrète');
+  await expect(page.getByRole('dialog').getByRole('tab', { name: /^Agent Alpha En cours/ })).toBeVisible();
+  await expect(page.getByRole('tabpanel').locator('pre').first()).toHaveText('Mission B secrète.');
+  await expect(page.getByRole('tabpanel').locator('.subagent-id')).toHaveText('child-b');
+  await expect(chat.getByText('Tests réussis', { exact: true })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('subagents-desktop.png') });
   await page.evaluate(async () => {
     const { saveLanguageSettings } = await import('/src/i18n/settings.ts');
