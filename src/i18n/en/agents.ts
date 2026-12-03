@@ -372,4 +372,8 @@ export default {
   "missionChanges": "Changes",
   "missionFileCount": "{p0} changed files",
   "missionDetails": "Execution details and cleanup",
+  "groupPrincipal": "Principal agent",
+  "groupExecutor": "Mission executor",
+  "groupRecipient": "To {name}",
+  "groupParticipantName": "Agent {letter}",
 } as const;

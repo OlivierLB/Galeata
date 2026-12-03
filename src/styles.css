@@ -4147,3 +4147,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 .file-markdown-preview { flex: 1; min-width: 0; overflow: auto; padding: var(--space-xl); border-left: var(--stroke-1) solid var(--border); overflow-wrap: anywhere; }
 .file-markdown-preview img { max-width: 100%; }
+
+/* Participant attribution in the existing conversation column. */
+.group-speaker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-md) var(--space-lg) var(--space-xs);
+  font-size: var(--font-size-caption);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.group-speaker strong { color: var(--text); }

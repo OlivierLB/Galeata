@@ -373,4 +373,8 @@ export default {
   "missionChanges": "Änderungen",
   "missionFileCount": "{p0} geänderte Dateien",
   "missionDetails": "Ausführungsdetails und Bereinigung",
+  "groupPrincipal": "Hauptagent",
+  "groupExecutor": "Missionsausführer",
+  "groupRecipient": "An {name}",
+  "groupParticipantName": "Agent {letter}",
 } satisfies Record<keyof typeof en, string>;

@@ -11,7 +11,7 @@ import ChatMessage from './ChatMessage.tsx';
 import { ChoicePicker } from './ChoicePicker.tsx';
 import { memo, useMemo, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { useVisibleAgentSnapshot } from '../agents/useVisibleStore.ts';
-import { agentStore, type HistoryPage } from '../agents/store.ts';
+import { agentStore } from '../agents/store.ts';
 import {
   answerAgent,
   interruptAgent,
@@ -29,7 +29,8 @@ import { Markdown } from './Markdown.tsx';
 import { Icon } from './Icon.tsx';
 import Subagents from './Subagents.tsx';
 import ProjectMemory from './ProjectMemory.tsx';
-import SubagentExchange, { SubagentMessage } from './SubagentExchange.tsx';
+import { GroupHistory, type GroupPage } from '../agents/groupHistory.ts';
+import { groupConversations, groupTimeline, participantNames } from '../agents/groupTimeline.ts';
 import { useSubagents } from '../agents/useSubagents.ts';
 import { AgentComposer } from './AgentComposer.tsx';
 
@@ -56,6 +57,13 @@ interface Actions {
   onShowDiff: (path: string) => void;
 }
 type ItemActions = Actions & RequestActions;
+
+const delegatedItems = new WeakMap<ChatItem, ChatItem>();
+function delegatedItem(item: ChatItem) {
+  let value = delegatedItems.get(item);
+  if (!value) { value = { ...item, kind: 'assistant' }; delegatedItems.set(item, value); }
+  return value;
+}
 
 /** One message or tool call. Memoized on the item object: unchanged items never re-render. */
 const ItemView = memo(function ItemView({
@@ -304,47 +312,60 @@ export default function AgentChat({
   onApplied = () => {},
   ...actions
 }: { id: string; showTools?: boolean; visible?: boolean; embedded?: boolean; dirty?: boolean; onApplied?: () => void } & Actions) {
-  useLocale('agents');
+  const locale = useLocale('agents');
 
   const conversation = useVisibleAgentSnapshot(useCallback(() => agentStore.get(id), [id]), visible);
   const [missionActivity, setMissionActivity] = useState<{ id: string; state: 'idle' | 'working' | 'waitingApproval' }>();
   const reportMissionActivity = useCallback((id: string, state: 'idle' | 'working' | 'waitingApproval') => setMissionActivity(previous => previous?.id === id && previous.state === state ? previous : { id, state }), []);
-  const tracking = useSubagents(embedded ? undefined : conversation);
-  const names = useMemo(() => new Map(tracking.agents.map(agent => [agent.id, agent.name])), [tracking.agents]);
-  const reports = useMemo(() => tracking.events
-    .filter(event => event.kind === 'activity' && names.has(String(event.data.sessionId)) && event.message)
-    .sort((a, b) => a.createdAt - b.createdAt), [tracking.events, names]);
-  const [archivePage, setArchivePage] = useState<HistoryPage | null>(null);
+  const tracking = useSubagents(embedded ? undefined : conversation, visible);
+  const sources = useMemo(() => conversation ? groupConversations(conversation, tracking.workers) : [], [conversation, tracking.workers]);
+  const [archivePage, setArchivePage] = useState<GroupPage | null>(null);
+  const archiveReader = useRef<GroupHistory | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<DisplayMessage>('');
   const historyRequest = useRef(0);
   const displayItems = useMemo(() => archivePage
-    ? [...archivePage.items, ...(conversation?.items.filter(item => item.status === 'pending') ?? [])]
+    ? [...(archivePage.sources.find(source => source.id === id)?.items ?? []), ...(conversation?.items.filter(item => item.status === 'pending') ?? [])]
     : conversation?.items, [archivePage, conversation?.items]);
   async function loadHistory() {
     const generation = ++historyRequest.current;
     setHistoryLoading(true); setHistoryError('');
     try {
-      const page = await agentStore.historyPage(id, archivePage?.before);
+      // A single conversation has a separate control for earlier resident items:
+      // its archive control must start on disk and keep the native 50-item pages.
+      // Groups also merge resident tails to bridge participants' archive cutoffs.
+      const grouped = sources.length > 1;
+      const reader = archiveReader.current ??= new GroupHistory(
+        grouped ? sources : sources.map(source => ({ ...source, items: [] })),
+        (owner, before) => agentStore.historyPage(owner, before),
+        grouped ? entries[Math.max(0, entries.length - visibleCount)] : undefined,
+      );
+      const page = await reader.next(grouped ? 100 : 50);
       if (generation === historyRequest.current) { setArchivePage(page); stick.current = false; }
     } catch (reason) { if (generation === historyRequest.current) setHistoryError(errorMessage(reason, 'agents')); }
     finally { if (generation === historyRequest.current) setHistoryLoading(false); }
   }
-  const timeline = useMemo(() => {
-    type Entry = { id: string; item?: ChatItem; report?: typeof reports[number] };
-    const result: Entry[] = [];
-    let index = 0;
-    const visibleReports = archivePage ? [] : reports;
-    for (const item of displayItems ?? []) {
-      while (index < visibleReports.length && visibleReports[index].createdAt <= (item.createdAt ?? 0)) {
-        const report = visibleReports[index++];
-        result.push({ id: `activity:${report.id}`, report });
-      }
-      result.push({ id: item.id, item });
-    }
-    for (; index < visibleReports.length; index++) result.push({ id: `activity:${visibleReports[index].id}`, report: visibleReports[index] });
-    return result;
-  }, [displayItems, reports, archivePage]);
+  const timeline = useMemo(() => conversation ? groupTimeline(
+    { ...conversation, items: displayItems ?? [] },
+    (archivePage?.sources ?? sources).map(source => source.id === id ? { ...source, items: displayItems ?? [] } : source),
+    archivePage ? (() => {
+      const times = archivePage.sources.flatMap(source => source.items.map(item => item.createdAt ?? 0));
+      const start = Math.min(...times), end = Math.max(...times);
+      return tracking.events.filter(event => event.createdAt >= start && event.createdAt <= end);
+    })() : tracking.events,
+    tracking.agents,
+  ) : [], [conversation, sources, displayItems, tracking.events, tracking.agents, id, archivePage]);
+  const entries = useMemo(() => timeline.filter(entry => embedded
+    ? entry.item?.kind === 'tool' || entry.item?.kind === 'reasoning'
+    : showTools || (entry.item?.kind !== 'tool' && entry.item?.kind !== 'reasoning')), [timeline, embedded, showTools]);
+  const participantSignature = [...tracking.agents.map(agent => [agent.id, agent.name]), ...sources.map(source => [source.id, source.missionId]), ...new Set(timeline.map(entry => entry.speaker))].map(value => JSON.stringify(value)).join('|');
+  const names = useMemo(() => {
+    const participants = [...tracking.agents, ...sources.filter(source => source.id !== id).map(source => ({ id: source.id, name: tracking.agents.find(agent => [source.id, source.sessionId, source.missionId].includes(agent.id))?.name })),
+      ...timeline.filter(entry => entry.speaker !== id).map(entry => ({ id: entry.speaker }))];
+    const canonical = (identity: string) => sources.find(source => source.id === identity)?.missionId || identity;
+    const stored = participantNames(`${conversation?.provider}:${conversation?.sessionId ?? id}`, participants.map(participant => ({ ...participant, id: canonical(participant.id) })));
+    return new Map(participants.map(participant => [participant.id, t('agents', 'groupParticipantName', { letter: stored.get(canonical(participant.id))! })]));
+  }, [participantSignature, conversation?.sessionId, conversation?.provider, id, locale]);
   const scroller = useRef<HTMLDivElement>(null);
   const [historyWindow, setHistoryWindow] = useState({ id, count: 100 });
   const visibleCount = historyWindow.id === id ? historyWindow.count : 100;
@@ -383,12 +404,33 @@ export default function AgentChat({
     },
   }));
 
+  const workerActions = useRef(new Map<string, ItemActions>());
+  function actionsFor(owner: string) {
+    if (owner === id) return stableActions;
+    let value = workerActions.current.get(owner);
+    if (!value) {
+      value = { onOpenFile: stableActions.onOpenFile, onShowDiff: stableActions.onShowDiff,
+        onSend: text => { void sendToAgent(owner, text).catch(error => agentStore.apply(owner, [agentErrorEvent(error)])); },
+        onAnswer: (item, answer, status, summary) => {
+          void (async () => {
+            if (item.status === 'ready') {
+              if (answer.kind === 'plan' && answer.approve) { await setAgentMode(owner, 'default'); await sendToAgent(owner, t('agents', 'implementThisPlan')); }
+              agentStore.markAnswered(owner, item.id, status, summary);
+            } else await answerAgent(owner, item.requestId ?? item.id, answer, status, summary);
+          })().catch(error => agentStore.apply(owner, [agentErrorEvent(error)]));
+        },
+      };
+      workerActions.current.set(owner, value);
+    }
+    return value;
+  }
+
   useLayoutEffect(() => {
     const element = scroller.current;
     if (element && !archivePage && !pointerDown.current && Date.now() - lastScroll.current > 3000) {
       element.scrollTop = element.scrollHeight;
     }
-  }, [conversation, showTools, archivePage]);
+  }, [timeline, showTools, archivePage]);
   useLayoutEffect(() => {
     const element = scroller.current;
     const column = element?.firstElementChild;
@@ -426,8 +468,8 @@ export default function AgentChat({
         <div className="chat-column">
           {conversation.historyError ? <p role="alert" className="inline-error">{renderMessage(conversation.historyError)}</p> : null}
           {historyError ? <p role="alert" className="inline-error">{renderMessage(historyError)}</p> : null}
-          {conversation.historyArchived && (!archivePage || archivePage.hasMore) ? <Button disabled={historyLoading} className="text-button" onClick={() => void loadHistory()}>{t('agents', 'historyOlder')}</Button> : null}
-          {archivePage ? <Button className="text-button" onClick={() => { historyRequest.current++; setHistoryLoading(false); setArchivePage(null); setHistoryError(''); }}>{t('agents', 'historyRecent')}</Button> : null}
+          {sources.some(source => source.historyArchived) && (!archivePage || archivePage.hasMore) ? <Button disabled={historyLoading} className="text-button" onClick={() => void loadHistory()}>{t('agents', 'historyOlder')}</Button> : null}
+          {archivePage ? <Button className="text-button" onClick={() => { historyRequest.current++; setHistoryLoading(false); setArchivePage(null); archiveReader.current = null; setHistoryError(''); }}>{t('agents', 'historyRecent')}</Button> : null}
           {!conversation.items.length ? (
             <div className="chat-empty">
               <span className="eyebrow">{providerNames[conversation.provider].toUpperCase()}</span>
@@ -438,34 +480,38 @@ export default function AgentChat({
               ) : null}
             </div>
           ) : null}
-          {timeline.length > visibleCount ? (
+          {entries.length > visibleCount ? (
             <Button className="text-button" onClick={() => {
               stick.current = false;
               setHistoryWindow({ id, count: visibleCount + 100 });
             }}>{t('agents', 'show100EarlierItems')}</Button>
           ) : null}
-          {timeline.filter((entry, index) => index >= timeline.length - visibleCount || entry.item?.status === 'pending').map(entry => {
-            if (entry.report) return <div className="chat-item" key={entry.id}><SubagentMessage
-              name={names.get(String(entry.report.data.sessionId))!} text={entry.report.message} onOpenFile={stableActions.onOpenFile} /></div>;
-            const item = entry.item!;
-            if (item.kind === 'tool' && item.tool === 'agent') return <SubagentExchange key={entry.id} item={item} names={names} onOpenFile={stableActions.onOpenFile} />;
-            return showTools || (item.kind !== 'tool' && item.kind !== 'reasoning') ? <ItemView key={entry.id} item={item} actions={stableActions} /> : null;
+          {entries.filter((entry, index) => index >= entries.length - visibleCount || entry.item?.status === 'pending').map(entry => {
+            const item = entry.item;
+            if (item && !showTools && (item.kind === 'tool' || item.kind === 'reasoning')) return null;
+            const speaker = entry.speaker === id ? '' : names.get(entry.speaker) || entry.speaker;
+            const role = entry.speaker === id ? 'groupPrincipal' : sources.some(source => source.id === entry.speaker) ? 'groupExecutor' : 'subagent';
+            const target = entry.target ? entry.target.split(', ').map(value => names.get(value) || value).join(', ') : '';
+            return <div key={entry.id} className="group-entry" data-speaker={speaker || 'principal'}>
+              {item?.kind !== 'user' || entry.target ? <header className="group-speaker"><Icon name="delegation" size={13} />{speaker ? <strong>{speaker}</strong> : null}<span>{t('agents', role)}</span>{target ? <span>{t('agents', 'groupRecipient', { name: target })}</span> : null}</header> : null}
+              {item ? <ItemView item={entry.target && item.kind === 'user' ? delegatedItem(item) : item} actions={actionsFor(entry.source)} /> : <ChatMessage side="assistant" createdAt={entry.createdAt}><Markdown text={entry.text || ''} onOpenFile={stableActions.onOpenFile} /></ChatMessage>}
+            </div>;
           })}
-          {conversation.approvals.map((approval) => (
+          {(embedded ? [] : sources).flatMap(source => source.approvals.map((approval) => (
             <ApprovalCard
-              key={approval.requestId}
-              id={id}
+              key={`${source.id}:${approval.requestId}`}
+              id={source.id}
               approval={approval}
-              provider={conversation.provider}
-              mode={conversation.mode}
+              provider={source.provider}
+              mode={source.mode}
             />
-          ))}
+          )))}
         </div>
       </div>
-      <TaskReliability key={id} conversation={conversation} onDiagnostic={text => sendToAgent(id, text)} />
+      {!embedded ? <TaskReliability key={id} conversation={conversation} onDiagnostic={text => sendToAgent(id, text)} /> : null}
       {!embedded ? <AgentComposer
         conversation={conversation}
-        subagents={conversation.demo ? <Subagents agents={tracking.agents} error={tracking.error} /> : <MissionContext conversationId={id} visible={visible} dirty={dirty} onApplied={onApplied} fileOpener={missionFile} onActivity={reportMissionActivity} render={(mission, content) => <Subagents agents={tracking.agents} error={tracking.error} mission={mission} missionContent={content} inspector={<ProjectMemory key={id} />} onOpenFile={path => missionFile.current?.(path)} />} />}
+        subagents={conversation.demo ? <Subagents agents={tracking.agents.map(agent => ({ ...agent, name: names.get(agent.id) || agent.name }))} error={tracking.error} /> : <MissionContext conversationId={id} visible={visible} dirty={dirty} onApplied={onApplied} fileOpener={missionFile} onActivity={reportMissionActivity} render={(mission, content) => <Subagents agents={tracking.agents.map(agent => ({ ...agent, name: names.get(agent.id) || agent.name }))} error={tracking.error} mission={mission} missionContent={content} inspector={<ProjectMemory key={id} />} onOpenFile={path => missionFile.current?.(path)} />} />}
         onSend={async (text, images) => {
           stick.current = true;
           await sendToAgent(id, text, images);
