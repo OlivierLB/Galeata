@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { request, subscribe } from '../api.ts';
 import { errorMessage } from '../i18n/errors.ts';
 import { t } from '../i18n/index.ts';
@@ -7,11 +7,12 @@ import { useLocale } from '../i18n/react.tsx';
 import type { Activity } from '../types.ts';
 import type { ChatItem, Conversation } from './types.ts';
 import { agentStore } from './store.ts';
+import { useVisibleAgentSnapshot } from './useVisibleStore.ts';
 import { conversationActivityState } from './conversationActivity.ts';
 import { conversationSubagents } from './subagents.ts';
 
-export function useSubagents(conversation: Conversation | undefined) {
-  const workers = useSyncExternalStore(agentStore.subscribe, agentStore.getAll);
+export function useSubagents(conversation: Conversation | undefined, visible = true) {
+  const workers = useVisibleAgentSnapshot(agentStore.getAll, visible);
   const locale = useLocale('agents');
   const id = conversation?.id;
   const [snapshot, setSnapshot] = useState<{ id?: string; events: Activity[]; error: DisplayMessage }>({ events: [], error: '' });
@@ -42,7 +43,7 @@ export function useSubagents(conversation: Conversation | undefined) {
   const agents = useMemo(() => conversation ? conversationSubagents({ ...conversation, items: items.current }, events, true) : [],
     [items.current, conversation?.id, conversation?.sessionId, conversation?.provider, events, locale]);
   const merged = agents.filter(agent => !workers.some(worker => worker.workerParentId === id && (agent.id === worker.id || agent.id === worker.sessionId || agent.id === worker.missionId)));
-  for (const worker of workers.filter(worker => worker.workerParentId === id)) merged.push({ id: worker.id, name: worker.model ? `${worker.provider} · ${worker.model}` : worker.provider, prompt: worker.firstUserText || '', active: worker.busy, status: t('agents', worker.busy ? 'running' : worker.state === 'exited' ? 'stopped' : 'finished'), tasks: [], updates: [], result: worker.items.filter(item => item.kind === 'assistant').map(item => item.text || '').join('\n') });
-  return { state: conversation ? conversationActivityState(conversation, workers, merged) : 'idle', agents: merged, events, error: snapshot.id === id ? snapshot.error : '' };
+  for (const worker of workers.filter(worker => worker.workerParentId === id)) merged.push({ id: worker.id, name: agents.find(agent => [worker.id, worker.sessionId, worker.missionId].includes(agent.id))?.name || (worker.model ? `${worker.provider} · ${worker.model}` : worker.provider), prompt: worker.firstUserText || '', active: worker.busy, status: t('agents', worker.busy ? 'running' : worker.state === 'exited' ? 'stopped' : 'finished'), tasks: [], updates: [], result: '' });
+  return { workers, state: conversation ? conversationActivityState(conversation, workers, merged) : 'idle', agents: merged, events, error: snapshot.id === id ? snapshot.error : '' };
 }
 const emptyEvents: Activity[] = [];

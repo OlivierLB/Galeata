@@ -46,8 +46,8 @@
       "translation": "1258cb6490666852b64603ecbb198ee7b452f149860099c3058804d50c4c5389"
     },
     "missions.md": {
-      "source": "bd7ba784e4f8fbcf06553518c08c5494f31964dea0da29786dfff32467dc692c",
-      "translation": "b599eb78a829659487986535465953fe1986f68a971dfc6e0780c066cdbe4567"
+      "source": "df38997bcf20bf4668302c19225d6d7dc9a9bdfce6d923e9e6e906878d011ab8",
+      "translation": "edf23b107f6f3bc1a37a90a914e019711e4c4754f6f8e7b61355438b5b2f10f7"
     },
     "privacy.md": {
       "source": "b0d18851c650adeff08d4b47ad3048ff6a35a24f9a3179909b36a6c148bb347c",
@@ -447,6 +447,7 @@
     "3b325109deb02ebf8150c4cc76e908d55f977082fe74bfd455e298770351b77d": "variable",
     "3b3305834a3dc15d51d02b17728245695b49edc9a6788846cc50d0a5f05bd862": "writing,",
     "3b5db8d9b792ed63716852b74d88aec06a895f2cf7042501ecc3a39466098453": "coffeescript",
+    "3b9cce181c1208a319e581bf456fb12d35fe189dded9f1e27811ed88f483870a": "and executers read directly in the global wire, in a stable chronological order, without opening a dedicated window. The principal remains unnamed. The participants have stable visual names,",
     "3bab3cf2c9f90719964bbc105fa3bf7eefc46df879883bb63cf6e6c1caf4a983": "A Secret Service safe is required for",
     "3bf8c81691e713264d560aa82276880964a6ed80b8e4f3f442fde6f91b8160ff": ". The version and origin are set out in the decision",
     "3c022410c4b27cfeaa0aa81d76ccac6d0efce29076294520244b95fcf61a5e3c": "Plans by conversation",
@@ -516,7 +517,6 @@
     "487e125c002e040d15d2f257b37b66cd458d5a15db268d8f364d52741356af86": ": identification of the deployment account only.",
     "490a9047fb4c94f867a318e59dd7dd0222d2839d3b6c8478debc5c11446a23fa": "Review changes",
     "490cd7ea7921df272dc10e6398d7bf904d71f656a591c1182b192743b754f97f": "public.",
-    "4933350684ad1391358d58bc780d414122be0f5ca178ef852da6362a0b3e8c1c": "The performing mission appears in a single entry of Sub-Agents. Activity announcements and tracking of this performer share the same identity and do not double the counter. Pending authorizations remain visible when the view is closed. This entry gives access to activity, interruption, optional changes and cleaning details; No autonomous change card repeats this work. The",
     "495292511881ab85883e0310db55b9171f92ce1d7b163cac7a5e3aa586a85f3c": "The compilation, testing and Debian package are validated in the",
     "498b65656a9436db07579f18b6b2707a9cd58b3996ed53ca6e74385ad9bff707": "revoked or expiring in less than 14 days produces 503. The Law Issued in Writing is not proven by this reading; validate it once with an explicit test ticket. If",
     "499eb02a776cca01e58f97763c2c88ded7a6dd093df9b3179a62baae8d445791": "Set changes aside",
@@ -1139,6 +1139,7 @@
     "affb346cb91f5cb93bc0a5fe4b7190149872ed02f7bc7e6729b003ac5fad509e": "the site and each language point to these exports and official sources. They are generated during publication; the tests verify their destinations and consistency with the facts displayed.",
     "b049b7d33e576aaaa8a13bf27f6fc820b59197a7473110d92fe477bec649c3e3": "structured software data",
     "b0a05440f23e002d3af993404bb1899d6634bfaa31066b7b56fdcb53d5a0d753": ": domain, preview limits, browsing to a buffer, revision conflicts and isolation of plan changes.",
+    "b0ae7c9951cb0fb5a7cfbd11bf697179b2bc708f8181cfd82c091f5bd646f11b": "The performing mission appears in a single entry of Sub-Agents. Activity announcements and tracking of this performer share the same identity and do not double the counter. Pending authorizations remain visible when the view is closed. This entry gives secondary access to activity, interruption, optional changes and cleaning details; No autonomous change card repeats this work. The",
     "b0efe996fd99d5600d66b530e52ece9fb90b21bd3e64791ae333be9f57a7e690": "Prerequisites side",
     "b0f5c40e0b7acd7aa09288ba683efbe1a2d9151bc71278457999627f2548acb4": ". The protocol tests cover confirmation or refusal side Claude, pagination side",
     "b11c4684786130df440f6f37b11592767344d843583b89adeb6eda8c61f1bc1d": ", identification of",
@@ -1163,6 +1164,7 @@
     "b3bde8a7cfa7cbc7af19c2d151ee4277de421e77560d05a47fc398fc2cb2c871": "at the root of the domain and possible network protections during activation. Research robots",
     "b3c18129f841744d1e5483cdfb9ab276eae459f11ccf2a5a5e17ffc553c94b09": "Without",
     "b3f1c57343ef69dc47b1a90e7ae753f9bf68840594e68a17e0f7b8fa7fa9d71b": "Local signs, balance sheet and project memory",
+    "b3fc9de526e253e7ac1b8d94ed2374c627ca7abfbca3d91bd1214a5a2df53ffe": "to",
     "b42ca82d7363e17ac0699a8fea576c1d7acb21a3a110b7d9f0fc933ca71919df": ". A new instruction repeats the source; a revival of the same request returns its registered decision despite an update. The model change remains limited to a motivated transition between towers. Reading only refers to local ordinary files; no network delay or supplier endpoint is used. Volumes are limited, but a remote file system mounted instead of the local file can block its own operations: use a file on local disk.",
     "b476543a9670346353598904df131243deb734672f217fd2bff5912bb01105a0": "for economic selection. Unknown costs and incompatible units are not classified as tariffs; However, an explicit policy can guide the delegation. The absent abilities exclude the candidate. The maximum period of validity is 31 days; files are limited to 256 Kio and 1,024 models, with rejection of duplicates and unknown fields. The cache",
     "b4818abb4c09278a0987653ead0a4f85612ac5565f46c063dc2526f2a4cb087c": "(positive or zero amounts in this unit). Subscription rates are never compared to rates",
@@ -1337,6 +1339,7 @@
     "d0b3e774b4a09975b70f157ee2358b6dd7332d5b8ba10b1cb6bbe9912fdde91c": "Servers and trainers",
     "d11158b53adecdbfce1ad5c64d1adb628145cac84e958b1bf6fed68be5a6b64c": "Haskell",
     "d11a7270d8e2053841db08f965546ab404ae8a29ee1992c8458eed8dd36cf21e": "remains available to submit a change for validation. Its acceptance uses its basic revision: if the plan has evolved in the meantime, an updated proposal is needed. The plan update and its historical event are written in the same transaction",
+    "d14b1ab6e3de6911eae770080af0850b545cf7dd48123363a90c17669c65b52e": "The available messages from the pilot,",
     "d153c38f84f35399f9d80a3294306f72174a31ac614a6ee40a3f1802fb619c12": "December 2, 2026: the description of",
     "d18f2add82408962c7bedcc235dd131649379220fca62226c2d0d08f75921974": "indicates an affordable model for simple tasks. If it is actually present in the catalogue received from",
     "d19adfb2ff495aa9f48c5b5a819bbf2ea1f6e10cd91f478006f75fe5f3cee7db": "Agents launched since",
@@ -1450,6 +1453,7 @@
     "e20a865a1fd31714c7c4895b51a8543027dfbca0f313293c70890534854c81cb": "Security",
     "e20c1c5007b8e7c78e57e19a3f39d7da6398e1d67fd31c4e0fdfe8d8db955ddd": "Services you use since",
     "e226631a0e21809a6fa9390ecafb880baba2de598535334edea216e71d49e1d5": "Package",
+    "e26152252102e972c017f87da9b61094b9fa16635d36d4228755afd204928ed3": ", then a deterministic suffix if necessary ; their role remains visible. These names do not change the identifiers or the functioning of the agents. Repeated results from wait calls do not create new bubbles. The direct stream and the available historical pages share this presentation, with a limited load per participant. Applications for authorisation shall keep their controls and their receiving agent. The technical details and mission actions remain accessible under",
     "e269f04b3657b70794e11e02a1d44890a46eb25c8cc8be1090abab6a4833e73f": ". No emergency clearing.",
     "e2742a3c00ceb66fa3a6e473cd0d6ee603901da55cb33db8f7b5060998dcfbb2": "combines each original with its board and retains its own",
     "e28dd09c5682cc21ec5e54ddd11f019777a97143dd67b6709ca03d40929b2afb": "So do I. A success of these tests does not amount to an external audit or independent observation of M8ven. The Privacy Policy describes the",
@@ -1472,7 +1476,6 @@
     "e5ab820031854661f9963f2e14e3ca0591287bf6113f4e02438d5afd2b53789a": "Context editor and reservations",
     "e5df697bfa7e6126b020e14a71e8100e38d38db4193a76bdd5a28aaab96fdf56": "to use the new version.",
     "e5e82665dfa058587e63771d95e1fa3b78f6ee4350c1a246399890014a2e2aa5": "are displayed when available. Common ancestor is consulted separately. On a narrow window, a selector selects the version displayed next to the result.",
-    "e5f986520cd78945e843534eb8ad88d4c841dce40d733b4bf4b5241ce76afcec": "The activity of the performer and his requests for authorization are available in the conversation, under",
     "e65026fb6b5e0b967202189d07d1022ad95bbc4b44cf0f8ce67fa8509e57d1d2": "Plan Mode for Claude and",
     "e6520a28ff6b97a998c5e4116f962c68eb7766e4f5305b6f82ec5f521a652bce": "The configuration is reserved for the local administrator via the global file and launch environment described in",
     "e684ad7ce349f9ce65f884e08bf3fb2994940831b4c42c0ba9163af95949637d": "Adapt domain and HTTPS certificates from nginx model, then check",

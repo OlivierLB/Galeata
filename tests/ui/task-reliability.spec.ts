@@ -20,7 +20,12 @@ test('bounded failure signal and delivery remain usable in a narrow German view'
  const panel = page.locator('.task-reliability').last();
  await expect(panel.getByRole('status')).toContainText('Wiederholte Befehlsfehler');
  await panel.getByText('Lieferbericht',{exact:true}).click();
- await expect(panel.getByText('Reported fixture result',{exact:true})).toBeVisible();
+ const checks = panel.locator('details details');
+ await expect(checks).toHaveCount(3);
+ await checks.first().locator('summary').click();
+ await expect(checks.first().locator('pre')).toHaveText('fixture failure');
+ await expect(panel.getByText('Reported fixture result',{exact:true})).toHaveCount(0);
+ await expect(page.getByText('Reported fixture result',{exact:true})).toBeVisible();
  await panel.getByRole('button',{name:'Ausblenden'}).click();
  await expect(panel.getByRole('status')).toHaveCount(0);
 });

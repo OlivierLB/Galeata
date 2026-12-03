@@ -4129,8 +4129,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .branch-picker { left: var(--space-md); width: calc(100vw - var(--space-xl)); }
   .conflict-toolbar .button, .conflict-block-actions .button, .conflict-footer .button { font-size: var(--font-size-compact); }
 }
-<<<<<<< Updated upstream
-=======
 
 .mission-context, .task-reliability { min-width: 0; flex-shrink: 0; border: 1px solid var(--border); padding: var(--space-lg); }
 .mission-actions, .mission-change { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
@@ -4149,4 +4147,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 .file-markdown-preview { flex: 1; min-width: 0; overflow: auto; padding: var(--space-xl); border-left: var(--stroke-1) solid var(--border); overflow-wrap: anywhere; }
 .file-markdown-preview img { max-width: 100%; }
->>>>>>> Stashed changes
+
+/* Participant attribution in the existing conversation column. */
+.group-speaker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-md) var(--space-lg) var(--space-xs);
+  font-size: var(--font-size-caption);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.group-speaker strong { color: var(--text); }

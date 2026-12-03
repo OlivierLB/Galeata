@@ -462,6 +462,7 @@ export class AgentStore {
               ...item,
               running: false,
               ok: event.ok,
+              completedAt: item.completedAt ?? Date.now(),
               output: event.output == null ? item.output : keepTail(event.output),
             }),
           );

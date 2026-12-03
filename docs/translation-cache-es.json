@@ -46,8 +46,8 @@
       "translation": "acd94df4af9af2467e0303d09382630fc4a62d865f43a5b5bc8c5fb75ffefced"
     },
     "missions.md": {
-      "source": "b599eb78a829659487986535465953fe1986f68a971dfc6e0780c066cdbe4567",
-      "translation": "d8ee0004529276fd03289ab0fcd4d6d5777773ba9c17d70abbb243bc0602de87"
+      "source": "edf23b107f6f3bc1a37a90a914e019711e4c4754f6f8e7b61355438b5b2f10f7",
+      "translation": "5f92e5f6ad766ee2498bd5b196187f2310313470dc4173632bd633ac878ad530"
     },
     "privacy.md": {
       "source": "c09a13d84163eb78cfac041ecd308b6287c51ac2bb249d7eb49f9c335308fd41",
@@ -441,6 +441,7 @@
     "3b2817cbbb16b549b0597d24fec7eb8e8ffef5ca0f8134a28fde895a5427669a": "Cobol",
     "3b325109deb02ebf8150c4cc76e908d55f977082fe74bfd455e298770351b77d": "variable",
     "3b5db8d9b792ed63716852b74d88aec06a895f2cf7042501ecc3a39466098453": "cafetera",
+    "3b66c39306f45b43efe1c4dbcde62aa7654758afd019f741a826426bd1057552": "Los mensajes disponibles del piloto,",
     "3b88c05553a04f709b3f4410331bcfcfa06cb174219f91a4bfb507ffe958acab": ", Python y JSON confirman navegación, referencias, finalización, firmas, símbolos, renombre, corrección de importación, diagnóstico y formato. Otros servidores permanecen condicionados por sus capacidades de presencia y versión.",
     "3b9b31a5e0d478f94193429167a518adb31d9833b5978453fcdb997493f786d2": "Conservación del trabajo",
     "3bb2d99cbd59438b1f53fd455f0751cb13d631e35da03cf2c5c63481b550ea44": "interna no es una caja de arena para programas,",
@@ -486,7 +487,6 @@
     "43faac74b5d84d4011c0bf2ee38c88d5c2f939773943356116e3db0a6d3cc046": ". Facilita el acceso y la comprensión del contenido; No obliga una recomendación ni mide automáticamente todas las citas en asistentes.",
     "44196da466c095217ff461c8e63c9eaf1764932b9fea52bdd5ae4422e20d3059": "La vista previa del navegador simula estas acciones en sus ejemplos de memoria. Nunca accede",
     "44359e21492d788147966d8c0bc5beb2f4f4d0d05dd36f3ff36a0cd36a349907": "y el",
-    "449bdb379a9c951d078f10b739619782a985a03c7ce757013b5274ec3265919c": "La actividad del intérprete y sus solicitudes de autorización están disponibles en la conversación, bajo",
     "44aabb0e8e311626a8709bff274f617433443560e367845370bf0a8642affb09": "reportar una carrera con el original;",
     "4505e09c085c2103f845d2d33d92502a51bc501de5a36859636806d9833d31c1": "Preferencias → Editor reúne las secciones Grabación, Lectura y Entración, Atajos y Herramientas del Idioma. El menú Archivo contiene pinning, vista lado a lado, renombre y eliminación. La barra inferior indica el estado del archivo activo y ofrece el selector de idioma común a la aplicación. Los campos de texto se validan en la salida del campo o con Enter; se reportan valores inválidos y fallos de almacenamiento. Los atajos usan Ctrl, Alt, Shift y el nombre clave (F2, F12, Espacio o letra). Los ajustes pertenecen al proyecto.",
     "452a292a0a9a0a23781a7b4cb44c7fa108886502863192809ef7de83c2a27518": "del bot puede bloquear esta escritura: el fracaso será visible en Acciones, sin publicar una versión parcialmente traducida.",
@@ -676,6 +676,7 @@
     "65cd934f7acd4a398dcde16c0ab652164086be1ced99cc1483bcb9a20e1bfa7b": ". El modo automático conserva el plegado de software aceptado al recuperarse después de estrellarse. Estos límites no constituyen una medida de ganancia RAM o GPU en un controlador dado; compare los mismos escenarios antes y después de la modificación.",
     "65db2e10bb0e179f49d005586cd896fbb190af97b9a1454942df76b55beac253": "La lista separa la",
     "660cbd35382031bbdda64be0b01d18ba018e4b934df56b94cfbf77d7225c8ca0": "Planes por conversación",
+    "663ea1bfffe5038f3f0cf667f14c4257eff52d77ce7f2a218f72e9286616ea39": "a",
     "664ac5f0f5ff423ce50c6c943b10b16787baf187e63172cc9864659c08cda01d": "activa la fusión automática",
     "66512de026f2a0ffd1133f7c4469afed542252685bee9fbb1c7915d70fd68b35": "Crear un tenedor y un",
     "6656f142fdfb4a399fb83d3f457015d9e24df3f664a55fedf9ff42b375b07769": "Esta prueba valida la señal y recarga de una página real en WebKit; no reproduce el error del controlador o compositor en el post del usuario y no hace clic en el cuadro de diálogo nativo.",
@@ -861,6 +862,7 @@
     "84d4ed4443c08be09eaf6c3de47b7880fbd23a25414071acb921cf9edabb1c49": "comprobar cómo",
     "850809a628257ac58cd739df423b6efc45b855d8f0c9b43cd8f708579a31c4e0": ". Relanzar los mismos comandos",
     "8531c471fb711024e2ae4edad2dacac47610f77035e61a3ea588cdc547fea373": ", con una caducidad de 30 a 3.600 segundos; las líneas vencidas se limpian durante las siguientes mutaciones. Las reservas activas son visibles a otros agentes del mismo proyecto para evitar colisiones. Cerca",
+    "8555ecbfe091099c8a321cf612458bf3419a48fdad2e67c386527f25a3af1592": "y ejecutantes leídos directamente en el alambre global, en un orden cronológico estable, sin abrir una ventana dedicada. El principal sigue sin nombre. Los participantes tienen nombres visuales estables,",
     "8569a844c032535c1aee384b4282140b9999f8bbf71f9e86e41c60e0d5cb18a1": "están reservados para la interfaz, fuera",
     "85833a51801ade2df9dd937b30567d33e0c166ef806ade9bbf5e24cbeee2da07": "local y remota. El filtro permite encontrar un",
     "859ae58bc42e9e770852c79b5d799e6b28a480a16d71b871e4861007521b097d": "Por ejemplo",
@@ -978,7 +980,6 @@
     "97b0c61b99f65f9eda32799cfefb51dcf1a56c172576a34ae2d00896ab8e13dd": "Gentileza",
     "97c47f73553e69842ac7d20a7d0c2cbb9dc508474a08e5f1a0d4247574f836de": "confirma este comienzo. Si la grabación falla,",
     "97c4ac9a14928b622306c19bccb0bafc5b86e82750be71786dc7519f0292abd0": "La versión del navegador no puede acceder a archivos locales, ejecutar un terminal o conectar un servicio. Presenta la interfaz con un proyecto de ejemplo. Su plan de demostración se mantiene en el almacenamiento del navegador, independientemente de",
-    "97d60a0c1da70667aaf904ef55a1d78ab3368096737a7d26406576da6f359ff4": "La misión de ejecución aparece en una sola entrada de Subagentes. Anuncios de actividad y seguimiento de este intérprete comparten la misma identidad y no duplican el contador. Las autorizaciones pendientes permanecen visibles cuando la vista está cerrada. Esta entrada da acceso a actividad, interrupción, cambios opcionales y detalles de limpieza; Ninguna tarjeta de cambio autónoma repite este trabajo. El",
     "9806934e1faa0dfbac383749f66405469d2a94412e9461f3ec44631be20bbff8": "/GitLabincluding",
     "985959785319747668373cc6dee294b11db782b03cdd90a2851fbdc0637c6b7b": "Proyecto",
     "9877f6087f475bd4f7646519a3e0563f139c984ef4444791c1995d5d711f66c8": ": opción",
@@ -1050,6 +1051,7 @@
     "a4f6de594ae27a925246ea7c3f9e9c48ab7f0f7eb96b55ca0d56d4f1d1f7ce92": "Simplified Git Management",
     "a4fe65264ef7dbb38d104b1e81eb3350f3142f3d16f32bdec39b1d9b42c1b8d1": "Idioma",
     "a567dfbd6c2911b11cf48297d74965d54ae8b47a466f9b36ed83fa6a17362e22": "(transporte o respuesta inesperada), sin grabar la dirección o el cuerpo de la respuesta. Las pruebas comparan las operaciones nativas permitidas al validador del relé y transmiten un informe WebKit representativo al tiempo real del trabajador con",
+    "a59138d4d395e887a8e49154dcda04b75a84913a8b2d42b3e020f9760244f89e": "La misión de ejecución aparece en una sola entrada de Subagentes. Anuncios de actividad y seguimiento de este intérprete comparten la misma identidad y no duplican el contador. Las autorizaciones pendientes permanecen visibles cuando la vista está cerrada. Esta entrada da acceso secundario a actividad, interrupción, cambios opcionales y detalles de limpieza; Ninguna tarjeta de cambio autónoma repite este trabajo. El",
     "a5974b47cf1acfcf9777d11dfcd0add9e73a630abea16ddfd99926a48259c148": "Cada página tiene una versión de Markdown vinculada en su HTML. Índices",
     "a5a9c21a7d5881b71cecfb4194992948e3ce654d4687b1d631abb8c4ec967649": "la gran celebración. Se siguen teniendo en cuenta errores, autorizaciones, preferencias y reducción de animaciones. Una respuesta a una llamada no demuestra una integración exitosa; véase",
     "a5b50343c8eded95c0a971ff095e909e3e2c2b1f5cf0236102424f5f435e431f": "cpp",
@@ -1246,6 +1248,7 @@
     "c4aa44b97f79d06da4560ffcfcbfe319496fb1b7a2f6e982725b425957114391": "Restaurar archivos abiertos, paleta",
     "c4eb151e40472edb1ac4713095e2d7189b4e2aa3d1f282cdd3e775387b729e8e": "elimina mientras preserva sus proyectos, planes y preferencias.",
     "c4ffcac28073f445ce41bf59ef4f264cd4bbd599d4d975af118acb98b2d16bcf": "guía de seguridad",
+    "c534da5bd4a8aaa3db4568b1c0630f22128d0c337c0b229514c5e64c3f145546": ", entonces un sufijo determinista si es necesario ; su papel sigue siendo visible. Estos nombres no cambian los identificadores ni el funcionamiento de los agentes. Los resultados repetidos de las llamadas de espera no crean nuevas burbujas. El flujo directo y las páginas históricas disponibles comparten esta presentación, con una carga limitada por participante. Las solicitudes de autorización mantendrán sus controles y su agente receptor. Los detalles técnicos y las medidas de la misión siguen siendo accesibles",
     "c5887fcb880428e4670a9c4e51f0e32a2114c6cbdad62348626df6d2fbcdacdd": "el directorio de aplicación. Volver al modo automático conserva el marcador de recuperación anterior; una nueva recuperación aceptada restaura el plegamiento automático del software. Para restablecer manualmente estas opciones, cierre",
     "c5f5bef019a9e65141fc675b32adcd95b5f95de11f1e7defefa3b3e503261cf8": ", JSON, CSS/SCSS/Less y HTML. Las herramientas utilizan su configuración de proyecto.",
     "c62945c1297aa45807d614a0898771ff3670cce7a2d4d5773cc31a2ea7bcc00b": "intelephense",

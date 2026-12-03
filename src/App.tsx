@@ -1,8 +1,4 @@
-<<<<<<< Updated upstream
-=======
 import { MarkdownPreview } from './components/MarkdownPreview.tsx';
-import { trackMascotRequest } from './mascot/requests.ts';
->>>>>>> Stashed changes
 import { LanguageDomain } from './i18n/react.tsx';
 import { localeFor } from './i18n/index.ts';
 import { errorMessage, LocalizedError } from './i18n/errors.ts';

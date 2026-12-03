@@ -95,6 +95,7 @@ export interface ChatItem {
   id: string;
   historyOrder?: number;
   createdAt?: number;
+  completedAt?: number;
   images?: string[];
   kind: 'user' | 'assistant' | 'reasoning' | 'tool' | 'notice' | 'error' | 'plan' | 'question';
   text: string;
