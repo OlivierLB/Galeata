@@ -30,7 +30,19 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run package  # Compilation et paquets Linux .deb / AppImage
 ```
 
-Publier une version : aligner `version` dans `package.json`, `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml`, puis pousser un tag `vX.Y.Z`. Le workflow `release.yml` construit l’AppImage et le `.deb` sur Ubuntu 22.04, teste `install.sh` et le démarrage de l’application dans des conteneurs Ubuntu 22.04 et 24.04 vierges, puis publie la Release. Lancé à la main (`gh workflow run release.yml`), il fait tout sauf publier.
+## Cycle de publication
+
+Le cycle est appliqué par `branch-policy.yml`, selon les décisions des [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) et [#69](https://github.com/OlivierLB/Galeata/pull/69). La présence du tag définit la version, même si les binaires ne sont pas encore publiés.
+
+1. Avant le premier tag `vX.Y.Z`, les PR ciblent `main`. Ensuite, les contributions ciblent la branche `release/X.Y.Z` de plus petite version supérieure au dernier tag. Les branches de travail partent de cette branche de préparation. Seule cette branche du dépôt officiel peut cibler `main`.
+2. Intégrer toutes les contributions prévues dans la branche de préparation, y compris les résultats des copies privées via le pilote des missions. Aligner la version dans `package.json`, la racine de `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` et l’entrée de l’application dans `src-tauri/Cargo.lock`. La bibliothèque interne conserve son propre numéro de version.
+3. Régénérer les quatre langues depuis `docs/fr/`, puis exécuter les contrôles de `CLAUDE.md`, dont l’installation locale. Ouvrir la PR de préparation vers `main` avec le modèle du dépôt et attendre la réussite des contrôles requis. Les protections imposent notamment `frontend`, `native` et `branch-policy` ; ne pas les contourner.
+4. Fusionner cette PR, puis vérifier que le commit à publier est sur `main`, contient toutes les contributions prévues et porte la version attendue. Créer et pousser le tag `vX.Y.Z` sur ce commit intégré, jamais sur une copie privée ou un état incomplet. Ne pas déplacer un tag existant.
+5. Le workflow `release.yml` vérifie la version et l’appartenance à `main`, construit l’AppImage et le `.deb` sur Ubuntu 22.04, puis teste l’installation et le démarrage sur Ubuntu 22.04 et 24.04. Le relais de crash doit être configuré pour une publication par tag. Après ces contrôles, il publie les paquets, `VERSION`, `SHA256SUMS` et les attestations de provenance. Vérifier la réussite du workflow et les quatre fichiers de la Release ; la création du tag seule ne prouve pas une publication réussie.
+6. Le workflow `release-branch-cleanup.yml` retire la branche correspondante au tag uniquement si tous ses commits sont conservés dans le tag et si ce tag appartient à `main`. Il refuse une branche modifiée pendant la vérification. La suppression se déclenche au tag, indépendamment de la réussite de la publication ; en cas d’échec, conserver le tag et diagnostiquer le workflow avant de reprendre.
+7. Pour le cycle suivant, choisir explicitement la prochaine version, créer sa branche de préparation depuis `main` et actualiser les quatre cibles de `.github/dependabot.yml` vers cette branche par une PR. Le prochain numéro n’est pas déduit automatiquement. Vérifier le ciblage des nouvelles contributions et des mises à jour de dépendances.
+
+Une répétition sans publication est possible avec `gh workflow run release.yml --ref release/X.Y.Z` : la compilation et les tests de démarrage s’exécutent, sans créer de Release. Après une publication, vérifier aussi les workflows du wiki et du site public ; voir le [guide de publication](publication.md).
 
 Les fixtures de protocole des agents (`tests/fixtures/agents/*.jsonl`) se régénèrent avec les CLI installées et authentifiées. Le script consomme un peu de quota, conserve les fixtures existantes sauf `--force` et retire chemins personnels, e-mails, outils et configuration privée :
 

@@ -8,11 +8,13 @@
 
 Um IDE local para desenvolver com seus agentes: arquivos, código, terminal, Git, plano ao vivo e retomar sessões no mesmo espaço.
 
-**Lançar `0.1.0`Linux apenas para esta primeira versão.** A compilação, testes e pacote Debian são validados no CI. Testes interativos e conexões de conta ainda são necessários; veja [estado da verificação](validation.md).
+**Lançar `0.2.0`. Linux x86_Apenas 64.** A compilação, testes e pacote Debian são validados no CI. Testes interativos e conexões de conta ainda são necessários; veja [estado da verificação](validation.md).
 
 A interface começa em inglês. Francês, espanhol, português brasileiro, alemão e exceções de domínio estão disponíveis nas preferências. README e wiki apresentam primeiro documentação em inglês; a versão em francês permanece acessível por links de idioma.
 
-Pacotes e notas de lançamento são publicados no [página de lançamento `0.1.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.1.0) após o bem sucedido oleoduto de publicação.
+Pacotes e notas de lançamento são publicados no [página de lançamento `0.2.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0) após o bem sucedido oleoduto de publicação.
+
+A versão `0.2.0` adiciona missões locais em cópia privada com integração explícita pelo piloto, a memória do projeto, a visualização de Markdown e o tópico compartilhado de trocas entre agentes. Missões aceitam grandes arquivos pré-existentes sem reescrevê-los quando eles estão inalterados. O site público apresenta a documentação em todas as cinco línguas.
 
 <a id="documentation"></a>
 

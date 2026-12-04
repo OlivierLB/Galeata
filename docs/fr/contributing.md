@@ -7,7 +7,7 @@ Les corrections et améliorations sont les bienvenues dans le projet officiel. P
 1. Créez un fork et une branche consacrée à votre changement.
 2. Suivez les instructions de [développement](development.md) et les conventions de [CLAUDE.md](../../CLAUDE.md).
 3. Vérifiez les changements avec les commandes adaptées décrites dans le [guide de développement](development.md).
-4. Ouvrez une pull request vers `main` avec le modèle adapté décrit ci-dessous.
+4. Ouvrez une pull request vers la prochaine branche `release/X.Y.Z` avec le modèle adapté décrit ci-dessous. Avant le premier tag de version, la cible est `main`. Seule la prochaine branche de préparation du dépôt officiel peut ensuite ouvrir une PR vers `main` ; voir le [processus de publication](development.md#cycle-de-publication).
 
 ## Traductions obligatoires
 

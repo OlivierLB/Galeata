@@ -11,7 +11,7 @@ Se acogen con beneplácito las correcciones y mejoras del proyecto oficial. Para
 1. Crear un tenedor y un branch dedicado a su cambio.
 2. Siga las instrucciones [desarrollo](development.md) y el [CLAUDE.md](../../CLAUDE.md).
 3. Compruebe los cambios con los comandos apropiados descritos en los [Guía de desarrollo](development.md).
-4. Abrir un pull request A `main` con el modelo adaptado que se describe a continuación.
+4. Abrir un pull request Siguiente branch `release/X.Y.Z` con el modelo adaptado que se describe a continuación. Antes de la primera etiqueta de la versión, el objetivo es `main`Sólo el siguiente branch preparación de la repository oficial puede entonces abrir un PR a `main` ; ver [proceso de publicación](development.md#cycle-de-publication).
 
 <a id="traductions-obligatoires"></a>
 

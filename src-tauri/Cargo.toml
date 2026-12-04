@@ -3,7 +3,7 @@ members = ["crates/agent-protocol"]
 
 [package]
 name = "galeata"
-version = "0.1.0"
+version = "0.2.0"
 description = "Un IDE pour développer avec des agents"
 authors = ["OlivierLB"]
 license-file = "../LICENSE"
