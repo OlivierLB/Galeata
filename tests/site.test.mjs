@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, mkdtempSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, writeFileSync, rmSync, readdirSync, mkdirSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
 import { marked } from 'marked';
@@ -77,5 +77,53 @@ test('public site publishes five languages, safe stable releases, RSS and valid 
   assert.ok(readFileSync('site-dist/llms.txt','utf8').includes(`${base}fr/llms.txt`));
   assert.ok(readFileSync('site-dist/releases.xml' ,'utf8').includes('&lt;script&gt;'));
   assert.ok(readFileSync('site-dist/sitemap.xml','utf8').includes('/de/</loc>'));
+ } finally { rmSync(dir,{recursive:true,force:true}); }
+});
+
+
+test('documentation headings parse malformed HTML without crossing heading boundaries or creating executable markup', () => {
+ const dir = mkdtempSync(join(tmpdir(),'galeata-site-headings-'));
+ try {
+  for(const path of ['site/messages.json','site/style.css','site/share.png','site/workspace.png','public/galeata-logo-night.svg']) {
+   mkdirSync(dirname(join(dir,path)),{recursive:true}); cpSync(path,join(dir,path));
+  }
+  writeFileSync(join(dir,'site/releases.json'),'[]');
+  const headings = [
+   ['Café <em>ÉTÉ</em> &amp; 東京','café-été--東京'],
+   ['Duplicate <strong>title</strong>','duplicate-title'],
+   ['Duplicate <strong>title</strong>','duplicate-title-1'],
+   ['Broken <script','broken-script'],
+   ['Broken <img src=x onerror=alert(1)','broken-img-srcx-onerroralert1'],
+   ['<span title="unterminated','span-titleunterminated'],
+   ['Escaped &lt;script&gt; text','escaped-script-text'],
+   ['<svg onload=alert(1)>bad</svg>Heading','heading'],
+   ['</h2><script>alert(1)</script><h2>Retained text','retained-text'],
+   ['[click](javascript:alert(1)) <img src=x onerror=alert(1)>','click-'],
+   ['Use `<script` literally','use-script-literally'],
+   ['After malformed input','after-malformed-input'],
+  ];
+  for(const lang of ['en','fr','es','pt-BR','de']) {
+   mkdirSync(join(dir,'docs',lang),{recursive:true});
+   writeFileSync(join(dir,'docs',lang,'README.md'),'# Security fixture\n\n'+headings.map(([text])=>'## '+text).join('\n\n'));
+  }
+  execFileSync(process.execPath,[resolve('scripts/build-site.mjs')],{cwd:dir});
+  for(const lang of ['en','fr','es','pt-BR','de']) {
+   const doc = new JSDOM(readFileSync(join(dir,'site-dist',lang,'docs/README.html'),'utf8')).window.document;
+   const article = doc.querySelector('.documentation');
+   const rendered = [...article.querySelectorAll('h2')];
+   assert.deepEqual(rendered.map(h=>h.id),headings.map(([,id])=>id),lang);
+   assert.equal(article.querySelectorAll('h1').length,1);
+   assert.equal(article.querySelectorAll('script,svg,iframe,object').length,0);
+   for(const node of article.querySelectorAll('*')) for(const attr of node.attributes) {
+    assert.ok(!/^on/i.test(attr.name),`${lang}: ${attr.name}`);
+    if(['href','src'].includes(attr.name)) assert.ok(!/^(javascript|vbscript|data):/i.test(attr.value),`${lang}: ${attr.value}`);
+   }
+   assert.equal(rendered[0].textContent,'Café ÉTÉ & 東京');
+   assert.equal(rendered[0].querySelector('em').textContent,'ÉTÉ');
+   assert.equal(rendered[3].textContent,'Broken <script');
+   assert.equal(rendered[6].textContent,'Escaped <script> text');
+   assert.equal(rendered[10].querySelector('code').textContent,'<script');
+   assert.equal(rendered.at(-1).textContent,'After malformed input');
+  }
  } finally { rmSync(dir,{recursive:true,force:true}); }
 });

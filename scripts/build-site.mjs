@@ -84,10 +84,14 @@ for (const lang of locales) {
    return `<a href="${esc(target)}">${text}</a>`;
   };
   const slugs = new Map();
-  renderer.heading = ({text,depth}) => {
-   const slug = text.toLowerCase().replace(/<[^>]*>/g,'').replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s/g,'-');
+  renderer.heading = function({tokens,depth}) {
+   const text = this.parser.parseInline(tokens);
+   // Parse each heading before interpolation so malformed tags cannot consume
+   // its closing markup. IDs use the same visible text, including decoded entities.
+   const heading = purify.sanitize(text, {RETURN_DOM:true, ALLOWED_TAGS:['a','abbr','b','br','code','del','em','i','img','kbd','mark','s','samp','small','span','strong','sub','sup','u','var']});
+   const slug = heading.textContent.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s/g,'-');
    const count = slugs.get(slug)||0; slugs.set(slug,count+1);
-   return `<h${depth} id="${esc(slug+(count?'-'+count:''))}">${text}</h${depth}>`;
+   return `<h${depth} id="${esc(slug+(count?'-'+count:''))}">${heading.innerHTML}</h${depth}>`;
   };
   await page(`${lang}/docs/${file.replace('.md','.html')}`,lang,/^# (.+)$/m.exec(md)?.[1]||t.docs,`<article class="documentation">${purify.sanitize(marked.parse(md,{renderer}))}</article>`);
  }
