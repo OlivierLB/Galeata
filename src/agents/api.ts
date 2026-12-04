@@ -27,20 +27,27 @@ let listening: Promise<() => void> | null = null;
 
 /** Routes `agent:events` batches to the store (once per app). */
 export function listenToAgents() {
-  listening ??= subscribe<{ agentId: string; events: AgentEvent[] }>('agent:events', (payload) =>
-    void agentStore.receive(payload.agentId, payload.events).catch(error => agentStore.apply(payload.agentId, [agentErrorEvent(error)])),
-  );
+  listening ??= Promise.all([
+    subscribe<{ agentId: string; events: AgentEvent[] }>('agent:events', payload =>
+      void agentStore.receive(payload.agentId, payload.events).catch(error => agentStore.apply(payload.agentId, [agentErrorEvent(error)]))),
+    subscribe<{ parentId: string; agentId: string; missionId: string; provider: Provider; events: AgentEvent[] }>('mission:worker', payload => {
+      if (!agentStore.get(payload.parentId)) return;
+      if (!agentStore.get(payload.agentId)) agentStore.create(payload.agentId, payload.provider, false, payload.missionId, payload.parentId);
+      void agentStore.receive(payload.agentId, payload.events).catch(error => agentStore.apply(payload.agentId, [agentErrorEvent(error)]));
+    }),
+  ]).then(stops => () => stops.forEach(stop => stop()));
   return listening;
 }
 
 export async function startAgent(provider: Provider, resumeId?: string, mode?: string): Promise<string> {
   if (!desktop) return startDemo(provider);
   await listenToAgents();
-  const { id } = await request<{ id: string }>('agent.start', {
+  const result = await request<{ id: string }>('agent.start', {
     provider,
     resumeId,
     mode: mode ?? readStartMode(provider),
   });
+  const id = result.id;
   // Events that arrived before this point are buffered by the store and replayed.
   if (!agentStore.get(id)) agentStore.create(id, provider);
   void request('agent.models', { id }).catch((error) =>
@@ -149,6 +156,7 @@ export async function setAgentModel(id: string, model: string) {
 }
 
 export async function closeAgent(id: string) {
+  for (const child of agentStore.getAll().filter(item => item.workerParentId === id)) await closeAgent(child.id);
   const conversation = agentStore.get(id);
   const archiving = agentStore.historyIdle(id);
   agentStore.remove(id);

@@ -22,6 +22,8 @@ O editor lê e escreve arquivos em projetos que você abre. Sessões Codex e Cla
 
 A tokens conexões GitHub e GitLab embutido no cofre do Serviço Secreto Linux, sob o serviço `dev.olivierlb.galeata`, com uma entrada associada ao projeto. Não estão registados em SQLite. A função desconectar apaga esta entrada. Git usa seus mecanismos de autenticação Git existentes separadamente.
 
+A [Missões](missions.md) também reter uma cópia privada, instruções, resumos e metadados de recaptura. Registros de integração e resolução podem manter as versões necessárias para recuperação. Após a integração completa, a cópia é limpa e um recibo permanece retido; fechar uma conversa não apaga automaticamente sua cópia. O filtro de arquivo sensível da cópia não detecta todos os segredos.
+
 <a id="services-que-vous-utilisez-depuis-galeata"></a>
 
 ## Serviços que utiliza desde então Galeata

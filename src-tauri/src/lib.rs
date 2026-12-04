@@ -10,7 +10,10 @@ pub mod error;
 mod git;
 mod language;
 mod mcp;
+mod missions;
+mod model_metadata;
 mod opener;
+mod project_memory;
 mod remote;
 mod resources;
 mod scroll_diagnostics;
@@ -87,7 +90,30 @@ impl State {
         args: Value,
         agent: bool,
     ) -> Result<Value> {
-        let w = self.current()?;
+        let mut w = self.current()?;
+        if agent {
+            if let Some(id) = args["conversationId"].as_str() {
+                if let Some(running) = self.agents.lock().map_err(|e| e.to_string())?.get(id) {
+                    if running.workspace == w.id {
+                        if running.worker.is_some()
+                            && matches!(
+                                method,
+                                "plan.set"
+                                    | "plan.patch"
+                                    | "plan.update_step"
+                                    | "plan.propose_change"
+                            )
+                        {
+                            return Err(crate::error::AppError::message(
+                                "MISSION_UNAVAILABLE",
+                                json!({}),
+                            ));
+                        }
+                        w.root = running.root.clone();
+                    }
+                }
+            }
+        }
         let plan_scope = if let Some(id) = args["conversationId"].as_str() {
             if id == "empty" {
                 format!("{}:empty", w.id)
@@ -116,6 +142,32 @@ impl State {
                 ))
         };
         match method {
+            "workspace.editor_dirty" if !agent => {
+                let _guard = self.files_lock.lock().map_err(|e| e.to_string())?;
+                self.store.set_preference(
+                    &w.id,
+                    "mission-dirty-buffers",
+                    &json!(args["dirty"] == true),
+                )?;
+                if args["dirty"] == false {
+                    let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
+                    missions::resume_after_save(self, app, &w, &directory)?;
+                }
+                Ok(Value::Null)
+            }
+            method if method.starts_with("mission.") => {
+                let _guard = if matches!(
+                    method,
+                    "mission.apply" | "mission.recover" | "mission.propose_integration"
+                ) {
+                    Some(self.files_lock.lock().map_err(|e| e.to_string())?)
+                } else {
+                    None
+                };
+                let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
+                missions::conversation_dispatch(self, app, &w, &directory, method, &args, agent)
+            }
+
             "tools.config.list" if !agent => tool_config::list(&w, required(&args, "provider")?),
             "tools.config.read" if !agent => {
                 tool_config::load(&w, required(&args, "provider")?, required(&args, "id")?)
@@ -594,12 +646,33 @@ impl State {
                 args["mode"].as_str(),
                 &self.socket,
             ),
-            "agent.send" if !agent => agents::send(
-                &self.agents,
-                required(&args, "id")?,
-                required(&args, "text")?,
-                args.get("images").unwrap_or(&Value::Null),
-            ),
+            "agent.send" if !agent => {
+                let id = required(&args, "id")?;
+                let text = required(&args, "text")?;
+                let is_coordinator = self
+                    .agents
+                    .lock()
+                    .map_err(|e| e.to_string())?
+                    .get(id)
+                    .is_some_and(|running| running.workspace == w.id && running.worker.is_none());
+                let contextualized = if is_coordinator {
+                    project_memory::contextualize(&self.store, &w.id, text)
+                        .unwrap_or_else(|_| text.to_owned())
+                } else {
+                    text.to_owned()
+                };
+                missions::begin_turn(&self.store, &w.id, id)?;
+                let result = agents::send(
+                    &self.agents,
+                    id,
+                    &contextualized,
+                    args.get("images").unwrap_or(&Value::Null),
+                );
+                if result.is_err() {
+                    missions::failed_send(&self.store, &w.id, id);
+                }
+                result
+            }
             "agent.respond" if !agent => agents::respond(
                 &self.agents,
                 required(&args, "id")?,
@@ -657,11 +730,19 @@ impl State {
                 let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
                 webview_recovery::rendering_settings(&directory, args["mode"].as_str())
             }
-            "preferences.get" if !agent => self.store.preference(&w.id, "layout"),
-            "preferences.save" if !agent => {
-                self.store.set_preference(&w.id, "layout", &args)?;
-                Ok(Value::Null)
+            "model_metadata.configuration" if !agent => {
+                let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
+                Ok(
+                    json!({"path": model_metadata::configured_source(&directory).unwrap_or_default()}),
+                )
             }
+            "model_metadata.configure" if !agent => {
+                let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
+                Ok(
+                    json!({"saved": model_metadata::configure(&directory, required(&args, "path")?)}),
+                )
+            }
+            "project_memory.inspect" if !agent => project_memory::inspect(&self.store, &w.id),
             "mcp.config" if !agent => {
                 let bridge = terminal::bridge_path(app)?;
                 Ok(
@@ -868,6 +949,7 @@ fn ui_language(locale: String) {
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 fn scroll_probe(
     kind: String,
     target: String,

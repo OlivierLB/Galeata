@@ -1,0 +1,21 @@
+{
+  "source": "https://raw.githubusercontent.com/openai/codex/main/codex-rs/models-manager/models.json",
+  "retrieved": "2026-12-02",
+  "models": [
+    {
+      "slug": "gpt-6.2-sol",
+      "display_name": "GPT-6.2-Sol",
+      "description": "Fast, go-to model for coding and everyday work."
+    },
+    {
+      "slug": "gpt-6.2-astra",
+      "display_name": "GPT-6.2-Astra",
+      "description": "Our most capable model for complex coding and professional work."
+    },
+    {
+      "slug": "gpt-6-luna",
+      "display_name": "GPT-6-Luna",
+      "description": "Fast and affordable model for easier tasks."
+    }
+  ]
+}

@@ -34,7 +34,21 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run package  # Compilation et paquets Linux .deb / AppImage
 ```
 
-Publicar versão: alinhar `version` em `package.json`, `src-tauri/tauri.conf.json` e `src-tauri/Cargo.toml`, então push uma etiqueta `vX.Y.Z`Fluxo de trabalho `release.yml` construiu o AppImage e o `.deb` em Ubuntu 22.04, teste `install.sh` e o início da aplicação em recipientes Ubuntu 22.04 e 24.04 em branco, em seguida, publicar o lançamento. Lançada à mão (`gh workflow run release.yml`), ele faz tudo menos publicar.
+<a id="cycle-de-publication"></a>
+
+## Ciclo de publicação
+
+O ciclo é aplicado por `branch-policy.yml`, de acordo com as decisões do [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) e [#69](https://github.com/OlivierLB/Galeata/pull/69). A presença da tag define a versão, mesmo que os binários ainda não sejam publicados.
+
+1. Antes da primeira etiqueta `vX.Y.Z`, Objectivos PR `main`. As contribuições visam, em seguida, branch `release/X.Y.Z` versão menor maior que a última tag. A branches a partir disto branch preparação. Só isto. branch da repository oficial pode visar `main`.
+2. Integrar todas as contribuições previstas no branch Preparação, incluindo os resultados de cópias privadas através do piloto da missão. Alinhar a versão `package.json`, a raiz de `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` e entrada do pedido em `src-tauri/Cargo.lock`. A biblioteca interna mantém seu próprio número de versão.
+3. Regenerando as quatro línguas desde `docs/fr/`, e depois executar o `CLAUDE.md`, incluindo a instalação local. Abrir a preparação PR para `main` com o modelo da repository e aguarde até que os controles necessários sejam passados. As proteções incluem: `frontend`, `native` e `branch-policy` ; Não os contorne.
+4. Mesclar este PR, em seguida, verificar que o commit a ser publicado está em `main`contém todas as contribuições esperadas e a versão esperada. Criar e push tag `vX.Y.Z` ligado commit integrado, nunca em uma cópia privada ou status incompleto. Não mover uma etiqueta existente.
+5. Fluxo de trabalho `release.yml` verifica a versão e a adesão a `main`, construiu o AppImage e o `.deb` em Ubuntu 22.04, em seguida, testar a instalação e começar em Ubuntu 22.04 e 24.04. O relé de falha deve ser configurado para uma publicação de etiquetas. Depois destas verificações, ele publica os pacotes, `VERSION`, `SHA256SUMS` e certificados de proveniência. Verifique o sucesso do fluxo de trabalho e os quatro arquivos Release; criar a tag sozinho não prova ser uma publicação bem sucedida.
+6. Fluxo de trabalho `release-branch-cleanup.yml` remover a branch correspondente à etiqueta apenas se toda a sua commits são mantidos na etiqueta e se esta marca pertence a `main`Ele recusa um branch modificado durante a verificação. A exclusão é desencadeada pela tag, independentemente do sucesso da publicação; em caso de falha, mantenha a tag e diagnostice o fluxo de trabalho antes de reiniciar.
+7. Para o próximo ciclo, escolha explicitamente a próxima versão, crie seu branch de preparação desde `main` e atualizar os quatro `.github/dependabot.yml` a isto branch por uma RP. O número seguinte não é automaticamente deduzido. Verifique novas contribuições e atualizações de dependências.
+
+Repetição sem publicação é possível com `gh workflow run release.yml --ref release/X.Y.Z` : os testes de compilação e inicialização são executados, sem criar o Release. Após a publicação, verifique também os fluxos de trabalho do wiki e site público; veja [guia de publicação](publication.md).
 
 Fixação de protocolos de agentes (`tests/fixtures/agents/*.jsonl`) são regenerados com o CLI instalado e autenticado. O script consome um pouco de quota, mantém os dispositivos existentes, exceto `--force` e remove caminhos pessoais, e-mails, ferramentas e configuração privada:
 
@@ -65,3 +79,9 @@ Cada conversa visa um orçamento de duzentos itens ou quatro Mio estimado em mem
 Cada terminal permite um máximo de 64 Kio de saída em trânsito para xterm. Bytes são pagos após o processamento, em seguida, a leitura nativa retoma: um comando chatty pode desacelerar em vez de acumular sua saída na memória. Terminais permanecem ativos em abas ocultas; o cursor para de piscar. As visualizações de conversas ocultas deixam de receber atualizações visuais, sem interromper agentes ou filas de mensagens.
 
 O mesmo painel permite que você escolha a renderização automática, hardware ou software. A renderização de software pode aumentar o custo da CPU. As configurações da Skia são aplicadas na inicialização: siga a mensagem para reiniciar Galeata. O modo automático retém a dobra de software aceito ao recuperar após bater. Esses limites não constituem uma medida de ganho de RAM ou GPU em um determinado driver; compare os mesmos cenários antes e depois da modificação.
+
+<a id="parcours-des-missions"></a>
+
+## Visitas de campo
+
+A [guia de missão](missions.md) descreve o curso atual, a declaração final do piloto, integração automática, conflitos e recuperação limitada. Um performer sequencial por conversação está disponível. Os resultados históricos dos testes acima não provam apenas esta rota instalada; os controles comunicados por um agente permanecem `agent_reported`.

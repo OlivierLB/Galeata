@@ -15,7 +15,7 @@ export const SubagentMessage = memo(function SubagentMessage({ name, text, outgo
   const preview = text.slice(0, 240).replace(/\s+/g, ' ').trim();
   return <section className={`subagent-message ${outgoing ? 'outgoing' : 'incoming'}`} aria-label={label}>
     <details onToggle={event => setExpanded(event.currentTarget.open)}>
-      <summary><Icon name="branch" size={16} /><strong>{label}</strong><span className="subagent-preview">{preview}</span></summary>
+      <summary><Icon name="delegation" size={16} /><strong>{label}</strong><span className="subagent-preview">{preview}</span></summary>
       {expanded ? <Markdown text={text} onOpenFile={onOpenFile} /> : null}
     </details>
   </section>;
@@ -29,7 +29,7 @@ export default memo(function SubagentExchange({ item, names, onOpenFile }: {
   const destinations = Array.isArray(item.input?.destinations) ? item.input.destinations.filter((id): id is string => typeof id === 'string') : [];
   const targets = destinations.map(id => names.get(id) || id).join(', ') || String(item.input?.name || item.input?.task_name || item.input?.description || t('agents', 'subagent'));
   return <div className="chat-item subagent-exchange">
-    <details className="subagent-delegation"><summary><Icon name="branch" size={16} />
+    <details className="subagent-delegation"><summary><Icon name="delegation" size={16} />
       <strong>{targets}</strong><span>{item.title || t('agents', 'subagents2')}</span>
       <span className="subagent-status" data-active={!!item.running}>{t('agents', item.running ? 'running' : item.ok === false ? 'error' : 'delegationCallCompleted')}</span>
     </summary>

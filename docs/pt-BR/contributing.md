@@ -11,7 +11,7 @@ As correções e melhorias do projeto oficial são bem-vindas. Para uma mudança
 1. Criar um garfo e um branch dedicado à sua mudança.
 2. Siga as instruções [desenvolvimento](development.md) e o [CLAUDE.md](../../CLAUDE.md).
 3. Verifique as alterações com os comandos apropriados descritos no [guia de desenvolvimento](development.md).
-4. Abrir a pull request Para `main` com o modelo adaptado descrito a seguir.
+4. Abrir a pull request Próxima branch `release/X.Y.Z` com o modelo adaptado descrito a seguir. Antes da primeira tag de versão, o alvo é `main`. Apenas o próximo branch preparação da repository oficial pode então abrir um PR para `main` ; ver [processo de publicação](development.md#cycle-de-publication).
 
 <a id="traductions-obligatoires"></a>
 

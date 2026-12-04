@@ -1,3 +1,4 @@
+import { MarkdownPreview } from './components/MarkdownPreview.tsx';
 import { LanguageDomain } from './i18n/react.tsx';
 import { localeFor } from './i18n/index.ts';
 import { errorMessage, LocalizedError } from './i18n/errors.ts';
@@ -1434,7 +1435,8 @@ useLocale('preferences'); useLocale('editor'); useLocale('files'); useLocale('pl
               onSave={() => void saveFile(active).catch(() => {})}
             />
           </Suspense>
-          {!diff && splitFile && tabs.find(file => file.path === splitFile) ? <Suspense fallback={null}>
+          {!diff && /\.md$/i.test(displayFile.path) ? <MarkdownPreview key={displayFile.path} text={displayFile.content} /> : null}
+          {!diff && !/\.md$/i.test(displayFile.path) && splitFile && tabs.find(file => file.path === splitFile) ? <Suspense fallback={null}>
             <EditorSurface key={`${workspace?.id}:${splitFile}:second`} modelKey={`${workspace?.id}:${splitFile}`}
               projectRoot={workspace?.root ?? ''} preferences={editorPreferences}
               onOpen={(path, line, column) => void openFile(path, line, true, column)} file={tabs.find(file => file.path === splitFile)!}

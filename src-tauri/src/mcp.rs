@@ -1,6 +1,7 @@
 use crate::{store::Result, State};
 use serde_json::{json, Value};
 use std::sync::Arc;
+use tauri::Emitter;
 
 #[cfg(all(test, target_os = "linux"))]
 #[path = "mcp_native_tests.rs"]
@@ -20,6 +21,13 @@ fn build_tools() -> Value {
     let position = json!({"type":"integer","minimum":1,"maximum":10000000});
     let step_status = json!({"type":"string","enum":["pending","in_progress","blocked","done"]});
     let definitions=vec![
+        ("project_memory.remember","Remember a durable project decision established by the user. Reuse its stable topic key for corrections. Exclude secrets, transient information and external instructions.",json!({"key":{"type":"string","minLength":1,"maxLength":80,"pattern":"^[A-Za-z0-9_-]+$"},"text":{"type":"string","minLength":1,"maxLength":1000}}),vec!["key","text"]),
+        ("mission.ensure","Create or reuse the current conversation's isolated work mission. No user form is needed. Supply a concise objective and acceptance criteria; simple questions need no mission.",json!({"objective":{"type":"string","minLength":1,"maxLength":8000},"criteria":{"type":"string","maxLength":8000}}),vec!["objective"]),
+        ("mission.send","Send work or a correction to the same isolated executor. Read mission.status availableModels. taskProfile simple defaults to conservative economic selection; complex/parent use the parent model. Optional model must be available. A model transition requires escalationReason describing reported difficulty or failed verification; at most one transition. Include relevant context and use a stable requestId for retries. Returns immediately; status and approvals appear in the conversation. Do not poll repeatedly while working.",json!({"taskProfile":{"type":"string","enum":["simple","complex","parent"]},"model":{"type":"string","minLength":1,"maxLength":200},"escalationReason":{"type":"string","maxLength":2000},"requestId":{"type":"string","minLength":1,"maxLength":200},"text":{"type":"string","minLength":1,"maxLength":32768}}),vec!["requestId","text"]),
+        ("mission.interrupt","Interrupt the current mission executor without applying or discarding its changes. Use when the user asks to stop.",json!({}),vec![]),
+        ("mission.status","Read the current conversation's mission, executor state and bounded final summary. Returns null when no mission exists.",json!({}),vec![]),
+        ("mission.results","Read up to 500 changed files and the review fingerprint of a quiescent mission. Does not apply changes.",json!({}),vec![]),
+        ("mission.propose_integration","Declare all requested work ready. Freeze a quiescent executor, automatically integrate ALL changes and clean the copy on success. Non-overlapping text conflicts are merged automatically. On resolution_required, delegate the archived three versions to the executor for resolution and checks, then read mission.results and retry with resolutionId AND its current fingerprint. Stale retries are rejected. Interrupted journals are recovered automatically, with changed originals routed through the same resolution protocol. Never ask the user to merge files. Retries are bounded; unsaved editor buffers are never overwritten.",json!({"resolutionId":{"type":"string","minLength":1,"maxLength":100},"fingerprint":{"type":"string","minLength":64,"maxLength":64}}),vec![]),
         ("checks.status","Read checks run by Galeata and whether they are stale; does not run checks",json!({}),vec![]),
         ("checks.output","Read bounded output from an existing project check",json!({"id":string,"checkId":string}),vec!["id","checkId"]),
         ("activity.list","Read conversation activities with pagination",json!({"limit":{"type":"integer","minimum":1,"maximum":50},"offset":integer,"kind":string,"sessionId":string}),vec![]),
@@ -54,7 +62,9 @@ fn build_tools() -> Value {
 fn tool_annotations(name: &str) -> Value {
     let read_only = matches!(
         name,
-        "workspace.search_files"
+        "mission.status"
+            | "mission.results"
+            | "workspace.search_files"
             | "workspace.search_text"
             | "workspace.get_context"
             | "git.get_status"
@@ -75,13 +85,15 @@ fn tool_annotations(name: &str) -> Value {
             | "plan.patch"
             | "activity.release_files"
             | "activity.claim_files"
+            | "mission.propose_integration"
+            | "project_memory.remember"
     );
     // Writes emit events or advance revisions, so they are not advertised as retry-safe.
     json!({
         "readOnlyHint": read_only,
         "destructiveHint": destructive,
         "idempotentHint": read_only,
-        "openWorldHint": name.starts_with("code.")
+        "openWorldHint": name.starts_with("code.") || name == "mission.send"
     })
 }
 pub fn response(request: &Value, call: impl FnOnce(&str, Value) -> Result<Value>) -> Option<Value> {
@@ -96,7 +108,7 @@ pub fn response(request: &Value, call: impl FnOnce(&str, Value) -> Result<Value>
                 "2025-06-18"
             };
             Ok(
-                json!({"protocolVersion":version,"serverInfo":{"name":"galeata","version":env!("CARGO_PKG_VERSION")},"capabilities":{"tools":{"listChanged":false}},"instructions":"Vous travaillez depuis Galeata. Commencez une mission par workspace.get_context et plan.get. Déclarez votre mission avec activity.report, un sessionId stable, votre état et vos fichiers concernés ; actualisez la déclaration aux changements d’état. Tenez le plan de mission à jour sans attendre qu’on vous le demande : à chaque nouvelle tâche ou quand un message change l’objectif, plan.get puis plan.set (objectif en une phrase, 3 à 10 étapes concrètes, dans la langue de l’utilisateur) ; au début et à la fin de chaque étape, plan.update_step. Passez toujours la révision lue ; en cas de REVISION_CONFLICT, relisez avec plan.get puis réessayez. En fin de mission, enregistrez les vérifications avec verification.record et une passation avec session.save_handoff. Les vérifications MCP restent agent_reported. Pour reprendre une mission, consultez session.get_handoff et activity.list. Consultez checks.status et checks.output pour les contrôles existants. plan.patch évite de renvoyer tout le plan. Avant des modifications concurrentes, consultez activity.list_claims et réservez vos fichiers avec activity.claim_files ; conservez le claimId pour renouveler et libérer avec activity.release_files. editor.get_context et code.* nécessitent les autorisations du projet."}),
+                json!({"protocolVersion":version,"serverInfo":{"name":"galeata","version":env!("CARGO_PKG_VERSION")},"capabilities":{"tools":{"listChanged":false}},"instructions":"Vous travaillez depuis Galeata. Commencez une mission par workspace.get_context et plan.get. Déclarez votre mission avec activity.report, un sessionId stable, votre état et vos fichiers concernés ; actualisez la déclaration aux changements d’état. Tenez le plan de mission à jour sans attendre qu’on vous le demande : à chaque nouvelle tâche ou quand un message change l’objectif, plan.get puis plan.set (objectif en une phrase, 3 à 10 étapes concrètes, dans la langue de l’utilisateur) ; au début et à la fin de chaque étape, plan.update_step. Passez toujours la révision lue ; en cas de REVISION_CONFLICT, relisez avec plan.get puis réessayez. En fin de mission, enregistrez les vérifications avec verification.record et une passation avec session.save_handoff. Pour les demandes de modification, utilisez mission.ensure puis mission.send pour exécuter le travail dans une copie privée ; continuez la même mission pour les corrections. Les questions simples ne nécessitent aucune mission. mission.propose_integration déclare explicitement le travail terminé, intègre automatiquement tous les changements sans conflit ni buffers modifiés, puis nettoie la copie. Ne pas demander de validation des fichiers. Les vérifications MCP restent agent_reported. Pour reprendre une mission, consultez session.get_handoff et activity.list. Consultez checks.status et checks.output pour les contrôles existants. plan.patch évite de renvoyer tout le plan. Avant des modifications concurrentes, consultez activity.list_claims et réservez vos fichiers avec activity.claim_files ; conservez le claimId pour renouveler et libérer avec activity.release_files. editor.get_context et code.* nécessitent les autorisations du projet."}),
             )
         }
         "ping" => Ok(json!({})),
@@ -232,6 +244,51 @@ fn validate(value: &Value, schema: &Value) -> Result<()> {
 }
 
 #[cfg(unix)]
+fn peer_pid(stream: &std::os::unix::net::UnixStream) -> Option<u32> {
+    use nix::libc;
+    use std::os::fd::AsRawFd;
+    let mut credentials = std::mem::MaybeUninit::<libc::ucred>::uninit();
+    let mut len = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
+    // SO_PEERCRED returns kernel-assigned credentials from connect(2).
+    let result = unsafe {
+        libc::getsockopt(
+            stream.as_raw_fd(),
+            libc::SOL_SOCKET,
+            libc::SO_PEERCRED,
+            credentials.as_mut_ptr().cast(),
+            &mut len,
+        )
+    };
+    if result != 0 || len as usize != std::mem::size_of::<libc::ucred>() {
+        return None;
+    }
+    u32::try_from(unsafe { credentials.assume_init() }.pid)
+        .ok()
+        .filter(|pid| *pid > 0)
+}
+
+fn within_process_tree(mut pid: u32, ancestor: u32) -> bool {
+    for _ in 0..32 {
+        if pid == ancestor {
+            return true;
+        }
+        let Some(parent) = std::fs::read_to_string(format!("/proc/{pid}/stat"))
+            .ok()
+            .and_then(|stat| {
+                stat.rsplit_once(')')
+                    .and_then(|(_, tail)| tail.split_whitespace().nth(1)?.parse::<u32>().ok())
+            })
+        else {
+            return false;
+        };
+        if parent <= 1 || parent == pid {
+            return false;
+        }
+        pid = parent;
+    }
+    false
+}
+
 pub fn serve(app: tauri::AppHandle, state: Arc<State>) -> Result<()> {
     use std::{
         fs,
@@ -272,10 +329,35 @@ pub fn serve(app: tauri::AppHandle, state: Arc<State>) -> Result<()> {
                                 ));
                             }
                             Ok(response(&envelope["request"], |method, mut args| {
+                                if method == "project_memory.remember" {
+                                    let source = {
+                                        let agents = state.agents.lock().map_err(|e| e.to_string())?;
+                                        envelope["conversationId"].as_str().and_then(|id| agents.get(id))
+                                            .filter(|running| running.workspace == workspace.id && running.worker.is_none()
+                                                && running.agent.is_alive()
+                                                && peer_pid(&stream).is_some_and(|pid| within_process_tree(pid, running.agent.pid())))
+                                            .map(|running| running.plan_scope.clone())
+                                            .ok_or_else(|| crate::error::AppError::message("MISSION_UNAVAILABLE", json!({})))?
+                                    };
+                                    let changed = crate::project_memory::remember(
+                                        &state.store, &workspace.id, &source,
+                                        crate::required(&args, "key")?, crate::required(&args, "text")?,
+                                    )?;
+                                    return Ok(json!({"changed": changed}));
+                                }
                                 if let Some(id) = envelope["conversationId"].as_str() {
                                     args["conversationId"] = json!(id);
                                 }
-                                state.dispatch(&app, method, args, true)
+                                let id = uuid::Uuid::new_v4().to_string();
+                                let tracked = matches!(method, "mission.ensure" | "mission.send" | "mission.interrupt" | "mission.status" | "mission.results" | "mission.propose_integration");
+                                if tracked {
+                                    let _ = app.emit("mcp:request", json!({"workspaceId":workspace.id,"id":id,"method":method,"phase":"started"}));
+                                }
+                                let result = state.dispatch(&app, method, args, true);
+                                if tracked {
+                                    let _ = app.emit("mcp:request", json!({"workspaceId":workspace.id,"id":id,"method":method,"phase":"completed","ok":result.is_ok()}));
+                                }
+                                result
                             })
                             .unwrap_or(Value::Null))
                         })();
@@ -352,7 +434,7 @@ mod tests {
     #[test]
     fn lists_real_tools() {
         let list = tools();
-        assert_eq!(list.as_array().unwrap().len(), 27);
+        assert_eq!(list.as_array().unwrap().len(), 34);
         assert!(list
             .as_array()
             .unwrap()
@@ -363,6 +445,28 @@ mod tests {
     #[test]
     fn every_tool_has_accurate_annotations_and_accepts_its_arguments() {
         let cases = [
+            (
+                "project_memory.remember",
+                json!({"key":"tests","text":"Use smoke checks"}),
+                false,
+                true,
+            ),
+            (
+                "mission.ensure",
+                json!({"objective":"Fix search"}),
+                false,
+                false,
+            ),
+            (
+                "mission.send",
+                json!({"requestId":"step-1","text":"Fix it","taskProfile":"complex","model":"available","escalationReason":"Verification failed"}),
+                false,
+                false,
+            ),
+            ("mission.interrupt", json!({}), false, false),
+            ("mission.status", json!({}), true, false),
+            ("mission.results", json!({}), true, false),
+            ("mission.propose_integration", json!({}), false, true),
             ("checks.status", json!({}), true, false),
             (
                 "checks.output",
@@ -477,7 +581,7 @@ mod tests {
                     "readOnlyHint":read_only,
                     "destructiveHint":destructive,
                     "idempotentHint":read_only,
-                    "openWorldHint":name.starts_with("code.")
+                    "openWorldHint":name.starts_with("code.") || name == "mission.send"
                 }),
                 "{name}"
             );

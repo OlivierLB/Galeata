@@ -237,3 +237,26 @@ test('a cleared workspace ignores late operation completions', () => {
   expire();
   assert.equal(store.getOverview().animation, 'idle');
 });
+
+
+test('all mission requests animate until completion and return to idle', async () => {
+  for (const [method, animation] of Object.entries({
+    'mission.ensure': 'thinking', 'mission.send': 'responding',
+    'mission.interrupt': 'waiting', 'mission.status': 'thinking',
+    'mission.results': 'responding', 'mission.propose_integration': 'goal',
+  })) {
+    const { store, expire } = createStore();
+    let finish;
+    const pending = trackMascotRequest(method, {}, () => new Promise(resolve => { finish = resolve; }), store);
+    assert.equal(store.getOverview().animation, animation, method);
+    expire();
+    assert.equal(store.getOverview().animation, animation, method);
+    finish();
+    await pending;
+    assert.equal(store.getOverview().animation, animation, method);
+    expire();
+    assert.equal(store.getOverview().animation, 'idle', method);
+    await assert.rejects(trackMascotRequest(method, {}, () => Promise.reject(new Error('failed')), store));
+    assert.equal(store.getOverview().animation, 'error', method);
+  }
+});

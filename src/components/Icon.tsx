@@ -6,6 +6,7 @@ const aliases: Record<string, string> = {
   "search": "search",
   "git": "tree",
   "agents": "bot",
+  "delegation": "automation",
   "cloud": "cloud-up",
   "settings": "setting",
   "folder": "folder",

@@ -34,7 +34,21 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run package  # Compilation et paquets Linux .deb / AppImage
 ```
 
-Version veröffentlichen: align `version` in `package.json`, `src-tauri/tauri.conf.json` und `src-tauri/Cargo.toml`, dann push ein Tag `vX.Y.Z`Workflow `release.yml` Die AppImage und die `.deb` Ubuntu 22.04, teste `install.sh` und der Beginn der Anwendung in den Containern Ubuntu 22.04 und 24.04 Leerzeichen, dann veröffentlichen Sie das Release. von Hand gestartet ()`gh workflow run release.yml`Er tut alles, außer zu veröffentlichen.
+<a id="cycle-de-publication"></a>
+
+## Veröffentlichungszyklus
+
+Der Zyklus wird angewendet durch `branch-policy.yml`gemäß den Entscheidungen der [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) und [#69](https://github.com/OlivierLB/Galeata/pull/69)Das Vorhandensein des Tags definiert die Version, auch wenn die Binärdateien noch nicht veröffentlicht sind.
+
+1. Vor dem ersten Tag `vX.Y.Z`PR-Ziele `main`Die Beiträge zielen dann auf die branch `release/X.Y.Z` kleinere Version höher als das letzte Tag. Die branches Aus diesem branch Zubereitung. Nur das branch von repository Ein Beamter kann gezielt `main`.
+2. Alle geplanten Beiträge in die branch Vorbereitung, einschließlich der Ergebnisse von Privatkopien über den Missionspiloten. Anpassen der Version in `package.json`Die Wurzel von `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` und Eingabe des Antrags in `src-tauri/Cargo.lock`Die interne Bibliothek behält ihre eigene Versionsnummer.
+3. Regeneration der vier Sprachen seit `docs/fr/`und dann die `CLAUDE.md`, einschließlich lokaler Installation. Open PR Vorbereitung auf `main` Mit dem Modell der repository und warten, bis die erforderlichen Kontrollen bestanden sind. Schutzmaßnahmen umfassen: `frontend`, `native` und `branch-policy` Umgehen Sie sie nicht.
+4. Fügen Sie diese PR zusammen und überprüfen Sie dann, ob die commit zu veröffentlichen ist am `main`enthält alle erwarteten Beiträge und die erwartete Version. Erschaffen und push Tag `vX.Y.Z` am commit integriert, niemals auf einer privaten Kopie oder unvollständigen Status. Verschieben Sie keinen bestehenden Tag.
+5. Workflow `release.yml` prüft Version und Mitgliedschaft `main`, baute die AppImage und die `.deb` auf Ubuntu 22.04, dann testen Sie die Installation und starten Sie auf Ubuntu 22.04 und 24.04. Das Crashrelais muss für eine Tag-Publikation konfiguriert sein. Nach diesen Prüfungen veröffentlicht er die Pakete, `VERSION`, `SHA256SUMS` und Herkunftsbescheinigungen. Überprüfen Sie den Workflow-Erfolg und die vier Release-Dateien; das Erstellen des Tags allein beweist keine erfolgreiche Veröffentlichung.
+6. Workflow `release-branch-cleanup.yml` Entfernen der branch dem Tag nur entspricht, wenn alle commits werden im Tag gehalten und wenn dieser Tag gehört `main`Er lehnt eine branch während der Überprüfung geändert. Die Löschung wird unabhängig vom Erfolg der Veröffentlichung per Tag ausgelöst; im Falle eines Fehlers behalten Sie das Tag und diagnostizieren den Workflow vor dem Neustart.
+7. Wählen Sie für den nächsten Zyklus explizit die nächste Version aus, erstellen Sie branch Zubereitung seit `main` Aktualisierung der vier `.github/dependabot.yml` zu diesem branch durch eine PR. Die nächste Zahl wird nicht automatisch abgezogen. Suchen Sie nach neuen Beiträgen und Abhängigkeiten Updates.
+
+Wiederholung ohne Veröffentlichung ist möglich mit `gh workflow run release.yml --ref release/X.Y.Z` Compilation- und Boot-Tests laufen, ohne Release zu erstellen. Überprüfen Sie nach der Veröffentlichung auch die Workflows des Wikis und der öffentlichen Website; siehe [Veröffentlichungsleitfaden](publication.md).
 
 Protokollabbindungen von Agenten ()`tests/fixtures/agents/*.jsonl`) werden mit dem CLI installiert und authentifiziert. Das Skript verbraucht ein wenig Kontingent, behält vorhandene Fixtures außer `--force` und entfernt persönliche Pfade, E-Mails, Tools und private Konfiguration:
 
@@ -65,3 +79,9 @@ Jedes Gespräch zielt auf ein Budget von zweihundert Elementen oder vier Million
 Jedes Terminal erlaubt maximal 64 Kio Ausgabe intransit zu xterm. Bytes werden nach der Verarbeitung bezahlt, dann wird das native Lesen fortgesetzt: Ein gesprächiger Befehl kann sich verlangsamen, anstatt seine Ausgabe im Speicher zu akkumulieren. Terminals bleiben in versteckten Tabs aktiv; der Cursor blinkt nicht mehr. Die ansichten von versteckten gesprächen erhalten keine visuellen updates mehr, ohne agenten oder nachrichtenwarteschlangen zu unterbrechen.
 
 Mit dem gleichen Panel können Sie das automatische Rendering, die Hardware oder die Software auswählen. Software-Rendering kann die CPU-Kosten erhöhen. Skia-Einstellungen werden beim Start angewendet: Folgen Sie der Nachricht zum Neustart Galeata. Der automatische Modus behält die akzeptierte Softwarefalte bei der Wiederherstellung nach dem Absturz. Diese Grenzwerte stellen kein RAM- oder GPU-Gewinnmaß für einen bestimmten Treiber dar; vergleichen Sie die gleichen Szenarien vor und nach der Änderung.
+
+<a id="parcours-des-missions"></a>
+
+## Feldbesichtigungen
+
+Die [Missionsführer](missions.md) beschreibt den aktuellen Kurs, die Endaussage des Piloten, automatische Integration, Konflikte und begrenzte Wiederherstellung. Ein sequentieller pro Conversation Performer ist verfügbar. Die historischen Ergebnisse der oben genannten Tests beweisen nicht allein diese Route installiert; Kontrollen von einem Agenten gemeldet bleiben `agent_reported`.

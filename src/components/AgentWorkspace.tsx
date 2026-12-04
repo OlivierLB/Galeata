@@ -34,6 +34,8 @@ const install: Record<Provider, { command: string; docs: string }> = {
  */
 export default function AgentWorkspace({
   workspaceId,
+  dirty = false,
+  onApplied = () => {},
   visible = true,
   providers,
   sessions,
@@ -47,6 +49,8 @@ export default function AgentWorkspace({
   onActiveChange,
 }: {
   workspaceId?: string;
+  dirty?: boolean;
+  onApplied?: () => void;
   visible?: boolean;
   missionEvents?: Activity[];
   missionPlan?: Plan;
@@ -63,7 +67,8 @@ export default function AgentWorkspace({
 }) {
   useLocale('agents');
 
-  const conversations = useVisibleAgentSnapshot(agentStore.getAll, visible);
+  const allConversations = useVisibleAgentSnapshot(agentStore.getAll, visible);
+  const conversations = allConversations.filter(conversation => !conversation.workerParentId);
   const { active, select: setActive } = useConversationLayout(conversations.map(c => c.id), workspaceId, onError);
   useEffect(() => { onActiveChange(active); }, [active, onActiveChange]);
   const [names, setNames] = useState<Record<string, string>>(() => {
@@ -204,7 +209,7 @@ export default function AgentWorkspace({
 
       {active ? (
         <div className="agent-panes">
-          <AgentChat key={active} id={active} showTools={showTools} visible={visible}
+          <AgentChat dirty={dirty} onApplied={onApplied} key={active} id={active} showTools={showTools} visible={visible}
             onOpenFile={onOpenFile} onShowDiff={onShowDiff} />
         </div>
       ) : (

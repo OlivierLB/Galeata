@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /services/crash-relay/cloudflare
+    target-branch: release/0.2.0
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
@@ -11,6 +12,7 @@ updates:
         update-types: [patch]
   - package-ecosystem: npm
     directory: /
+    target-branch: release/0.2.0
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -25,6 +27,7 @@ updates:
         update-types: ["version-update:semver-minor"]
   - package-ecosystem: cargo
     directory: /src-tauri
+    target-branch: release/0.2.0
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -34,6 +37,7 @@ updates:
         update-types: [patch]
   - package-ecosystem: github-actions
     directory: /
+    target-branch: release/0.2.0
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

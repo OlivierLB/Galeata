@@ -1,5 +1,10 @@
 import type en from '../en/preferences.ts';
 export default {
+  "metadataSourceFailed": "Quelle nicht gespeichert: absoluten Pfad zu einem gültigen Katalog wählen.",
+  "metadataSource": "Quelle der Modellmetadaten",
+  "metadataSourceHelp": "Absoluter Pfad zum geprüften lokalen Katalog. Leer: mitgelieferte Richtlinie und globaler Katalog. Aktualisieren mit scripts/update-model-metadata.py.",
+  "metadataSourceSave": "Quelle speichern",
+  "metadataSourceSaved": "Quelle gespeichert",
   "unavailable": "nicht verfügbar",
   "couldNotSaveTheseSettingsFreeUpSomeSpaceAndTry": "Die Einstellungen konnten nicht gespeichert werden. Geben Sie Speicherplatz frei und versuchen Sie es erneut.",
   "couldNotSaveTheSaveMode": "Der Speichermodus konnte nicht gespeichert werden.",

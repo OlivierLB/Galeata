@@ -22,6 +22,8 @@ Der Editor liest und schreibt Dateien in Projekten, die Sie öffnen. Sitzungen C
 
 Die tokens Anschlüsse GitHub und GitLab eingebettet in den Linux Secret Service Safe, unter dem Dienst `dev.olivierlb.galeata`, mit einem Eintrag im Zusammenhang mit dem Projekt. Sie sind nicht registriert in SQLiteDie Trennfunktion löscht diesen Eintrag. Git verwendet Ihre vorhandenen Git-Authentifizierungsmechanismen separat.
 
+Die [Dienstreisen](missions.md) Bewahren Sie auch eine private Kopie, Anweisungen, Abstracts und Metadaten zur Wiedererfassung auf. Integrations- und Auflösungsprotokolle können die erforderlichen Versionen für die Wiederherstellung speichern. Nach der vollständigen integration wird die kopie bereinigt und eine quittung bleibt erhalten; das schließen einer konversation löscht ihre kopie nicht automatisch. Der sensible Dateifilter der Kopie erkennt nicht alle Geheimnisse.
+
 <a id="services-que-vous-utilisez-depuis-galeata"></a>
 
 ## Dienste, die Sie seit Galeata

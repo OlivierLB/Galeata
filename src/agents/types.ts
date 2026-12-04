@@ -95,6 +95,7 @@ export interface ChatItem {
   id: string;
   historyOrder?: number;
   createdAt?: number;
+  completedAt?: number;
   images?: string[];
   kind: 'user' | 'assistant' | 'reasoning' | 'tool' | 'notice' | 'error' | 'plan' | 'question';
   text: string;
@@ -127,6 +128,8 @@ export interface Approval {
 }
 
 export interface Conversation {
+  missionId?: string;
+  workerParentId?: string;
   id: string;
   provider: Provider;
   demo: boolean;

@@ -6,9 +6,11 @@
 
 A local IDE for developing with Codex and Claude Code: files, code, terminal, Git and a live plan in one workspace.
 
-**Linux x86_64 · Release 0.1.0.**
+[Website](https://olivierlb.github.io/Galeata/en/) · [Site en français](https://olivierlb.github.io/Galeata/fr/) · [Sitio en español](https://olivierlb.github.io/Galeata/es/) · [Site em português](https://olivierlb.github.io/Galeata/pt-BR/) · [Website auf Deutsch](https://olivierlb.github.io/Galeata/de/)
 
-The first release brings files, the editor, terminals, Git, agent sessions and a live plan into one workspace. Packages and release notes are published on the [0.1.0 release page](https://github.com/OlivierLB/Galeata/releases/tag/v0.1.0) after the release pipeline succeeds.
+**Linux x86_64 · Release 0.2.0.**
+
+Version 0.2.0 adds local missions with explicit pilot integration, project memory, Markdown preview and a shared agent conversation. Missions preserve unchanged preexisting large files. The public website presents documentation in all five languages. Packages and release notes are published on the [0.2.0 release page](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0) after the release pipeline succeeds.
 
 ## Installation
 
@@ -28,6 +30,8 @@ No sudo required. Claude Code or Codex is required to use agents. The interface 
 | Validation | [Guide](docs/en/validation.md) | [Guide](docs/fr/validation.md) | [Guide](docs/es/validation.md) | [Guide](docs/pt-BR/validation.md) | [Guide](docs/de/validation.md) |
 | Contributing | [Guide](docs/en/contributing.md) | [Guide](docs/fr/contributing.md) | [Guide](docs/es/contributing.md) | [Guide](docs/pt-BR/contributing.md) | [Guide](docs/de/contributing.md) |
 | Security | [Guide](docs/en/security.md) | [Guide](docs/fr/security.md) | [Guide](docs/es/security.md) | [Guide](docs/pt-BR/security.md) | [Guide](docs/de/security.md) |
+
+Isolated work stays in the agent conversation: the pilot delegates to one sequential executor, verifies the result and explicitly declares completion to trigger automatic integration. Reviewing the diff is optional. See the [mission guide](docs/en/missions.md) ([français](docs/fr/missions.md)) for conflict recovery, unsaved-buffer protection and execution limits.
 
 ## License
 

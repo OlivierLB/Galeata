@@ -16,6 +16,8 @@ L’éditeur lit et écrit les fichiers dans les projets que vous ouvrez. Les se
 
 Les jetons des connexions GitHub et GitLab intégrées sont conservés dans le coffre Linux Secret Service, sous le service `dev.olivierlb.galeata`, avec une entrée associée au projet. Ils ne sont pas enregistrés dans SQLite. La fonction de déconnexion supprime cette entrée. Git utilise séparément vos mécanismes d’authentification Git existants.
 
+Les [missions](missions.md) conservent aussi une copie privée, des instructions, des résumés et les métadonnées de reprise. Les journaux d’intégration et de résolution peuvent conserver les versions nécessaires à la récupération. Après intégration complète, la copie est nettoyée et un reçu reste conservé ; fermer une conversation ne supprime pas automatiquement sa copie. Le filtre de fichiers sensibles de la copie ne détecte pas tous les secrets.
+
 ## Services que vous utilisez depuis Galeata
 
 | Fonction | Données susceptibles de quitter la machine | Destinataire |

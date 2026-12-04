@@ -273,8 +273,9 @@ export class AgentStore {
     return this.conversations.get(id);
   }
 
-  create(id: string, provider: Provider, demo = false) {
+  create(id: string, provider: Provider, demo = false, missionId?: string, workerParentId?: string) {
     this.conversations.set(id, {
+      missionId, workerParentId,
       id,
       provider,
       demo,
@@ -461,6 +462,7 @@ export class AgentStore {
               ...item,
               running: false,
               ok: event.ok,
+              completedAt: item.completedAt ?? Date.now(),
               output: event.output == null ? item.output : keepTail(event.output),
             }),
           );

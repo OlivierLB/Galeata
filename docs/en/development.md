@@ -34,7 +34,21 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run package  # Compilation et paquets Linux .deb / AppImage
 ```
 
-Publish version: align `version` in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then push a tag `vX.Y.Z`. Workflow `release.yml` built the AppImage and the `.deb` on Ubuntu 22.04, teste `install.sh` and the start of application in containers Ubuntu 22.04 and 24.04 blanks, then publish the Release. Hand-launched (`gh workflow run release.yml`), he does everything but publish.
+<a id="cycle-de-publication"></a>
+
+## Publication cycle
+
+The cycle is applied by `branch-policy.yml`, according to the decisions of the [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) and [#69](https://github.com/OlivierLB/Galeata/pull/69). The presence of the tag defines the version, even if the binaries are not yet published.
+
+1. Before the first tag `vX.Y.Z`, PR targets `main`. The contributions then target the branch `release/X.Y.Z` smaller version higher than the last tag. The branches from this branch preparation. Only this branch of the repository official may target `main`.
+2. Integrate all planned contributions into the branch preparation, including results of private copies via the mission pilot. Align the version in `package.json`, the root of `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and entry of the application in `src-tauri/Cargo.lock`. The internal library keeps its own version number.
+3. Regenerating the four languages since `docs/fr/`, and then perform the `CLAUDE.md`, including local installation. Open PR preparation to `main` with the model of the repository and wait until the required controls are passed. Protections include: `frontend`, `native` and `branch-policy` ; Don't bypass them.
+4. Merge this PR, then check that the commit to be published is on `main`contains all expected contributions and the expected version. Create and push tag `vX.Y.Z` on commit integrated, never on a private copy or incomplete status. Do not move an existing tag.
+5. Workflow `release.yml` checks version and membership to `main`, built the AppImage and the `.deb` on Ubuntu 22.04, then test the installation and start on Ubuntu 22.04 and 24.04. The crash relay must be configured for a tag publication. After these checks, he publishes the packages, `VERSION`, `SHA256SUMS` and certificates of provenance. Check the workflow success and the four Release files; creating the tag alone does not prove a successful publication.
+6. Workflow `release-branch-cleanup.yml` remove the branch corresponding to the tag only if all its commits are kept in the tag and if this tag belongs to `main`. He refuses a branch modified during verification. The deletion is triggered by tag, regardless of the success of the publication; in case of failure, keep the tag and diagnose the workflow before restarting.
+7. For the next cycle, explicitly choose the next version, create its branch of preparation since `main` and update the four `.github/dependabot.yml` to this branch by a PR. The next number is not automatically deducted. Check for new contributions and dependencies updates.
+
+Repetition without publication is possible with `gh workflow run release.yml --ref release/X.Y.Z` : compilation and boot tests run, without creating Release. After publication, check also the workflows of the wiki and public website; see [publication guide](publication.md).
 
 Protocol fixings of agents (`tests/fixtures/agents/*.jsonl`) are regenerated with the CLI installed and authenticated. The script consumes a bit of quota, retains existing fixtures except `--force` and removes personal paths, emails, tools and private configuration:
 
@@ -65,3 +79,9 @@ Each conversation targets a budget of two hundred items or four Mio estimated in
 Each terminal allows a maximum of 64 Kio of output in transit to xterm. Bytes are paid after processing, then the native reading resumes: a chatty command can slow down rather than accumulate its output in memory. Terminals remain active in hidden tabs; the cursor stops flashing. The views of hidden conversations cease to receive visual updates, without interrupting agents or message queues.
 
 The same panel allows you to choose the automatic rendering, hardware or software. Software rendering can increase the CPU cost. Skia settings are applied on startup: follow the message to restart Galeata. The automatic mode retains the accepted software fold when recovering after crashing. These limits do not constitute a RAM or GPU gain measure on a given driver; compare the same scenarios before and after modification.
+
+<a id="parcours-des-missions"></a>
+
+## Field visits
+
+The [mission guide](missions.md) describes the current course, the end statement by the pilot, automatic integration, conflicts and limited recovery. A sequential per conversation performer is available. The historical results of the above tests do not alone prove this route installed; controls reported by an agent remain `agent_reported`.

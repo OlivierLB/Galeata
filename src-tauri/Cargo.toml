@@ -3,7 +3,7 @@ members = ["crates/agent-protocol"]
 
 [package]
 name = "galeata"
-version = "0.1.0"
+version = "0.2.0"
 description = "Un IDE pour développer avec des agents"
 authors = ["OlivierLB"]
 license-file = "../LICENSE"
@@ -26,15 +26,15 @@ name = "galeata-mcp"
 path = "src/bin/galeata-mcp.rs"
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
-gtk = "0.18"
-tauri-plugin-dialog = "2"
+tauri = { version = "2.13", features = [] }
+gtk = "0.19"
+tauri-plugin-dialog = "2.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-toml = "=1.2.2"
+toml = "=1.2.3"
 rusqlite = { version = "0.32", features = ["bundled"] }
 portable-pty = "0.9"
 notify = "8"
@@ -47,7 +47,7 @@ url = "2"
 nix = { version = "0.29", features = ["signal", "process"] }
 galeata-agent-protocol = { path = "crates/agent-protocol" }
 # Same version as wry, for native crash reporting and recovery.
-webkit2gtk = { version = "=2.0.2", features = ["v2_38"] }
+webkit2gtk = { version = "3", features = ["v2_38"] }
 
 [dev-dependencies]
 tempfile = "3"

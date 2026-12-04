@@ -86,3 +86,29 @@ Os pré-requisitos do Linux são detalhados no README. O pacote está disponíve
 Testes isolados cobrem seleção, condição desativada, fechamento, foco e navegação de teclado.
 Os testes do dramaturgo mantêm as verificações de conexão com conversas, persistência e curso.
 Um teste de componentes não substitui a validação visual nativa ou os caminhos de carreira.
+
+<a id="parcours-des-missions"></a>
+
+## Visitas de campo
+
+A [guia de missão](missions.md) descreve o curso atual, a declaração final do piloto, integração automática, conflitos e recuperação limitada. Um performer sequencial por conversação está disponível. Os resultados históricos dos testes acima não provam apenas esta rota instalada; os controles comunicados por um agente permanecem `agent_reported`.
+
+
+<a id="signaux-locaux-bilan-et-mémoire-projet"></a>
+
+## Sinais locais, balanço e memória do projeto
+
+A conversa exibe um sinal após três falhas explícitas de um comando da mesma redação entre os últimos 64 itens carregados com demanda atual, com reset para zero após uma mudança observada. Um sucesso reinicia o contador para zero. Após essas falhas, seis leituras ou pesquisas com a mesma redação e fim de saída também desencadeiam um sinal indicativo; uma mudança de arquivo observada retorna este contador para zero. Este sinal não demonstra falta de progresso profissional; Ele não detecta loops semânticos ou comandos respeitáveis. O mascaramento é local para a vista. Apenas uma solicitação diagnóstica limitada pode ser enviada a partir desta visão, em ação explícita e quando o agente estiver disponível. Não são impostas chamadas de modelos adicionais em tarefas normais.
+
+O balanço opcional exibe apenas os comandos de teste, compilação ou controle reconhecidos na demanda atual com uma saída disponível. Não inclui a resposta do assistente ou os artefatos gerais do projeto. As saídas permanecem informadas pelo agente, sem verificação independente. Sem controle reconhecido, não é apresentado nenhum balanço. Nenhum estado de integração é deduzido.
+
+
+A memória do projeto funciona em segundo plano. O botão Memória, à direita do balcão subagents, abre uma consulta somente para leitura e carrega notas na abertura. O piloto pode salvar uma decisão sustentável durante uma volta normal. Galeata selecciona até quatro notas relevantes e limita o seu tamanho total. As instruções repository e a procura actual continua a ser uma prioridade. As notas antigas permanecem armazenadas, com seu status inicial.
+
+<a id="diagnostic-de-latence-des-missions"></a>
+
+### Diagnóstico da Latência da Missão
+
+A leitura de código mostra quatro varreduras durante a preparação (fonte inicial, duas cópias e fonte final) com hashing de conteúdo. Protegem a consistência diante de mudanças simultâneas. Eventos de texto incrementais são excluídos da persistência do tempo de execução. A vista da missão reúne notificações para 150 ms. Os únicos fragmentos de conteúdo incremental não mais desencadeiam a notificação de status, portanto não mais releitura do status associado; sua exibição permanece assegurada pelo fluxo de conversa. Começar e mudar o modelo aguarda confirmação do fornecedor, com prazos limitados. O catálogo já disponível de um intérprete reutilizado evita agora uma nova solicitação e a sua espera máxima de dois segundos. Um proxy Python de digitalização e hash nesta cópia (929 arquivos, 23,2 MB) deu 767, 292 e, em seguida, 81 ms, com efeito de cache de disco; ele não mede a preparação Rust ou latência completa. Nenhum ganho real no tempo ainda foi medido. As tarifas e a capacidade não provam a latência: uma política económica pode alterar o tempo total e deve ser avaliada em tarefas comparáveis. As passagens-piloto/execução e a duplicação de contexto continuam a ser custos possíveis, sem medidas comparativas. Controles de integração e permissões são mantidas.
+
+A instalação local a partir de uma cópia privada sem metadados Git usa um ID `snapshot` calculado na pegada do pacote `.deb`Este identificador descreve o pacote construído e não pretende designar commit fonte.

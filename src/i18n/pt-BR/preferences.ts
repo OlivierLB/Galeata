@@ -1,5 +1,10 @@
 import type en from '../en/preferences.ts';
 export default {
+  "metadataSourceFailed": "Fonte não salva: escolha um caminho absoluto para um catálogo válido.",
+  "metadataSource": "Fonte de metadados dos modelos",
+  "metadataSourceHelp": "Caminho absoluto do catálogo local revisado. Vazio: política incluída e catálogo global. Atualize com scripts/update-model-metadata.py.",
+  "metadataSourceSave": "Salvar fonte",
+  "metadataSourceSaved": "Fonte salva",
   "unavailable": "indisponível",
   "couldNotSaveTheseSettingsFreeUpSomeSpaceAndTry": "Não foi possível salvar as configurações. Libere espaço e tente novamente.",
   "couldNotSaveTheSaveMode": "Não foi possível salvar o modo de salvamento.",
