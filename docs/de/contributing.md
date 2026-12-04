@@ -11,7 +11,7 @@ Fixes und Verbesserungen des offiziellen Projekts sind willkommen. Für eine sig
 1. Erstellen Sie eine Gabel und eine branch widmet sich Ihrer Veränderung.
 2. Befolgen Sie die Anweisungen [Entwicklung](development.md) und die [CLAUDE.md](../../CLAUDE.md).
 3. Überprüfen Sie die Änderungen mit den entsprechenden Befehlen, die in der [Entwicklungsleitfaden](development.md).
-4. Öffnen a pull request bis `main` mit dem unten beschriebenen angepassten Modell.
+4. Öffnen a pull request Nächster Artikel branch `release/X.Y.Z` mit dem unten beschriebenen angepassten Modell. Vor dem ersten Versions-Tag ist das Ziel `main`. Nur die nächste branch Herstellung der repository Der Beamte kann dann eine PR für `main` ; siehe [Veröffentlichungsprozess](development.md#cycle-de-publication).
 
 <a id="traductions-obligatoires"></a>
 

@@ -8,11 +8,13 @@
 
 Eine lokale IDE, die Sie mit Ihren Agenten entwickeln können: Dateien, Code, Terminal, Git, Live-Plan und Lebenslaufsitzungen im selben Bereich.
 
-**Freigabe `0.1.0`Linux nur für dieses erste Release.** Das Compilation-, Test- und Debian-Paket wird im CIInteraktives Testen und Kontoverbindungen sind weiterhin erforderlich; siehe [Prüfstatus](validation.md).
+**Freigabe `0.2.0`Linux x86_nur 64.** Das Compilation-, Test- und Debian-Paket wird im CIInteraktives Testen und Kontoverbindungen sind weiterhin erforderlich; siehe [Prüfstatus](validation.md).
 
 Das Interface beginnt auf Englisch. Französische, spanische, brasilianische portugiesische, deutsche und Domain-Ausnahmen sind in den Präferenzen verfügbar. README und Wiki präsentieren zuerst die englische Dokumentation; die französische Version bleibt über Sprachlinks zugänglich.
 
-Packages und Release Notes werden auf der [Freigabeseite `0.1.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.1.0) Nach der erfolgreichen Publikationspipeline.
+Packages und Release Notes werden auf der [Freigabeseite `0.2.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0) Nach der erfolgreichen Publikationspipeline.
+
+Die Fassung `0.2.0` fügt lokale Missionen in privater Kopie mit expliziter Integration durch den Piloten, dem Projektspeicher, der Markdown-Vorschau und dem gemeinsamen Austausch zwischen Agenten hinzu. Missionen akzeptieren große bereits vorhandene Dateien, ohne sie neu zu schreiben, wenn sie unverändert sind. Die öffentliche Website präsentiert die Dokumentation in allen fünf Sprachen.
 
 <a id="documentation"></a>
 

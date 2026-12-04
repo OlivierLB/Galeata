@@ -11,7 +11,7 @@ Fixes and improvements to the official project are welcome. For a significant ch
 1. Create a fork and a branch dedicated to your change.
 2. Follow the instructions [development](development.md) and the [CLAUDE.md](../../CLAUDE.md).
 3. Check the changes with the appropriate commands described in the [development guide](development.md).
-4. Open a pull request To `main` with the adapted model described below.
+4. Open a pull request Next branch `release/X.Y.Z` with the adapted model described below. Before the first version tag, the target is `main`. Only the next branch preparation of the repository official can then open a PR to `main` ; see [publication process](development.md#cycle-de-publication).
 
 <a id="traductions-obligatoires"></a>
 
