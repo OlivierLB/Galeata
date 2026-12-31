@@ -38,7 +38,7 @@ npm run package  # Compilation et paquets Linux .deb / AppImage
 
 ## Publication cycle
 
-The cycle is applied by `branch-policy.yml`, according to the decisions of the [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) and [#69](https://github.com/OlivierLB/Galeata/pull/69). The presence of the tag defines the version, even if the binaries are not yet published.
+The cycle is applied by `branch-policy.yml`, according to the decisions of [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) and [#69](https://github.com/OlivierLB/Galeata/pull/69). The presence of the tag defines the version, even if the binaries are not yet published.
 
 1. Before the first tag `vX.Y.Z`, PR targets `main`. The contributions then target the branch `release/X.Y.Z` smaller version higher than the last tag. The branches from this branch preparation. Only this branch of the repository official may target `main`.
 2. Integrate all planned contributions into the branch preparation, including results of private copies via the mission pilot. Align the version in `package.json`, the root of `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and entry of the application in `src-tauri/Cargo.lock`. The internal library keeps its own version number.
@@ -78,7 +78,7 @@ Each conversation targets a budget of two hundred items or four Mio estimated in
 
 Each terminal allows a maximum of 64 Kio of output in transit to xterm. Bytes are paid after processing, then the native reading resumes: a chatty command can slow down rather than accumulate its output in memory. Terminals remain active in hidden tabs; the cursor stops flashing. The views of hidden conversations cease to receive visual updates, without interrupting agents or message queues.
 
-The same panel allows you to choose the automatic rendering, hardware or software. Software rendering can increase the CPU cost. Skia settings are applied on startup: follow the message to restart Galeata. The automatic mode retains the accepted software fold when recovering after crashing. These limits do not constitute a RAM or GPU gain measure on a given driver; compare the same scenarios before and after modification.
+The same panel allows you to choose the automatic rendering, hardware or software. Software rendering can increase the CPU cost. Skia settings are applied at startup: follow the message to restart Galeata. The automatic mode retains the accepted software fold when recovering after crashing. These limits do not constitute a RAM or GPU gain measure on a given driver; compare the same scenarios before and after modification.
 
 <a id="parcours-des-missions"></a>
 

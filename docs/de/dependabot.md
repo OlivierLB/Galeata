@@ -15,13 +15,13 @@ Workflow `.github/workflows/dependabot-auto-merge.yml` Automatisches Merger akti
 von GitHub über diese PR nur für:
 
 - Patch-Updates`semver-patch`) ;
-- kleinere Updates auf eine stabile Version ()`>= 1.0`).
+- kleinere Updates für eine stabile Version ()`>= 1.0`).
 
 Die Fusion erfolgt erst nach Verabschiedung der obligatorischen Kontrollen. `main`
 (`frontend`, `native`. Es ist immer noch notwendig, von Hand zu lesen: große Updates und
 Kleinere Updates einer Version `0.x` (inkompatibel im Sinne von Semver).
 
-Voraussetzungen Seite repository : Option « Allow auto-merge » aktiviert.
+Erforderliche Seite repository : Option « Allow auto-merge » aktiviert.
 
 Um die Anzahl der PRs zu begrenzen, werden Patch-Updates in einem gruppiert
 nur wöchentliche PR pro Verzeichnis (npm root, crash-relay, cargo). Die Wetten

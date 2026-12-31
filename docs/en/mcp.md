@@ -35,7 +35,7 @@ The socket is in a fashion directory `0700` and has the mode `0600`. A gateway i
 | ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
 | `mission.ensure` | `objective`, `criteria?` | Create or regain the mission of the conversation |
 | `mission.send` | `requestId`, `text` | Send an instruction or correction to the same single performer |
-| `mission.interrupt` | None | Stops running trick without deleting its files |
+| `mission.interrupt` | None | Interrupts the worker's turn without deleting its files |
 | `mission.status` | None | Mission, status and limited summary; `null` if absent |
 | `mission.results` | None | Modified files and journal footprint, without application |
 | `mission.propose_integration` | `resolutionId?`, `fingerprint?` | Declares ready work, integrates all safe changes and cleans the copy |
@@ -103,7 +103,7 @@ In **Preferences → General → Agent context**, activate « Partager le contex
 
 <a id="modifier-le-plan-sans-le-renvoyer-entièrement"></a>
 
-## Modify the plan without returning it entirely
+## Edit plan without returning it entirely
 
 `plan.patch` accepts from 1 to 100 operations, applied in their order:
 
@@ -124,7 +124,7 @@ The non-target and historical fields of the other steps are retained. An invalid
 
 `activity.claim_files` reserves 1 to 100 file paths, existing or to be created in an existing folder. The duration is 900 seconds by default, between 30 and 3,600 seconds. The acquisition of the lot is atomic; a conflict returns `FILE_CLAIM_CONFLICT` without partial reservation. Paths are standardized to also detect aliases by symbolic link.
 
-Keep `claimId` fired. Pass it with the same `sessionId` allows to renew or extend the reservation in the same conversation. `activity.release_files` demands these two identifiers and the paths to be released. Release IDs are not exposed by `activity.list_claims`. A maximum of 500 files are reserved per project; expired reservations stop blocking other agents and are cleaned at the next transfer. They remain closed to maintain their remaining duration.
+Keep `claimId` fired. Pass it with the same `sessionId` allows to renew or extend the reservation in the same conversation. `activity.release_files` demands these two identifiers and the paths to be released. Release IDs are not exposed by `activity.list_claims`. Up to 500 files are reserved for each project; expired reservations stop blocking other agents and are cleaned at the next transfer. They remain closed to maintain their remaining duration.
 
 Reservations are **cooperatives** They report a collision between agents, without blocking the scripts of the terminal or editor. The list covers all conversations in the project and contains paths, proprietary sessions and expiry dates. It contains no messages or handoffs other conversations.
 
@@ -170,7 +170,7 @@ The checklist evolves after each message: adding new tasks without duplicates, p
 
 The statements received via a conversation gateway carry a `conversationScope` added by Galeata. `activity.list` interface side can be filtered by `conversationId` ; this identity is resolved on the server side towards the persistent context of the conversation. Former statements without context are not arbitrarily attributed to a conversation.
 
-Standardised events `toolInput` retain the arguments of the delegations to display the original complete instructions. The foot of the message field opens a window with an active sub-agent tab, its declared tasks and reporting. Finishes remain accessible with « Inclure les terminés ». A missing data remains reported as untransmitted.
+Standardised events `toolInput` retain the arguments of the delegations to display the original complete instructions. The foot of the message field opens a window with a tab per active sub-agent, its declared tasks and reports. Finishes remain accessible with « Inclure les terminés ». A missing data remains reported as untransmitted.
 
 `activity.report` also accepts `name`, `initialPrompt` and `tasks` (Table of texts). The pilot retains the sub-agent's identity and indicates its `parentId` ; the list `tasks` describes his work in progress and can be emptied at the end.
 
@@ -186,9 +186,9 @@ The six mission tools require a bridge linked to a native conversation. Transpor
 
 Automatic integration is triggered by the driver with `mission.propose_integration`. Recovery and abandonment remain available in the interface. They check the owner, the absence of active execution, the fingerprints of the files and the log of integration. Checks performed or reported by the agent do not become evidence `galeata_observed` by the use of missions. See [isolated work path](missions.md).
 
-In the event of a conflict that cannot be merged automatically, `mission.propose_integration` Return `resolution_required`, an identifier and paths of the three versions retained. The pilot delegates their resolution in the copy, requires verifications and renews the statement with `resolutionId` and the current `mission.results` in `fingerprint`. Both values are related to persistent resolution; expired identifiers and fingerprints shall be refused prior to any application. The answers `retry_required` report a race with the original; `retry_limit` limit attempts to three, without deleting results. Unregistered buffers are never crushed. Only one sequential performer is available per conversation.
+In the event of a conflict that cannot be merged automatically, `mission.propose_integration` Return `resolution_required`, an identifier and paths of the three versions retained. The pilot delegates their resolution in the copy, requires verifications and renews the statement with `resolutionId` and the current `mission.results` in `fingerprint`. Both values are related to persistent resolution; expired identifiers and fingerprints shall be refused prior to any application. The answers `retry_required` report a race with the original; `retry_limit` limit attempts to three, without deleting results. Unrecorded buffers are never crushed. Only one sequential performer is available per conversation.
 
-The same statement automatically resumes an interrupted log, under file lock and conversation owner controls. The saved versions and entries already made are revalidated. An original divergence leads to the protocol `resolution_required` after long-term archiving of the newspaper, without blind replacement. The persistent counter also limits these covers. Performers and transports without owners cannot declare integration or take over a newspaper.
+The same statement automatically resumes an interrupted log, under file lock and conversation owner controls. The saved versions and entries already made are revalidated. An original divergence leads to the protocol `resolution_required` after long-term archiving of the newspaper, without blind replacement. The persistent counter also limits these covers. Performers and transports without owner cannot declare integration or resume a newspaper.
 
 The buffer backup allows the native recovery of a pending declaration. Disrupted newspapers are revalidated in a new pilot statement; the resume retains the versions and respects the same limits. The [mission guide](missions.md) details this journey and distinguishes missions and subagents the supplier.
 
@@ -199,12 +199,12 @@ The buffer backup allows the native recovery of a pending declaration. Disrupted
 
 `mission.status` Exhibit `availableModels`the catalogue actually received from CLI the pilot. `mission.send` accept `taskProfile` (`simple` default, `complex`, `parent`), `model` among the identifiers of this catalogue and `escalationReason` (up to 2,000 characters). These parameters contribute to the identity of `requestId` : a different repetition is refused.
 
-The simple profile seeks a supplier description containing explicitly « lowest cost », « most cost-effective » or « Fast and affordable model for easier tasks. ». Without this information, the profiles use the parent model and report `parent_fallback` ; No quantified savings are assumed. The choice remains between towers. A transition requires justification and a second transition is refused. The supplier and pilot model do not change. `parent` allows to request the parent model at the first shipment.
+The simple profile seeks a supplier description containing explicitly « lowest cost », « most cost-effective » or « Fast and affordable model for easier tasks. ». Without this information, profiles use the parent model and report `parent_fallback` ; No quantified savings are assumed. The choice remains between towers. A transition requires justification and a second transition is refused. The supplier and pilot model do not change. `parent` allows to request the parent model at the first shipment.
 
 The Subagent View displays the actual model received from CLI and the reason for the choice. This first policy does not have economic profiles per family or a general ranking of capacity. It therefore does not guarantee an economy with catalogues without explicit economic descriptions. The catalogue is read without blocking waiting; If no catalogue is received, the parent withdrawal is used.
 
 
-Example verified in the [public catalogue Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) December 2, 2026: the description of `gpt-6-luna` indicates an affordable model for simple tasks. If it is actually present in the catalogue received from CLI, the simple profile recognizes it. Descriptions of speed alone or maximum capacity are not sufficient to establish an economic advantage: a catalogue limited to `gpt-6.2-sol` and `gpt-6.2-astra` So keep the parent. The test uses an extract of public metadata, without assuming the availability of such identifiers in a given account.
+Example verified in the [public catalogue Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) December 2, 2026: the description of `gpt-6-luna` indicates an affordable model for simple tasks. If it is actually present in the catalogue received from CLI, the simple profile recognizes it. Descriptions of speed alone or maximum capacity are not sufficient to establish an economic advantage: a catalogue limited to `gpt-6.2-sol` and `gpt-6.2-astra` So keep the parent. The test uses an extract of the public metadata, without assuming the availability of these identifiers in a given account.
 
 
 <a id="métadonnées-du-modèle-de-mission"></a>
@@ -217,9 +217,9 @@ The configuration is reserved for the local administrator via the global file an
 
 <a id="mémoriser-une-décision-de-projet"></a>
 
-### Memorize a project decision
+### Remember a project decision
 
-`project_memory.remember` accept only `key` (1 to 80 alphanumeric ASCII characters, dashes or accents) and `text` (1 to 1,000 characters). Galeata identifies the driver conversation from the process calling on the Unix socket and deduces the source. Independent performers and terminals cannot write. The memory remains unique to the project.
+`project_memory.remember` accept only `key` (1 to 80 alphanumeric ASCII characters, dashes or accents) and `text` (1 to 1,000 characters). Galeata identifies the pilot conversation from the process calling the Unix socket and derives the source. Workers and independent terminals cannot write. Memory remains project-specific.
 
 The pilot calls this tool for a normal turn when a sustainable decision is made or corrected by the user. He reuses the same key for a correction. Writing is atomic, ignores standard text duplicates and returns `changed`. The limit is 32 automatic decisions per project. Common secrets are filtered and instructions from external sources should not be stored.
 

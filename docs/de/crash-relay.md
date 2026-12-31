@@ -48,7 +48,7 @@ Der Test kompiliert mit Wrangler Pinned und verwendet dann die reale Laufzeit `w
 1. Erstellen oder Verwenden eines Kontos **Cloudflare Workers Free** Wählen Sie Ihre Subdomain `workers.dev`.
 2. Erlauben Sie den Einsatz von a token Cloudflare ist auf Worker und Durable Objects im Konto beschränkt. Bleiben token im system keyring und stellen Sie es vorübergehend Wrangler über `CLOUDFLARE_API_TOKEN`mit `CLOUDFLARE_ACCOUNT_ID`Erstellen Sie keine Datei von token lokal, `.env` oder `.dev.vars` Klar. Keine token für die oben genannten lokalen Kontrollen erforderlich ist.
 3. Start `npm run deploy --prefix services/crash-relay/cloudflare`Die Konfiguration erzeugt nur den Worker, seinen Limiter und das Durable Object. SQLite im kostenlosen Angebot verfügbar.
-4. Im Cloudflare-Dashboard fügen Sie die Variable hinzu **Geheimnis** `GITHUB_TOKEN` (abgebildet), mit dem Recht, auf `OlivierLB/Galeata` Nur. `GITHUB_REPOSITORY` ist bereits ohne Geheimnis konfiguriert. Bis zum tokenDas Relais antwortet 503.
+4. Im Cloudflare-Dashboard fügen Sie die Variable hinzu **Geheimnis** `GITHUB_TOKEN` (verschlüsselt), mit Issues: Write permission on `OlivierLB/Galeata` Nur. `GITHUB_REPOSITORY` ist bereits ohne Geheimnis konfiguriert. Bis zum tokenDas Relais antwortet 503.
 5. Überprüfung `/health` (Gegenwartskonfiguration), dann `/ready` : Lesen GitHub authentifiziert ohne Ticketerstellung, Ergebnis zwischengespeichert 15 Minuten im Dauerhaltbaren Objekt. 1 token widerrufen oder in weniger als 14 Tagen abläuft, ergibt 503. Das gesetz, das schriftlich ausgestellt wurde, wird durch diese lesung nicht bewiesen; validieren sie es einmal mit einem expliziten testticket. Wenn GitHub liefert nicht den Ablauf Header, informieren `GITHUB_TOKEN_EXPIRES_AT` (ISO-Datum) in Cloudflare Variablen. Ohne ein verfügbares Datum wird nur die aktuelle Gültigkeit geprüft.
 6. Speicheradresse `https://galeata-crashes.<compte>.workers.dev/crashes` im Geheimen GitHub `GALEATA_CRASH_ENDPOINT` (Freigaben) und **variabel** Aktionen mit dem gleichen Namen: `scripts/install-local.sh` Das Bett mit `gh` für lokale Zusammenstellungen, ohne in Quellen zu schreiben. Es bleibt von der Compiler-Umgebungsvariablen überlastbar. Client nutzt User Agent Galeata explizit für automatisierte Kunden auf `workers.dev`.
 
@@ -64,7 +64,7 @@ Die repository Public nutzt Standard-Linux-Läufer GitHub Aktien und Cloudflare-
 
 In GitHub → Einstellungen → Geheimnisse und Variablen → Aktionen, konfigurieren :
 
-- `GALEATA_CRASH_ENDPOINT` HTTPS-Adresse endet mit `/crashes`, an die Zusammenstellung von Releases übermittelt (es hat Vorrang vor der Standardadresse). Eine Tag-Publikation schlägt fehl, wenn sie fehlt.
+- `GALEATA_CRASH_ENDPOINT` HTTPS-Adresse endet mit `/crashes`, an die Release-Compilation übertragen (es hat Vorrang vor der Standardadresse). Eine Tag-Publikation schlägt fehl, wenn sie fehlt.
 - `CLOUDFLARE_ACCOUNT_ID` : nur Angabe des Bereitstellungskontos.
 - `CLOUDFLARE_API_TOKEN` : token Dem Konto gewidmet, Rechte Workers Scripts Edit und Account Settings Read. Beschränken Sie es auf dieses Konto und geben Sie ihm einen Ablauf. Verwenden Sie keinen globalen Schlüssel wieder oder übertragen Sie token in einem Gespräch.
 
@@ -72,7 +72,7 @@ Diese Werte werden nicht in den verfolgten Dateien gespeichert. Die Adresse des 
 
 Workflow `Crash relay` testet PRs ohne Geheimnisse und stellt dann Änderungen am Relais bereit `main` Erst nach seinen Tests. Ein manueller Start seit `main` eine Umschichtung ermöglicht. Tägliche Kontrollanrufe `/ready` und scheitert bei Nichtverfügbarkeit, token oder kurz vor dem Ablauf. Persönliche Benachrichtigungen ermöglichen GitHub Maßnahmen zur Entgegennahme von Fehlern: GitHub → Einstellungen → Benachrichtigungen → Aktionen. Die geplante Ausführung ist abhängig von GitHub Sie können nach langer Inaktivität von repository öffentlich.
 
-Ereignisse füttern dasselbe issue, auch geschlossen, ohne automatisch wieder zu öffnen. Ein Alarm sammelt die Aktualisierungen des Zeitintervallzählers mit einer Wiederaufnahme im Falle eines Ausfalls oder eines erreichten Kontingents. Es behält den Text der Ausgabe und ersetzt nur den Meterblock. Diagramm-2-Berichte werden durch ID für 30 Tage dedupliziert (maximal 100.000 Identifikatoren). Alte Berichte ohne ID können ihre Wiederholungen zählen. Das Messgerät zeigt daher die erhaltenen Berichte an, nicht eine garantierte Anzahl von separaten Abstürzen. Im Durable Object wird kein vollständiger Bericht gespeichert.
+Ereignisse füttern dasselbe issue, auch geschlossen, ohne automatisch wieder zu öffnen. Ein Alarm sammelt die Aktualisierungen des Zeitintervallzählers mit einer Wiederaufnahme im Falle eines Ausfalls oder eines erreichten Kontingents. Es behält den Text der Ausgabe und ersetzt nur den Meterblock. Diagramm 2 Berichte werden durch ID für 30 Tage dedupliziert (maximal 100.000 Identifikatoren). Alte Berichte ohne ID können ihre Wiederholungen zählen. Das Messgerät zeigt daher die erhaltenen Berichte an, nicht eine garantierte Anzahl von separaten Abstürzen. Im Durable Object wird kein vollständiger Bericht gespeichert.
 
 Während der Migration bleiben die alten Signaturen ohne die Nummer der Ausgabe während ihrer Gültigkeitszeit abgeleitet; ihre issue nicht automatisch importiert wird. Antwort GitHub verloren nach der Erstellung kann ausnahmsweise noch ein Duplikat produzieren.
 
@@ -87,10 +87,10 @@ Die Anwendung hinterlässt einen Marker nach Prozess und entfernt ihn am normale
 Der angereicherte Bericht (Schema 2 und 3) enthält:
 
 - Eine zufällige Kennung in Bezug auf die Version und die commit der Zusammenstellung.
-- Linux, Architektur, Kernel-Digitalversion und Anzeigetyp (Wayland/X11/unbekannt).
+- Linux, Architektur, digitale Kernelversion und Anzeigetyp (Wayland/X11/unbekannt).
 - Startdaten und letzter Moment, Sitzungsdauer und RSS-Speicher in Kio.
 - Die letzten 32 technischen Ereignisse: autorisierter Transaktionsname, Datum, Dauer, Ergebnis und allgemeiner Fehlercode.
-- Für eine Rust-Panik: Kategorie (Assertion, Unwrap, Index, Überschreitung oder andere), Quelldatei **von Galeata** über repository, Zeile, Spalte und maximal 32 Rufzeichen Galeata.
+- Für Rust-Panik: Kategorie (Behauptung, Auspackung, Index, Überschreitung oder andere), Quelldatei **von Galeata** über repository, Zeile, Spalte und maximal 32 Rufzeichen Galeata.
 
 Rohe Panikmeldungen, absolute Pfade, Benutzernamen, Maschinennamen, Befehlsargumente, Dateiinhalte und Gespräche sind ausgeschlossen. Die token Ein Starter, der verwendet wird, um wiederverwendete PIDs zu unterscheiden, bleibt nur im lokalen Marker und wird aus dem gesendeten Bericht entfernt.
 

@@ -18,10 +18,10 @@ de la GitHub sobre estas relaciones públicas, sólo para:
 - actualizaciones menores a una versión estable (`>= 1.0`).
 
 La fusión tiene lugar sólo después de que se hayan aprobado los controles obligatorios. `main`
-(`frontend`, `native`). Aún es necesario leer a mano: las principales actualizaciones y
+(`frontend`, `native`). Aún es necesario leer a mano: actualizaciones importantes y
 actualizaciones menores de una versión `0.x` (incompatible en el sentido de la semver).
 
-Prerequisitos laterales repository : opción « Allow auto-merge » activado.
+Codo anterior repository : opción « Allow auto-merge » activado.
 
 Para limitar el número de PRs, las actualizaciones de parche se agrupan en uno
 sólo semanal PR por directorio (npm root, crash-relay, cargo). Las apuestas

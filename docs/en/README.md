@@ -45,7 +45,7 @@ The version `0.2.0` adds local missions in private copy with explicit integratio
 
 - Folders, progressive tree, tabs, Monaco edition and paginated ripgrep search.
 - Dedicated pages Files, Search, Git and Agents: file hosting, results bundled with overview and Git overview with comparison.
-- Creating files and folders, renaming and deleting files; detection of external changes and refusal to crash silently.
+- Create, rename and delete files and folders; detect external changes and refuse silent overwrites.
 - Terminal PTY with the local shell; several persistent tabs as long as the application remains open.
 - Local and indexed Diff, staging, unindexed, commit, branches, worktrees, fetch, pull in fast-forward and push.
 - [Simplified Git Management](git.md) since branch bottom left: branches local/distant, change, merger, resolution/cancellation of merger, stash and first push.

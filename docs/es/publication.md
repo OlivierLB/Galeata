@@ -26,9 +26,9 @@ Las capturas provienen del modo de vista previa con sus datos de demostración; 
 
 ## Verificación local
 
-Corre `node scripts/capture-site.mjs`entonces `npm run site:build`. El resultado está en `site-dist`. Sin el archivo de liberación proporcionado como un argumento al generador, la lista está vacía; el enlace a las liberaciones GitHub permanecen disponibles. Textos de presentación `site/messages.json`, con las mismas llaves en los cinco idiomas.
+Corre `node scripts/capture-site.mjs`entonces `npm run site:build`. El resultado está en `site-dist`. Sin archivos de liberación proporcionados como argumento al generador, la lista está vacía; enlace a las versiones GitHub Quedan disponibles. Textos de presentación `site/messages.json`, con las mismas llaves en los cinco idiomas.
 
-La publicación utiliza solamente corredores estándar de Linux y GitHub Páginas repository Público oficial. Está desactivado en copias privadas. Libres límites GitHub seguir siendo aplicable. La publicación no garantiza la indexación por los motores de búsqueda o por un público.
+La publicación utiliza solamente corredores estándar de Linux y GitHub Páginas repository Público oficial. Está desactivado en copias privadas. Libres límites GitHub siguen siendo aplicables. La publicación no garantiza la indexación por motores de búsqueda o por audiencia.
 <a id="référencement-et-mesure"></a>
 
 ## Referencia y medición
@@ -51,7 +51,7 @@ El sitio publica una página de hechos y respuestas por idioma, con anclas estab
 
 Cada página tiene una versión de Markdown vinculada en su HTML. Índices `llms.txt` el sitio y cada idioma apuntan a estas exportaciones y fuentes oficiales. Se generan durante la publicación; las pruebas verifican sus destinos y consistencia con los hechos mostrados. `llms.txt` es una convención propuesta, sin garantía de uso por un motor o citación. Los fundamentos de SEO y la calidad del contenido siguen siendo esenciales.
 
-Check File `/robots.txt` en la raíz del dominio y las posibles protecciones de red durante la activación. Robots de investigación `OAI-SearchBot` y `Claude-SearchBot` debe ser capaz de acceder al sitio para su respectiva indexación. `GPTBot` y `ClaudeBot` se utilizan para otros fines, como la capacitación: su autorización no es una condición que se añadirá para la referencia. Este proyecto GitHub Las páginas no cambian las reglas de la raíz de dominio. El archivo subdirectorio es sólo informativo para estas reglas.
+Check File `/robots.txt` en la raíz del dominio y posibles protecciones de red durante la activación. Robots de investigación `OAI-SearchBot` y `Claude-SearchBot` debe ser capaz de acceder al sitio para su respectiva indexación. `GPTBot` y `ClaudeBot` se utilizan para otros fines, como la capacitación: su autorización no es una condición que se añadirá para la referencia. Este proyecto GitHub Las páginas no cambian las reglas de la raíz de dominio. El archivo subdirectorio es sólo informativo para estas reglas.
 
 Esta introducción no hace ninguna llamada pagando AI. Facilita el acceso y la comprensión del contenido; No obliga una recomendación ni mide automáticamente todas las citas en asistentes.
 

@@ -39,7 +39,7 @@ npm ci --prefix services/crash-relay/cloudflare
 npm test --prefix services/crash-relay/cloudflare
 ```
 
-La prueba compila con Wrangler pinned luego utiliza el tiempo de ejecución real `workerd` via Miniflare. LAPI GitHub se simula: validación, negativa de los cuerpos demasiado grandes, fracasos/reposición, deduplicación después de reiniciar, competencia, límite por cliente y techo diario. No se crea ningún boleto real.
+La prueba compila con Wrangler pinned luego utiliza el tiempo de ejecución real `workerd` via Miniflare. LAPI GitHub se simula: validación, negativa de los cuerpos demasiado grandes, fallos/reposición, deduplicación después de reiniciar, competencia, límite por cliente y techo diario. No se crea ningún boleto real.
 
 <a id="activation-dans-ton-compte"></a>
 
@@ -48,7 +48,7 @@ La prueba compila con Wrangler pinned luego utiliza el tiempo de ejecución real
 1. Crear o utilizar una cuenta **Cloudflare Workers Free** y elegir su subdominio `workers.dev`.
 2. Permitir el despliegue por token Cloudflare se limita a los trabajadores y objetos duraderos en la cuenta. Sigue. token en el system keyring y proporcionarlo temporalmente a Wrangler via `CLOUDFLARE_API_TOKEN`con `CLOUDFLARE_ACCOUNT_ID`. No crear un archivo de token local, `.env` o `.dev.vars` Despejado. Ninguno token se requiere para los cheques locales anteriores.
 3. Lanzamiento `npm run deploy --prefix services/crash-relay/cloudflare`. La configuración sólo crea el Trabajador, su limitador y el Objeto Durable SQLite disponible en la oferta gratuita.
-4. En el panel Cloudflare, agregue la variable **secreto** `GITHUB_TOKEN` (figurado), con derecho a aparecer en `OlivierLB/Galeata` Sólo. `GITHUB_REPOSITORY` ya está configurado sin secretos. Hasta que tokenEl relé responde 503.
+4. En el panel Cloudflare, agregue la variable **secreto** `GITHUB_TOKEN` (encriptado), con Problemas: escriba el permiso `OlivierLB/Galeata` Sólo. `GITHUB_REPOSITORY` ya está configurado sin secretos. Hasta que tokenEl relé responde 503.
 5. Check `/health` (configuración actual), entonces `/ready` : lectura GitHub autenticado sin creación de boletos, resultado caché 15 minutos en el Objeto Durable. Uno token revocado o expirado en menos de 14 días produce 503. La ley publicada en escritura no es probada por esta lectura; validarla una vez con un ticket de prueba explícito. Si GitHub no proporciona el encabezado de caducidad, informe `GITHUB_TOKEN_EXPIRES_AT` (Fecha de ISO) en variables Cloudflare. Sin una fecha disponible, sólo se verifica la validez actual.
 6. Guardar la dirección `https://galeata-crashes.<compte>.workers.dev/crashes` en secreto GitHub `GALEATA_CRASH_ENDPOINT` (liberaciones) y **variable** Acciones del mismo nombre: `scripts/install-local.sh` la cama con `gh` para recopilaciones locales, sin escribir en fuentes. Se mantiene sobrecargable por la variable de entorno compilado. Cliente utiliza el agente de usuario Galeata explícita para clientes automatizados `workers.dev`.
 
@@ -64,15 +64,15 @@ El repository utiliza corredores Linux estándar GitHub Cuenta de acciones y Clo
 
 In GitHub → Configuración → Secretos y variables → Acciones, configure :
 
-- `GALEATA_CRASH_ENDPOINT` : HTTPS dirección final con `/crashes`, transmitido a la recopilación de versiones (tiene precedencia sobre la dirección predeterminada). Una publicación de etiquetas falla si falta.
+- `GALEATA_CRASH_ENDPOINT` : HTTPS dirección final con `/crashes`, transmitido a la compilación de la liberación (tiene precedencia sobre la dirección predeterminada). Una publicación de etiquetas falla si falta.
 - `CLOUDFLARE_ACCOUNT_ID` : identificación de la cuenta de despliegue solamente.
 - `CLOUDFLARE_API_TOKEN` : token dedicado a la cuenta, derechos Los scripts de los trabajadores Edición y configuración de la cuenta Leer. Límitelo a esta cuenta y déle un vencimiento. No reutilizar una clave global o transmitir la token en una conversación.
 
-Estos valores no se guardan en los archivos rastreados. La dirección del relé se hace necesariamente visible en el binario distribuido. `GITHUB_TOKEN` permanece exclusivamente en los secretos del Trabajador; el flujo de trabajo de despliegue no lo reemplaza.
+Estos valores no se guardan en los archivos rastreados. La dirección del relé se hace necesariamente visible en el binario distribuido. `GITHUB_TOKEN` permanece exclusivamente en los secretos del trabajador; el flujo de trabajo de despliegue no lo reemplaza.
 
 Flujo de trabajo `Crash relay` pruebas PR sin secretos, luego implementa cambios en el relé en `main` Sólo después de sus pruebas. Un lanzamiento manual desde `main` permite la redistribución. Llamadas de control diarias `/ready` y falla en caso de falta de disponibilidad, token o cerca de la expiración. Permitir notificaciones personales GitHub Acciones para recibir fallas: GitHub → Ajustes → Notificaciones → Acciones. La ejecución planeada depende de GitHub ; pueden ser retrasados y discapacitados después de una larga inactividad repository público.
 
-Los errores alimentan lo mismo issue, ya sea cerrado o no, sin reabrir automáticamente. Una alarma reúne las actualizaciones de intervalos de tiempo, con una reanudación en caso de fracaso o cuota alcanzada. Mantiene el texto de la isla y sólo reemplaza el bloque del medidor. Los informes de Diagrama 2 son deduplicados por ID durante 30 días (máximo 100.000 identificadores). Los viejos informes sin identificación pueden contar sus pruebas. Por lo tanto, el medidor indica los informes recibidos, no un número garantizado de accidentes separados. No se mantiene ningún informe completo en el Objeto Durable.
+Los errores alimentan lo mismo issue, ya sea cerrado o no, sin reabrir automáticamente. Una alarma reúne las actualizaciones del intervalo de tiempo, con una reanudación en caso de fracaso o cuota alcanzada. Mantiene el texto de la isla y sólo reemplaza el bloque del medidor. Los informes de Diagrama 2 son deduplicados por ID durante 30 días (máximo 100.000 identificadores). Los viejos informes sin identificación pueden contar sus pruebas. Por lo tanto, el medidor indica los informes recibidos, no un número garantizado de accidentes separados. No se mantiene ningún informe completo en el Objeto Durable.
 
 Durante la migración, las antiguas firmas sin el número de registros permanecen deducidas durante su tiempo de validez; su issue no se importa automáticamente. Respuesta GitHub perdido después de la creación puede producir excepcionalmente un duplicado.
 
@@ -90,11 +90,11 @@ El informe enriquecido (schemas 2 y 3) contiene:
 - Linux, arquitectura, versión digital del núcleo y tipo de visualización (Wayland/X11/unknown).
 - Fechas de inicio y último instante, duración de sesión y memoria RSS en Kio.
 - Los últimos 32 eventos técnicos: nombre de transacción autorizado, fecha, duración, resultado y código de error genérico.
-- Para un pánico Rust: categoría (afirmación, incompra, índice, exceso u otro), archivo fuente **de la Galeata** relativa repository, fila, columna y máximo 32 símbolos de llamada Galeata.
+- For Rust panic: category (assertion, unwrap, index, exceedance or other), source file **de la Galeata** relativa repository, fila, columna y máximo 32 símbolos de llamada Galeata.
 
 Se excluyen mensajes de pánico bruto, caminos absolutos, nombres de usuario, nombres de máquina, argumentos de comandos, contenidos de archivos y conversaciones. El token starter used to distinguish reused PIDs remains only in the local marker and is removed from the sent report.
 
-Una instantánea atómica se registra cada 15 segundos, así como cada error técnico. El pánico causa captura inmediata. La batería depende de los símbolos disponibles en el binario y puede estar vacía en la versión optimizada. El diagrama 3 completa la instantánea con la señal fatal o identificadores nativos disponibles. Para un SIGKILL o un corte sin diagnóstico recuperable, sólo la última instantánea disponible es recuperable: el informe no afirma conocer la causa exacta. Un pánico interceptado por la aplicación también se mantiene al cierre normal.
+Una instantánea atómica se registra cada 15 segundos, así como cada error técnico. El pánico causa captura inmediata. La batería depende de los símbolos disponibles en el binario y puede estar vacía en la versión optimizada. El diagrama 3 completa la instantánea con la señal fatal o identificadores nativos disponibles. Para un SIGKILL o un corte sin diagnóstico recuperable, sólo la última instantánea disponible es recuperable: el informe no afirma conocer la causa exacta. También se mantiene un pánico interceptado por la aplicación al cierre normal.
 
 Los envíos fallidos siguen pendientes para el próximo lanzamiento (16 informes máximo, 32 Kio comparado). Relay validation reconstructs an authorized object and refuses arbitrary technical fields. Las antiguas relaciones mínimas siguen siendo aceptadas por el relé.
 
@@ -113,7 +113,7 @@ Archivos [`galeata-crash-relay.service`](../../services/crash-relay/galeata-cras
 1. Copiado `services/crash-relay/server.mjs` y `services/crash-relay/core.mjs` menores `/opt/galeata-crash-relay/`, accesible para la lectura por el servicio.
 2. Crear secreto cifrado en `/etc/credstore.encrypted/galeata-github-token` con `systemd-creds encrypt --name=github-token - /etc/credstore.encrypted/galeata-github-token`, proporcionando el token en la entrada estándar del maletero del servidor. No lo pongas en la historia de la concha o en la historia de la concha repository.
 3. Instala la unidad sistematizada y luego corre `systemctl daemon-reload` y `systemctl enable --now galeata-crash-relay`.
-4. Adaptar el dominio y los certificados HTTPS del modelo nginx, luego comprobar `nginx -t` antes de recargar. El modelo limita la velocidad de flujo y el tamaño de los engranajes; los accesos HTTP no se registran.
+4. Adaptar el dominio y los certificados HTTPS del modelo nginx, luego comprobar `nginx -t` antes de recargar. El modelo limita el caudal y el tamaño de los engranajes; los accesos HTTP no se registran.
 5. Check `curl --fail http://127.0.0.1:8787/health`, luego configure la dirección de compilación pública a continuación. La creación de un primer billete de prueba real debe ser un cheque explícito en el repository elegido.
 
 Estos modelos no se ejecutan automáticamente en la estación de desarrollo. Se debe proporcionar hosting, dominio y maletero servidor para activar el servicio.

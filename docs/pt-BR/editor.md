@@ -16,7 +16,7 @@ O backup automático é ativado após um segundo sem entrada; ele desativa pelo 
 
 Na prévia do navegador, nenhuma salvamento no disco é tentada: a interface indica « Brouillon local conservé » e desactivar o botão Salvar.
 
-Os rascunhos são mantidos localmente após 300 ms sem entrar, no lançamento da página e antes de abrir outro projeto. Uma reabertura traz-nos de volta. Se o disco mudou, o backup automático é suspenso: Compare permite reler as versões, Mantenha minhas alterações explicitamente adota a nova versão do disco como uma base, Reload abandona as alterações locais após a confirmação. Os rascunhos cujo arquivo desapareceu são retidos para recuperação após a recriação.
+Os rascunhos são mantidos localmente após 300 ms sem entrar, no lançamento da página e antes de abrir outro projeto. Uma reabertura traz-nos de volta. Se o disco mudou, o backup automático é suspenso: Compare permite reler versões, Mantenha minhas alterações explicitamente adota a nova versão do disco como uma base, Reload abandona alterações locais após a confirmação. Os rascunhos cujo arquivo desapareceu são retidos para recuperação após a recriação.
 
 Armazenamento local deve estar disponível: uma interrupção súbita pode perder os últimos hits antes da próxima salvamento do rascunho. A prévia do navegador mantém os rascunhos, mas não consegue escrever na publicação.
 
@@ -26,9 +26,9 @@ Os arquivos abertos mantêm seu modelo, cancelamento, seleção e rolagem entre 
 
 ## Compreender e modificar
 
-Ctrl+clique e F12 abra uma definição. In JavaScript/TypeScript, o Ctrl+clique no caminho de uma importação abre o arquivo para a declaração do primeiro símbolo importado (ou importação padrão). Resolução relativa carrega o módulo sob demanda e usa o motor TypeScript embutida se o servidor externo estiver faltando; aliases locais, extensões omitidas e arquivos de índice são levados em conta. Importações sem símbolo abrem o início do arquivo. O clique direito permite sua visualização e busca de referência. Os resultados têm modelos carregados sob demanda para exibir seu conteúdo. Alt+Esquerda/Alt+Viagem à direita através das posições visitadas. Ctrl+ Shift+ O procura pelos símbolos do arquivo e Ctrl+T para o projeto na paleta temporária existente. Estes comandos também estão acessíveis com o botão direito e o Ctrl+ P paleta; Não há nenhuma barra adicional no editor.
+Ctrl+clique e F12 abra uma definição. In JavaScript/TypeScript, o Ctrl+clique no caminho de uma importação abre o arquivo para a declaração do primeiro símbolo importado (ou importação padrão). Resolução relativa carrega o módulo sob demanda e usa o motor TypeScript embutida se o servidor externo estiver faltando; aliases locais, extensões omitidas e arquivos de índice são levados em conta. Importações sem símbolo abrem o início do arquivo. O clique direito permite sua visualização e busca de referência. Os resultados têm modelos carregados sob demanda para exibir seu conteúdo. Alt+Esquerda/Alt+Viagem à direita através das posições visitadas. Ctrl+ Shift+ O procura pelos símbolos do arquivo e Ctrl+T para o projeto na paleta temporária existente. Estes comandos também são acessíveis clicando com o botão direito e o Ctrl+ P paleta; Não há nenhuma barra adicional no editor.
 
-O servidor pode fornecer conclusão, importação, documentação, assinaturas, diagnósticos, implementações e formatação. F2 e clique com o botão direito abrir o renomear; Ctrl+. mostra as correções disponíveis perto do código. Alt+Shift+ O ou clique direito organiza importações. Ações contendo alterações de texto passam por uma prévia Antes/Após com a seleção de arquivos. O disco e buffers são novamente verificados antes da aplicação. Versões ultrapassadas, sobreposições e caminhos fora do projeto são rejeitados. As alterações são aplicadas em buffers com cancelamento e, em seguida, siga a configuração de backup automático.
+O servidor pode fornecer conclusão, importação, documentação, assinaturas, diagnósticos, implementações e formatação. F2 e clique com o botão direito abrir o renomear; Ctrl+. mostra as correções disponíveis perto do código. Alt+Shift+ O ou clique direito organiza importações. Ações contendo alterações de texto passam por uma pré-visualização Antes/Após com a seleção de arquivos. O disco e buffers são novamente verificados antes da aplicação. Versões ultrapassadas, sobreposições e caminhos fora do projeto são rejeitados. As alterações são aplicadas em buffers com cancelamento e, em seguida, siga a configuração de backup automático.
 
 A criação, deslocamento ou exclusão de arquivos propostos por um servidor e comandos de servidor arbitrários não são executados pelas correções. Configurações fora do projeto não são abertas por esta conexão.
 
@@ -36,13 +36,13 @@ A criação, deslocamento ou exclusão de arquivos propostos por um servidor e c
 
 ## Investigação e conforto
 
-A pesquisa existente permanece acessível por Ctrl+Shift+F. Filtros e substituição adicionar padrões de arquivos para incluir ou excluir, separados por ponto e vírgula, por exemplo **/*. {ts,tsx} ; src/**. A substituição é literal e sensível a casos, como pesquisa; carrega todas as páginas e inclui buffers modificados. Nenhuma substituição é aplicada antes da prévia. Uma operação é limitada a 100 arquivos e 8 Mio pré-visualização; uma busca muito ampla requer filtros mais precisos.
+A pesquisa existente permanece acessível por Ctrl+Shift+F. Filtros e substituição adicionam padrões de arquivos para incluir ou excluir, separados por ponto e vírgula, por exemplo **/*. {ts, tsx}; src/**. A substituição é literal e sensível a casos, como pesquisa; carrega todas as páginas e inclui buffers modificados. Nenhuma substituição é aplicada antes da prévia. Uma operação é limitada a 100 arquivos e 8 Mio pré-visualização; uma pesquisa muito ampla requer filtros mais precisos.
 
-Preferências → Editor reúne as seções Salvamento, Leitura e Entrada, Atalhos e Ferramentas de Linguagem. O menu Arquivo contém visualização lado a lado, renomeação e exclusão. A barra inferior indica o status do arquivo ativo e oferece o seletor de idioma comum ao aplicativo. Os campos de texto são validados na saída do campo ou com Enter; são reportados valores inválidos e falhas de armazenamento. Atalhos usam Ctrl, Alt, Shift e nome da tecla (F2, F12, Espaço ou letra). As configurações pertencem ao projeto.
+Preferências → Editor reúne as seções Salvamento, Leitura e Entrada, Atalhos e Ferramentas de Língua. O menu Arquivo contém visualização lado a lado, renomeação e exclusão. A barra inferior indica o status do arquivo ativo e oferece o seletor de idioma comum ao aplicativo. Os campos de texto são validados na saída do campo ou com Enter; são reportados valores inválidos e falhas de armazenamento. Atalhos usam Ctrl, Alt, Shift e nome de tecla (F2, F12, Espaço ou letra). As configurações pertencem ao projeto.
 
 A formatação da cópia de segurança está desabilitada por padrão. Uma vez ativado, termina antes de escrever e abandona um resultado que expirou durante a entrada. O treinador explicitamente configurado é uma prioridade, seguido pelo servidor, em seguida, ferramentas nativas para JavaScript/TypeScript, JSON, CSS/SCSS/Less e HTML. As ferramentas usam a configuração do projeto.
 
-Os arquivos .editorconfig são lidos da pasta de arquivos para a raiz do projeto, com padrões legacy, root=true, unset e path. travessão_estilo, indentação_Tamanho e aba_largura ajustar o modelo; fim_da_linha, corte_seguindo_whitspace e inserir_Final_newline normaliza o texto gravado. O conteúdo permanece UTF-8, de acordo com o acesso ao arquivo existente.
+Os arquivos .editorconfig são lidos da pasta de arquivos para o root do projeto, com padrões legacy, root=true, unset e path. travessão_estilo, indentação_Tamanho e aba_largura ajustar o modelo; fim_da_linha, corte_a seguir_whitspace e inserir_Final_newline normaliza o texto gravado. O conteúdo permanece UTF-8, de acordo com o acesso ao arquivo existente.
 
 <a id="serveurs-et-formateurs"></a>
 
@@ -64,7 +64,7 @@ Exemplo:
 }
 ```
 
-Cada entrada aceita comando, args, rootMarkers, configurações, inicializaçãoOpções e formatação. Os treinadores recebem o texto no stdin e devolvem apenas o texto formatado no stdout; {path} e {relativePath} substituem caminhos não interpretados por shell. Erros deixam o buffer recuperável.
+Cada entrada aceita comando, args, rootMarkers, configurações, inicializaçãoOpções e formatação. Os formadores recebem texto no stdin e devolvem apenas texto formatado no stdout; {path} e {relativePath} substituem caminhos sem interpretação do shell. Erros deixam o buffer recuperável.
 
 A raiz do servidor é a pasta mais próxima contendo um marcador, limitado ao projeto. Os marcadores padrão cobrem Cargo.toml, go.mod, pyproject.toml, pyrightconfig.json, tsconfig.json, jsconfig.json e package.json de acordo com o idioma. Subprojetos podem ter seus próprios fóruns. JavaScript e TypeScript compartilhar uma instância quando suas configurações são idênticas.
 
@@ -76,9 +76,9 @@ O motor TypeScript Só conhece modelos abertos: seus diagnósticos de sintaxe pe
 
 ## Cobertura e verificação
 
-As primeiras cinquenta línguas têm um exemplo de detecção e um teste de coloração em tests/fixtures/language-samples.json. Mônaco oferece gramática integrada; gramáticas complementares garantem uma coloração lexical básica. Ver e Svelte reconhecer blocos de script JavaScript/TypeScript, CSS/SCSS/Less estilo e expressões de modelo; JSX/TSX e HTML usam sua gramática incorporada. Essa cobertura sintática não promete as mesmas capacidades semânticas em todos os ecossistemas.
+As primeiras cinquenta línguas têm um exemplo de detecção e um teste de coloração em tests/fixtures/language-samples.json. Mônaco oferece gramática integrada; gramáticas complementares garantem uma coloração lexical básica. Ver e Svelte reconhecer blocos de script JavaScript/TypeScript, CSS/SCSS/Less estilo e expressões de modelo; JSX/TSX e HTML usam sua gramática incorporada. Esta cobertura sintática não promete as mesmas capacidades semânticas em todos os ecossistemas.
 
-Os testes incluem conflitos, cancelamento de alterações de visualização, substituição filtrada, rascunhos órfãos, preferências, arquivos mistos e virtualização de um arquivo de 100 mil linhas. Serviços reais TypeScript, Python e JSON confirmam navegação, referências, conclusão, assinaturas, símbolos, renome, correção de importação, diagnósticos e formatação. Outros servidores permanecem condicionados por suas capacidades de presença e versão.
+Os testes incluem conflitos, cancelamento de alterações de visualização, substituição filtrada, rascunhos órfãos, preferências, arquivos mistos e virtualização de um arquivo de 100 mil linhas. Serviços reais TypeScript, Python e JSON validar navegação, referências, conclusão, assinaturas, símbolos, renome, correção de importação, diagnósticos e formatação. Outros servidores permanecem condicionados por suas capacidades de presença e versão.
 
 Para reproduzir os testes reais do servidor em uma pasta ignorada repository :
 

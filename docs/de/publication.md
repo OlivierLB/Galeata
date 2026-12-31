@@ -12,7 +12,7 @@ Die öffentliche Website wird seit der repository und gehostet auf GitHub Seiten
 
 ## Erstaktivierung
 
-In den Parametern von repository GitHub, offen **Seiten** und wählen **GitHub Aktionen** als Quelle. Deployments erlauben seit `main` Umwelt `github-pages`Zusammenführung von Änderungen `main`Führen Sie dann den Workflow aus **Öffentliche Website** Gegebenenfalls. Es ist keine benutzerdefinierte Domain oder kostenpflichtiger Service erforderlich.
+In den Parametern von repository GitHub, offen **Seiten** und wählen **GitHub Aktionen** als Quelle. Deployments seit `main` Umwelt `github-pages`Zusammenführung von Änderungen `main`Führen Sie dann den Workflow aus **Öffentliche Website** Gegebenenfalls. Es ist keine benutzerdefinierte Domain oder kostenpflichtiger Service erforderlich.
 
 <a id="publication-automatique"></a>
 
@@ -26,14 +26,14 @@ Die Fänge stammen aus dem Vorschaumodus mit seinen Demonstrationsdaten; es werd
 
 ## Lokale Überprüfung
 
-Lauf `node scripts/capture-site.mjs`dann `npm run site:build`Das Ergebnis ist in `site-dist`Ohne die Release-Datei, die dem Generator als Argument zur Verfügung gestellt wird, ist die Liste leer; der Link zu Releases GitHub verfügbar bleiben. Präsentationstexte sind in `site/messages.json`mit den gleichen Schlüsseln in den fünf Sprachen.
+Lauf `node scripts/capture-site.mjs`dann `npm run site:build`Das Ergebnis ist in `site-dist`Ohne Release-Dateien, die dem Generator als Argument zur Verfügung gestellt werden, ist die Liste leer; Link zu Releases GitHub verfügbar bleiben. Präsentationstexte sind in `site/messages.json`mit den gleichen Schlüsseln in den fünf Sprachen.
 
-Die Publikation verwendet nur Standard-Linux-Läufer und GitHub Seiten repository Offizielle Öffentlichkeit. Es ist auf privaten Kopien deaktiviert. Freie Grenzen von GitHub anwendbar bleiben. Die Veröffentlichung garantiert keine Indexierung durch Suchmaschinen oder ein Publikum.
+Die Publikation verwendet nur Standard-Linux-Läufer und GitHub Seiten repository Offizielle Öffentlichkeit. Es ist auf privaten Kopien deaktiviert. Freie Grenzen von GitHub anwendbar bleiben. Die Publikation garantiert keine Indexierung durch Suchmaschinen oder ein Publikum.
 <a id="référencement-et-mesure"></a>
 
 ## Referenz und Messung
 
-Die üblichen Fallseiten zielen auf Suchen im Zusammenhang mit Claude Code auf Linux, an einer Linux-Schnittstelle für Codex und Git Magazin mit einem Agenten. Diese Ziele beschreiben das Produkt; Es wird kein Forschungsvolumen oder Ranking angenommen. Die Titel, Beschreibungen und Inhalte sind für jede Seite spezifisch. Dokumentarische Beschreibungen werden automatisch aus Guides extrahiert.
+Die üblichen Fallseiten zielen auf Suchen im Zusammenhang mit Claude Code auf Linux, an einer Linux-Schnittstelle für Codex und Git Magazin mit einem Agenten. Diese Ziele beschreiben das Produkt; Es wird kein Forschungsvolumen oder Ranking angenommen. Die Titel, Beschreibungen und Inhalte sind für jede Seite spezifisch. Dokumentarbeschreibungen werden automatisch aus Guides extrahiert.
 
 Publikationskontrollen prüfen Titel, Beschreibungen, Haupttitel, interne Links, kanonische URLs, Sprachvarianten und strukturierte Daten. Die Daten beschreiben die Software, die Seiten und ihren Ariane-Thread, ohne dass Notizen oder Notizen erfunden wurden. Die Website bleibt statisches HTML ohne JavaScript d) Anzeige- oder Pay-Analyse-Service.
 

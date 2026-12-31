@@ -6,7 +6,7 @@
 
 # Schildkrötenmaskottchen
 
-Die Schildkröte erscheint klein an der Unterseite der Navigationsleiste, anstelle des alten persönlichen Raumes. Es bleibt auf jeder Seite sichtbar und folgt den tatsächlichen Aktionen der Anwendung. Eine Genehmigung, Frage oder ein Plan, der validiert werden soll, bleibt eine Priorität, auch in einem anderen Gespräch. Sein Zustand ist am Vorbeiflug und für Bildschirmleser ohne Formulierung unter dem Charakter verfügbar. Die Ereignisse von Claude Code und Codex bleiben berücksichtigt, wenn die Befehle im Modus ausgeblendet werden « Texte uniquement ».
+Die Schildkröte erscheint klein an der Unterseite der Navigationsleiste, anstelle des alten persönlichen Raumes. Es bleibt auf jeder Seite sichtbar und folgt den tatsächlichen Aktionen der Anwendung. Eine Genehmigung, Frage oder ein Plan, der validiert werden soll, bleibt eine Priorität, auch in einem anderen Gespräch. Sein Zustand ist auf dem Überflug und für die Bildschirmleser verfügbar, ohne Formulierung unter dem Charakter. Die Ereignisse von Claude Code und Codex bleiben berücksichtigt, wenn die Befehle im Modus ausgeblendet werden « Texte uniquement ».
 
 | Veranstaltung | Animation |
 | --- | --- |
@@ -22,7 +22,7 @@ Die Schildkröte erscheint klein an der Unterseite der Navigationsleiste, anstel
 | Erstellen, Umbenennen, Löschen oder Speichern einer Datei | Schreiben und Springen |
 | Öffnen einer Datei oder Ende einer Suche | Augen um sie herum |
 | Durchsuchen Sie das Projekt oder öffnen Sie einen Vergleicher | Reflexion |
-| Verifizierung begann seit Galeata | Breakdance und dann Feier oder unehrlich, abhängig vom Ergebnis |
+| Verifizierung begann seit Galeata | Breakdance und dann Feier oder Fehlverhalten je nach Ergebnis |
 | Öffnen des Terminals | Breakdance und Feiern |
 | Genehmigung, Frage oder Plan zur Validierung | Erwartung |
 | Ende der Antwort | Feiern |
@@ -45,11 +45,11 @@ mascot.react('file-saved'); // Réaction globale temporaire.
 mascot.react('text-edit', conversationId); // Une conversation seulement.
 ```
 
-Folgende Maßnahmen stehen zur Verfügung: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` und `error`Standardisierte Ereignisse von Agenten füttern automatisch `onAgentEvents`Eine neue Antwort hebt die vorherige Reaktion dieses Gesprächs ab.
+Folgende Maßnahmen stehen zur Verfügung: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` und `error`Standardisierte Ereignisse von Agenten werden automatisch gefüttert `onAgentEvents`Eine neue Antwort hebt die vorherige Reaktion dieses Gesprächs ab.
 
-Anfragen gehen durch `src/mascot/requests.ts` Aktivitäts-Animation bleibt bis zur Auflösung oder Ablehnung des wahren Versprechens angezeigt. Wettbewerbsfähige Transaktionen haben unabhängige Identifikatoren. Hintergrundwerte ()`git.status`, `git.overview`, Dateien regelmäßig überprüft, Präferenzen ... schweigen.
+Anfragen gehen durch `src/mascot/requests.ts` Die Aktivitätsanimation bleibt bis zur Auflösung oder Ablehnung des wahren Versprechens angezeigt. Wettbewerbsfähige Transaktionen haben unabhängige Identifikatoren. Hintergrundwerte ()`git.status`, `git.overview`, Dateien regelmäßig überprüft, Präferenzen ... schweigen.
 
-Um eine andere asynchrone Operation zu verbinden:
+Um eine andere asynchrone Operation zu verknüpfen:
 
 ```ts
 const finish = mascot.begin(

@@ -23,7 +23,7 @@ Any text added or modified must have its five translations in the corresponding 
 
 Check long German labels and narrow windows: no button or field must overflow, and a language change must keep the entries. Use existing visual variables.
 
-For documentation, change the sources of `docs/fr/`, then regenerate the four translations with `npm run docs:translate`. Include the generated guides and their caches in the same contribution. Generation instructions are in the [translation guide](translation.md).
+For documentation, modify the sources of `docs/fr/`, then regenerate the four translations with `npm run docs:translate`. Include the generated guides and their caches in the same contribution. Generation instructions are in the [translation guide](translation.md).
 
 Before you commit, run `npm run i18n:check`, `npm test` and `npm run docs:check-translations`, as well as change-specific controls. The CI checks catalogues and document translations without downloading a template. Complete the multi-lingual checklist of the MR/PR model.
 
@@ -31,7 +31,7 @@ Before you commit, run `npm run i18n:check`, `npm test` and `npm run docs:check-
 
 ## Format of MR/PR
 
-Each MR (GitLab) or PR (GitHub) uses one of these three models. The title follows Conventional Commits, for example `feat: add session search` or `fix: preserve terminal selection` ; the description is in French.
+Each MR (GitLab) or PR (GitHub) uses one of these three templates. The title follows Conventional Commits, for example `feat: add session search` or `fix: preserve terminal selection` ; the description is in French.
 
 | Type | When to use it | GitHub | GitLab |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ The three models keep the same headings in the same order: **Background**, **Cha
 
 In the checks, indicate the commands actually executed and their results, then the controls not executed with their reason. Add useful manual observations, including visual modification. For a correction, describe the reproduction and behaviour before/after. Mention migration, compatibility or deployment actions only when applicable.
 
-Agents must read and fill the template even when creating by CLI or MCP, then update the description if the perimeter changes. Sustainable rules are in [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) and [STAFF.md](../../AGENTS.md).
+Agents must read and fill the template even when creating by CLI or MCP, then update the description if the perimeter changes. Sustainable rules are in [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) and [AGENTS.md](../../AGENTS.md).
 
 <a id="licence-des-contributions"></a>
 
@@ -53,7 +53,7 @@ Agents must read and fill the template even when creating by CLI or MCP, then up
 
 By submitting a contribution to be integrated Galeata, you agree to propose it under the licence [PolyForm Shield 1.0.0](../../LICENSE). You must have the necessary rights to submit it. You retain your copyright; no transfer of ownership is requested.
 
-Report third party items and their licenses. Do not submit confidential code, secrets or content whose license would be incompatible.
+Report third party items and their licenses. Do not submit any confidential code, secrets or content whose license would be incompatible.
 
 <a id="utilisation-et-forks"></a>
 

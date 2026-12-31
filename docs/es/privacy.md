@@ -6,7 +6,7 @@
 
 # Política de privacidad
 
-Esta página describe los tratamientos en el código de Galeata 0,1.0 al 1 de diciembre de 2026. Galeata es una aplicación local Linux que se mantiene en repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)No está pidiendo una cuenta. Galeata. Sus funciones pueden iniciar programas y ponerse en contacto con los servicios descritos a continuación.
+Esta página describe los tratamientos encontrados en la Galeata 0,1.0 al 1 de diciembre de 2026. Galeata es una aplicación local Linux que se mantiene en repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)No está pidiendo una cuenta. Galeata. Sus funciones pueden iniciar programas y ponerse en contacto con los servicios descritos a continuación.
 
 <a id="données-conservées-sur-votre-machine"></a>
 
@@ -18,9 +18,9 @@ Los antiguos elementos de las conversaciones también se archivan en esta base d
 
 Panel de recursos lee nombres cortos, identificadores, metros CPU, memoria residente y metros GPU disponibles a partir de procesos Galeata y sus descendientes en Linux. No lee sus argumentos de mando. Las mediciones y el gráfico permanecen en memoria, sin más de 30 muestras, y no se envían a un departamento externo. El modo de renderización elegido se guarda en el directorio de aplicación.
 
-El editor lee y escribe archivos en proyectos que abre. Período de sesiones Codex y Claude Code son leídos por sus directorios locales para permitir su descubrimiento y recuperación; sus archivos y conservación siguen siendo gestionados por estas herramientas. Las configuraciones de herramientas de lenguaje seleccionadas por el usuario y servidor también se pueden leer o modificar localmente.
+El editor lee y escribe archivos en proyectos que abre. Período de sesiones Codex y Claude Code son leídos por sus directorios locales para permitir su descubrimiento y recuperación; sus archivos y preservación siguen siendo gestionados por estas herramientas. Las configuraciones de herramientas de lenguaje seleccionadas por el usuario y servidor también se pueden leer o modificar localmente.
 
-El tokens conexiones GitHub y GitLab integrado en el Servicio Secreto de Linux seguro, bajo el servicio `dev.olivierlb.galeata`, con una entrada asociada con el proyecto. No están registrados en SQLite. La función de desconexión elimina esta entrada. Git utiliza sus mecanismos de autenticación Git existentes por separado.
+El tokens conexiones GitHub y GitLab incrustado en el servicio secreto de Linux, bajo el servicio `dev.olivierlb.galeata`, con una entrada asociada con el proyecto. No están registrados en SQLite. La función de desconexión elimina esta entrada. Git utiliza sus mecanismos de autenticación Git existentes por separado.
 
 El [Misiones](missions.md) También conserva una copia privada, instrucciones, resúmenes y metadatos de recaptura. Los registros de integración y resolución pueden mantener las versiones necesarias para la recuperación. Después de la integración completa, se limpia la copia y se mantiene un recibo; cerrar una conversación no elimina automáticamente su copia. El filtro de archivo sensible de la copia no detecta todos los secretos.
 
@@ -30,7 +30,7 @@ El [Misiones](missions.md) También conserva una copia privada, instrucciones, r
 
 | Función | Datos que probablemente abandonen la máquina | Recipiente |
 | --- | --- | --- |
-| Codex o Claude Code | Mensajes, referencias de archivos, contexto y operaciones transmitidas por el CLI según su configuración y autorizaciones | Proveedor y herramientas configuradas en este CLI |
+| Codex o Claude Code | Mensajes, referencias a archivos, contexto y operaciones transmitidos por los CLI según su configuración y autorizaciones | Proveedor y herramientas configuradas en este CLI |
 | Conexión GitHub o GitLab | TokenAPI, identificación de repository y solicitudes de consulta | Origen HTTPS configurado para esta conexión |
 | Atrapa, pull o push Git | Referencias y objetos Git necesario para la operación | Remotos configurados en su repository |
 | Terminal, controles, servidores de idiomas y otros programas lanzados | Datos a los que estos programas tienen acceso, según su funcionamiento | Servicios utilizados por estos programas |
@@ -52,7 +52,7 @@ El directorio de aplicación está en modo `0700` y la toma de moda `0600`. Esto
 
 Las revistas técnicas locales contienen nombres de transacción autorizados, fechas, duración, resultados y códigos de error genéricos. Los argumentos brutos, contenidos de archivos y mensajes de error no se copian en estos registros. Cada periódico se limita a aproximadamente 512 Kio y la limpieza inicial mantiene hasta ocho periódicos anteriores.
 
-Las instantáneas de fallo contienen un identificador aleatorio en relación con la versión y la commit Recopilación, Linux y su arquitectura, la versión digital del núcleo, el tipo de visualización, fechas, duración de sesión, memoria utilizada y en la mayoría de 32 eventos técnicos. Dependiendo del desglose, pueden incluir una categoría de pánico, caminos de origen relacionados con el repository Galeata, líneas y símbolos Galeataa señal fatal o identificadores de biblioteca nativa. La recuperación puede leer una parte limitada del registro del sistema de proceso; sólo los identificadores técnicos seleccionados se incluyen en el informe.
+Las instantáneas de fallo contienen un identificador aleatorio en relación con la versión y la commit Compilación, Linux y su arquitectura, la versión digital del núcleo, el tipo de visualización, fechas, duración de sesión, memoria utilizada y en la mayoría de 32 eventos técnicos. Dependiendo del desglose, pueden incluir una categoría de pánico, caminos de origen relacionados con el repository Galeata, líneas y símbolos Galeataa señal fatal o identificadores de biblioteca nativa. La recuperación puede leer una parte limitada del registro del sistema de proceso; sólo los identificadores técnicos seleccionados se incluyen en el informe.
 
 Conversaciones, contenido de proyectos, tokens, argumentos de comandos, nombres de usuario, nombres de máquina, caminos absolutos y mensajes de pánico crudo están excluidos de estos informes. Los datos recibidos por el relé se validan y filtran de nuevo. Los detalles del diagrama y sus límites se describen en el [guía de relés](crash-relay.md).
 
@@ -68,7 +68,7 @@ Planes, preferencias y eventos SQLite no tienen tiempo de caducidad automático.
 
 La recuperación limita los engranajes pendientes a 16 engranajes de hasta 32 Kio y mantiene hasta ocho equipos de parada solicitados. Se elimina un informe exitoso de la línea local. El relé Cloudflare no mantiene informes completos en su Objeto Durable; mantiene las firmas y números de losissues sin expiración automática, hasta un límite de 10.000 firmas, identificadores de deduplicación y metros. Los identificadores del informe del Diagrama 2 se deduplican durante 30 días. Los detalles y el comportamiento del antiguo relé de Node difieren: ver [guía de relés](crash-relay.md).
 
-El issues GitHub no se eliminan automáticamente. Para solicitar la retirada de un informe publicado, comuníquese con el encargado [repository Galeata](https://github.com/OlivierLB/Galeata), indicando el número de tesis o identificando el informe y sin añadir datos sensibles. The withdrawal of a issue no garantiza copias ya hechas por terceros. Los archivos de sesión y los datos de servicio externo deben gestionarse con estas herramientas o proveedores.
+El issues GitHub no se eliminan automáticamente. Para solicitar la eliminación de un informe publicado, comuníquese con el encargado [repository Galeata](https://github.com/OlivierLB/Galeata), indicando el número de tesis o identificando el informe y sin añadir datos sensibles. The withdrawal of a issue no garantiza copias ya hechas por terceros. Los archivos de sesión y los datos de servicio externo deben gestionarse con estas herramientas o proveedores.
 
 <a id="contact-et-modifications"></a>
 

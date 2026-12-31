@@ -13,9 +13,9 @@ Klick auf den Namen branch **Unten links** um den Quick Selector zu öffnen. Suc
 ## Zweigstellen und Zusammenschlüsse
 
 - Die Liste trennt die branches lokal und remote. Der Filter ermöglicht es, eine branch Bei seinem Namen.
-- **`Activer`** Änderungen branch gemeinsam. Für a branch fern, Galeata Wiederverwendung seiner branch lokale Überwachung oder erstellen. 1 branch verwendet in einem anderen worktree Kann hier nicht aktiviert werden.
+- **`Activer`** Änderungen branch gemeinsam. Für a branch fern, Galeata Wiederverwendung seiner branch lokales Monitoring oder erstellt es. 1 branch verwendet in einem anderen worktree Kann hier nicht aktiviert werden.
 - **`Créer et activer`** schafft eine branch von der aktuellen Position und Umschalten.
-- **`Fusionner`** öffnet einen Vergleich mit einer lokalen oder entfernten Quelle und einem lokalen Ziel Ihrer Wahl. Die Übersicht listet die commits Integration (erste 100 angezeigt), Dateien und Diff der Quelländerungen gegenüber dem gemeinsamen Vorfahren; Er sagt keine Konflikte voraus. Die Fusion wendet sich dem gewählten Ziel zu und bleibt dort. Es erfordert einen sauberen Arbeitsbaum und gespeicherte Tabs. 1 branch Besetzt durch einen anderen worktree kann nicht als Ziel dienen. Wenn sich eine Referenz seit der Vorschau geändert hat, aktualisieren Sie den Vergleich, bevor Sie bestätigen.
+- **`Fusionner`** öffnet einen Vergleich mit einer lokalen oder entfernten Quelle und einem lokalen Ziel Ihrer Wahl. Die Übersicht listet die commits Integration (erste 100 angezeigt), Dateien und Diff der Quelländerungen gegenüber dem gemeinsamen Vorfahren; Er sagt keine Konflikte voraus. Die Fusion wendet sich dem gewählten Ziel zu und bleibt dort. Es erfordert einen sauberen Arbeitsbaum und gespeicherte Tabs. 1 branch Besetzt durch einen anderen worktree kann nicht als Ziel dienen. Wenn sich ein Verweis seit der Vorschau geändert hat, aktualisieren Sie den Vergleich, bevor Sie ihn bestätigen.
 
 Git behält seinen Schutz vor Zerkleinerung lokaler Modifikationen. Galeata fordert Sie auf, die geänderten Registerkarten vor einer Operation, die die Dateien ändert, zu speichern oder zu schließen. Offene Dateien werden nach der Operation gelesen; eine während der Operation eingegebene Änderung wird beibehalten und als extern gemeldet.
 
@@ -42,7 +42,7 @@ Tab. **`Stash`** schlägt eine fakultative Nachricht vor. « Créer le stash » 
 Nach der Aktivierung des branch wählen:
 
 - **`Appliquer et conserver`** : stellt die Dateien wieder her und behält die stash.
-- **`Restaurer et retirer (pop)`** : stellt Dateien wieder her und entfernt dann die stash wenn die Operation erfolgreich ist. Git hält die stash im Falle eines Konflikts.
+- **`Restaurer et retirer (pop)`** : stellt Dateien wieder her und entfernt die stash wenn die Operation erfolgreich ist. Git hält die stash im Falle eines Konflikts.
 
 Die Wiederherstellung stellt auch indexierte Änderungen wieder her. Der Inhaltsbezeichner wird zum Zeitpunkt der Aktion überprüft, um eine Wiederherstellung eines anderen zu vermeiden stash wenn sich die Liste in einem Terminal geändert hat.
 
@@ -56,4 +56,4 @@ Die Wiederherstellung stellt auch indexierte Änderungen wieder her. Der Inhalts
 
 Manager zeigt Remote-Tracking und Anzahl der commits Veröffentlichen und Wiederherstellen. Diese Zahlen spiegeln lokal bekannte Referenzen wider; fetch sie zu aktualisieren.
 
-Die Browservorschau simuliert diese Aktionen an ihren Speicherbeispielen. Er greift nie zu repository Örtlich. Tatsächliche Befehle erfordern eine Desktop-Anwendung.
+Die Browservorschau simuliert diese Aktionen an ihren Speicherbeispielen. Er greift nie zu repository Lokal. Tatsächliche Befehle erfordern eine Desktop-Anwendung.

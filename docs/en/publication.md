@@ -26,14 +26,14 @@ The catches come from the preview mode with its demonstration data; no user offi
 
 ## Local verification
 
-Run `node scripts/capture-site.mjs`then `npm run site:build`. The result is in `site-dist`. Without the release file provided as an argument to the generator, the list is empty; the link to releases GitHub remain available. Presentation texts are in `site/messages.json`, with the same keys in the five languages.
+Run `node scripts/capture-site.mjs`then `npm run site:build`. The result is in `site-dist`. Without release files provided as argument to the generator, the list is empty; link to releases GitHub remain available. Presentation texts are in `site/messages.json`, with the same keys in the five languages.
 
-The publication uses only standard Linux runners and GitHub Pages repository Official public. It is disabled on private copies. Free limits of GitHub remain applicable. The publication does not guarantee indexing by search engines or an audience.
+The publication uses only standard Linux runners and GitHub Pages repository Official public. It is disabled on private copies. Free limits of GitHub remain applicable. The publication does not guarantee indexation by search engines or an audience.
 <a id="référencement-et-mesure"></a>
 
 ## Reference and measurement
 
-The usual case pages target searches related to Claude Code on Linux, at a Linux interface for Codex and Git magazine with an agent. These targets describe the product; No research volume or ranking is assumed. The titles, descriptions and contents are specific to each page. Documentary descriptions are automatically extracted from guides.
+The usual case pages target searches related to Claude Code on Linux, at a Linux interface for Codex and Git magazine with an agent. These targets describe the product; No research volume or ranking is assumed. The titles, descriptions and contents are specific to each page. Documentary descriptions are extracted automatically from guides.
 
 Publication controls check titles, descriptions, main titles, internal links, canonical URLs, language variants and structured data. The data describe the software, the pages and their Ariane thread, without notices or notes invented. The site remains static HTML without JavaScript d) display or pay analysis service.
 

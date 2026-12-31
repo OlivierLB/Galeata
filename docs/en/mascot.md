@@ -6,7 +6,7 @@
 
 # Turtle mascot
 
-The turtle appears small at the bottom of the navigation bar, instead of the old personal space. It remains visible on each page and follows the actual actions of the application. An authorization, question or plan to be validated remain a priority, even in another conversation. Its condition is available on the fly-by and for screen readers, without wording under the character. The events of Claude Code and Codex remain taken into account when the commands are hidden in mode « Texte uniquement ».
+The turtle appears small at the bottom of the navigation bar, instead of the old personal space. It remains visible on each page and follows the actual actions of the application. An authorization, question or plan to be validated remain a priority, even in another conversation. His condition is available on the flyover and for the screen readers, without wording under the character. The events of Claude Code and Codex remain taken into account when the commands are hidden in mode « Texte uniquement ».
 
 | Event | Animation |
 | --- | --- |
@@ -16,13 +16,13 @@ The turtle appears small at the bottom of the navigation bar, instead of the old
 | Writing a file by theAI | Writing |
 | Play files or search by lAI | Reflection |
 | Execution of a tool | Breakdance |
-| Git command in progress (fetch, pull, push, commit, branch, merger, stash, index...) | Breakdance until end of request |
+| Git command in progress (fetch, pull, push, commit, branch, merger, stash, index...) | Breakdance until the end of the request |
 | Commit, push successful merger | Great celebration |
 | Other successful Git action | Jump |
 | Creating, renaming, deleting or saving a file | Writing then jumping |
 | Open a file or end of a search | Eyes around her |
 | Search the project or open a comparator | Reflection |
-| Verification started since Galeata | Breakdance and then celebration or dishonest depending on the result |
+| Verification started since Galeata | Breakdance and then celebration or malfeasance depending on the result |
 | Opening the terminal | Breakdance then celebration |
 | Authorization, question or plan to be validated | Expectation |
 | End of reply | Celebration |
@@ -47,7 +47,7 @@ mascot.react('text-edit', conversationId); // Une conversation seulement.
 
 The actions available are: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` and `error`. Standardized events of agents automatically feed `onAgentEvents`. A new response cancels the previous reaction of this conversation.
 
-Requests go through `src/mascot/requests.ts` : Activity animation remains displayed until the resolution or rejection of the true promise. Competitive transactions have independent identifiers. Background readings (`git.status`, `git.overview`, files reviewed periodically, preferences... remain silent.
+Requests go through `src/mascot/requests.ts` The activity animation remains displayed until the resolution or rejection of the true promise. Competitive transactions have independent identifiers. Background readings (`git.status`, `git.overview`, files reviewed periodically, preferences... remain silent.
 
 To link another asynchronous operation:
 

@@ -16,9 +16,9 @@ Automatic backup is enabled after a second without input; it deactivates by proj
 
 In the browser preview, no recording on disk is attempted: the interface indicates « Brouillon local conservé » and disable the Save button.
 
-Drafts are kept locally after 300 ms without entering, at page release and before opening another project. A reopening gets them back. If the disk has changed, the auto backup is suspended: Compare allows to reread the versions, Keep my changes explicitly adopts the new version of the disk as a base, Reload abandons local changes after confirmation. Drafts whose file has disappeared are retained for recovery after re-creation.
+Drafts are kept locally after 300 ms without entering, at page release and before opening another project. A reopening gets them back. If the disk has changed, the auto backup is suspended: Compare allows to reread versions, Keep my changes explicitly adopts the new version of the disk as a base, Reload abandons local changes after confirmation. Drafts whose file has disappeared are retained for recovery after re-creation.
 
-Local storage must be available: a sudden interruption can lose the last hits before the next recording of the draft. The browser preview keeps drafts but cannot write to the post.
+Local storage must be available: a sudden interruption may lose the last hits before the next recording of the draft. The browser preview keeps drafts but cannot write to the post.
 
 Open files keep their template, cancellation, selection and scrolling between tabs. The side by side views share the model. The application restores tabs, pins, second view and language associations; server templates and documents are released when files are closed.
 
@@ -26,7 +26,7 @@ Open files keep their template, cancellation, selection and scrolling between ta
 
 ## Understand and modify
 
-Ctrl+click and F12 open a definition. In JavaScript/TypeScript, the Ctrl+click on the path of an import opens the file to the declaration of the first imported symbol (or default import). Relative resolution loads the module on demand and uses the engine TypeScript embedded if the external server is missing; local aliases, omitted extensions and index files are taken into account. Imports without symbol open the beginning of the file. The right click allows its preview and reference search. The results have templates loaded on demand to display their content. Alt+Left/Alt+Right travel through the positions visited. Ctrl+Shift+O searches for the symbols of the file and Ctrl+T for the project in the existing temporary palette. These commands are also accessible with the right click and the Ctrl+P palette; There is no additional bar in the editor.
+Ctrl+click and F12 open a definition. In JavaScript/TypeScript, the Ctrl+click on the path of an import opens the file to the declaration of the first imported symbol (or default import). Relative resolution loads the module on demand and uses the engine TypeScript embedded if the external server is missing; local aliases, omitted extensions and index files are taken into account. Imports without symbol open the beginning of the file. The right click allows its preview and reference search. The results have templates loaded on demand to display their content. Alt+Left/Alt+Right travel through the positions visited. Ctrl+Shift+O searches for the symbols of the file and Ctrl+T for the project in the existing temporary palette. These commands are also accessible by right-clicking and the Ctrl+P palette; There is no additional bar in the editor.
 
 The server can provide completion, import, documentation, signatures, diagnostics, implementations and formatting. F2 and right click open the rename; Ctrl+. displays the corrections available near the code. Alt+Shift+O or right click organizes imports. Actions containing text changes go through a Before/After preview with file selection. The disc and buffers are rechecked before application. Outdated versions, overlaps and off-project paths are rejected. The changes are applied to buffers with cancellation and then follow the automatic backup setting.
 
@@ -36,7 +36,7 @@ The creation, displacement or deletion of files proposed by a server and arbitra
 
 ## Research and comfort
 
-Existing research remains accessible by Ctrl+Shift+F. Filters and replacement add file patterns to include or exclude, separated by semicolon, for example **/*.{ts,tsx} ; src/**. The replacement is literal and case-sensitive, like research; it loads all pages and includes modified buffers. No replacement is applied before preview. One operation is limited to 100 files and 8 Mio preview; too wide a search requires more precise filters.
+Existing research remains accessible by Ctrl+Shift+F. Filters and replacement add file patterns to include or exclude, separated by semicolon, for example **/*.{ts,tsx}; src/**. The replacement is literal and case-sensitive, like research; it loads all pages and includes modified buffers. No replacement is applied before preview. One operation is limited to 100 files and 8 Mio preview; too wide a search requires more precise filters.
 
 Preferences → Editor brings together the sections Recording, Reading and Entering, Shortcuts and Language Tools. The File menu contains pinning, side-by-side view, renaming and deletion. The bottom bar indicates the status of the active file and offers the language selector common to the application. Text fields are validated at the exit of the field or with Enter; invalid values and storage failures are reported. Shortcuts use Ctrl, Alt, Shift and keyname (F2, F12, Space or letter). The settings belong to the project.
 
@@ -48,7 +48,7 @@ The .editorconfig files are read from the file folder to the project root, with 
 
 ## Servers and trainers
 
-The Configure Servers and Trainers menu maintains a JSON configuration in the project's local preferences. No tools are installed automatically by the application. Commands are run with structured arguments and a host environment cleaned of AppImage variables.
+The Configure Servers and Trainers menu keeps a JSON configuration in the project's local preferences. No tools are installed automatically by the application. Commands are run with structured arguments and a host environment cleaned of AppImage variables.
 
 Example:
 
@@ -64,13 +64,13 @@ Example:
 }
 ```
 
-Each entry accepts command, args, rootMarkers, settings, initializationOptions and formatter. The trainers receive the text on stdin and return only the text formatted on stdout; {path} and {relativePath} replace uninterpreted paths with shell. Errors leave the buffer recoverable.
+Each entry accepts command, args, rootMarkers, settings, initializationOptions and formatter. Formatters receive text on stdin and return only formatted text on stdout; {path} and {relativePath} substitute paths without shell interpretation. Errors leave the buffer recoverable.
 
 The root of the server is the nearest folder containing a marker, limited to the project. The default markers cover Cargo.toml, go.mod, pyproject.toml, pyrightconfig.json, tsconfig.json, jsconfig.json and package.json according to the language. Sub-projects may have their own forums. JavaScript and TypeScript share an instance when their configurations are identical.
 
 Presets detect rust-analyzer, pyright-langserver, typescript-language-server, gopls, clangd, vscode-html-language-server, vscode-css-language-server, vscode-json-language-server, yaml-language-server, bash-language-server, view-language-server, svelteserver, lua-language-server, zls, solargraph and intelephense. Any recognized language can use an explicitly configured server. Availability is displayed in Preferences → Publisher → Language Tools ; Relaunching the tool forces its re-creation to the next request.
 
-The engine TypeScript It only knows open models: its syntax diagnostics remain active, but semantic diagnoses are provided by the server linked to the project. This avoids fakes « module introuvable » due to the absence of tsconfig, ambient and node types_modules in the insulated engine. If no server is available, project semantic errors are not evaluated; This status is indicated in Preferences → Editor → Language Tools. The functions actually announced by the server determine the active capabilities. Up to eight instances, 128 documents per proceeding, 2 Mio documents and 8 Mio messages. The exchanges have a delay of eight seconds, the trainers fifteen seconds. Processes are stopped when the project is changed or the application is closed. New language roads.* are reserved for the interface, outside MCP.
+The engine TypeScript It only knows open models: its syntax diagnostics remain active, but semantic diagnostics are provided by the server linked to the project. This avoids fakes « module introuvable » due to the absence of tsconfig, ambient and node types_modules in the insulated engine. If no server is available, project semantic errors are not evaluated; This status is indicated in Preferences → Editor → Language Tools. The functions actually announced by the server determine the active capabilities. Up to eight instances, 128 documents per proceeding, 2 Mio documents and 8 Mio messages. The exchanges have a delay of eight seconds, the trainers fifteen seconds. Processes are stopped when the project is changed or the application is closed. New language roads.* are reserved for the interface, outside MCP.
 
 <a id="couverture-et-vérification"></a>
 
@@ -78,7 +78,7 @@ The engine TypeScript It only knows open models: its syntax diagnostics remain a
 
 The initial fifty languages have an example of detection and a coloring test in tests/fixtures/language-samples.json. Monaco provides integrated grammar; complementary grammars ensure a basic lexical coloration. View and Svelte recognize script blocks JavaScript/TypeScript, CSS/SCSS/Less style and template expressions; JSX/TSX and HTML use their built-in grammar. This syntactic coverage does not promise the same semantic capabilities in all ecosystems.
 
-The tests include conflicts, cancellation of preview changes, filtered replacement, orphan drafts, preferences, mixed files and virtualization of a hundred thousand line file. Real services TypeScript, Python and JSON confirm navigation, references, completion, signatures, symbols, rename, import correction, diagnostics and formatting. Other servers remain conditioned by their presence and version capabilities.
+The tests include conflicts, cancellation of preview changes, filtered replacement, orphan drafts, preferences, mixed files and virtualization of a hundred thousand line file. Real services TypeScript, Python and JSON validate navigation, references, completion, signatures, symbols, rename, import correction, diagnostics and formatting. Other servers remain conditioned by their presence and version capabilities.
 
 To replay real server tests in an ignored folder repository :
 

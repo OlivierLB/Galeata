@@ -23,10 +23,10 @@ No publique ningún defecto o secreto en un issue o pull request público.
 
 Indicar versión o commit, etapas reproductivas, posible impacto
 y, si es necesario, un ejemplo mínimo sin identificadores o datos personales.
-El encargado intercambiará con usted en esta alerta privada y coordinará
+El encargado podrá intercambiar con usted en esta alerta privada y coordinar
 publicación de la corrección. No se garantiza ningún período de respuesta.
 
-Si se ha expuesto un ID, revocarlo inmediatamente del proveedor:
+Si un identificador ha sido expuesto, revoque inmediatamente del proveedor:
 borrar archivo o archivo commit no lo suficiente para invalidar un secreto.
 
 <a id="limites-du-mcp-interne"></a>
@@ -35,7 +35,7 @@ borrar archivo o archivo commit no lo suficiente para invalidar un secreto.
 
 El MCP interior es un tóxico de servicio local y unix, vinculado a un proyecto abierto. No expone ninguna conexión API Public HTTP o OAuth. El acceso se basa en permisos de Linux: Directorio de aplicaciones `0700`, toma `0600`. Un proceso llevado a cabo bajo la misma cuenta permanece dentro de esta esfera de confianza; otro usuario con privilegios administrativos también puede eludir estos permisos.
 
-Las herramientas publicadas y sus efectos se describen en los [contrato MCP](mcp.md). Los archivos y los diffs permanecen limitados al proyecto, con rechazo de los caminos de los padres, caminos absolutos, metadatos `.git` y enlaces simbólicos emergentes del proyecto. Las herramientas de búsqueda y Git pueden lanzar `rg` y `git` con argumentos estructurados, duración limitada y salida. Las herramientas de lectura no proporcionan control arbitrario. Las herramientas de la Misión, sin embargo, lanzan un ejecutante en una copia privada y permiten al conductor activar la integración automática en el original, con protección de amortiguadores y control de versiones. Esta copia no constituye un sistema de contención de comandos o red. See [Guía de misión](missions.md) para límites y recuperación. Herramientas `code.*` también puede ejecutar servidores de idiomas configurados por el usuario cuando el usuario ha autorizado este proyecto; Estos procesos no están limitados por los MCP y mantener su propio acceso. El MCP no da acceso a la caja fuerte tokens.
+Las herramientas publicadas y sus efectos se describen en los [contrato MCP](mcp.md). Los archivos y diffs permanecen limitados al proyecto, con la negativa de los caminos de los padres, caminos absolutos, metadatos `.git` y enlaces simbólicos emergentes del proyecto. Las herramientas de búsqueda y Git pueden lanzar `rg` y `git` con argumentos estructurados, duración limitada y salida. Las herramientas de lectura no proporcionan control arbitrario. Las herramientas de la Misión, sin embargo, lanzan un ejecutante en una copia privada y permiten al conductor activar la integración automática en el original, con protección de amortiguadores y control de versiones. Esta copia no constituye un sistema de contención de comandos o red. See [Guía de misión](missions.md) para límites y recuperación. Herramientas `code.*` también puede ejecutar servidores de lenguaje configurados por el usuario cuando el usuario ha autorizado para este proyecto; Estos procesos no están limitados por los MCP y mantener su propio acceso. El MCP no da acceso a la caja fuerte tokens.
 
 Las herramientas del plan pueden reemplazar el objetivo, pasos o condición; las revisiones evitan que se estreche silencioso una modificación concurrente. Otras entradas añaden declaraciones o presentan un archivo en la interfaz. Estas funciones no prueban la veracidad de las declaraciones de un agente: una auditoría reportada sigue siendo `agent_reported`.
 
@@ -49,7 +49,7 @@ Para encontrar a los manipuladores: [`mcp.rs`](../../src-tauri/src/mcp.rs) publi
 
 ## Auditorías de reproducción MCP
 
-Las pruebas de la unidad verifican las cuatro anotaciones, los argumentos requeridos y el enrutamiento de los 27 nombres publicados. La prueba nativa `native_mcp_socket_exercises_all_tools_and_access_boundaries` a través del verdadero socket Unix, protocolo JSON-RPC y `State::dispatch` con un proyecto Git y una base SQLite temporal. Supervisa los efectos de las 27 herramientas, la persistencia de planes y eventos, conflictos de revisión, permisos de toma, caminos prohibidos y operaciones de interfaz. No lanza un proveedor AI y no utiliza una cuenta remota. Un servidor LSP La fijación verifica el transporte real de las cuatro consultas semánticas sin instalación del servidor de terceros.
+Las pruebas de la unidad verifican las cuatro anotaciones, los argumentos requeridos y el enrutamiento de los 27 nombres publicados. La prueba nativa `native_mcp_socket_exercises_all_tools_and_access_boundaries` a través del verdadero socket Unix, el protocolo JSON-RPC y `State::dispatch` con un proyecto Git y una base SQLite temporal. Supervisa los efectos de las 27 herramientas, la persistencia de planes y eventos, conflictos de revisión, permisos de toma, caminos prohibidos y operaciones de interfaz. No lanza un proveedor AI y no utiliza una cuenta remota. Un servidor LSP La fijación verifica el transporte real de las cuatro consultas semánticas sin instalación del servidor de terceros.
 
 ```sh
 sh scripts/build-linux-docker.sh check

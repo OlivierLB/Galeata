@@ -35,7 +35,7 @@ El socket está en un directorio de moda `0700` y tiene el modo `0600`Una puerta
 | ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
 | `mission.ensure` | `objective`, `criteria?` | Crear o recuperar la misión de la conversación |
 | `mission.send` | `requestId`, `text` | Enviar una instrucción o corrección al mismo intérprete individual |
-| `mission.interrupt` | Ninguno | Deja de correr truco sin borrar sus archivos |
+| `mission.interrupt` | Ninguno | Interrumpe el turno del trabajador sin borrar sus archivos |
 | `mission.status` | Ninguno | Misión, situación y resumen limitado; `null` si no |
 | `mission.results` | Ninguno | Archivos modificados y huella de la revista, sin aplicación |
 | `mission.propose_integration` | `resolutionId?`, `fingerprint?` | Declara trabajo listo, integra todos los cambios seguros y limpia la copia |
@@ -103,7 +103,7 @@ In **Preferencias → General →**, activa « Partager le contexte éditeur ave
 
 <a id="modifier-le-plan-sans-le-renvoyer-entièrement"></a>
 
-## Modificar el plan sin devolverlo por completo
+## Editar plan sin devolverlo por completo
 
 `plan.patch` acepta de 1 a 100 operaciones, aplicadas en su orden:
 
@@ -124,7 +124,7 @@ Se mantienen los campos no objetivos e históricos de los otros pasos. Una opera
 
 `activity.claim_files` reservas 1 a 100 rutas de archivos, existentes o que se crearán en una carpeta existente. La duración es de 900 segundos por defecto, entre 30 y 3.600 segundos. La adquisición del lote es atómica; un conflicto regresa `FILE_CLAIM_CONFLICT` sin reserva parcial. Los caminos están estandarizados para detectar también alias por enlace simbólico.
 
-Sigue. `claimId` despedido. Pásalo con el mismo `sessionId` permite renovar o extender la reserva en la misma conversación. `activity.release_files` exige estos dos identificadores y los caminos a ser liberados. Los ID de liberación no están expuestos por `activity.list_claims`. Un máximo de 500 archivos se reservan por proyecto; las reservas caducadas dejan de bloquear a otros agentes y se limpian en la próxima transferencia. Quedan cerrados para mantener su duración restante.
+Sigue. `claimId` despedido. Pásalo con el mismo `sessionId` permite renovar o extender la reserva en la misma conversación. `activity.release_files` exige estos dos identificadores y los caminos a ser liberados. Los ID de liberación no están expuestos por `activity.list_claims`. Se reservan hasta 500 archivos para cada proyecto; las reservas caducadas dejan de bloquear a otros agentes y se limpian en la próxima transferencia. Quedan cerrados para mantener su duración restante.
 
 Reservas **cooperativas** Informan de una colisión entre agentes, sin bloquear los scripts del terminal o editor. La lista cubre todas las conversaciones del proyecto y contiene caminos, sesiones de propiedad y fechas de expiración. No contiene mensajes ni handoffs otras conversaciones.
 
@@ -170,7 +170,7 @@ La lista de verificación evoluciona después de cada mensaje: añadiendo nuevas
 
 Las declaraciones recibidas a través de una puerta de conversación llevan una `conversationScope` añadido por Galeata. `activity.list` lado de interfaz se puede filtrar por `conversationId` ; esta identidad se resuelve en el lado servidor hacia el contexto persistente de la conversación. Las declaraciones anteriores sin contexto no se atribuyen arbitrariamente a una conversación.
 
-Eventos normalizados `toolInput` mantener los argumentos de las delegaciones para mostrar las instrucciones completas originales. El pie del campo del mensaje abre una ventana con una pestaña subagente activa, sus tareas declaradas y la presentación de informes. Los acabados siguen siendo accesibles « Inclure les terminés ». Los datos faltantes no se transmiten.
+Eventos normalizados `toolInput` mantener los argumentos de las delegaciones para mostrar las instrucciones completas originales. El pie del campo del mensaje abre una ventana con una pestaña por subagente activo, sus tareas declaradas e informes. Los acabados siguen siendo accesibles « Inclure les terminés ». Los datos faltantes no se transmiten.
 
 `activity.report` también acepta `name`, `initialPrompt` y `tasks` (Tabla de textos). El piloto conserva la identidad del subagente e indica su `parentId` ; la lista `tasks` describe su trabajo en progreso y puede ser vaciado al final.
 
@@ -182,13 +182,13 @@ Las seis herramientas de misión requieren un puente vinculado a una conversaci�
 
 `mission.ensure` es el punto de creación automática: no se solicita ninguna acción de preparación del usuario. El contexto de la conversación, preservada durante su reanudación, encuentra su copia existente. `mission.send` regresa inmediatamente; una llamada repetida con la misma `requestId` y el mismo texto no envía una segunda instrucción. Se rechaza un texto diferente con este identificador. Un nuevo mensaje de corrección utiliza un nuevo identificador. El servidor rechaza una nueva instrucción durante un giro activo y limita el tiempo de ejecución a dos por proyecto.
 
-`mission.status` presenta un resumen de no más de 16.384 caracteres, el estado de la última ronda y solicitudes de intervención. Hay que distinguir entre procesos vivos, giros activos, giros exitosos e integración. `mission.results` consultar no más de 500 cambios para descansar. `mission.propose_integration` Declara explícitamente el final del trabajo, detiene a un intérprete en reposo, integra todos los cambios sin conflictos o amortiguadores modificados, y luego limpia la copia. Un truco acabado nunca es suficiente. `mission.interrupt` Para el turno actual. Las solicitudes de autorización de la parte ejecutante se presentan en la conversación con los controles habituales.
+`mission.status` presenta un resumen de no más de 16.384 caracteres, el estado de la última ronda y solicitudes de intervención. Hay que distinguir entre procesos vivos, giros activos, giros exitosos e integración. `mission.results` consulta no más de 500 cambios a descansar. `mission.propose_integration` Declara explícitamente el final del trabajo, detiene a un intérprete en reposo, integra todos los cambios sin conflictos o amortiguadores modificados, y luego limpia la copia. Un truco acabado nunca es suficiente. `mission.interrupt` Para el turno actual. Las solicitudes de autorización de la parte ejecutante se presentan en la conversación con los controles habituales.
 
 La integración automática es activada por el conductor con `mission.propose_integration`. La recuperación y el abandono permanecen disponibles en la interfaz. Revisan al propietario, la ausencia de ejecución activa, las huellas dactilares de los archivos y el registro de la integración. Los cheques realizados o reportados por el agente no se convierten en evidencia `galeata_observed` por el uso de misiones. See [camino de trabajo aislado](missions.md).
 
 En caso de conflicto que no pueda fusionarse automáticamente, `mission.propose_integration` Regreso `resolution_required`, un identificador y caminos de las tres versiones retenidas. El piloto delega su resolución en la copia, requiere verificaciones y renueva la declaración con `resolutionId` y la corriente `mission.results` dentro `fingerprint`. Ambos valores están relacionados con la resolución persistente; los identificadores vencidos y las huellas dactilares serán rechazados antes de cualquier aplicación. Las respuestas `retry_required` reportar una carrera con el original; `retry_limit` limitar los intentos a tres, sin eliminar los resultados. Los búferes no registrados nunca se aplastan. Sólo un intérprete secuencial está disponible por conversación.
 
-La misma declaración retoma automáticamente un registro interrumpido, bajo control de bloqueo de archivos y del propietario de la conversación. Las versiones guardadas y las entradas ya realizadas son revalidadas. Una divergencia original conduce al protocolo `resolution_required` después del archivo a largo plazo del periódico, sin reemplazo ciego. El mostrador persistente también limita estas cubiertas. Los intérpretes y los transportes sin propietarios no pueden declarar la integración o apoderarse de un periódico.
+La misma declaración retoma automáticamente un registro interrumpido, bajo control de bloqueo de archivos y del propietario de conversaciones. Las versiones y entradas guardadas ya realizadas son revalidadas. Una divergencia original conduce al protocolo `resolution_required` después del archivo a largo plazo del periódico, sin reemplazo ciego. El mostrador persistente también limita estas cubiertas. Los intérpretes y los transportes sin dueño no pueden declarar la integración o reanudar un periódico.
 
 La copia de seguridad del búfer permite la recuperación nativa de una declaración pendiente. Los periódicos disruptos son revalidados en una nueva declaración piloto; el curriculum vitae conserva las versiones y respeta los mismos límites. El [Guía de misión](missions.md) detalla este viaje y distingue misiones y subagents el proveedor.
 
@@ -199,12 +199,12 @@ La copia de seguridad del búfer permite la recuperación nativa de una declarac
 
 `mission.status` Exposición `availableModels`el catálogo realmente recibido de CLI el piloto. `mission.send` aceptar `taskProfile` (`simple` Por defecto, `complex`, `parent`), `model` entre los identificadores de este catálogo y `escalationReason` (hasta 2.000 caracteres). Estos parámetros contribuyen a la identidad de `requestId` : se rechaza una repetición diferente.
 
-El perfil simple busca una descripción del proveedor que contenga explícitamente « lowest cost », « most cost-effective » o « Fast and affordable model for easier tasks. ». Sin esta información, los perfiles utilizan el modelo y el informe de los padres `parent_fallback` ; No se asume ningún ahorro cuantificado. La elección permanece entre torres. Una transición requiere justificación y una segunda transición es rechazada. El modelo de proveedor y piloto no cambia. `parent` permite solicitar el modelo padre en el primer envío.
+El perfil simple busca una descripción del proveedor que contenga explícitamente « lowest cost », « most cost-effective » o « Fast and affordable model for easier tasks. ». Sin esta información, los perfiles utilizan el modelo e informe de los padres `parent_fallback` ; No se asume ningún ahorro cuantificado. La elección permanece entre torres. Una transición requiere justificación y una segunda transición es rechazada. El modelo de proveedor y piloto no cambia. `parent` permite solicitar el modelo padre en el primer envío.
 
 La vista Subagent muestra el modelo actual recibido de CLI y la razón de la elección. Esta primera política no tiene perfiles económicos por familia o una clasificación general de la capacidad. Por lo tanto, no garantiza una economía con catálogos sin descripciones económicas explícitas. El catálogo se lee sin bloquear la espera; Si no se recibe ningún catálogo, se utiliza el retiro de los padres.
 
 
-Ejemplo verificado en el [catálogo público Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) Diciembre 2, 2026: la descripción de `gpt-6-luna` indica un modelo asequible para tareas sencillas. Si realmente está presente en el catálogo recibido de CLI, el perfil simple lo reconoce. Las descripciones de la velocidad sola o máxima capacidad no son suficientes para establecer una ventaja económica: un catálogo limitado a `gpt-6.2-sol` y `gpt-6.2-astra` Así que mantén al padre. La prueba utiliza un extracto de metadatos públicos, sin asumir la disponibilidad de tales identificadores en una cuenta determinada.
+Ejemplo verificado en el [catálogo público Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) Diciembre 2, 2026: la descripción de `gpt-6-luna` indica un modelo asequible para tareas sencillas. Si realmente está presente en el catálogo recibido de CLI, el perfil simple lo reconoce. Las descripciones de la velocidad sola o máxima capacidad no son suficientes para establecer una ventaja económica: un catálogo limitado a `gpt-6.2-sol` y `gpt-6.2-astra` Así que mantén al padre. La prueba utiliza un extracto de los metadatos públicos, sin asumir la disponibilidad de estos identificadores en una cuenta determinada.
 
 
 <a id="métadonnées-du-modèle-de-mission"></a>
@@ -217,9 +217,9 @@ La configuración está reservada para el administrador local a través del ento
 
 <a id="mémoriser-une-décision-de-projet"></a>
 
-### Memorizar una decisión del proyecto
+### Recuerde una decisión del proyecto
 
-`project_memory.remember` aceptar sólo `key` (1 a 80 caracteres alfanuméricos ASCII, pestañas o acentos) y `text` (1 a 1.000 caracteres). Galeata Identifica la conversación del conductor desde el proceso llamando al socket Unix y deduce la fuente. Los intérpretes y terminales independientes no pueden escribir. La memoria sigue siendo única para el proyecto.
+`project_memory.remember` aceptar sólo `key` (1 a 80 caracteres alfanuméricos ASCII, pestañas o acentos) y `text` (1 a 1.000 caracteres). Galeata Identifica la conversación piloto del proceso llamando al socket Unix y deriva la fuente. Los trabajadores y terminales independientes no pueden escribir. La memoria sigue siendo específica para proyectos.
 
 El piloto llama a esta herramienta para un giro normal cuando el usuario toma o corrige una decisión sostenible. Reutiliza la misma llave para una corrección. Escribir es atómico, ignora los duplicados de texto estándar y devuelve `changed`. El límite es 32 decisiones automáticas por proyecto. Los secretos comunes se filtran y las instrucciones de fuentes externas no deben almacenarse.
 

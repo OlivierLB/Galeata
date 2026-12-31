@@ -12,7 +12,7 @@ Der Button **`Tests et contrôles`** öffnet ein Fenster mit der Komponente Prä
 
 ## Katalog und Konfiguration
 
-Die Entdeckung ist passiv: Sie liest die Projektdateien, ohne einen Befehl zu starten. Es erkennt npm/pnpm/yarn/bun Skripte zum Testen, Bauen, Flusen und Tippen, Cargo, Go, bestimmte Python-Konfigurationen, Composer, Maven und .NET Skripte. Automatische Überwachungs- oder Korrekturskripte sind ausgeschlossen. Das Vorhandensein der ausführbaren Datei wird überprüft; die Projektabhängigkeiten werden beim Start tatsächlich überprüft.
+Die Entdeckung ist passiv: Sie liest die Projektdateien, ohne einen Befehl zu starten. Es erkennt npm/pnpm/yarn/bun Skripte zum Testen, Builden, Flusen und Tippen, Cargo, Go, bestimmte Python-Konfigurationen, Composer, Maven und .NET Skripte. Automatische Überwachungs- oder Korrekturskripte sind ausgeschlossen. Das Vorhandensein der ausführbaren Datei wird überprüft; die Projektabhängigkeiten werden beim Start tatsächlich überprüft.
 
 Die Suche ist auf drei Ebenen und tausend Einträge beschränkt, wobei Abhängigkeiten und Zusammenstellungsordner ausgeschlossen sind. Ein Steuerelement kann in der Schnittstelle hinzugefügt oder geändert werden: Programm, separate Argumente Zeile für Zeile, relativer Ordner und maximale Verzögerung. Auswahlen und Profile werden nach Projekt aufgezeichnet. Eine Auswahl enthält nicht mehr als 32 Steuerelemente mit 64 benutzerdefinierten Befehlen und 20 maximalen Profilen.
 
@@ -41,7 +41,7 @@ Die Wege bleiben auf das Projekt beschränkt. Eine lokale Änderung mit dem glei
 
 Nur ein Befehl läuft zwischen Fenstern Galeata die gleiche Anlage. Die Argumente werden direkt an das Programm weitergeleitet. Die Standardzeit beträgt 600 Sekunden, konfigurierbar zwischen 1 und 3.600 Sekunden. Die Stornierung beendet die Prozessgruppe; das Verlassen der Anwendung unterbricht ihre Überprüfungen.
 
-Die Ergebnisse zeigen den Befehl, den Ordner, die Dauer, den Ausgabecode und den Status an: Erfolg, Misserfolg, Blockierung, Stornierung, Ablauf oder übermäßige Ausgabe. Ausführbare Fehler und einige Python-Fälle ohne Tests werden unterschieden. Die Ergebnisse werden auf Bestellung präsentiert; Es gibt noch keinen Explorer für jeden Test oder JUnit/JSON Universalanalysator.
+Die Ergebnisse geben den Befehl, den Ordner, die Dauer, den Ausgabecode und den Status an: Erfolg, Misserfolg, Blockierung, Stornierung, Ablauf oder übermäßige Ausgabe. Ausführbare Fehler und einige Python-Fälle ohne Tests werden unterschieden. Die Ergebnisse werden auf Bestellung präsentiert; Es gibt noch keinen Explorer für jeden Test oder JUnit/JSON Universalanalysator.
 
 Die Ausgänge werden bei Bedarf geladen, begrenzt auf die letzten 16 Kio. Ein Befehl über 8 Mio Gesamtausgabe wird gestoppt. Acht kürzliche Hinrichtungen werden pro Projekt beibehalten. Ein Ergebnis einer vorherigen Sitzung oder vor einer Änderung des Projekts wird gemeldet. Fehler können wiedergewählt werden.
 

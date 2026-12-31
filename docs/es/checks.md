@@ -12,7 +12,7 @@ El botón **`Tests et contrôles`** abre una ventana usando el componente Prefer
 
 ## Catálogo y configuración
 
-El descubrimiento es pasivo: lee los archivos del proyecto sin iniciar un comando. Reconoce scripts npm/pnpm/yarn/bun para la prueba, construcción, lint y escritura, Cargo, Go, ciertas configuraciones de Python, Composer, Maven y .NET scripts. Se excluyen los scripts de monitoreo o corrección automáticos. La presencia del ejecutable es verificada; las dependencias del proyecto serán verificadas en el lanzamiento.
+El descubrimiento es pasivo: lee los archivos del proyecto sin iniciar un comando. Reconoce scripts npm/pnpm/yarn/bun para la prueba, construcción, lint y escritura, Cargo, Go, ciertas configuraciones Python, Composer, Maven y .NET scripts. Se excluyen los scripts de monitoreo o corrección automáticos. La presencia del ejecutable es verificada; las dependencias del proyecto serán verificadas en el lanzamiento.
 
 La búsqueda se limita a tres niveles y mil entradas, excluyendo dependencias y carpetas de compilación. Se puede agregar o modificar un control en la interfaz: programa, línea de argumentos separados, carpeta relativa y demora máxima. Las selecciones y perfiles se registran por proyecto. Una selección contiene no más de 32 controles, con 64 comandos personalizados y 20 perfiles máximos.
 
@@ -39,9 +39,9 @@ Los caminos permanecen limitados al proyecto. Un cambio local con el mismo ident
 
 ## Aplicación y resultados
 
-Sólo un comando funciona entre ventanas Galeata la misma instalación. Los argumentos se transmiten directamente al programa. El tiempo predeterminado es de 600 segundos, configurable entre 1 y 3.600 segundos. La cancelación termina el grupo de proceso; dejar la aplicación interrumpe sus cheques.
+Sólo un comando funciona entre ventanas Galeata la misma instalación. Los argumentos se envían directamente al programa. El tiempo predeterminado es de 600 segundos, configurable entre 1 y 3.600 segundos. La cancelación termina el grupo de proceso; dejar la aplicación interrumpe sus cheques.
 
-Los resultados indican el comando, carpeta, duración, código de salida y estado: éxito, fracaso, bloqueo, cancelación, caducidad o salida excesiva. Se distinguen errores ejecutables y algunos casos de Python sin pruebas. Los resultados se presentan por orden; Aún no hay un explorador de cada prueba o analizador universal JUnit/JSON.
+Los resultados indican el comando, carpeta, duración, código de salida y estado: éxito, fracaso, bloqueo, cancelación, caducidad o salida excesiva. Se distinguen errores ejecutables y algunos casos Python sin pruebas. Los resultados se presentan por orden; Aún no hay un explorador de cada prueba o analizador universal JUnit/JSON.
 
 Las salidas están cargadas bajo demanda, limitadas a los últimos 16 Kio. Se detiene un comando superior a 8 Mio de salida total. Ocho ejecuciones recientes se mantienen por proyecto. A result of a previous session or prior to a modification of the project is reported. Los fracasos pueden ser reelegidos.
 

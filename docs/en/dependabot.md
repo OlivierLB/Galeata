@@ -21,7 +21,7 @@ The merger takes place only after the mandatory controls have been passed. `main
 (`frontend`, `native`). There is still a need to read by hand: major updates and
 minor updates of a version `0.x` (incompatible in the sense of semver).
 
-Prerequisites side repository : option « Allow auto-merge » activated.
+Prerequisite side repository : option « Allow auto-merge » activated.
 
 To limit the number of PRs, patch updates are grouped into one
 only weekly PR per directory (npm root, crash-relay, cargo). The bets

@@ -6,17 +6,17 @@
 
 # Schreiben und Navigieren im Code
 
-Der Monaco komplette Dateibereich mit automatischem Backup, semantischer Navigation, kontrolliertem Refactoring und Projekteinstellungen. Git, Launch, Projekttest und Debugging sind von diesem Perimeter unabhängig.
+Der Monaco-Dateibereich mit automatischer Sicherung, semantischer Navigation, kontrolliertem Refactoring und Projekteinstellungen. Git, Launch, Projekttest und Debugging sind von diesem Perimeter unabhängig.
 
 <a id="préserver-le-travail"></a>
 
 ## Erhaltung der Arbeit
 
-Das automatische Backup wird nach einer Sekunde ohne Eingabe aktiviert; es wird per Projekt deaktiviert. Ctrl + s registriert sofort. Die Skripte werden per Datei serialisiert und durch den Festplattenstempel geschützt. Eine alte Antwort kennzeichnet die jüngsten Streiks nie als aufgezeichnet. Ein Fehler behält den Text bei und führt nicht zu einer Schleife des erneuten Testens des gleichen Inhalts.
+Das automatische Backup wird nach einer Sekunde ohne Eingabe aktiviert; es wird per Projekt deaktiviert. Ctrl + s registriert sofort. Die Skripte werden per Datei serialisiert und durch den Festplattenstempel geschützt. Eine alte Antwort kennzeichnet die jüngsten Streiks nie als aufgezeichnet. Ein Fehler behält den Text und führt nicht zu einer Schleife des erneuten Testens des gleichen Inhalts.
 
 In der Browservorschau wird keine Aufzeichnung auf der Festplatte versucht: Die Schnittstelle zeigt an « Brouillon local conservé » Deaktivieren Sie den Save Button.
 
-Die Entwürfe werden lokal nach 300 ms ohne Eingabe, bei der Seitenveröffentlichung und vor dem Öffnen eines anderen Projekts aufbewahrt. Eine Wiedereröffnung bringt sie zurück. Wenn sich die Festplatte geändert hat, wird das automatische Backup ausgesetzt: Vergleichen ermöglicht das erneute Lesen der Versionen, Meine Änderungen beibehalten nimmt die neue Version der Festplatte explizit als Basis an, Reload lässt lokale Änderungen nach Bestätigung zurück. Entwürfe, deren Datei verschwunden ist, werden nach der Neuerstellung zur Wiederherstellung aufbewahrt.
+Die Entwürfe werden lokal nach 300 ms ohne Eingabe, bei der Seitenveröffentlichung und vor dem Öffnen eines anderen Projekts aufbewahrt. Eine Wiedereröffnung bringt sie zurück. Wenn sich die Festplatte geändert hat, wird die automatische Sicherung ausgesetzt: Vergleichen ermöglicht das erneute Lesen von Versionen, Meine Änderungen beibehalten nimmt die neue Version der Festplatte explizit als Basis an, Reload gibt lokale Änderungen nach Bestätigung auf. Entwürfe, deren Datei verschwunden ist, werden nach der Neuerstellung zur Wiederherstellung aufbewahrt.
 
 Lokaler Speicher muss verfügbar sein: Eine plötzliche Unterbrechung kann die letzten Treffer vor der nächsten Aufzeichnung des Entwurfs verlieren. Die Browservorschau behält Entwürfe, kann aber nicht in den Beitrag schreiben.
 
@@ -26,7 +26,7 @@ Offene Dateien behalten ihre Vorlage, Stornierung, Auswahl und Scrollen zwischen
 
 ## Verstehen und Ändern
 
-Ctrl + Click und F12 öffnen eine Definition. In JavaScript/TypeScriptCtrl+click auf den Pfad eines Imports öffnet die Datei zur Deklaration des ersten importierten Symbols (oder Standardimport). Relative Auflösung lädt das Modul bei Bedarf und verwendet den Motor TypeScript eingebettet, wenn der externe Server fehlt; lokale Aliase, ausgelassene Erweiterungen und Indexdateien werden berücksichtigt. Importe ohne Symbol öffnen den Anfang der Datei. Der rechte Klick ermöglicht seine Vorschau und Referenzsuche. Die Ergebnisse haben Vorlagen auf Abruf geladen, um ihren Inhalt anzuzeigen. Alt + Links / Alt + Rechts reisen durch die besuchten Positionen. STRG+ Umschaltung + O sucht nach den Symbolen der Datei und Strg+T für das Projekt in der vorhandenen temporären Palette. Diese Befehle sind auch mit dem Rechtsklick und dem Ctrl+ zugänglich P-Palette; Es gibt keine zusätzliche Leiste im Editor.
+Ctrl + Click und F12 öffnen eine Definition. In JavaScript/TypeScript, öffnet der Strg + Klick auf den Pfad eines Imports die Datei zur Deklaration des ersten importierten Symbols (oder Standardimport). Relative Auflösung lädt das Modul bei Bedarf und verwendet den Motor TypeScript eingebettet, wenn der externe Server fehlt; lokale Aliase, ausgelassene Erweiterungen und Indexdateien werden berücksichtigt. Importe ohne Symbol öffnen den Anfang der Datei. Der rechte Klick ermöglicht seine Vorschau und Referenzsuche. Die Ergebnisse haben Vorlagen auf Abruf geladen, um ihren Inhalt anzuzeigen. Alt + Links / Alt + Rechts reisen durch die besuchten Positionen. STRG+ Umschaltung + O sucht nach den Symbolen der Datei und Strg+T für das Projekt in der vorhandenen temporären Palette. Diese Befehle sind auch durch Rechtsklick und Ctrl+ zugänglich. P-Palette; Es gibt keine zusätzliche Leiste im Editor.
 
 Der Server kann Vervollständigung, Import, Dokumentation, Signaturen, Diagnosen, Implementierungen und Formatierung bereitstellen. F2 und Rechtsklick öffnen den Umnamen; Ctrl+. zeigt die verfügbaren Korrekturen in der Nähe des Codes an. Alt+Shift+ O oder Rechtsklick organisiert Importe. Aktionen, die Textänderungen enthalten, durchlaufen eine Vorher/Nachher-Vorschau mit Dateiauswahl. Die Disc und die Puffer werden vor der Anwendung erneut überprüft. Veraltete Versionen, Überlappungen und Off-Projektpfade werden abgelehnt. Die Änderungen werden auf Puffer mit Stornierung angewendet und folgen dann der automatischen Backup-Einstellung.
 
@@ -36,7 +36,7 @@ Das Erstellen, Verschieben oder Löschen von Dateien, die von einem Server vorge
 
 ## Forschung und Komfort
 
-Bestehende Forschung bleibt zugänglich durch Ctrl + Shift + F. Filter und Ersatz fügen Dateimuster hinzu, um einzuschließen oder auszuschließen, getrennt durch Semikolon, zum Beispiel **/*.{ts,tsx} ; src/**Der Ersatz ist wörtlich und fallsensibel, wie die Forschung; er lädt alle Seiten und enthält modifizierte Puffer. Vor der Vorschau wird kein Ersatz angewendet. Eine Operation ist auf 100 Dateien und 8 Mio Vorschau begrenzt; eine zu breite Suche erfordert genauere Filter.
+Bestehende Forschung bleibt zugänglich durch Ctrl + Shift + F. Filter und Ersatz fügen Dateimuster hinzu, um einzuschließen oder auszuschließen, getrennt durch Semikolon, zum Beispiel **/*.{ts,tsx}; src/**Der Ersatz ist wörtlich und fallsensibel, wie die Forschung; er lädt alle Seiten und enthält modifizierte Puffer. Vor der Vorschau wird kein Ersatz angewendet. Eine Operation ist auf 100 Dateien und 8 Mio Vorschau begrenzt; eine zu breite Suche erfordert genauere Filter.
 
 Preferences → Editor vereint die Abschnitte Recording, Reading und Entering, Shortcuts und Language Tools. Das Dateimenü enthält Pinning, Side-by-Side-Ansicht, Umbenennen und Löschen. Die untere Leiste zeigt den Status der aktiven Datei an und bietet die Sprachauswahl, die der Anwendung gemeinsam ist. Textfelder werden am Ausgang des Feldes oder mit Enter validiert; ungültige Werte und Speicherfehler werden gemeldet. Shortcuts verwenden Strg, Alt, Shift und Keyname (F2, F12, Space oder Letter). Die Einstellungen gehören zum Projekt.
 
@@ -48,7 +48,7 @@ Die .editorconfig-Dateien werden aus dem Dateiordner in die Projektwurzel mit Le
 
 ## Server und Trainer
 
-Das Menü Server und Trainer konfigurieren behält eine JSON-Konfiguration in den lokalen Einstellungen des Projekts bei. Es werden keine Tools automatisch von der Anwendung installiert. Befehle werden mit strukturierten Argumenten ausgeführt und eine Hostumgebung von AppImage-Variablen bereinigt.
+Das Menü Server und Trainer konfigurieren führt eine JSON-Konfiguration in den lokalen Einstellungen des Projekts. Es werden keine Tools automatisch von der Anwendung installiert. Befehle werden mit strukturierten Argumenten ausgeführt und eine Hostumgebung von AppImage-Variablen bereinigt.
 
 Beispiel:
 
@@ -64,13 +64,13 @@ Beispiel:
 }
 ```
 
-Jeder Eintrag akzeptiert Befehl, args, rootMarkers, Einstellungen, Initialisierungsoptionen und Formatierer. Die Trainer erhalten den Text auf stdin und geben nur den auf stdout formatierten Text zurück; {Pfad} und {relativePath} ersetzen uninterpretierte Pfade durch Shell. Fehler lassen den Puffer wiederherstellbar.
+Jeder Eintrag akzeptiert Befehl, args, rootMarkers, Einstellungen, Initialisierungsoptionen und Formatierer. Formatierer erhalten Text auf stdin und geben nur formatierten Text auf stdout zurück; {Pfad} und {relativePath} ersetzen Pfade ohne Shell-Interpretation. Fehler lassen den Puffer wiederherstellbar.
 
 Der Root des Servers ist der nächste Ordner mit einem Marker, der auf das Projekt beschränkt ist. Die Standardmarkierungen umfassen Cargo.toml, go.mod, pyproject.toml, pyrightconfig.json, tsconfig.json, jsconfig.json und package.json je nach Sprache. Unterprojekte können ihre eigenen Foren haben. JavaScript und TypeScript Teilen einer Instanz, wenn ihre Konfigurationen identisch sind.
 
 Presets erkennen Rost-Analyzer, Pyright-Langserver, Typescript-Sprachen-Server, Gopls, Clangd, vscode-html-language-Server, vscode-css-language-Server, vscode-json-language-Server, yaml-language-Server, bash-language-Server, view-language-Server, svelteserver, lua-language-server, zls, Solargraph und Intelephense. Jede anerkannte Sprache kann einen explizit konfigurierten Server verwenden. Die Verfügbarkeit wird in Preferences → Publisher → Language Tools angezeigt; Der Neustart des Tools erzwingt seine Neuerstellung zur nächsten Anforderung.
 
-Der Motor TypeScript Es kennt nur offene Modelle: Seine Syntax-Diagnostik bleibt aktiv, aber semantische Diagnosen werden von dem mit dem Projekt verbundenen Server bereitgestellt. Das vermeidet Fälschungen « module introuvable » aufgrund des Fehlens von tsconfig, ambient und Node-Typen_Module im isolierten Motor. Wenn kein Server verfügbar ist, werden die semantischen Fehler des Projekts nicht ausgewertet; Dieser Status wird in Preferences → Editor → Language Tools angezeigt. Die vom Server tatsächlich angekündigten Funktionen bestimmen die aktiven Fähigkeiten. Bis zu acht Instanzen, 128 Dokumente pro Verfahren, 2 Mio. Dokumente und 8 Mio. Nachrichten. Der Austausch hat eine Verzögerung von acht Sekunden, die Trainer fünfzehn Sekunden. Prozesse werden gestoppt, wenn das Projekt geändert oder die Anwendung geschlossen wird. Neue Sprachstraßen.* sind für die Schnittstelle reserviert, außerhalb MCP.
+Der Motor TypeScript Es kennt nur offene Modelle: seine Syntax-Diagnose bleibt aktiv, aber semantische Diagnose wird von dem Server bereitgestellt, der mit dem Projekt verbunden ist. Das vermeidet Fälschungen « module introuvable » aufgrund des Fehlens von tsconfig, ambient und Node-Typen_Module im isolierten Motor. Wenn kein Server verfügbar ist, werden die semantischen Fehler des Projekts nicht ausgewertet; Dieser Status wird in Preferences → Editor → Language Tools angezeigt. Die vom Server tatsächlich angekündigten Funktionen bestimmen die aktiven Fähigkeiten. Bis zu acht Instanzen, 128 Dokumente pro Verfahren, 2 Mio. Dokumente und 8 Mio. Nachrichten. Der Austausch hat eine Verzögerung von acht Sekunden, die Trainer fünfzehn Sekunden. Prozesse werden gestoppt, wenn das Projekt geändert oder die Anwendung geschlossen wird. Neue Sprachstraßen.* sind für die Schnittstelle reserviert, außerhalb MCP.
 
 <a id="couverture-et-vérification"></a>
 
@@ -78,7 +78,7 @@ Der Motor TypeScript Es kennt nur offene Modelle: Seine Syntax-Diagnostik bleibt
 
 Die ersten fünfzig Sprachen haben ein Beispiel für die Erkennung und einen Farbtest in tests/fixtures/language-samples.json. Monaco bietet integrierte Grammatik; komplementäre Grammatiken sorgen für eine grundlegende lexikalische Färbung. View und Svelte erkennen Skriptblöcke JavaScript/TypeScript, CSS/SCSS/Weniger Stil- und Vorlagenausdrücke; JSX/TSX und HTML verwenden ihre eingebaute Grammatik. Diese syntaktische Abdeckung verspricht nicht die gleichen semantischen Fähigkeiten in allen Ökosystemen.
 
-Die Tests umfassen Konflikte, das Abbrechen von Vorschauänderungen, gefilterten Ersatz, verwaiste Entwürfe, Präferenzen, gemischte Dateien und die Virtualisierung von hunderttausend Zeilendateien. Reale Dienstleistungen TypeScriptPython und JSON bestätigen Navigation, Referenzen, Vervollständigung, Signaturen, Symbole, Umbenennung, Importkorrektur, Diagnose und Formatierung. Andere Server bleiben durch ihre Anwesenheit und Versionsfähigkeiten konditioniert.
+Die Tests umfassen Konflikte, das Abbrechen von Vorschauänderungen, gefilterten Ersatz, verwaiste Entwürfe, Präferenzen, gemischte Dateien und die Virtualisierung von hunderttausend Zeilendateien. Reale Dienstleistungen TypeScriptPython und JSON validieren Navigation, Referenzen, Vervollständigung, Signaturen, Symbole, Umbenennung, Importkorrektur, Diagnose und Formatierung. Andere Server bleiben durch ihre Anwesenheit und Versionsfähigkeiten konditioniert.
 
 Um echte Servertests in einem ignorierten Ordner wiederzugeben repository :
 
