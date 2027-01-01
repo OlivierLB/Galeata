@@ -37,6 +37,11 @@ IDE local **Linux uniquement** (Tauri 2 + Rust, React 19 + TypeScript + Vite) po
 - Rapporter uniquement les vérifications réellement exécutées avec leur résultat ; indiquer explicitement celles non exécutées et pourquoi. Ne pas présenter une vérification locale comme un résultat CI ni cocher une case sans preuve. Adapter la description après toute évolution du périmètre.
 - Le titre suit Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`…). Le corps conserve le même format pour les trois types. Voir le [guide de contribution](docs/fr/contributing.md#format-des-mrpr).
 
+## Garde-fou d’architecture (#193)
+
+- Exécuter `node scripts/check-architecture.mjs` après `npm ci` (Cargo disponible). La [carte technique](scripts/architecture/OWNERS.md) fixe les propriétaires, règles et limites. Enlever une dette supprimée de la baseline ; jamais l’élargir pour faire passer la CI.
+- Pour toute PR touchant une frontière : préciser contrat/propriétaire, vérification indépendante, nouvelles dépendances/coûts, migration/retour arrière et mesures avant/après si pertinentes. Pas de nouveau contournement du dépôt commercial.
+
 ## Vérification
 
 Rust est installé en local via rustup dans `~/.cargo/bin` (ajouter au PATH si besoin : `export PATH=$HOME/.cargo/bin:$PATH`).

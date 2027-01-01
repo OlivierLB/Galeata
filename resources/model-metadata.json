@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "galeata-policy-2026-12-02",
+  "version": "galeata-policy-2027-01-01",
   "models": [
     {
       "provider": "codex",
       "modelId": "gpt-6-luna",
-      "provenance": "https://developers.openai.com/api/docs/models",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://developers.openai.com/codex/pricing",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "images"
@@ -21,9 +21,9 @@
     {
       "provider": "codex",
       "modelId": "gpt-6.2-astra",
-      "provenance": "https://developers.openai.com/api/docs/models",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://developers.openai.com/codex/pricing",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "complex",
@@ -38,9 +38,9 @@
     {
       "provider": "codex",
       "modelId": "gpt-6.2-sol",
-      "provenance": "https://developers.openai.com/api/docs/models",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://developers.openai.com/codex/pricing",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "complex",
@@ -55,9 +55,9 @@
     {
       "provider": "codex",
       "modelId": "gpt-6.1-terra",
-      "provenance": "https://developers.openai.com/api/docs/models",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://developers.openai.com/codex/pricing",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "complex",
@@ -72,9 +72,9 @@
     {
       "provider": "codex",
       "modelId": "gpt-6-astra",
-      "provenance": "https://developers.openai.com/api/docs/models",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://developers.openai.com/codex/pricing",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "complex",
@@ -89,9 +89,43 @@
     {
       "provider": "codex",
       "modelId": "gpt-6-sol",
-      "provenance": "https://developers.openai.com/api/docs/models",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://developers.openai.com/codex/pricing",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "codex-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "codex",
+      "modelId": "gpt-6.3-astra",
+      "provenance": "https://developers.openai.com/codex/pricing",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "codex-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "codex",
+      "modelId": "gpt-6.1-sol",
+      "provenance": "https://developers.openai.com/codex/pricing",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "complex",
@@ -106,9 +140,9 @@
     {
       "provider": "claude",
       "modelId": "claude-haiku-5-5",
-      "provenance": "https://www.anthropic.com/claude-haiku-5-5",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "images"
@@ -122,9 +156,9 @@
     {
       "provider": "claude",
       "modelId": "claude-sonnet-5-5",
-      "provenance": "https://www.anthropic.com/claude-haiku-5-5",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "complex",
@@ -139,9 +173,9 @@
     {
       "provider": "claude",
       "modelId": "claude-opus-5-5",
-      "provenance": "https://www.anthropic.com/claude-haiku-5-5",
-      "asOf": 1796169600,
-      "expiresAt": 1798761600,
+      "provenance": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
       "capabilities": [
         "simple",
         "complex",
@@ -152,6 +186,53 @@
         "billingScope": "claude-cli-policy",
         "rank": 1
       }
+    },
+    {
+      "provider": "claude",
+      "modelId": "claude-sonnet-5-6",
+      "provenance": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "claude-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "claude",
+      "modelId": "claude-opus-5-6",
+      "provenance": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
+      "capabilities": [
+        "simple",
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": {
+        "billingScope": "claude-cli-policy",
+        "rank": 1
+      }
+    },
+    {
+      "provider": "claude",
+      "modelId": "claude-fable-5-2",
+      "provenance": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+      "asOf": 1798762821,
+      "expiresAt": 1801354821,
+      "capabilities": [
+        "complex",
+        "images"
+      ],
+      "cost": null,
+      "policy": null
     }
   ]
 }
