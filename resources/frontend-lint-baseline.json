@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "f31a86d3090ec045584bf5e61d704141f18f0a6c",
+  "findings": [
+    {
+      "file": "src/App.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has a missing dependency: 'workspace'",
+      "line": 186,
+      "scope": "FunctionDeclaration:App",
+      "fingerprint": "4ac3fafdabac2608380a11f1696c5f9be99f8c4bf77b9aa964052e236e5169c8",
+      "reason": "Legacy application-controller effects; preserve startup, autosave and workspace semantics until targeted extraction (#183/#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/App.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has missing dependencies: 'error', and 'chooseWorkspace'",
+      "line": 581,
+      "scope": "FunctionDeclaration:App",
+      "fingerprint": "510f7b0a10d1de438d684ce0cd0b244fa272e8c9f5b26d4c35e7214b1389c150",
+      "reason": "Legacy application-controller effects; preserve startup, autosave and workspace semantics until targeted extraction (#183/#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/App.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has a missing dependency: 'workspace'",
+      "line": 800,
+      "scope": "FunctionDeclaration:App",
+      "fingerprint": "f43f2e78c024a8548f547d5b3c15ebc12d2ce0fd235e563273c17f1f9422d73d",
+      "reason": "Legacy application-controller effects; preserve startup, autosave and workspace semantics until targeted extraction (#183/#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/App.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has a missing dependency: 'workspace'",
+      "line": 805,
+      "scope": "FunctionDeclaration:App",
+      "fingerprint": "101dc98667ad1cdfab93155cf06bbabe45117299d89ccfbb262760ab76f9a5cc",
+      "reason": "Legacy application-controller effects; preserve startup, autosave and workspace semantics until targeted extraction (#183/#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/App.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has missing dependencies: 'saveFile', and 'workspace'",
+      "line": 825,
+      "scope": "FunctionDeclaration:App",
+      "fingerprint": "460023dd6d59cf165e2048a3a6d3c883f07b21a771c7e711bf469f259f8dbe44",
+      "reason": "Legacy application-controller effects; preserve startup, autosave and workspace semantics until targeted extraction (#183/#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/App.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has a missing dependency: 'saveFile'",
+      "line": 1204,
+      "scope": "FunctionDeclaration:App",
+      "fingerprint": "29b0407c37e6e439171e2f07c34268b55b223c265ed49173e65e6c496361f80d",
+      "reason": "Legacy application-controller effects; preserve startup, autosave and workspace semantics until targeted extraction (#183/#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/agents/useSubagents.ts",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useMemo has a missing dependency: 'conversation'",
+      "line": 43,
+      "scope": "FunctionDeclaration:useSubagents",
+      "fingerprint": "c2d8d593d33977af41acadac8a8f69d57bc084d7be682c0ac411b8be3aaf2577",
+      "reason": "Existing participant memoization and revision behavior; preserve bounded updates during #205.",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/agents/useSubagents.ts",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useMemo has unnecessary dependency: locale",
+      "line": 44,
+      "scope": "FunctionDeclaration:useSubagents",
+      "fingerprint": "20e907adcd14c86ebf0b98abcd7c64b2171b6fc4160c1b88c84d63c6ac72297f",
+      "reason": "Existing participant memoization and revision behavior; preserve bounded updates during #205.",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/agents/useSubagents.ts",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useMemo has an unnecessary dependency: items.current.",
+      "line": 44,
+      "scope": "FunctionDeclaration:useSubagents",
+      "fingerprint": "644ce9c261d8c2cc2dc48ba8743712bb2c4d312b10692a191e7db4d72b2cd123",
+      "reason": "Existing participant memoization and revision behavior; preserve bounded updates during #205.",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/AgentChat.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useMemo has a missing dependency: 'id'",
+      "line": 328,
+      "scope": "FunctionDeclaration:AgentChat",
+      "fingerprint": "d60c2f604020e980f399dcaf1b16c414249bdb49c505fab00577fe7a619b348d",
+      "reason": "Existing bounded timeline memoization and scroll anchoring; no broad dependency rewrite (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/AgentChat.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useMemo has missing dependencies: 'timeline', 'sources', and 'tracking.agents'",
+      "line": 364,
+      "scope": "FunctionDeclaration:AgentChat",
+      "fingerprint": "d041ee5fb24da35454ea8181538810731fec4f380470ea63ad399e61ee3a9044",
+      "reason": "Existing bounded timeline memoization and scroll anchoring; no broad dependency rewrite (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/AgentChat.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useMemo has unnecessary dependency: locale",
+      "line": 368,
+      "scope": "FunctionDeclaration:AgentChat",
+      "fingerprint": "3d1e97e70717c987962b923a916cd016100aba059b4300a25d93ecfef7a1c16d",
+      "reason": "Existing bounded timeline memoization and scroll anchoring; no broad dependency rewrite (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/AgentChat.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useMemo has unnecessary dependency: participantSignature",
+      "line": 368,
+      "scope": "FunctionDeclaration:AgentChat",
+      "fingerprint": "62d06a2353795c5556c6a50878d1c37ade8831665a3721a49c201ad62fc7a2f9",
+      "reason": "Existing bounded timeline memoization and scroll anchoring; no broad dependency rewrite (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/AgentChat.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useLayoutEffect has a complex expression in the dependency array.",
+      "line": 444,
+      "scope": "FunctionDeclaration:AgentChat",
+      "fingerprint": "e41fbc8959f229508f80a3b9008138a0328a1ba4aa134c2514c760dcf1948b6e",
+      "reason": "Existing bounded timeline memoization and scroll anchoring; no broad dependency rewrite (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/AgentComposer.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has a missing dependency: 'query'",
+      "line": 95,
+      "scope": "FunctionDeclaration:AgentComposer",
+      "fingerprint": "c9dee5f07b9ce158a5cd201a1250ccaea1c3412b9ae3eea6b69f5642e6d62268",
+      "reason": "Existing debounced query/update behavior; avoid changing request sequencing without tests (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/AgentComposer.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has a complex expression in the dependency array.",
+      "line": 114,
+      "scope": "FunctionDeclaration:AgentComposer",
+      "fingerprint": "9537ff79fd342fb1826b28bac61cb850d79cd7978d94ecb5fe75cb71514f98a0",
+      "reason": "Existing debounced query/update behavior; avoid changing request sequencing without tests (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/BranchMerge.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has missing dependencies: 'target', and 'source'",
+      "line": 26,
+      "scope": "FunctionDeclaration:BranchMerge",
+      "fingerprint": "3e3435e03473bafb7c45e8cb02275520cb3b62d7b90281433d175343fa320ef9",
+      "reason": "Existing source/destination preview and callbacks; preserve stale-preview guard, verify rejection handling (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/BranchMerge.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has a complex expression in the dependency array.",
+      "line": 33,
+      "scope": "FunctionDeclaration:BranchMerge",
+      "fingerprint": "b18c1e18c5ce7a46e307791da71f6da7f3cf6a8133cb2dd4c7a2186d3937e455",
+      "reason": "Existing source/destination preview and callbacks; preserve stale-preview guard, verify rejection handling (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/BranchMerge.tsx",
+      "rule": "typescript(no-misused-promises)",
+      "message": "Promise-returning function provided to attribute where a void return was expected.",
+      "line": 67,
+      "scope": "FunctionDeclaration:BranchMerge",
+      "fingerprint": "70d0f4c365da7eb1672264de711a0d84bc6ebd22e9648956b5c2b7f8e771d90b",
+      "reason": "Existing source/destination preview and callbacks; preserve stale-preview guard, verify rejection handling (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/ConflictEditor.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has missing dependencies: 'path', 'value', 'label', and 'readOnly'",
+      "line": 19,
+      "scope": "FunctionDeclaration:ConflictEditor",
+      "fingerprint": "666214a5b9a2ab1f66759880f98ec729a9b4da93d4c4be165c419af7b407d987",
+      "reason": "Existing Monaco mount/update split; preserve model identity and edits (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/DialogSurface.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "The ref's value `.current` is accessed directly in the effect cleanup function.",
+      "line": 17,
+      "scope": "FunctionDeclaration:DialogSurface",
+      "fingerprint": "818eddb7e0667f4c20312f2b018a95d2c82028933d228de616217188d3847639",
+      "reason": "Existing focus restoration uses mutable refs; verify disposal on migration (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/DialogSurface.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "The ref's value `.current` is accessed directly in the effect cleanup function.",
+      "line": 17,
+      "scope": "FunctionDeclaration:DialogSurface",
+      "fingerprint": "b8a45cc46e77a6d84a73c65690a68d960ee19cb5e15586de6b340582607569c2",
+      "reason": "Existing focus restoration uses mutable refs; verify disposal on migration (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/EditorSurface.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has missing dependencies: 'diff.editable', 'modelKey', 'diff.original', 'file.language', 'preferences.fontSize', 'projectRoot', 'diff.modified', 'file.content', 'diff', 'file.path', 'onOpen', 'preferences.tabSize', 'preferences.fontFamily', and 'preferences.wordWrap'",
+      "line": 195,
+      "scope": "FunctionDeclaration:EditorSurface",
+      "fingerprint": "974440e5bd99e512ec48ac0bd546fbb9c8296dc1929b61b3a8dfa2a2a7112c7c",
+      "reason": "Existing keyed Monaco instance and update effect; preserve view state and disposal (#180/#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/EditorSurface.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has a missing dependency: 'file.path'",
+      "line": 346,
+      "scope": "FunctionDeclaration:EditorSurface",
+      "fingerprint": "68020d38ab3da522897d05a274b0f6728107923f5552c43ef0f9f1c7ffdea81d",
+      "reason": "Existing keyed Monaco instance and update effect; preserve view state and disposal (#180/#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/GitManager.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "The ref's value `.current` is accessed directly in the effect cleanup function.",
+      "line": 135,
+      "scope": "FunctionDeclaration:GitManager",
+      "fingerprint": "fb5ab877e161d93c5c14961699f99daf7753eca9b05aeccbe63bb02d1ca3cd07",
+      "reason": "Existing cleanup advances a mutable generation to invalidate results (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/MissionContext.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has missing dependencies: 'fileOpener', and 'load'",
+      "line": 66,
+      "scope": "FunctionDeclaration:MissionContext",
+      "fingerprint": "1f69b3e37eb0ce3225ff84789c6b20f302faf788804ae0b977db3b273be5845a",
+      "reason": "Existing mission ownership, event subscription and file opener lifecycle; isolate changes and verify cleanup (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/MissionContext.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "The ref's value `.current` is accessed directly in the effect cleanup function.",
+      "line": 66,
+      "scope": "FunctionDeclaration:MissionContext",
+      "fingerprint": "aa36151d1dfa87d10f3f249af907c328a9b2a5968bb7175283e246de6443d0c5",
+      "reason": "Existing mission ownership, event subscription and file opener lifecycle; isolate changes and verify cleanup (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/MissionContext.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "React Hook useEffect has missing dependencies: 'fileOpener', 'open', and 'run'",
+      "line": 69,
+      "scope": "FunctionDeclaration:MissionContext",
+      "fingerprint": "10e33b0a3bf59117c19e4d4367393b5ccfa03c7c2ac96fab9359ea63f841c592",
+      "reason": "Existing mission ownership, event subscription and file opener lifecycle; isolate changes and verify cleanup (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/components/ToolConfiguration.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "message": "The ref's value `.current` is accessed directly in the effect cleanup function.",
+      "line": 48,
+      "scope": "FunctionDeclaration:ToolConfiguration",
+      "fingerprint": "c2c9ed48bb05f56c5c6b200fc0d12e217ad201a8f6fe8047412bf83d3fb75cee",
+      "reason": "Existing async refresh uses generation refs; preserve cancellation behavior (#205).",
+      "expires": "2027-03-31"
+    },
+    {
+      "file": "src/languageClient.ts",
+      "rule": "typescript(no-misused-promises)",
+      "message": "Promise returned in function argument where a void return was expected.",
+      "line": 320,
+      "scope": "FunctionDeclaration:installLanguageProviders",
+      "fingerprint": "07b2e8d8e2d67b9bf12ca7881ec9629f05c1c47d08210de4374917788d817758",
+      "reason": "Existing Monaco command callback returns promise to void API; review rejection handling without changing editor workflow (#205).",
+      "expires": "2027-03-31"
+    }
+  ]
+}

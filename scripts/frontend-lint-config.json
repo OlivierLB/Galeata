@@ -1,0 +1,12 @@
+{
+  "categories": { "correctness": "off", "suspicious": "off", "pedantic": "off", "perf": "off", "style": "off", "restriction": "off", "nursery": "off" },
+  "plugins": ["eslint", "react", "typescript"],
+  "options": { "typeAware": true, "respectEslintDisableDirectives": false },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "eslint/no-async-promise-executor": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error"
+  }
+}
