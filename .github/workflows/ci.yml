@@ -20,27 +20,6 @@ jobs:
       - name: Verify all generated documentation languages offline
         run: npm run docs:check-translations
       - run: python3 -m unittest discover -s tests -p 'test_translate_docs.py' -v
-      - name: Check reviewed dependencies against the actual PR base and candidate inventory
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          DEPENDENCY_BOOTSTRAP: 3fc42eefe3324517e324fc062658cd3c3f981b5e
-        run: |
-          args=()
-          # First release to main: use the immutable reviewed #185 inventory.
-          if [ "$BASE_REF:$HEAD_REF:$HEAD_REPO" = "main:release/0.3.0:$GITHUB_REPOSITORY" ] \
-            && ! git cat-file -e "$BASE_SHA:resources/dependency-hygiene-baseline.json" 2>/dev/null; then
-            git cat-file -e "$DEPENDENCY_BOOTSTRAP^{commit}" 2>/dev/null \
-              || git fetch --no-tags --depth=1 origin "$DEPENDENCY_BOOTSTRAP"
-            BASE_SHA="$DEPENDENCY_BOOTSTRAP"
-            args+=(--first-release)
-          fi
-          if [ -n "$BASE_SHA" ]; then args+=(--base "$BASE_SHA"); fi
-          python3 scripts/check-reviewed-dependencies.py "${args[@]}"
-      - run: python3 -m unittest discover -s tests -p 'test_dependency_hygiene.py' -v
-      - run: python3 -m unittest discover -s tests -p 'test_quality_dependencies.py' -v
       - run: python3 -m unittest discover -s tests -p 'test_model_metadata_update.py' -v
       - run: node --test tests/sync-wiki.test.mjs tests/docs.test.mjs
   crash-relay:
@@ -55,6 +34,8 @@ jobs:
       - run: npm ci --prefix services/crash-relay/cloudflare
       - run: npm test --prefix services/crash-relay/cloudflare
   frontend:
+    # Push runs validate code, but only PR runs can satisfy required checks.
+    name: ${{ github.event_name == 'pull_request' && 'frontend' || 'frontend (push)' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -65,6 +46,28 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
+      - name: Check reviewed dependencies against the actual PR base and candidate inventory
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          DEPENDENCY_BOOTSTRAP: 3fc42eefe3324517e324fc062658cd3c3f981b5e
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then : "${BASE_SHA:?Missing PR base SHA}"; fi
+          args=()
+          # First release to main: use the immutable reviewed #185 inventory.
+          if [ "$BASE_REF:$HEAD_REF:$HEAD_REPO" = "main:release/0.3.0:$GITHUB_REPOSITORY" ] \
+            && ! git cat-file -e "$BASE_SHA:resources/dependency-hygiene-baseline.json" 2>/dev/null; then
+            git cat-file -e "$DEPENDENCY_BOOTSTRAP^{commit}" 2>/dev/null \
+              || git fetch --no-tags --depth=1 origin "$DEPENDENCY_BOOTSTRAP"
+            BASE_SHA="$DEPENDENCY_BOOTSTRAP"
+            args+=(--first-release)
+          fi
+          if [ -n "$BASE_SHA" ]; then args+=(--base "$BASE_SHA"); fi
+          python3 scripts/check-reviewed-dependencies.py "${args[@]}"
+      - run: python3 -m unittest discover -s tests -p 'test_dependency_hygiene.py' -v
+      - run: python3 -m unittest discover -s tests -p 'test_quality_dependencies.py' -v
       - run: npm ci
       - name: Check React and TypeScript quality regressions
         env:
@@ -74,6 +77,7 @@ jobs:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then : "${BASE_SHA:?Missing PR base SHA}"; fi
           # The first release-to-main has no baseline on main yet. Compare with
           # the first baseline already integrated on the protected release branch.
           if [ "$BASE_REF:$HEAD_REF:$HEAD_REPO" = "main:release/0.3.0:$GITHUB_REPOSITORY" ] \
@@ -112,6 +116,8 @@ jobs:
           name: playwright-results
           path: test-results/
   native:
+    # Push runs validate code, but only PR runs can satisfy required checks.
+    name: ${{ github.event_name == 'pull_request' && 'native' || 'native (push)' }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -144,6 +150,7 @@ jobs:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           ARCHITECTURE_BOOTSTRAP: 69007ae0879bbc541b4a578132d16c0ca953a388
         run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then : "${BASE_SHA:?Missing PR base SHA}"; fi
           # Initial release to main: use the immutable reviewed #193 commit,
           # not the current head (which could widen the legacy baseline).
           if [ "$BASE_REF:$HEAD_REF:$HEAD_REPO" = "main:release/0.3.0:$GITHUB_REPOSITORY" ] \
