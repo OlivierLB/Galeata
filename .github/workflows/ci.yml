@@ -11,6 +11,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
@@ -19,6 +20,7 @@ jobs:
       - name: Verify all generated documentation languages offline
         run: npm run docs:check-translations
       - run: python3 -m unittest discover -s tests -p 'test_translate_docs.py' -v
+      - run: python3 -m unittest discover -s tests -p 'test_model_metadata_update.py' -v
       - run: node --test tests/sync-wiki.test.mjs tests/docs.test.mjs
   crash-relay:
     runs-on: ubuntu-24.04
@@ -32,15 +34,65 @@ jobs:
       - run: npm ci --prefix services/crash-relay/cloudflare
       - run: npm test --prefix services/crash-relay/cloudflare
   frontend:
+    # Push runs validate code, but only PR runs can satisfy required checks.
+    name: ${{ github.event_name == 'pull_request' && 'frontend' || 'frontend (push)' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          # The PR merge commit's first parent contains the prior quality baseline.
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
+      - name: Check reviewed dependencies against the actual PR base and candidate inventory
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          DEPENDENCY_BOOTSTRAP: 3fc42eefe3324517e324fc062658cd3c3f981b5e
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then : "${BASE_SHA:?Missing PR base SHA}"; fi
+          args=()
+          # First release to main: use the immutable reviewed #185 inventory.
+          if [ "$BASE_REF:$HEAD_REF:$HEAD_REPO" = "main:release/0.3.0:$GITHUB_REPOSITORY" ] \
+            && ! git cat-file -e "$BASE_SHA:resources/dependency-hygiene-baseline.json" 2>/dev/null; then
+            git cat-file -e "$DEPENDENCY_BOOTSTRAP^{commit}" 2>/dev/null \
+              || git fetch --no-tags --depth=1 origin "$DEPENDENCY_BOOTSTRAP"
+            BASE_SHA="$DEPENDENCY_BOOTSTRAP"
+            args+=(--first-release)
+          fi
+          if [ -n "$BASE_SHA" ]; then args+=(--base "$BASE_SHA"); fi
+          python3 scripts/check-reviewed-dependencies.py "${args[@]}"
+      - run: python3 -m unittest discover -s tests -p 'test_dependency_hygiene.py' -v
+      - run: python3 -m unittest discover -s tests -p 'test_quality_dependencies.py' -v
       - run: npm ci
+      - name: Check React and TypeScript quality regressions
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then : "${BASE_SHA:?Missing PR base SHA}"; fi
+          # The first release-to-main has no baseline on main yet. Compare with
+          # the first baseline already integrated on the protected release branch.
+          if [ "$BASE_REF:$HEAD_REF:$HEAD_REPO" = "main:release/0.3.0:$GITHUB_REPOSITORY" ] \
+            && ! git cat-file -e "$BASE_SHA:resources/frontend-lint-baseline.json" 2>/dev/null; then
+            if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+              git fetch --no-tags --unshallow origin "$HEAD_SHA"
+            fi
+            BASE_SHA=$(git log --first-parent --diff-filter=A --format=%H "$HEAD_SHA" -- resources/frontend-lint-baseline.json | tail -n 1)
+            test -n "$BASE_SHA"
+          fi
+          if [ -n "$BASE_SHA" ]; then
+            npm run lint -- --base "$BASE_SHA"
+          else
+            npm run lint
+          fi
       - name: Check all five interface languages and frontend tests
         run: npm test
       - run: npm run build
@@ -64,11 +116,15 @@ jobs:
           name: playwright-results
           path: test-results/
   native:
+    # Push runs validate code, but only PR runs can satisfy required checks.
+    name: ${{ github.event_name == 'pull_request' && 'native' || 'native (push)' }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          # The PR merge commit's first parent contains the prior quality baseline.
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
@@ -86,6 +142,28 @@ jobs:
           packages: libwebkit2gtk-4.1-dev libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev ripgrep xvfb xauth dbus
           version: ubuntu22-v1
       - run: npm ci
+      - name: Check native and frontend architecture boundaries
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          ARCHITECTURE_BOOTSTRAP: 69007ae0879bbc541b4a578132d16c0ca953a388
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then : "${BASE_SHA:?Missing PR base SHA}"; fi
+          # Initial release to main: use the immutable reviewed #193 commit,
+          # not the current head (which could widen the legacy baseline).
+          if [ "$BASE_REF:$HEAD_REF:$HEAD_REPO" = "main:release/0.3.0:$GITHUB_REPOSITORY" ] \
+            && ! git cat-file -e "$BASE_SHA:scripts/architecture/baseline.json" 2>/dev/null; then
+            git cat-file -e "$ARCHITECTURE_BOOTSTRAP^{commit}" 2>/dev/null \
+              || git fetch --no-tags --depth=1 origin "$ARCHITECTURE_BOOTSTRAP"
+            BASE_SHA="$ARCHITECTURE_BOOTSTRAP"
+          fi
+          if [ -n "$BASE_SHA" ]; then
+            node scripts/check-architecture.mjs --base "$BASE_SHA"
+          else
+            node scripts/check-architecture.mjs
+          fi
       - run: npm run build
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
       - run: python3 -m unittest discover -s tests -p 'test_install_*.py' -v
@@ -94,7 +172,9 @@ jobs:
         run: timeout 60 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_mcp_socket -- --ignored --test-threads=1
       - name: Exercise bounded terminal output through a real PTY
         run: timeout 60 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_terminal_flow -- --ignored --test-threads=1
-      - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --workspace --all-targets
+      - name: Exercise mission ownership, isolation and integration
+        run: timeout 90 xvfb-run -a dbus-run-session -- cargo test --locked --manifest-path src-tauri/Cargo.toml --lib native_automatic_mission_preserves_conversation_and_isolates_execution -- --ignored --test-threads=1
+      - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings
       # The release build and .deb check run on main, tags, and on branches
       # touching what goes into the package. Fails safe: any doubt packages.
       - id: package-scope

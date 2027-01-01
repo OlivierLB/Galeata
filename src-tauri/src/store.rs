@@ -456,6 +456,141 @@ mod tests {
         );
     }
     #[test]
+    fn opens_v01_schema_without_losing_scoped_state() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("legacy.sqlite");
+        // Schema shipped in v0.1.0, before the mission table and its indices.
+        let old = Connection::open(&path).unwrap();
+        old.execute_batch("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
+          CREATE TABLE plans (workspace TEXT PRIMARY KEY, revision INTEGER NOT NULL, body TEXT NOT NULL);
+          CREATE TABLE events (id TEXT PRIMARY KEY, workspace TEXT NOT NULL, kind TEXT NOT NULL, author TEXT NOT NULL, message TEXT NOT NULL, created_at INTEGER NOT NULL, data TEXT NOT NULL);
+          CREATE INDEX events_workspace ON events(workspace, created_at DESC);
+          CREATE INDEX events_context ON events(COALESCE(json_extract(data,'$.conversationScope'),workspace),kind,created_at DESC);
+          CREATE TABLE preferences (workspace TEXT NOT NULL, key TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(workspace,key));
+          CREATE TABLE check_runs (id TEXT PRIMARY KEY, workspace TEXT NOT NULL, updated_at INTEGER NOT NULL, body TEXT NOT NULL);
+          CREATE INDEX check_runs_workspace ON check_runs(workspace, updated_at DESC);
+          CREATE TABLE file_claims (workspace TEXT NOT NULL,path TEXT NOT NULL,scope TEXT NOT NULL,session TEXT NOT NULL,claim TEXT NOT NULL,expires INTEGER NOT NULL,PRIMARY KEY(workspace,path));
+          CREATE INDEX file_claims_expiry ON file_claims(expires);
+          CREATE TABLE chat_history(workspace TEXT NOT NULL,conversation TEXT NOT NULL,item TEXT NOT NULL,ordinal INTEGER NOT NULL,body TEXT NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(workspace,conversation,item));
+          CREATE INDEX chat_history_page ON chat_history(workspace,conversation,ordinal);").unwrap();
+        let existing_plan = json!({"objective":"Legacy objective","steps":[],"revision":7});
+        for workspace in ["workspace-a", "workspace-b"] {
+            old.execute(
+                "INSERT INTO plans VALUES (?1,7,?2)",
+                params![workspace, existing_plan.to_string()],
+            )
+            .unwrap();
+            old.execute(
+                "INSERT INTO events VALUES (?1,?1,'activity','user','legacy',77,'{}')",
+                [workspace],
+            )
+            .unwrap();
+            old.execute(
+                "INSERT INTO preferences VALUES (?1,'setting',?2)",
+                params![workspace, json!(workspace).to_string()],
+            )
+            .unwrap();
+        }
+        drop(old);
+        let store = Store::open(&path).unwrap();
+        assert_eq!(store.plan("workspace-a").unwrap(), existing_plan);
+        assert_eq!(store.plan("workspace-b").unwrap(), existing_plan);
+        assert_eq!(
+            store
+                .events("workspace-a")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            store.preference("workspace-b", "setting").unwrap(),
+            "workspace-b"
+        );
+        assert_eq!(store.preference("unknown", "setting").unwrap(), Value::Null);
+        let count: u64 = store
+            .0
+            .lock()
+            .unwrap()
+            .query_row("SELECT count(*) FROM missions", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(count, 0);
+        store
+            .update_plan(
+                "workspace-a",
+                7,
+                json!({"objective":"Updated","steps":[]}),
+                "user",
+                "update",
+            )
+            .unwrap();
+        drop(store);
+        let reopened = Store::open(&path).unwrap();
+        assert_eq!(reopened.plan("workspace-a").unwrap()["revision"], 8);
+        assert_eq!(reopened.plan("workspace-b").unwrap(), existing_plan);
+        assert_eq!(
+            reopened
+                .events("workspace-a")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            reopened
+                .events("workspace-b")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            reopened.preference("workspace-a", "setting").unwrap(),
+            "workspace-a"
+        );
+    }
+
+    #[test]
+    fn failed_event_insert_rolls_back_plan_before_retry_and_reopen() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("transaction.sqlite");
+        let store = Store::open(&path).unwrap();
+        let original = store
+            .update_plan(
+                "workspace",
+                0,
+                json!({"objective":"Original","steps":[]}),
+                "user",
+                "created",
+            )
+            .unwrap();
+        let original_events = store.events("workspace").unwrap();
+        // Fail the event write after the plan statement has already run, not the revision check.
+        store.0.lock().unwrap().execute_batch("CREATE TRIGGER reject_plan_event BEFORE INSERT ON events WHEN NEW.message='reject' BEGIN SELECT RAISE(ABORT,'seeded event failure'); END;").unwrap();
+        let candidate = json!({"objective":"Candidate","steps":[]});
+        assert!(store
+            .update_plan("workspace", 1, candidate.clone(), "agent", "reject")
+            .is_err());
+        assert_eq!(store.plan("workspace").unwrap(), original);
+        assert_eq!(store.events("workspace").unwrap(), original_events);
+        drop(store);
+        let reopened = Store::open(&path).unwrap();
+        assert_eq!(reopened.plan("workspace").unwrap(), original);
+        assert_eq!(reopened.events("workspace").unwrap(), original_events);
+        let accepted = reopened
+            .update_plan("workspace", 1, candidate, "agent", "accepted")
+            .unwrap();
+        assert_eq!(accepted["revision"], 2);
+        let events = reopened.events("workspace").unwrap();
+        assert_eq!(events.as_array().unwrap().len(), 2);
+        assert_eq!(events[0]["data"]["objective"], "Candidate");
+        assert_eq!(events[1], original_events[0]);
+    }
+
+    #[test]
     fn set_plan_keeps_progress_of_unchanged_steps() {
         let dir = tempfile::tempdir().unwrap();
         let store = Store::open(&dir.path().join("p.sqlite")).unwrap();

@@ -19,7 +19,10 @@
     "docs:check": "node scripts/check-docs.mjs",
     "docs:check-translations": "python3 scripts/translate-docs.py --check && node scripts/check-docs.mjs --translations",
     "i18n:check": "node scripts/check-ui-translations.mjs",
-    "site:build": "node scripts/build-site.mjs"
+    "site:build": "node scripts/build-site.mjs",
+    "lint": "node scripts/check-frontend.mjs",
+    "quality:fast": "npm run lint && npm run check",
+    "quality:full": "node scripts/quality-full.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
@@ -40,6 +43,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.0",
     "jsdom": "^31.0.1",
+    "oxlint": "1.100.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

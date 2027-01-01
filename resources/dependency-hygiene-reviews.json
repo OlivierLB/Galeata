@@ -1,1 +1,21 @@
-{"schemaVersion":1,"reviews":[]}
+{
+  "schemaVersion": 1,
+  "reviews": [
+    {
+      "rule": "NEW_DIRECT",
+      "subject": "npm:package.json:devDependencies:oxlint",
+      "fingerprint": "dc1d2e2d99cd04abc43a35502d19ae4563f43013981876407e71bcb3f17396cd",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer approved on 2027-01-01. Exact Oxlint 1.100.0 MIT development tool; framework-neutral lint, native React rules replaced by Solid rules in #205, no production dependency.",
+      "expires": "2027-01-31"
+    },
+    {
+      "rule": "NEW_DIRECT",
+      "subject": "npm:package.json:devDependencies:oxlint-tsgolint",
+      "fingerprint": "4844c1d874e5d5a9a72bd0ded358fd63bc6284e27fd5850ef85a3067bad70191",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer approved on 2027-01-01. Exact oxlint-tsgolint 7.1.2000 MIT development backend; type-aware promise checks compatible with TypeScript 7 and reusable after #205, no production dependency.",
+      "expires": "2027-01-31"
+    }
+  ]
+}
