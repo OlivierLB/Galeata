@@ -2628,7 +2628,10 @@ mod automatic_tests {
         let worker = second["agentId"].as_str().unwrap();
         assert_eq!(second["selectedModel"], "fake-economical");
         assert_eq!(second["modelTransitions"], 0);
-        assert_eq!(second["modelMetadata"]["version"], "native-fixture-refreshed");
+        assert_eq!(
+            second["modelMetadata"]["version"],
+            "native-fixture-refreshed"
+        );
         assert_eq!(
             runtime(&state.store, &w.id, worker).unwrap()["sessionId"],
             previous_session
