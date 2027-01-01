@@ -1,0 +1,64 @@
+name: Native benchmark evidence
+on:
+  pull_request:
+    paths:
+      - 'tests/benchmarks/native/**'
+      - '.github/workflows/native-benchmarks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux-native-benchmark:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: src-tauri
+          prefix-key: v1-ubuntu22
+          cache-on-failure: true
+      - name: Install native test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev ripgrep xvfb xauth dbus python3-pyatspi at-spi2-core xdotool openbox
+      - run: /usr/bin/python3 -m unittest discover -s tests/benchmarks/native -p 'test_*.py' -v
+      - run: npm ci
+      - run: npm run package -- --bundles deb
+      - run: node scripts/check-package.mjs
+      - name: Install exact local release bundle in disposable runner
+        run: |
+          mapfile -t packages < <(find src-tauri/target/release/bundle/deb -maxdepth 1 -name '*.deb' -type f)
+          test "${#packages[@]}" = 1
+          sudo dpkg -i "${packages[0]}"
+          printf '%s\n' "${packages[0]}" > /tmp/g170-package-path
+      - name: Benchmark packaged application with real native WebKit and synthetic CLI
+        run: |
+          package=$(cat /tmp/g170-package-path)
+          bridge=$(dpkg-deb --contents "$package" | awk '$NF ~ /\/galeata-mcp$/ {print substr($NF,2); exit}')
+          test -x "$bridge"
+          mkdir -p test-results/native-benchmarks
+          export BENCH_SOURCE_SHA=$(git rev-parse HEAD)
+          export BENCH_PACKAGE="$PWD/$package" BENCH_BRIDGE="$bridge"
+          timeout 1500 xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -c '
+            set -eu
+            export NO_AT_BRIDGE=0
+            openbox >/tmp/g170-openbox.log 2>&1 &
+            wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
+            /usr/bin/python3 tests/benchmarks/native/bench.py --binary /usr/bin/galeata --bridge "$BENCH_BRIDGE" --source-sha "$BENCH_SOURCE_SHA" --package "$BENCH_PACKAGE" --output test-results/native-benchmarks/baseline.json
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-benchmark-raw
+          path: test-results/native-benchmarks/
+          if-no-files-found: warn

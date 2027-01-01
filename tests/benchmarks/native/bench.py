@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Opt-in packaged Linux benchmark. Synthetic data only. Standard library + native AT-SPI/X11 tools."""
+import argparse
+import collections
+import hashlib
+import json
+import math
+import os
+import platform
+import re
+import shutil
+import signal
+import statistics
+import subprocess
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+PROFILES = {'small': 1000, 'large': 20000}
+TIMEOUT = 45
+
+
+def run(args, **kw):
+    return subprocess.run([str(x) for x in args], check=True, text=True, capture_output=True, timeout=TIMEOUT, **kw).stdout.strip()
+
+
+def digest_file(path):
+    with path.open('rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def fixture(path, count):
+    path.mkdir()
+    files = {'README.md': b'GALEATA_BENCH_TARGET\nSynthetic editor text.\n', '.gitignore': b'ignored/\n'}
+    for i in range(count-2):
+        name = f'group-{i//100:03d}/nested-{i//10%10}/file-{i:05d}.txt'
+        files[name] = (f'fixture {i:05d} '+hashlib.sha256(f'galeata170:{i}'.encode()).hexdigest()+'\n').encode()
+    h = hashlib.sha256()
+    for name, body in sorted(files.items()):
+        file = path/name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(body)
+        h.update(name.encode()+b'\0'+hashlib.sha256(body).digest())
+    (path/'ignored').mkdir()
+    (path/'ignored'/'not-searchable.txt').write_text('GALEATA_BENCH_TARGET')
+    git_env={'PATH':'/usr/bin:/bin','HOME':str(path.parent),'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null','GIT_TERMINAL_PROMPT':'0','LC_ALL':'C.UTF-8'}
+    run(['git','init','-q','-b','main'],cwd=path,env=git_env)
+    run(['git','-c','user.name=Benchmark','-c','user.email=benchmark@example.invalid','-c','core.hooksPath=/dev/null','add','.'],cwd=path,env=git_env)
+    run(['git','-c','user.name=Benchmark','-c','user.email=benchmark@example.invalid','-c','core.hooksPath=/dev/null','commit','-qm','fixture'],cwd=path,env=git_env)
+    return {'files':count,'bytes':sum(map(len,files.values())),'sha256':h.hexdigest(),'ignored_files':1,'seed':'galeata170'}
+
+
+def wait_for(fn, label, timeout=TIMEOUT):
+    deadline = time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        value = fn()
+        if value:
+            return value
+        time.sleep(.025)
+    raise TimeoutError(label)
+
+
+def summary(xs):
+    if not xs:
+        return None
+    a = sorted(xs)
+    return {'n':len(a),'min':a[0],'max':a[-1],'median':statistics.median(a),'p95':a[math.ceil(.95*len(a))-1] if len(a)>=20 else None}
+
+
+def measure(fn):
+    start=time.monotonic_ns()
+    result=fn()
+    return (time.monotonic_ns()-start)/1e6,result
+
+
+def proc_tree(root):
+    # PID + starttime prevents PID reuse from being mistaken for a descendant.
+    rows={}
+    for file in Path('/proc').glob('[0-9]*/stat'):
+        try:
+            pid=int(file.parent.name); fields=file.read_text().rsplit(')',1)[1].split()
+            rows[pid]=(int(fields[1]),int(fields[19]),int(fields[11])+int(fields[12]),max(0,int(fields[21]))*os.sysconf('SC_PAGE_SIZE'),fields[0])
+        except (OSError,ValueError,IndexError):
+            continue
+    if root not in rows:return {}
+    children=collections.defaultdict(list)
+    for pid,row in rows.items():children[row[0]].append(pid)
+    stack=[root]; out={}
+    while stack:
+        pid=stack.pop()
+        if pid not in out:
+            out[pid]=rows[pid];stack.extend(children[pid])
+    return out
+
+
+class Monitor:
+    def __init__(self,pid):
+        self.pid=pid; self.samples=[]; self.known={}; self.stop=threading.Event()
+        self.thread=threading.Thread(target=self.sample,daemon=True); self.thread.start()
+    def sample(self):
+        prev={}; cumulative=0; hz=os.sysconf('SC_CLK_TCK')
+        while not self.stop.is_set():
+            rows=proc_tree(self.pid)
+            for pid,row in rows.items():
+                ident=(pid,row[1]); self.known[pid]=row[1]
+                if ident in prev: cumulative+=max(0,row[2]-prev[ident])/hz
+                prev[ident]=row[2]
+            self.samples.append({'monotonic_ns':time.monotonic_ns(),'rss_bytes':sum(r[3] for r in rows.values()),'processes':len(rows),'observed_cpu_seconds':cumulative})
+            self.stop.wait(.1)
+    def finish(self):
+        self.stop.set(); self.thread.join(2)
+    def alive(self):
+        live=[]
+        for pid,start in self.known.items():
+            try:
+                s=Path(f'/proc/{pid}/stat').read_text().rsplit(')',1)[1].split()
+                if int(s[19])==start and s[0]!='Z': live.append(pid)
+            except (OSError,IndexError,ValueError):pass
+        return live
+
+
+class UI:
+    def __init__(self):
+        import pyatspi
+        self.at=pyatspi
+    def nodes(self):
+        # Isolated DBus and Xvfb session. Only inspect the Galeata accessibility tree.
+        desktop=self.at.Registry.getDesktop(0)
+        apps=[a for a in desktop if a and 'galeata' in a.name.lower()]
+        stack=list(reversed(apps)); seen=0
+        while stack and seen<6000:
+            item=stack.pop();seen+=1
+            try:
+                if item.getState().contains(self.at.STATE_DEFUNCT):continue
+                if item.getState().contains(self.at.STATE_SHOWING):yield item
+                stack.extend(reversed(list(item)))
+            except (RuntimeError,AttributeError):continue
+    def find(self,name,role=None,contains=False):
+        for node in self.nodes():
+            try:
+                match=name in node.name if contains else name==node.name
+                if match and (role is None or node.getRoleName() in role):return node
+                # WebKit static text sometimes exposes text, not accessible name.
+                if contains and not role and node.getRoleName() in ('text','static','paragraph','label'):
+                    try:
+                        if name in node.queryText().getText(0, min(node.queryText().characterCount,8192)):return node
+                    except (NotImplementedError,RuntimeError):pass
+            except (RuntimeError,AttributeError):pass
+        return None
+    def require(self,name,role=None,contains=False):
+        return wait_for(lambda:self.find(name,role,contains),f'visible: {name}')
+    def click(self,name,role=None,contains=False):
+        obj=self.require(name,role,contains)
+        try:
+            action=obj.queryAction()
+            if action.nActions and action.doAction(0):return
+        except (RuntimeError,NotImplementedError):pass
+        box=obj.queryComponent().getExtents(self.at.DESKTOP_COORDS)
+        if box.width<=0 or box.height<=0:raise RuntimeError('unusable control')
+        run(['xdotool','mousemove',box.x+box.width//2,box.y+box.height//2,'click','1'])
+    def focus(self,name,role=None):
+        obj=self.require(name,role)
+        if not obj.queryComponent().grabFocus():self.click(name,role)
+    def keys(self,*args):run(['xdotool','key','--clearmodifiers',*args])
+    def type(self,text):run(['xdotool','type','--clearmodifiers','--delay','0',text])
+    def debug(self):
+        return [{'role':n.getRoleName(),'name':n.name[:160]} for n in self.nodes()][:250]
+
+
+def bridge_call(bridge,socket,workspace,method,args):
+    req={'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':method,'arguments':args}}
+    reply=json.loads(run([bridge,'--socket',socket,'--workspace',workspace],input=json.dumps(req)+'\n'))
+    if 'error' in reply or reply.get('result',{}).get('isError') is not False:raise RuntimeError(f'{method}: rejected')
+    return json.loads(reply['result']['content'][0]['text'])
+
+
+def idle(monitor):
+    start=time.monotonic_ns();time.sleep(2);end=time.monotonic_ns()
+    samples=[s for s in monitor.samples if start<=s['monotonic_ns']<=end]
+    if len(samples)<3:raise RuntimeError('insufficient idle sampling')
+    elapsed=(samples[-1]['monotonic_ns']-samples[0]['monotonic_ns'])/1e9
+    return {'duration_seconds':elapsed,'rss_bytes':statistics.median(s['rss_bytes'] for s in samples),'observed_cpu_percent_one_core':100*(samples[-1]['observed_cpu_seconds']-samples[0]['observed_cpu_seconds'])/elapsed,'processes':max(s['processes'] for s in samples)}
+
+
+def launch(binary, bridge, project, profile, events, full):
+    profile.mkdir(exist_ok=True);events.mkdir(exist_ok=True)
+    bin_dir=profile/'fake-bin';bin_dir.mkdir(exist_ok=True)
+    for name in ['codex','claude']:
+        f=bin_dir/name
+        if name=='codex':shutil.copyfile(ROOT/'fixture.py',f)
+        else:f.write_text('#!/bin/sh\nexit 1\n')
+        f.chmod(0o700)
+    home=profile/'home';home.mkdir(exist_ok=True)
+    # Avoid inheriting tokens, real agent config, or user Git settings.
+    env={k:os.environ[k] for k in ('DISPLAY','DBUS_SESSION_BUS_ADDRESS','XAUTHORITY','XDG_RUNTIME_DIR') if k in os.environ}
+    env.update(HOME=str(home),XDG_DATA_HOME=str(profile/'data'),XDG_CONFIG_HOME=str(profile/'config'),XDG_CACHE_HOME=str(profile/'cache'),CODEX_HOME=str(home/'.codex'),CLAUDE_CONFIG_DIR=str(home/'.claude'),PATH=f'{bin_dir}:/usr/bin:/bin',LANG='C.UTF-8',LC_ALL='C.UTF-8',NO_AT_BRIDGE='0',GTK_MODULES='atk-bridge',BENCH_FIXTURE_EVENTS=str(events),GIT_CONFIG_NOSYSTEM='1',GIT_TERMINAL_PROMPT='0')
+    appdata=profile/'data/dev.olivierlb.galeata'; workspace=hashlib.sha256(str(project.resolve()).encode()).hexdigest()
+    result={'profile_mode':'fresh-profile' if full else 'warm-profile','metrics':{},'errors':[]}
+    ui=UI(); log=profile/('fresh.log' if full else 'warm.log')
+    with log.open('wb') as stdout:
+        start=time.monotonic_ns(); p=subprocess.Popen([str(binary),'--project',str(project)],env=env,stdout=stdout,stderr=subprocess.STDOUT,start_new_session=True)
+        monitor=Monitor(p.pid)
+        try:
+            diagnostic=appdata/'diagnostics'/f'runtime-{p.pid}.log'; socket=appdata/f'mcp-{p.pid}.sock'
+            wait_for(lambda: diagnostic.exists() and 'scroll.probe dom-ready ' in diagnostic.read_text(errors='replace'), 'native DOM-ready log')
+            result['metrics']['startup_dom_ready_ms']=(time.monotonic_ns()-start)/1e6
+            def context():
+                if not socket.exists():return None
+                try:return bridge_call(bridge,socket,workspace,'workspace.get_context',{})
+                except (RuntimeError,subprocess.SubprocessError,json.JSONDecodeError):return None
+            assert wait_for(context,'native workspace IPC')['workspace']['id']==workspace
+            # Actual usable UI control, not a sleeping process or browser preview.
+            ui.click('Files',('push button','button')); ui.require('README.md',('tree item', 'push button','button'))
+            result['metrics']['startup_first_file_tree_ms']=(time.monotonic_ns()-start)/1e6
+            result['idle']=idle(monitor)
+            if full:
+                m=result['metrics']; samples=result['samples']={}
+                def open_file():
+                    ui.click('README.md',('tree item','push button','button'));ui.require('Editor README.md',contains=True)
+                m['editor_open_accessible_ms'],_=measure(open_file)
+                # Monaco content editable may only expose an unnamed textarea; use real control focus and disk verification.
+                editor=ui.require('Editor README.md',contains=True)
+                box=editor.queryComponent().getExtents(ui.at.DESKTOP_COORDS)
+                run(['xdotool','mousemove',box.x+box.width//2,box.y+min(35,box.height//2),'click','1'])
+                def edit_save():
+                    ui.keys('ctrl+End');ui.keys('Return');ui.type('BENCH_EDIT_OK');ui.keys('ctrl+s')
+                    wait_for(lambda:'BENCH_EDIT_OK' in (project/'README.md').read_text(),'editor saved synthetic text')
+                m['editor_input_to_disk_ms'],_=measure(edit_save)
+                ui.keys('ctrl+shift+f');ui.focus('Search contents')
+                def search_ui():
+                    ui.type('GALEATA_BENCH_TARGET');ui.require('README.md, ligne 1',contains=True)
+                m['search_input_to_accessible_result_ms'],_=measure(search_ui)
+                def git_ui():
+                    ui.click('Git',('push button','button'));ui.require('README.md',('push button','button'),contains=True)
+                m['git_view_accessible_ms'],_=measure(git_ui)
+                for name,args,check in [('workspace.search_text',{'query':'GALEATA_BENCH_TARGET'},lambda x:len(x['items'])==1 and x['items'][0]['path']=='README.md' and x['nextOffset'] is None),('git.get_status',{},lambda x:x['branch']=='main' and {f['path'] for f in x['files']}=={'README.md'})]:
+                    samples[name]=[]
+                    for _ in range(5):
+                        t,val=measure(lambda:bridge_call(bridge,socket,workspace,name,args));assert check(val),name;samples[name].append(t)
+                def burst():
+                    for i in range(32):(project/f'bench-burst-{i:02}.txt').write_text('BURST_170\n')
+                    value=bridge_call(bridge,socket,workspace,'workspace.search_text',{'query':'BURST_170'})
+                    assert len(value['items'])==32 and value['nextOffset'] is None
+                    for i in range(32):(project/f'bench-burst-{i:02}.txt').unlink()
+                m['workspace_burst_search_ms'],_=measure(burst)
+                ui.click('Agents and sessions',('push button','button'))
+                def new_agent():
+                    if ui.find('New conversation (Codex)',('push button','button')) is None:ui.click('New conversation',('push button','button'))
+                    ui.click('New conversation (Codex)',('push button','button'));ui.require('Message to agent')
+                def send(prompt):
+                    ui.focus('Message to agent');ui.type(prompt);ui.click('Send',('push button','button'))
+                new_agent();send('BENCH_STREAM_A');wait_for(lambda:(events/'BENCH_STREAM_A-start.json').exists(),'A started')
+                new_agent();send('BENCH_STREAM_B');wait_for(lambda:(events/'BENCH_STREAM_B-start.json').exists(),'B started')
+                def marker(n):
+                    return json.loads(wait_for(lambda:(events/(n+'.json')) if (events/(n+'.json')).exists() else None,n).read_text())
+                b=marker('BENCH_STREAM_B-end');a=marker('BENCH_STREAM_A-end')
+                for role,end in [('BENCH_STREAM_A',a),('BENCH_STREAM_B',b)]:
+                    assert end['count']==64 and end['bytes']==16384
+                    start_event=marker(role+'-start');m[role+'_fixture_emit_ms']=(end['ns']-start_event['ns'])/1e6
+                assert max(marker('BENCH_STREAM_A-start')['ns'],marker('BENCH_STREAM_B-start')['ns']) < min(a['ns'],b['ns']), 'streams did not overlap'
+                ui.require(b['final'],contains=True);m['visible_stream_B_final_observed_ms']=(time.monotonic_ns()-b['ns'])/1e6
+                t,_=measure(lambda:(ui.click('BENCH_STREAM_A',('page tab','push button','button')),ui.require(a['final'],contains=True)));m['hidden_stream_A_switch_to_final_ms']=t
+                new_agent();send('BENCH_MISSION');mission=marker('BENCH_MISSION-result');assert mission['status']=='ready' and mission['copy_files']>0
+                m['mission_materialization_mcp_ms']=mission['ms'];result['mission_copy']=mission
+                ui.require(marker('BENCH_MISSION-end')['final'],contains=True)
+                assert not list(project.glob('bench-burst-*'))
+            # Close via the window manager; no kill counted as a clean shutdown.
+            window=run(['xdotool','search','--onlyvisible','--pid',p.pid]).splitlines()[0]
+            run(['xdotool','windowactivate','--sync',window,'key','alt+F4']);p.wait(timeout=20)
+            assert p.returncode==0 and not socket.exists(),'unclean exit'
+            monitor.finish();wait_for(lambda:not monitor.alive(),'no orphan app/agent processes',10)
+            result['cleanup']='clean'
+        except Exception as exc:
+            result['errors'].append(f'{type(exc).__name__}: {exc}')
+            try:result['accessibility_debug']=ui.debug()
+            except Exception:pass
+        finally:
+            monitor.finish();result['resources']=monitor.samples
+            if p.poll() is None:
+                try:os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=5)
+                except subprocess.TimeoutExpired:os.killpg(p.pid,signal.SIGKILL);p.wait(timeout=5)
+                except ProcessLookupError:pass
+            for child in monitor.alive():
+                # Only previously observed process identities belonging to the fixture.
+                try:os.kill(child,signal.SIGTERM)
+                except ProcessLookupError:pass
+            if result['errors']:result['log_tail']=log.read_text(errors='replace')[-6000:]
+    return result
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--binary',type=Path,required=True);parser.add_argument('--bridge',type=Path,required=True)
+    parser.add_argument('--source-sha',required=True);parser.add_argument('--package',type=Path,required=True)
+    parser.add_argument('--output',type=Path,required=True);parser.add_argument('--profiles',nargs='+',choices=PROFILES,default=list(PROFILES))
+    parser.add_argument('--repeats',type=int,default=5)
+    args=parser.parse_args()
+    if not 1<=args.repeats<=20:parser.error('repeats must be 1..20')
+    if not re.fullmatch('[a-f0-9]{40}',args.source_sha):parser.error('exact git SHA required')
+    assert os.environ.get('DISPLAY') and os.environ.get('DBUS_SESSION_BUS_ADDRESS'),'Use isolated Xvfb and DBus session'
+    data={'schema':1,'source_sha':args.source_sha,'package_sha256':digest_file(args.package),'package_bytes':args.package.stat().st_size,'binary_sha256':digest_file(args.binary),'binary_bytes':args.binary.stat().st_size,'bridge_sha256':digest_file(args.bridge),'environment':{'platform':platform.platform(),'arch':platform.machine(),'cpu':next((l.split(':',1)[1].strip() for l in Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name')),platform.processor()),'logical_cpus':os.cpu_count(),'git':run(['git','--version']),'rg':run(['rg','--version']).splitlines()[0],'webkit':run(['pkg-config','--modversion','webkit2gtk-4.1']),'display':run(['xdotool','getdisplaygeometry']),'node':run(['node','--version']),'rustc':run(['rustc','--version']),'memory_kib':int(Path('/proc/meminfo').read_text().splitlines()[0].split()[1])},'profiles':{},'method':'native installed Linux package, AT-SPI visible state and scoped MCP round-trip; no browser preview; filesystem cache not flushed; sampled process tree RSS includes shared pages; CPU lower bound excludes unsampled short-lived children; not pixel/frame timing'}
+    args.output.parent.mkdir(parents=True,exist_ok=True)
+    def save():args.output.write_text(json.dumps(data,indent=2)+'\n')
+    errors=0
+    with tempfile.TemporaryDirectory(prefix='g170-',dir='/tmp') as td:
+        root=Path(td)
+        for label in args.profiles:
+            profile_data=data['profiles'][label]={'runs':[]};save()
+            for i in range(args.repeats):
+                directory=root/f'{label}-{i}';directory.mkdir();project=directory/'project'
+                info=fixture(project,PROFILES[label]);profile_data['fixture']=info
+                for full in [True,False]:
+                    # Scope every repeat to a fresh synthetic repo and profile; warm relaunch reuses profile and repo.
+                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full)
+                    result['repeat']=i+1;profile_data['runs'].append(result);save()
+                    print(label,i+1,result['profile_mode'],json.dumps(result['metrics']),result['errors'],flush=True)
+                    if result['errors']:errors+=1;break
+                # Preserve raw result and stop on first invalid measurement (not a green partial run).
+                if errors:break
+                shutil.rmtree(directory)
+            for mode in ('fresh-profile','warm-profile'):
+                runs=[r for r in profile_data['runs'] if r['profile_mode']==mode and not r['errors']]
+                profile_data[mode+'_summary']={k:summary([r['metrics'][k] for r in runs if k in r['metrics']]) for k in sorted({k for r in runs for k in r['metrics']})}
+            save()
+            if errors:break
+    if errors:raise SystemExit(1)
+
+if __name__=='__main__':main()

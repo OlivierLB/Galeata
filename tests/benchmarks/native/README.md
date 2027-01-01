@@ -1,0 +1,24 @@
+# Native performance baseline (#170)
+
+Opt-in benchmark; no production instrumentation, no agent account, no network inference, no changes to required CI gates. Use a disposable Linux x86-64 session with an installed release-mode `.deb` and the matching MCP bridge. The workflow `Native benchmark evidence` builds and installs the exact PR head, runs on Ubuntu 22.04, and uploads raw JSON even on failure. The first baseline starts from release `e9f53a7b4802593e708556b6d7bedb5e7dce5269`; product files are unchanged in the benchmark PR.
+
+## Run
+
+With Node 24, Rust, Git, ripgrep, GTK/WebKitGTK, Xvfb, Xauth, DBus, Openbox, xdotool and the OS Python `pyatspi` installed, build `npm run package -- --bundles deb`. Install the package in a disposable VM, not over a working user installation. From the repository:
+
+```sh
+/usr/bin/python3 -m unittest discover -s tests/benchmarks/native -p 'test_*.py' -v
+# Set PACKAGE and BRIDGE to the exact paths of the installed package and embedded galeata-mcp.
+export PACKAGE BRIDGE
+export SHA=$(git rev-parse HEAD)
+xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -c '
+  openbox >/tmp/galeata-bench-wm.log 2>&1 & wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
+  /usr/bin/python3 tests/benchmarks/native/bench.py --binary /usr/bin/galeata --bridge "$BRIDGE" --source-sha "$SHA" --package "$PACKAGE" --output test-results/native-benchmarks/baseline.json
+'
+```
+
+Defaults: five fresh-profile and five warm-profile relaunches for each deterministic 1,000/20,000 tracked-file repository. `--profiles small --repeats 1` is a smoke only, not a baseline. Fresh profiles do **not** flush the kernel page cache; label these results as fresh profile, not cold machine. No global user profile or Git settings are reused. The fake CLI sends two overlapping streams, 64 finalized messages of 256 bytes each. Search, Git and mission scopes use the real app/MCP. The file edit and save use native UI. Timings use monotonic clocks, AT-SPI visibility, and verified output, not a fixed sleep or browser preview. Process-tree measurements sample `/proc` at 100 ms; RSS sums shared pages, CPU is a lower bound, short-lived/external processes can be missed. UI accessibility observation is not frame/pixel timing. First run seeds no real account; no paid calls.
+
+## Evidence and gate
+
+JSON includes executable, bridge and package hashes, environment, exact git SHA, fixture checksum, raw timings, errors, observed resources, actual cleanup. Each recorded sample must pass its workload assertion. Both streams must actually overlap; the mission copy must exist outside the project. Process and socket cleanup must pass. Failure exits non-zero; keep the partial JSON, never infer unavailable measurements. For n<20, p95 is explicitly null; report median and range, not fabricated tails. Shared-runner timings are report-only. Compare same profile, mode, workload and host/OS/versions; freeze budgets after measured repeated runs; no claimed improvement across hardware. Actual per-frame responsiveness, long-history scale tiers, real provider calls, and Apple Silicon baseline remain separate measurements; do not use this harness's accessibility latency as paint latency. Mac #270 awaits actual M2 acceptance.

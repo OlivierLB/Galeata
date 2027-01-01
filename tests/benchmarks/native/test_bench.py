@@ -1,0 +1,54 @@
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0,str(Path(__file__).parent))
+import bench
+
+
+class BenchmarkTests(unittest.TestCase):
+    def test_fixture_deterministic_and_exact(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            a=bench.fixture(root/'a',1000);b=bench.fixture(root/'b',1000)
+            self.assertEqual(a,b);self.assertEqual(a['files'],1000)
+            self.assertEqual(len(subprocess.check_output(['git','ls-files','-z'],cwd=root/'a').split(b'\0'))-1,1000)
+            self.assertEqual(bench.run(['rg','--files-with-matches','GALEATA_BENCH_TARGET','.'],cwd=root/'a'),'./README.md')
+            self.assertTrue((root/'a/ignored/not-searchable.txt').exists())
+
+    def test_percentiles_are_not_fabricated_for_small_samples(self):
+        self.assertIsNone(bench.summary([]));self.assertIsNone(bench.summary([1,2,3,4,5])['p95'])
+        self.assertEqual(bench.summary(list(range(1,21)))['p95'],19)
+        self.assertEqual(bench.summary([1,3,2])['median'],2)
+
+    def test_proc_tree_tracks_child_identity(self):
+        p=subprocess.Popen([sys.executable,'-c','import time;time.sleep(10)'])
+        try:
+            rows=bench.proc_tree(os.getpid());self.assertIn(p.pid,rows);self.assertEqual(rows[p.pid][0],os.getpid())
+        finally:p.terminate();p.wait()
+
+    def test_fixture_two_streams_overlap_and_exact_payload(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);env={**os.environ,'BENCH_FIXTURE_EVENTS':str(root)}
+            ps=[subprocess.Popen([sys.executable,str(bench.ROOT/'fixture.py'),'app-server'],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) for _ in range(2)]
+            try:
+                for p,role in zip(ps,['BENCH_STREAM_A','BENCH_STREAM_B']):
+                    p.stdin.write(json.dumps({'id':1,'method':'turn/start','params':{'input':[{'type':'text','text':role}]}})+'\n');p.stdin.flush();p.stdin.close();p.stdin=None
+                for p,role in zip(ps,['BENCH_STREAM_A','BENCH_STREAM_B']):
+                    out,_=p.communicate(timeout=20);self.assertEqual(p.returncode,0)
+                    msgs=[json.loads(l) for l in out.splitlines()];items=[m['params']['item']['text'] for m in msgs if m.get('method')=='item/completed']
+                    self.assertEqual(len(items),64);self.assertTrue(all(len(x.encode())==256 for x in items))
+                    end=json.loads((root/(role+'-end.json')).read_text());self.assertEqual(end['sha256'],hashlib.sha256(''.join(items).encode()).hexdigest())
+                starts=[json.loads((root/(r+'-start.json')).read_text())['ns'] for r in ['BENCH_STREAM_A','BENCH_STREAM_B']]
+                ends=[json.loads((root/(r+'-end.json')).read_text())['ns'] for r in ['BENCH_STREAM_A','BENCH_STREAM_B']]
+                self.assertLess(max(starts),min(ends))
+            finally:
+                for p in ps:
+                    if p.poll() is None:p.kill();p.wait()
+
+if __name__=='__main__':unittest.main()
