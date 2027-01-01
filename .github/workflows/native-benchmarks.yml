@@ -44,7 +44,7 @@ jobs:
       - name: Benchmark packaged application with real native WebKit and synthetic CLI
         run: |
           package=$(cat /tmp/g170-package-path)
-          bridge=$(dpkg-deb --contents "$package" | awk '$NF ~ /\/galeata-mcp$/ {print substr($NF,2); exit}')
+          bridge=$(dpkg -L galeata | awk '/\/galeata-mcp$/ {print}')
           test -x "$bridge"
           mkdir -p test-results/native-benchmarks
           export BENCH_SOURCE_SHA=$(git rev-parse HEAD)
