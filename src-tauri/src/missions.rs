@@ -232,7 +232,9 @@ fn get(store: &Store, w: &Workspace, id: &str) -> Result<Value> {
 }
 fn folder(data: &Path, id: &str) -> Result<PathBuf> {
     uuid::Uuid::parse_str(id).map_err(io)?;
-    let root = data.join("missions");
+    // Darwin temporary paths can have a /var or /tmp alias. Canonicalize only
+    // the trusted app data parent, then keep refusing symlink mission directories.
+    let root = data.canonicalize().map_err(io)?.join("missions");
     let path = root.join(id);
     for p in [&root, &path] {
         if p.symlink_metadata()

@@ -33,6 +33,8 @@ jobs:
           workspaces: src-tauri
           prefix-key: macos-arm64-v1
           cache-on-failure: true
+      - name: Install missing native search prerequisite
+        run: command -v rg || brew install ripgrep
       - run: npm ci
       - run: npm run build
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
