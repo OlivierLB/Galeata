@@ -2604,6 +2604,19 @@ mod automatic_tests {
             json!({"requestId":"first","text":"different"})
         )
         .is_err());
+        let mut refreshed: Value =
+            serde_json::from_slice(&fs::read(data.join("model-metadata-cache.json")).unwrap())
+                .unwrap();
+        refreshed["version"] = json!("native-fixture-refreshed");
+        fs::write(data.join("model-metadata.json"), refreshed.to_string()).unwrap();
+        let same_request = call(
+            "mission.send",
+            json!({"requestId":"first","text":"Write result"}),
+        )
+        .unwrap();
+        assert_eq!(same_request["modelMetadata"], first["modelMetadata"]);
+        assert_eq!(fs::read_to_string(path.join("result.txt")).unwrap(), "1");
+
         let previous_session = runtime(&state.store, &w.id, worker).unwrap()["sessionId"].clone();
         crate::agents::close(&state.agents, worker).unwrap();
         let second = call(
@@ -2615,6 +2628,10 @@ mod automatic_tests {
         let worker = second["agentId"].as_str().unwrap();
         assert_eq!(second["selectedModel"], "fake-economical");
         assert_eq!(second["modelTransitions"], 0);
+        assert_eq!(
+            second["modelMetadata"]["version"],
+            "native-fixture-refreshed"
+        );
         assert_eq!(
             runtime(&state.store, &w.id, worker).unwrap()["sessionId"],
             previous_session
