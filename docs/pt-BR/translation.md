@@ -12,15 +12,15 @@ Francês em `docs/fr/` é a fonte editável. Páginas de `docs/en/` são gerados
 
 ## Língua do pedido
 
-A interface começa em inglês. Em preferências gerais, a seção Idioma permite que você escolha Inglês, Francês, Español, Português (Brasil) ou Deutsch para todos os projetos de post, em seguida, uma exceção para cada campo. Por exemplo: global French, Git in English. Um domínio segue a linguagem global desde que não sejam definidas exceções. Alterar a linguagem geral mantém as exceções; Dois botões removem as exceções ou restauram tudo em inglês.
+A interface começa em inglês. Em preferências gerais, a seção Idioma permite que você escolha Inglês, Francês, Español, Português (Brasil) ou Deutsch para todos os projetos de post, em seguida, uma exceção para cada campo. Por exemplo: global French, Git in English. Um domínio segue a linguagem geral desde que não sejam definidas exceções. Alterar a linguagem geral mantém as exceções; Dois botões removem as exceções ou restauram tudo em inglês.
 
-As alterações aplicam-se imediatamente e sincronizam entre as janelas. Abrir arquivos, rascunhos, conversas e entradas de diálogo são mantidos. Os menus internos de Mônaco permanecem em inglês. O conteúdo do usuário, respostas do agente, saídas de ordem e diagnósticos externos não são traduzidos. Antigos eventos registrados permanecem legíveis em sua língua original.
+As alterações aplicam-se imediatamente e sincronizam entre as janelas. Abrir arquivos, rascunhos, conversas e diálogos são mantidos. Os menus internos de Mônaco permanecem em inglês. O conteúdo do usuário, respostas do agente, saídas de ordem e diagnósticos externos não são traduzidos. Antigos eventos registrados permanecem legíveis em sua língua original.
 
 Os catálogos de interface são mantidos em `src/i18n/en/`, `src/i18n/fr/`, `src/i18n/es/`, `src/i18n/pt-BR/` e `src/i18n/de/`, separados em dez domínios: geral, preferências, arquivos, editor, Git, agentes, planos, controles, páginas e integrações. O inglês define as teclas digitadas; o francês usa as mesmas chaves e parâmetros. Use frases completas, parâmetros para dados variáveis e treinadores de idiomas para datas, números e plurales. Componentes comuns seguem o domínio chamado.
 
 Para uma mensagem mantida em um estado ou evento, salve uma referência de tradução e um texto em inglês de backup e, em seguida, traduza para a renderização. Erros nativos usam código e parâmetros estáveis em `src/i18n/errors.json` ; as respostas MCP Mantenha um envelope de texto em inglês. Textos antigos e textos de usuário nunca são usados como chaves de tradução. Preferências são armazenadas em `galeata:i18n`com uma versão, linguagem geral e exceções. Um backup impossível é relatado; a escolha permanece ativa na janela.
 
-Verifique as teclas, configurações e textos JSX com `npm run i18n:check`, em seguida, testes unitários e caminhos do navegador. O cenário `tests/ui/language.spec.ts` cobre o inglês por padrão, idiomas mistos, persistência, sincronização e preservação do conteúdo da editora. Cenários históricos usam explicitamente uma configuração francesa.
+Verifique as teclas, configurações e textos JSX com `npm run i18n:check`, em seguida, testes unitários e caminhos do navegador. O cenário `tests/ui/language.spec.ts` cobre o inglês por padrão, idiomas mistos, persistência, sincronização e preservação do conteúdo do editor. Cenários históricos usam explicitamente uma configuração francesa.
 
 <a id="fonctionnement-automatique"></a>
 
@@ -28,9 +28,9 @@ Verifique as teclas, configurações e textos JSX com `npm run i18n:check`, em s
 
 Ligado `main`, cada modificação de fontes francesas, glossário ou gerador lança fluxo de trabalho `Documentation and wiki`. O lançamento manual também é possível desde `main`. Workflow só traduz fragmentos ausentes do cache, controles de documentos, registros em inglês e seu cache no repository, em seguida, publicar o wiki na mesma execução. Nenhum segundo fluxo de trabalho desencadeado pela commit O bot é necessário.
 
-Esta operação usa corredores Linux padrão livres para repositories Público. Não requer uma chave para API Sem assinatura, sem computador pessoal ligado. A token Temporário GitHub As ações existentes só são usadas para salvar arquivos e publicar o wiki. Uma regra de protecção `main` que estabelece a commits do bot pode bloquear esta escrita: falha será visível em Ações, sem publicar uma versão parcialmente traduzida.
+Esta operação usa corredores Linux padrão livres para repositories Público. Não requer qualquer chave para API Sem assinatura, sem computador pessoal ligado. A token Temporário GitHub As ações existentes só são usadas para salvar arquivos e publicar o wiki. Uma regra de protecção `main` que estabelece a commits do bot pode bloquear esta escrita: falha será visível em Ações, sem publicar uma versão parcialmente traduzida.
 
-Os modelos francês-inglês 1.9, inglês-espanhol 1.0, inglês-português 1.9 e inglês-alemão 1.3 são baixados de Argos e verificados pela SHA-256 antes da instalação em um cache isolado. O português automático está adaptado aos termos brasileiros nos catálogos de interface. As dependências estão presas `scripts/requirements-docs.txt`. O modelo usa a CPU. Os textos não são enviados para API remoto; somente o download inicial de dependências e modelo requer a rede.
+Os modelos francês-inglês 1.9, inglês-espanhol 1.0, inglês-português 1.9 e inglês-alemão 1.3 são baixados de Argos e verificados pela SHA-256 antes da instalação em um cache isolado. O português automático é adaptado aos termos brasileiros nos catálogos de interface. As dependências estão presas `scripts/requirements-docs.txt`. O modelo usa a CPU. Os textos não são enviados para API remoto; somente o download inicial de dependências e modelo requer a rede.
 
 <a id="modifier-ou-ajouter-une-page"></a>
 
@@ -64,7 +64,7 @@ npm run docs:check-translations
 python -m unittest discover -s tests -p 'test_translate_docs.py' -v
 ```
 
-`scripts/requirements-docs.txt` congela todas as dependências, incluindo as dependências indirectas. Opção `--no-deps` instala exatamente estas versões. É necessário porque `argostranslate` 1.11.0 exige `stanza` 1.10.1, que é vulnerável (CVE-2026-54499). Ver [Dependabot](dependabot.md#écarts-de-dépendances-imposés).
+`scripts/requirements-docs.txt` congela todas as dependências, incluindo as dependências indirectas. Opção `--no-deps` instala exatamente estas versões. É necessário, porque `argostranslate` 1.11.0 exige `stanza` 1.10.1, que é vulnerável (CVE-2026-54499). Ver [Dependabot](dependabot.md#écarts-de-dépendances-imposés).
 
 A primeira geração instala um modelo de cerca de 67 MB. O esconderijo dele está dentro. `~/.cache/galeata-docs`, editável com `GALEATA_DOCS_CACHE`. Ambiente Python e modelos permanecem fora dos arquivos rastreados. Segue-se o cache dos fragmentos traduzidos para evitar refazer o texto inalterado entre duas máquinas ou execuções. Excluir uma fonte remove sua tradução na próxima geração.
 

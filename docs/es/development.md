@@ -6,14 +6,14 @@
 
 # Elaboración y compilación
 
-Prerrequisitos: Node.js 24+, Rust estable con Cargo, Git, ripgrep y las dependencias de Linux de Tauri 2. Bajo Ubuntu/Debian:
+Prerequisitos: Node.js 24+, Rust estable con Cargo, Git, ripgrep y las dependencias de Linux de Tauri 2. Bajo Ubuntu/Debian:
 
 ```sh
 sudo apt-get update
 sudo apt-get install build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libssl-dev libdbus-1-dev libayatana-appindicator3-dev librsvg2-dev ripgrep
 ```
 
-Instala Rust de su instalador oficial si es necesario, entonces:
+Instala Rust desde su instalador oficial si es necesario, entonces:
 
 ```sh
 git clone https://github.com/OlivierLB/Galeata.git
@@ -38,9 +38,9 @@ npm run package  # Compilation et paquets Linux .deb / AppImage
 
 ## Ciclo de publicación
 
-El ciclo es aplicado por `branch-policy.yml`, según las decisiones de los [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) y [#69](https://github.com/OlivierLB/Galeata/pull/69). La presencia de la etiqueta define la versión, incluso si los binarios aún no se publican.
+El ciclo es aplicado por `branch-policy.yml`, según las decisiones de [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) y [#69](https://github.com/OlivierLB/Galeata/pull/69). La presencia de la etiqueta define la versión, incluso si los binarios aún no se publican.
 
-1. Antes de la primera etiqueta `vX.Y.Z`, Objetivos de la lucha contra la pobreza `main`. The contributions then target the branch `release/X.Y.Z` versión más pequeña que la última etiqueta. El branches de esto branch preparación. Sólo esto branch de la repository funcionario `main`.
+1. Antes de la primera etiqueta `vX.Y.Z`, objetivos de la RP `main`. The contributions then target the branch `release/X.Y.Z` versión más pequeña que la última etiqueta. El branches de esto branch preparación. Sólo esto branch de la repository funcionario `main`.
 2. Integrar todas las contribuciones previstas en branch preparación, incluidos los resultados de copias privadas a través del piloto de la misión. Alinear la versión en `package.json`, la raíz de `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y la entrada de la solicitud `src-tauri/Cargo.lock`. La biblioteca interna mantiene su propio número de versión.
 3. Regenerar los cuatro idiomas desde `docs/fr/`, y luego realizar el `CLAUDE.md`, incluyendo la instalación local. Preparación Open PR para `main` con el modelo del repository y espere hasta que pasen los controles necesarios. Las protecciones incluyen: `frontend`, `native` y `branch-policy` No los pasees.
 4. Incorpore este PR, luego compruebe que commit para ser publicado está en `main`contiene todas las contribuciones previstas y la versión esperada. Crear y push etiqueta `vX.Y.Z` on commit integrado, nunca en una copia privada o estado incompleto. No mueva una etiqueta existente.
@@ -76,9 +76,9 @@ Las mediciones de GPU utilizan metros DRM disponibles en archivos Linux `fdinfo`
 
 Cada conversación apunta un presupuesto de doscientos artículos o cuatro Mio estimado en memoria. Los artículos terminados anteriores se registran en SQLite antes de su remoción, después se puede buscar en páginas de cincuenta artículos. Se mantienen mensajes continuos, instrumentos activos y solicitudes de procesamiento; Por consiguiente, este presupuesto es flexible. Un fallo de almacenamiento mantiene los originales en memoria y muestra una advertencia. Una página histórica reemplaza al anterior para limitar la memoria de consulta. El caché local puede contener texto e imágenes; cerrar explícitamente una conversación elimina su caché después de los escritos actuales. Los archivos dejados por una parada de aplicación permanecen en su base local.
 
-Cada terminal permite un máximo de 64 Kio de salida en tránsito a xterm. Los bytes se pagan después del procesamiento, luego la lectura nativa reanuda: un comando chatty puede frenar en lugar de acumular su salida en la memoria. Las terminales permanecen activas en pestañas ocultas; el cursor deja de parpadear. Las vistas de conversaciones ocultas deja de recibir actualizaciones visuales, sin interrumpir agentes o colas de mensajes.
+Cada terminal permite un máximo de 64 Kio de salida en tránsito a xterm. Los bytes se pagan después del procesamiento, luego la lectura nativa reanuda: un comando chatty puede disminuir en lugar de acumular su salida en la memoria. Las terminales permanecen activas en pestañas ocultas; el cursor deja de parpadear. Las vistas de conversaciones ocultas deja de recibir actualizaciones visuales, sin interrumpir agentes o colas de mensajes.
 
-El mismo panel le permite elegir el renderizado automático, hardware o software. La renderización de software puede aumentar el costo de la CPU. Los ajustes de Skia se aplican en el inicio: siga el mensaje para reiniciar Galeata. El modo automático conserva el plegado de software aceptado al recuperarse después de estrellarse. Estos límites no constituyen una medida de ganancia RAM o GPU en un controlador dado; compare los mismos escenarios antes y después de la modificación.
+El mismo panel le permite elegir el renderizado automático, hardware o software. La renderización de software puede aumentar el costo de la CPU. Los ajustes de Skia se aplican al inicio: siga el mensaje para reiniciar Galeata. El modo automático conserva el plegado de software aceptado al recuperarse después de estrellarse. Estos límites no constituyen una medida de ganancia RAM o GPU en un controlador dado; compare los mismos escenarios antes y después de la modificación.
 
 <a id="parcours-des-missions"></a>
 

@@ -119,6 +119,35 @@ commentaire -->
             with self.assertRaisesRegex(ValueError, 'stale'):
                 docs.generate(root, check=True, backend_factory=no_backend)
 
+    def test_dependency_update_requires_regeneration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'docs/fr').mkdir(parents=True)
+            (root / 'scripts').mkdir()
+            requirements = root / 'scripts/requirements-docs.txt'
+            requirements.write_text('filelock==4.2.4\n')
+            (root / 'docs/translation.json').write_text('{"model": {}, "glossary": {}}')
+            (root / 'docs/fr/a.md').write_text(docs.navigation('a.md', 'fr') + '\n\nBonjour\n')
+            calls = []
+            def factory(*args):
+                def translate(text):
+                    calls.append(text)
+                    return 'Hello'
+                return translate
+            docs.generate(root, backend_factory=factory)
+            cache = root / 'docs/translation-cache.json'
+            original = cache.read_bytes()
+            requirements.write_text('filelock==4.7.0\n')
+            with self.assertRaisesRegex(ValueError, 'stale'):
+                docs.generate(root, check=True, backend_factory=factory)
+            self.assertEqual(cache.read_bytes(), original)
+            self.assertEqual(calls, ['Bonjour'])
+            docs.generate(root, backend_factory=factory)
+            self.assertEqual(calls, ['Bonjour', 'Bonjour'])
+            self.assertNotEqual(cache.read_bytes(), original)
+            docs.generate(root, check=True, backend_factory=factory)
+            self.assertEqual(calls, ['Bonjour', 'Bonjour'])
+
     def test_model_failure_leaves_previous_docs_untouched(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

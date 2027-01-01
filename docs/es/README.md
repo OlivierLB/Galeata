@@ -14,7 +14,7 @@ La interfaz comienza en inglés. Las preferencias están disponibles en francés
 
 Paquetes y notas de lanzamiento se publican en el [página de lanzamiento `0.2.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0) después del exitoso gasoducto de publicación.
 
-La versión `0.2.0` agrega misiones locales en copia privada con integración explícita por el piloto, la memoria del proyecto, la vista previa de Markdown y el hilo compartido de intercambios entre agentes. Las misiones aceptan grandes archivos preexistentes sin reescribirlos cuando no se cambian. El sitio público presenta la documentación en los cinco idiomas.
+La versión `0.2.0` añade misiones locales en copia privada con integración explícita por el piloto, la memoria del proyecto, la vista previa de Markdown y el hilo compartido de intercambios entre agentes. Las misiones aceptan grandes archivos preexistentes sin reescribirlos cuando no se cambian. El sitio público presenta la documentación en los cinco idiomas.
 
 <a id="documentation"></a>
 
@@ -45,7 +45,7 @@ La versión `0.2.0` agrega misiones locales en copia privada con integración ex
 
 - Carpetas, árbol progresivo, pestañas, edición de Mónaco y búsqueda de ripgrep paginado.
 - Páginas dedicadas Archivos, Búsqueda, Git y Agentes: hospedaje de archivos, resultados agrupados con visión general y Vista general de Git con comparación.
-- Crear archivos y carpetas, renombrar y borrar archivos; detectar cambios externos y negarse a estrellarse en silencio.
+- Crear, renombrar y eliminar archivos y carpetas; detectar cambios externos y rechazar sobreescrituras silenciosas.
 - Terminal PTY con la cáscara local; varias pestañas persistentes mientras la aplicación permanece abierta.
 - Diff local e indexado, staging, sin indexar, commit, branches, worktrees, fetch, pull dentro fast-forward y push.
 - [Simplified Git Management](git.md) desde entonces branch inferior izquierdo: branches local/distant, change, merger, resolution/cancellation of merger, stash y primero push.
@@ -55,7 +55,7 @@ La versión `0.2.0` agrega misiones locales en copia privada con integración ex
 - Agentes del Compositor: `/` Abre los controles, `@` buscar un archivo de proyecto y `$` Buscando una habilidad instalada. Las referencias se insertan en el borrador para releer antes de enviar. La habilidad es llamada por una instrucción explícita con su camino `SKILL.md`.
 - Modo de Plan para Claude y Codex (modo nativo de colaboración) Codex, aplicado en la siguiente ronda). `Maj+Tab` Pasa por modos; `Ctrl+Alt+P` Plan alternativo y Auto. `/compact` o indicador « Contexte » usa la compactación nativa de la conversación en reposo.
 - En el compositor: `Ctrl+Alt+F` archivos, `Ctrl+Alt+S` habilidades, `Ctrl+Alt+C` compactación y `Ctrl+Alt+/` órdenes. Flechas para navegar por sugerencias, Entrar para elegir y Escapar para cerrar ; `Maj+Entrée` agrega una línea.
-- `Tab` colocar el borrador en la línea de conversación, Codex Como Claude. Los mensajes comienzan uno por uno después del final completo de la ronda anterior, incluso en otra pestaña; si el agente ya está en reposo, la primera parte inmediatamente. Una autorización o pregunta pendiente bloquea el envío. El fracaso o la interrupción detiene la línea; puede tomarla de vuelta o quitar un mensaje. `Entrée` Mantenga el envío inmediato. La línea permanece en memoria mientras la conversación esté abierta.
+- `Tab` colocar el borrador en la línea de conversación, Codex Como Claude. Los mensajes comienzan uno por uno después del final completo de la ronda anterior, incluso en otra pestaña; si el agente ya está en reposo, la primera parte inmediatamente. Una autorización o pregunta pendiente bloquea el envío. El fracaso o la interrupción detiene la línea; usted puede tomar de nuevo o quitar un mensaje. `Entrée` Mantenga el envío inmediato. La línea permanece en memoria mientras la conversación esté abierta.
 - [Mascotas de tortuga](mascot.md) animado en la parte inferior de la barra de navegación: reflexión, escritura, herramientas, espera y celebraciones, con pausa y respeto por la reducción de animaciones.
 - Button « Texte uniquement » ocultar y re-display comandos, herramientas y razonamiento; la elección se almacena y las aplicaciones de autorización siguen siendo accesibles.
 - MCP : consulta de controles y handoffs, contexto de editor basado en permisos, operaciones orientadas a planes, reservas de archivos cooperativos y navegación semántica autorizada por proyectos. See [contrato MCP](mcp.md).
@@ -110,4 +110,4 @@ Galeata se distribuye en [PolyForm Shield 1.0.0](../../LICENSE). Su código fuen
 
 Puedes usar Galeata, especialmente en su actividad profesional, modificarlo y contribuir al proyecto. La licencia prohíbe el suministro de un producto competidor en las condiciones y con las excepciones de su texto oficial, incluido un producto competidor libre. No prohíbe todos los tenedores y no exige que se devuelvan los cambios.
 
-Se aceptan las solicitudes de contribuciones: véase [CONTRIBUCIÓN.md](contributing.md). La licencia será auténtica; este resumen no lo cambia. Las dependencias y los recursos de terceros conservan sus respectivas licencias.
+Se aceptan las solicitudes de contribuciones: véase [CONTRIBUCIÓN.md](contributing.md). La licencia será auténtica; este sumario no lo cambia. Las dependencias y los recursos de terceros conservan sus respectivas licencias.

@@ -45,18 +45,18 @@ A versão `0.2.0` adiciona missões locais em cópia privada com integração ex
 
 - Pastas, árvore progressiva, abas, edição de Mônaco e pesquisa paginada ripgrep.
 - Páginas dedicadas Arquivos, Pesquisa, Git e Agentes: hospedagem de arquivos, resultados agrupados com visão geral e Git visão geral com comparação.
-- Criando arquivos e pastas, renomeando e excluindo arquivos; detecção de alterações externas e recusa de bater silenciosamente.
+- Criar, renomear e excluir arquivos e pastas; detectar alterações externas e recusar substituições silenciosas.
 - Terminal PTY com a shell local; várias abas persistentes enquanto a aplicação permanecer aberta.
-- Diff local e indexado, staging, não indexado, commit, branches, worktrees, fetch, pull em fast-forward e push.
+- Diff local e indexado, staging, sem indexação, commit, branches, worktrees, fetch, pull em fast-forward e push.
 - [Gerenciamento Git simplificado](git.md) desde branch inferior esquerdo: branches local/distante, mudança, fusão, resolução/cancelamento da fusão, stash e primeiro push.
 - Plano SQLite com histórico transacional, revisão, etapas, bloqueios e propostas de mudança de perímetro.
 - Lançamento e retomada de Codex / Claude Code ; descoberta local de suas sessões associadas ao arquivo.
 - Escolha do modelo por conversação AI, entre os modelos referidos pelo CLI o fornecedor; a escolha aplica-se à mensagem seguinte, após o final da ronda actual.
-- Agentes Compositores: `/` Abra os controles, `@` procurar por um arquivo de projeto e `$` Procurando por uma habilidade instalada. As referências são inseridas no rascunho para releitura antes do envio. A habilidade é chamada por uma instrução explícita com seu caminho `SKILL.md`.
+- Agentes de composição: `/` Abra os controles, `@` procurar por um arquivo de projeto e `$` Procurando por uma habilidade instalada. As referências são inseridas no rascunho para releitura antes do envio. A habilidade é chamada por uma instrução explícita com seu caminho `SKILL.md`.
 - Modo de Plano para Claude e Codex (modo de colaboração nativo) Codex, aplicado na próxima rodada). `Maj+Tab` Passa por modos; `Ctrl+Alt+P` Plano alternativo e Auto. `/compact` ou indicador « Contexte » usa a compactação nativa da conversa em repouso.
 - No compositor: `Ctrl+Alt+F` arquivos, `Ctrl+Alt+S` competências, `Ctrl+Alt+C` compactação e `Ctrl+Alt+/` Ordens. Setas para procurar sugestões, Entre para escolher e Escapar para fechar ; `Maj+Entrée` adicionar uma linha.
-- `Tab` colocar o rascunho na linha de conversação, Codex Como Claude. As mensagens começam uma a uma após o final completo da rodada anterior, inclusive em outra aba; se o agente já estiver em repouso, a primeira parte imediatamente. Uma autorização pendente ou pergunta bloqueia o envio. Falha ou interrupção pausa a linha; você pode retirá-la ou remover uma mensagem. `Entrée` Mantenha o carregamento imediato. A linha permanece na memória enquanto a conversa estiver aberta.
-- [Mascote de tartaruga](mascot.md) animado no fundo da barra de navegação: reflexão, escrita, ferramentas, espera e celebrações, com pausa e respeito pela redução de animações.
+- `Tab` colocar o rascunho na linha de conversação, Codex Como Claude. As mensagens começam uma a uma após o final completo da rodada anterior, incluindo em outra aba; se o agente já estiver em repouso, a primeira parte imediatamente. Uma autorização pendente ou pergunta bloqueia o carregamento. Falha ou interrupção pausa a linha; você pode retirá-la ou remover uma mensagem. `Entrée` Mantenha o carregamento imediato. A linha permanece na memória enquanto a conversa estiver aberta.
+- [Mascote de tartaruga](mascot.md) animado no fundo da barra de navegação: reflexão, escrita, ferramentas, espera e celebrações, com pausa e respeito à redução das animações.
 - Botão « Texte uniquement » esconder e re-exibir comandos, ferramentas e raciocínio; a escolha é armazenada e os pedidos de autorização permanecem acessíveis.
 - MCP : consulta dos controles e handoffs, contexto de editor compartilhado com permissão, operações planejadas, reservas de arquivos cooperativos e navegação semântica autorizada por projeto. Ver [contrato MCP](mcp.md).
 - Atividades e subagents notificada via MCP ; metadados históricos quando disponíveis; handoffs e comunicação de processos reclamados por vários agentes.
@@ -87,11 +87,11 @@ Os dados do IDE residem no diretório de aplicativos Linux do Tauri, normalmente
 - Integração inicial com CLI Codex e Claude Code ; formatos de sessão locais podem evoluir. As versões exatas de compatibilidade ainda precisam ser validadas como nativas.
 - Descoberta limitada: 5.000 arquivos de sessão coletados, 3.000 analisados e 100 sessões devolvidas. A primeira e última janela de 64 Kio são examinadas; Alguns resumos podem não estar disponíveis.
 - Arquivos UTF-8 até 2 Mio. Diferentes arquivos binários e codificações são reportados.
-- Não LSP completa, depurador, extensões de código VS, hospedagem de agentes ou sincronização em nuvem nesta versão.
+- Não LSP completo, depurador, extensões de código VS, hosting agente ou sincronização na nuvem nesta versão.
 - Os agentes podem não comunicar a sua atividade. A MCP não garante uma observação exaustiva; as saídas terminais permanecem acessíveis.
 - Sem restauração de processo após o desligamento da aplicação. As sessões podem ser replicadas através das ferramentas que as suportam.
 - As listas remotas são limitadas a 50 PR/MR, 100 arquivos e 100 resultados CI ; os periódicos de paginação e escrita remotos continuam a ser adicionados.
-- Os conflitos do Git são tratados no editor ou terminal; nenhuma mescla automática é ativada.
+- Os conflitos do Git são tratados no editor ou terminal; nenhuma mesclagem automática é ativada.
 - Um cofre do Serviço Secreto é necessário para tokens DAPI. Não há sinal de emergência.
 
 Os orçamentos de desempenho do plano são objetivos, não resultados medidos. Medidas relativas repository 50.000 arquivos e testes interativos de integração ainda estão para ser realizados.

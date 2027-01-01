@@ -6,7 +6,7 @@
 
 # Galeata
 
-Eine lokale IDE, die Sie mit Ihren Agenten entwickeln können: Dateien, Code, Terminal, Git, Live-Plan und Lebenslaufsitzungen im selben Bereich.
+Eine lokale IDE, die Sie mit Ihren Agenten entwickeln können: Dateien, Code, Terminal, Git, Live-Planung und Wiederaufnahme von Sitzungen im selben Bereich.
 
 **Freigabe `0.2.0`Linux x86_nur 64.** Das Compilation-, Test- und Debian-Paket wird im CIInteraktives Testen und Kontoverbindungen sind weiterhin erforderlich; siehe [Prüfstatus](validation.md).
 
@@ -28,7 +28,7 @@ Die Fassung `0.2.0` fügt lokale Missionen in privater Kopie mit expliziter Inte
 - [Prüfungen und Kontrollen](checks.md)
 - [Lokale Missionen](missions.md)
 - [Vertrag MCP](mcp.md)
-- [Prüfstatus](validation.md)
+- [Überprüfungsstatus](validation.md)
 - [Maskottchen](mascot.md)
 - [Relais von Unfällen](crash-relay.md)
 - [Black Screen und Display Recovery](webview-recovery.md)
@@ -43,9 +43,9 @@ Die Fassung `0.2.0` fügt lokale Missionen in privater Kopie mit expliziter Inte
 
 ## Features in dieser Version
 
-- Ordner, progressiver Baum, Registerkarten, Monaco Edition und fortlaufende Rippgrep-Suche.
+- Ordner, progressiver Baum, Registerkarten, Monaco Edition und fortlaufende Ripprep-Suche.
 - Dedizierte Seiten Dateien, Suche, Git und Agenten: Datei-Hosting, Ergebnisse gebündelt mit Übersicht und Git-Übersicht mit Vergleich.
-- Erstellen von Dateien und Ordnern, Umbenennen und Löschen von Dateien; Erkennung externer Änderungen und Weigerung, stillschweigend abzustürzen.
+- Erstellen, Umbenennen und Löschen von Dateien und Ordnern; externe Änderungen erkennen und stille Überschreiben ablehnen.
 - Terminal PTY mit der lokalen Shell; mehrere persistente Tabs, solange die Anwendung geöffnet bleibt.
 - Lokales und indexiertes Diff, staging, nicht indexiert, commit, branches, worktrees, fetch, pull in fast-forward und push.
 - [Vereinfachtes Git Management](git.md) seit branch links unten: branches lokal/fern, Änderung, Fusion, Abwicklung/Auflösung der Fusion, stash und zuerst push.
@@ -76,7 +76,7 @@ Codex / Claude ── MCP stdio ── socket ──┘
 
 Der Büroprozess ist die Quelle der Wahrheit. `galeata-mcp` ist eine Transportbrücke zu diesem Prozess; es erstellt keine zweite Datenbank und verwaltet keinen anderen Dateiindex. Siehe [Vertrag MCP](mcp.md).
 
-Systembefehle erhalten strukturierte Argumente, ohne Verkettung in einer Shell. Suchen und Befehle haben eine begrenzte Dauer und Ausgabegröße. Remote Git-Operationen verwenden Ihre vorhandenen Git-Authentifizierungsmechanismen. Verbindungen zu API Verwendung a token separaten, im system keyring.
+Systembefehle erhalten strukturierte Argumente, ohne Verkettung in einer Shell. Suchen und Befehle haben eine begrenzte Dauer und Ausgabegröße. Remote Git-Operationen verwenden Ihre vorhandenen Git-Authentifizierungsmechanismen. Verbindungen zu API Verwendung a token Separat, gespeichert im system keyring.
 
 IDE-Daten befinden sich im Linux-Anwendungsverzeichnis von Tauri, normalerweise `$XDG_DATA_HOME/dev.olivierlb.galeata` oder `~/.local/share/dev.olivierlb.galeata`Kein Sitzungsinhalt wird an einen Dienst gesendet Galeata. Einführung eines Lieferanten AI Aufrechterhaltung der Netzwerk- und Vertraulichkeitsregeln dieses Anbieters.
 
@@ -106,7 +106,7 @@ Original-Logo zur Verfügung gestellt von OlivierLB, erhalten in `public/galeata
 
 ## Lizenz und Beiträge
 
-Galeata verteilt unter [PolyForm Shield 1.0.0](../../LICENSE). Sein Quellcode ist verfügbar; diese Lizenz ist keine Open-Source-Lizenz im Sinne des OSI.
+Galeata verteilt unter [PolyForm Shield 1.0.0](../../LICENSE)Sein Quellcode ist verfügbar; diese Lizenz ist keine Open-Source-Lizenz im Sinne des OSI.
 
 Sie können verwenden Galeata, insbesondere in Ihrer beruflichen Tätigkeit, ändern Sie es und tragen Sie zum Projekt bei. Die Lizenz verbietet die Lieferung eines Konkurrenzprodukts unter den Bedingungen und mit Ausnahme des offiziellen Wortlauts, einschließlich eines freien Konkurrenzprodukts. Es verbietet nicht alle Gabeln und erfordert nicht, dass Änderungen zurückgegeben werden.
 

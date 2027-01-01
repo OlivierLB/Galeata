@@ -12,8 +12,8 @@ Haga clic en el nombre branch **inferior izquierdo** para abrir el selector ráp
 
 ## Ramas y fusión
 
-- La lista separa la branches local y remota. El filtro permite encontrar un branch por su nombre.
-- **`Activer`** cambios branch común. Para un branch distante, Galeata reutilizar su branch monitoreo local o crearlo. Uno branch usado en otro worktree No se puede activar aquí.
+- La lista separa la branches local y remoto. El filtro permite encontrar un branch por su nombre.
+- **`Activer`** cambios branch común. Para un branch distante, Galeata reutilizar su branch monitoreo local o lo crea. Uno branch usado en otro worktree No se puede activar aquí.
 - **`Créer et activer`** crea un branch desde la posición actual y cambiar.
 - **`Fusionner`** abre una comparación con una fuente local o remota y un destino local de elección. La visión general enumera los commits integrar (primero 100 mostrados), archivos y cambios de fuente del antepasado común; No predice conflictos. La fusión se convierte en el destino elegido y se queda allí. Requiere un árbol de trabajo limpio y pestañas guardadas. Uno branch ocupado por otro worktree no puede servir como destino. Si una referencia ha cambiado desde la vista previa, actualice la comparación antes de confirmar.
 
@@ -42,7 +42,7 @@ Tab **`Stash`** propone un mensaje opcional. « Créer le stash » deja de lado 
 Después de haber activado el branch elegir:
 
 - **`Appliquer et conserver`** : restaura los archivos y mantiene los stash.
-- **`Restaurer et retirer (pop)`** : restaura archivos y luego elimina los stash si la operación tiene éxito. Git guarda el stash en caso de conflicto.
+- **`Restaurer et retirer (pop)`** : restaura archivos y elimina los stash si la operación tiene éxito. Git guarda el stash en caso de conflicto.
 
 La restauración también restaura los cambios indexados. El identificador de contenido se reverifica en el momento de la acción para evitar restaurar otro stash si la lista ha cambiado en un terminal.
 

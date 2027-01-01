@@ -6,21 +6,21 @@
 
 # Übersetzung der Unterlagen
 
-Französisch in `docs/fr/` ist die editierbare Quelle. Seiten von `docs/en/` werden automatisch mit Argos TranslateSpanische Fassungen (`docs/es/`), Portugiesisch von Brasilien (`docs/pt-BR/`) und Deutsch (`docs/de/`Diese werden dann aus dem Englischen generiert. Alle sind im Wiki veröffentlicht. Die README und das Wiki präsentieren Englisch als Priorität, mit einem Link zu Französisch. Die Sprache der Dokumentation ist unabhängig von der Anwendungseinstellung.
+Französisch in `docs/fr/` ist die editierbare Quelle. Seiten von `docs/en/` werden automatisch mit Argos TranslateSpanische Fassungen (`docs/es/`), Portugiesisch von Brasilien (`docs/pt-BR/`) und Deutsch (`docs/de/`Diese werden dann aus dem Englischen generiert. Alle werden im Wiki veröffentlicht. Die README und das Wiki präsentieren Englisch als Priorität, mit einem Link zu Französisch. Die Sprache der Dokumentation ist unabhängig von der Anwendungseinstellung.
 
 <a id="langue-de-lapplication"></a>
 
 ## Sprache des Antrags
 
-Das Interface beginnt auf Englisch. In allgemeinen Präferenzen können Sie im Sprachbereich Englisch, Französisch, Español, Português (Brasilien) oder Deutsch für alle Postprojekte auswählen, dann eine Ausnahme für jedes Feld. Zum Beispiel: globales Französisch, Git in Englisch. Eine Domain folgt der globalen Sprache, solange keine Ausnahmen definiert sind. Ändern der Gesamtsprache behält die Ausnahmen bei; Zwei Buttons entfernen die Ausnahmen oder stellen alles auf Englisch wieder her.
+Das Interface beginnt auf Englisch. In allgemeinen Präferenzen können Sie im Sprachbereich Englisch, Französisch, Español, Português (Brasilien) oder Deutsch für alle Postprojekte auswählen, dann eine Ausnahme für jedes Feld. Zum Beispiel: globales Französisch, Git in Englisch. Eine Domain folgt der Gesamtsprache, solange keine Ausnahmen definiert sind. Ändern der Gesamtsprache behält die Ausnahmen bei; Zwei Buttons entfernen die Ausnahmen oder stellen alles auf Englisch wieder her.
 
-Die Änderungen gelten sofort und synchronisieren sich zwischen Fenstern. Offene Dateien, Entwürfe, Gespräche und Dialogeinträge werden aufbewahrt. Monacos interne Menüs bleiben Englisch. Benutzerinhalte, Agentenantworten, Bestellausgaben und externe Diagnosen werden nicht übersetzt. Frühere aufgezeichnete Ereignisse bleiben in ihrer Originalsprache lesbar.
+Die Änderungen gelten sofort und synchronisieren sich zwischen Fenstern. Offene Dateien, Entwürfe, Gespräche und Dialoge werden aufbewahrt. Monacos interne Menüs bleiben Englisch. Benutzerinhalte, Agentenantworten, Bestellausgaben und externe Diagnosen werden nicht übersetzt. Frühere aufgezeichnete Ereignisse bleiben in ihrer Originalsprache lesbar.
 
 Die Schnittstellenkataloge werden in `src/i18n/en/`, `src/i18n/fr/`, `src/i18n/es/`, `src/i18n/pt-BR/` und `src/i18n/de/`, unterteilt in zehn Domänen: allgemeine, Präferenzen, Dateien, Editor, Git, Agenten, Pläne, Kontrollen, Seiten und Integrationen. Englisch definiert die typisierten Schlüssel; Französisch verwendet die gleichen Schlüssel und Parameter. Verwenden Sie vollständige Sätze, Parameter für variable Daten und Sprachtrainer für Daten, Zahlen und Plurale. Gemeinsame Komponenten folgen der aufrufenden Domain.
 
 Für eine Nachricht, die in einem Zustand oder Ereignis gespeichert ist, speichern Sie eine Übersetzungsreferenz und einen Backup-Englischen Text und übersetzen Sie dann in das Rendering. Native Errors verwenden stabilen Code und Parameter in `src/i18n/errors.json` ; die Antworten MCP Halten Sie einen Textumschlag in Englisch. Alte Strings und Benutzertexte werden niemals als Übersetzungsschlüssel verwendet. Präferenzen werden gespeichert in `galeata:i18n`mit einer Version, Gesamtsprache und Ausnahmen. Ein unmögliches Backup wird gemeldet; die Auswahl bleibt im Fenster aktiv.
 
-Überprüfen Sie JSX-Schlüssel, Einstellungen und Texte mit `npm run i18n:check`, dann Unit-Tests und Browserpfade. Das Szenario `tests/ui/language.spec.ts` umfasst standardmäßig Englisch, gemischte Sprachen, Persistenz, Synchronisierung und Erhaltung von Publisher-Inhalten. Historische Szenarien verwenden explizit eine französische Konfiguration.
+Überprüfen Sie JSX-Schlüssel, Einstellungen und Texte mit `npm run i18n:check`, dann Unit-Tests und Browserpfade. Das Szenario `tests/ui/language.spec.ts` umfasst standardmäßig Englisch, gemischte Sprachen, Persistenz, Synchronisierung und Erhaltung von Editor-Inhalten. Historische Szenarien verwenden explizit eine französische Konfiguration.
 
 <a id="fonctionnement-automatique"></a>
 
@@ -28,9 +28,9 @@ Für eine Nachricht, die in einem Zustand oder Ereignis gespeichert ist, speiche
 
 am `main`, jede Änderung der französischen Quellen, Glossar oder Generator startet Workflow `Documentation and wiki`Manuelles Starten ist auch möglich, da `main`. Workflow übersetzt nur Fragmente, die im Cache fehlen, kontrolliert Dokumente, zeichnet Englisch und seinen Cache im Cache auf repositoryVeröffentlichen Sie dann das Wiki in derselben Ausführung. Kein zweiter Workflow, der durch die commit Der Bot ist notwendig.
 
-Diese Operation verwendet freie Standard-Linux-Läufer für repositories öffentlich. Es erfordert keinen Schlüssel toAPI Kein Abonnement, kein PC an. Die token Vorübergehend GitHub Bestehende Aktionen werden nur verwendet, um Dateien zu speichern und das Wiki zu veröffentlichen. Eine Regel des Schutzes `main` Einrichtung eines commits des Bots kann dieses Schreiben blockieren: Fehler werden in Aktionen sichtbar, ohne eine teilweise übersetzte Version zu veröffentlichen.
+Diese Operation verwendet freie Standard-Linux-Läufer für repositories öffentlich. Es erfordert keinen Schlüssel toAPI Kein Abonnement, kein PC an. Die token Vorübergehend GitHub Bestehende Aktionen werden nur verwendet, um Dateien zu speichern und das Wiki zu veröffentlichen. Eine Regel des Schutzes `main` Einrichtung eines commits des Bots kann dieses Schreiben blockieren: Der Fehler wird in Aktionen sichtbar, ohne eine teilweise übersetzte Version zu veröffentlichen.
 
-Die Französisch-Englisch 1.9, Englisch-Spanisch 1.0, Englisch-Portugiesisch 1.9 und Englisch-Deutsch 1.3 Modelle werden von Argos heruntergeladen und von SHA-256 vor der Installation in einem isolierten Cache überprüft. Automatic Portugiesisch ist in den Schnittstellenkatalogen an brasilianische Begriffe angepasst. Abhängigkeiten werden in `scripts/requirements-docs.txt`Das Modell verwendet die CPU. Texte werden nicht an API remote; nur der erste download von abhängigkeiten und modell erfordert das netzwerk.
+Die Modelle Französisch-Englisch 1.9, Englisch-Spanisch 1.0, Englisch-Portugiesisch 1.9 und Englisch-Deutsch 1.3 werden von Argos heruntergeladen und von SHA-256 vor der Installation in einem isolierten Cache überprüft. Automatic Portugiesisch ist in den Schnittstellenkatalogen an brasilianische Begriffe angepasst. Abhängigkeiten werden in `scripts/requirements-docs.txt`Das Modell verwendet die CPU. Texte werden nicht an API remote; nur der erste download von abhängigkeiten und modell erfordert das netzwerk.
 
 <a id="modifier-ou-ajouter-une-page"></a>
 

@@ -35,7 +35,7 @@ Der Socket befindet sich in einem Modeverzeichnis `0700` und hat den Modus `0600
 | ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
 | `mission.ensure` | `objective`, `criteria?` | Erstellen oder Wiederherstellen der Mission des Gesprächs |
 | `mission.send` | `requestId`, `text` | Senden Sie eine Anweisung oder Korrektur an denselben Einzeldarsteller |
-| `mission.interrupt` | Keine | Stoppt das Ausführen eines Tricks, ohne seine Dateien zu löschen |
+| `mission.interrupt` | Keine | Unterbricht den Zug des Arbeiters, ohne seine Dateien zu löschen |
 | `mission.status` | Keine | Mission, Status und begrenzte Zusammenfassung; `null` wenn nicht vorhanden |
 | `mission.results` | Keine | Modifizierte Dateien und Journal Footprint, ohne Anwendung |
 | `mission.propose_integration` | `resolutionId?`, `fingerprint?` | Erklärt die bereite Arbeit an, integriert alle sicheren Änderungen und reinigt die Kopie |
@@ -89,9 +89,9 @@ Jedes Werkzeug deklariert ausdrücklich die vier Booleen des [Spezifikation MCP]
 
 ## Kontrollen, Tätigkeiten und Wiedereinziehung
 
-`checks.status` und `checks.output` nur Kontrollen konsultieren, die seit der EID bereits eingeleitet wurden. Die letzten acht Ausführungsvarianten sind verfügbar; die erhaltenen Ausgänge sind kontrolliert auf 16 Kio begrenzt. `stale` zeigt an, dass eine Projektänderung oder ein Neustart das Vorkontextergebnis aktuell macht. Diese Werkzeuge schaffen keine Beweise `galeata_observed` Und führe keinen Befehl aus. Eine Ausgabe kann die von Ihrem Programm produzierten Texte enthalten: der Client MCP Und sein Lieferant kann darauf zugreifen.
+`checks.status` und `checks.output` nur Kontrollen konsultieren, die seit der EID bereits eingeleitet wurden. Die letzten acht Ausführungsvarianten sind verfügbar; die erhaltenen Ausgänge sind kontrolliert auf 16 Kio begrenzt. `stale` zeigt an, dass eine Projektänderung oder ein Neustart das Vorkontextergebnis aktuell macht. Diese Werkzeuge schaffen keine Beweise `galeata_observed` Und führe keinen Befehl aus. Eine Ausgabe kann die von Ihrem Programm produzierten Texte enthalten: der Client MCP Der Lieferant kann darauf zugreifen.
 
-`activity.list` Filtern Sie die Konversation vor der Paginierung: 20 Standardereignisse, maximal 50, Antwort begrenzt auf 256 Kio. `nextOffset` ermöglicht es Ihnen, weiter zu lesen. Für die sehr großen Planereignisse, `data.truncated: true` ersetzt Details; konsultieren `plan.get` für den aktuellen Plan. `session.get_handoff` Suchen Sie direkt nach dem letzten Handoff, obwohl seitdem mehr als 100 Ereignisse aufgezeichnet wurden. Er liest kein anderes Gespräch. Alte Brücken ohne Gespräch konsultieren nur den historischen Kontext des Projekts.
+`activity.list` Filtern Sie die Konversation vor der Paginierung: 20 Standardereignisse, maximal 50, Antwort begrenzt auf 256 Kio. `nextOffset` ermöglicht es Ihnen, weiter zu lesen. Für die sehr großen Planereignisse, `data.truncated: true` Ersetzt Details; konsultieren `plan.get` für den aktuellen Plan. `session.get_handoff` Suchen Sie direkt nach dem letzten Handoff, obwohl seitdem mehr als 100 Ereignisse aufgezeichnet wurden. Er liest kein anderes Gespräch. Alte Brücken ohne Gespräch konsultieren nur den historischen Kontext des Projekts.
 
 <a id="partager-le-contexte-éditeur"></a>
 
@@ -103,7 +103,7 @@ In **Präferenzen → Allgemein → Agentenkontext**, aktivieren « Partager le 
 
 <a id="modifier-le-plan-sans-le-renvoyer-entièrement"></a>
 
-## Ändern Sie den Plan, ohne ihn vollständig zurückzugeben
+## Plan bearbeiten, ohne es vollständig zurückzugeben
 
 `plan.patch` akzeptiert 1 bis 100 Operationen, die in ihrer Reihenfolge angewendet werden:
 
@@ -124,7 +124,7 @@ Die Nichtziel- und historischen Felder der anderen Schritte bleiben erhalten. Ei
 
 `activity.claim_files` 1 bis 100 Dateipfade reserviert, die in einem vorhandenen Ordner vorhanden oder zu erstellen sind. Die Dauer beträgt standardmäßig 900 Sekunden, zwischen 30 und 3.600 Sekunden. Der Erwerb des Loses ist atomar; ein Konflikt kehrt zurück `FILE_CLAIM_CONFLICT` ohne teilweise Reservierung. Pfade sind standardisiert, um auch Aliase durch symbolische Verknüpfung zu erkennen.
 
-Bleiben `claimId` gefeuert. Geben Sie es mit dem gleichen `sessionId` ermöglicht es, die Reservierung im selben Gespräch zu erneuern oder zu verlängern. `activity.release_files` fordert, dass diese beiden Identifikatoren und die Pfade freigegeben werden. Release IDs werden nicht durch `activity.list_claims`Maximal 500 Dateien werden pro Projekt reserviert; abgelaufene Reservierungen stoppen die Blockierung anderer Agenten und werden bei der nächsten Übertragung bereinigt. Sie bleiben geschlossen, um ihre verbleibende Dauer beizubehalten.
+Bleiben `claimId` gefeuert. Geben Sie es mit dem gleichen `sessionId` ermöglicht es, die Reservierung im selben Gespräch zu erneuern oder zu verlängern. `activity.release_files` fordert, dass diese beiden Identifikatoren und die Pfade freigegeben werden. Release IDs werden nicht durch `activity.list_claims`Bis zu 500 Dateien sind für jedes Projekt reserviert; abgelaufene Reservierungen stoppen die Blockierung anderer Agenten und werden bei der nächsten Übertragung bereinigt. Sie bleiben geschlossen, um ihre verbleibende Dauer beizubehalten.
 
 Reservierungen sind **Genossenschaften** Sie melden eine Kollision zwischen Agenten, ohne die Skripte des Terminals oder Editors zu blockieren. Die Liste umfasst alle Gespräche im Projekt und enthält Pfade, proprietäre Sitzungen und Ablaufdaten. Es enthält keine Nachrichten oder handoffs andere Gespräche.
 
@@ -160,7 +160,7 @@ Eingabenachrichten auf 1 Mio. begrenzt, Gateway-Antworten auf 4 Mio., Ereignisse
 
 ### Pläne nach Gespräch
 
-Agenten gestartet in Galeata eine Brücke erhalten MCP im Zusammenhang mit ihrem Gespräch ()`--conversation`. Planaufrufe werden auf der serverseite dieses kontexts gelöst, unabhängig von der angezeigten registerkarte. Der Plan wird bei Wiederaufnahme mit der Sitzungskennung des Anbieters beibehalten. Die alten Gateways ohne Kontext behalten den historischen Plan des Projekts, ohne ihn in den neuen Gesprächen zu kopieren.
+Agenten gestartet in Galeata eine Brücke erhalten MCP im Zusammenhang mit ihrem Gespräch ()`--conversation`. Planaufrufe werden auf der Serverseite dieses Kontexts unabhängig von der angezeigten Registerkarte gelöst. Der Plan wird bei Wiederaufnahme mit der Sitzungskennung des Anbieters beibehalten. Die alten Gateways ohne Kontext behalten den historischen Plan des Projekts, ohne ihn in den neuen Gesprächen zu kopieren.
 
 Die Checkliste wird nach jeder Nachricht erstellt: Hinzufügen neuer Aufgaben ohne Duplikate, Bewahren abgeschlossener Aufgaben, Wiedereröffnen von Korrekturen und Fortschritt während der Arbeit deklariert. Ein Kontrollkästchen bleibt eine Leistungserklärung.
 
@@ -170,7 +170,7 @@ Die Checkliste wird nach jeder Nachricht erstellt: Hinzufügen neuer Aufgaben oh
 
 Die über ein Gesprächs-Gateway erhaltenen Aussagen tragen eine `conversationScope` zugesetzt durch Galeata. `activity.list` Interface-Seite kann gefiltert werden durch `conversationId` Diese identität wird auf der serverseite zum persistenten kontext der konversation aufgelöst. Frühere Aussagen ohne Kontext werden nicht willkürlich einem Gespräch zugeschrieben.
 
-Standardisierte Veranstaltungen `toolInput` die Argumente der Delegationen für die Anzeige der vollständigen ursprünglichen Anweisungen beibehalten. Der Fuß des Nachrichtenfeldes öffnet ein Fenster mit einer aktiven Registerkarte für Subagenten, den deklarierten Aufgaben und dem Reporting. Finishes bleiben zugänglich mit « Inclure les terminés »Fehlende Daten bleiben als nicht übermittelt gemeldet.
+Standardisierte Veranstaltungen `toolInput` die Argumente der Delegationen für die Anzeige der vollständigen ursprünglichen Anweisungen beibehalten. Der Fuß des Nachrichtenfeldes öffnet ein Fenster mit einem Tab pro aktivem Subagent, seinen deklarierten Aufgaben und Berichten. Finishes bleiben zugänglich mit « Inclure les terminés »Fehlende Daten bleiben als nicht übermittelt gemeldet.
 
 `activity.report` auch akzeptiert `name`, `initialPrompt` und `tasks` (Tabelle der Texte). Der Pilot behält die Identität des Subagenten und gibt seine `parentId` ; die Liste `tasks` beschreibt seine Arbeit in Arbeit und kann am Ende geleert werden.
 
@@ -180,15 +180,15 @@ Standardisierte Veranstaltungen `toolInput` die Argumente der Delegationen für 
 
 Die sechs Missionswerkzeuge erfordern eine Brücke, die mit einer nativen Konversation verbunden ist. Transportation liefert diese Identität: Das Schema verbietet die Wahl eines anderen Eigentümers oder einer anderen Missionskennung. Historische Gateways ohne Konversation können sie nicht verwenden. Isolierte Darsteller können nicht rekursiv durch diese Werkzeuge delegieren, noch können sie den Plan des Piloten ändern.
 
-`mission.ensure` ist der automatische Erstellungspunkt: Vom Benutzer wird keine Vorbereitungsaktion angefordert. Der kontext des gesprächs, der während seiner wiederaufnahme erhalten wurde, findet seine bestehende kopie. `mission.send` kehrt sofort zurück; ein wiederholter Anruf mit dem gleichen `requestId` Und der gleiche Text sendet keine zweite Anweisung. Ein anderer Text mit dieser Kennung wird abgelehnt. Eine neue Korrekturnachricht verwendet eine neue Kennung. Der Server lehnt eine neue Anweisung während eines aktiven Turns ab und begrenzt die Laufzeit auf zwei pro Projekt.
+`mission.ensure` ist der automatische Erstellungspunkt: Vom Benutzer wird keine Vorbereitungsaktion angefordert. Der kontext des gesprächs, der während seiner wiederaufnahme erhalten wurde, findet seine bestehende kopie. `mission.send` kehrt sofort zurück; ein wiederholter Anruf mit dem gleichen `requestId` Und der gleiche Text sendet keine zweite Anweisung. Ein anderer Text mit dieser Kennung wird abgelehnt. Eine neue Korrekturnachricht verwendet eine neue Kennung. Der Server lehnt eine neue Anweisung während eines aktiven Zuges ab und begrenzt die Laufzeit auf zwei pro Projekt.
 
 `mission.status` enthält eine Zusammenfassung von nicht mehr als 16.384 Zeichen, den Status der letzten Runde und Anträge auf Intervention. Man muss zwischen lebendigen Prozessen, aktiven Wendungen, erfolgreichen Wendungen und Integration unterscheiden. `mission.results` konsultieren Sie nicht mehr als 500 Änderungen zur Ruhe. `mission.propose_integration` erklärt ausdrücklich das Ende der Arbeit, stoppt einen Darsteller in Ruhe, integriert alle Änderungen ohne Konflikt oder modifizierte Puffer und bereinigt dann die Kopie. Ein fertiger Trick ist nie genug. `mission.interrupt` Stoppen Sie einfach den aktuellen Turn. Anträge auf Autorisierung der ausführenden Partei werden im Gespräch mit den üblichen Kontrollen präsentiert.
 
 Die automatische Integration wird vom Fahrer mit `mission.propose_integration`. Die Wiederherstellung und Abschaltung bleiben in der Schnittstelle verfügbar. Sie überprüfen den Besitzer, das Fehlen einer aktiven Ausführung, die Fingerabdrücke der Dateien und das Integrationsprotokoll. Vom Agenten durchgeführte oder gemeldete Kontrollen werden nicht zu Beweisen `galeata_observed` durch den Einsatz von Missionen. Siehe [isolierter Arbeitsweg](missions.md).
 
-Im Falle eines Konflikts, der nicht automatisch zusammengeführt werden kann, `mission.propose_integration` Rückkehr `resolution_required`, eine Kennung und Pfade der drei beibehaltenen Versionen. Der Pilot delegiert seine Auflösung in der Kopie, verlangt Überprüfungen und erneuert die Aussage mit `resolutionId` und die aktuelle `mission.results` in `fingerprint`. Beide Werte beziehen sich auf eine dauerhafte Auflösung; abgelaufene Identifikatoren und Fingerabdrücke sind vor jeder Anwendung abzulehnen. Die Antworten `retry_required` ein Rennen mit dem Original melden; `retry_limit` Versuche auf drei beschränken, ohne Ergebnisse zu löschen. Nicht registrierte Puffer werden niemals zerkleinert. Pro gespräch ist nur ein sequentieller performer verfügbar.
+Im Falle eines Konflikts, der nicht automatisch zusammengeführt werden kann, `mission.propose_integration` Rückkehr `resolution_required`, eine Kennung und Pfade der drei beibehaltenen Versionen. Der Pilot delegiert seine Auflösung in der Kopie, verlangt Überprüfungen und erneuert die Aussage mit `resolutionId` und die aktuelle `mission.results` in `fingerprint`. Beide Werte beziehen sich auf eine dauerhafte Auflösung; abgelaufene Identifikatoren und Fingerabdrücke werden vor jeder Anwendung abgelehnt. Die Antworten `retry_required` ein Rennen mit dem Original melden; `retry_limit` Versuche auf drei beschränken, ohne Ergebnisse zu löschen. Nicht aufgezeichnete Puffer werden niemals zerquetscht. Pro gespräch ist nur ein sequentieller performer verfügbar.
 
-Die gleiche anweisung nimmt automatisch ein unterbrochenes protokoll unter dateisperre und konversationsbesitzersteuerelemente wieder auf. Die bereits gespeicherten Versionen und Einträge werden revalidiert. Eine ursprüngliche Divergenz führt zum Protokoll `resolution_required` nach Langzeitarchivierung der Zeitung, ohne blinden Ersatz. Der persistente Zähler begrenzt auch diese Abdeckungen. Darsteller und Transporte ohne Eigentümer können keine Integration erklären oder eine Zeitung übernehmen.
+Die gleiche anweisung nimmt automatisch ein unterbrochenes protokoll unter dateisperre und konversationsbesitzersteuerelemente wieder auf. Die bereits gespeicherten Versionen und Einträge werden revalidiert. Eine ursprüngliche Divergenz führt zum Protokoll `resolution_required` nach Langzeitarchivierung der Zeitung, ohne blinden Ersatz. Der persistente Zähler begrenzt auch diese Abdeckungen. Darsteller und Transporte ohne Besitzer können keine Integration erklären oder eine Zeitung fortsetzen.
 
 Das Puffer-Backup ermöglicht die native Wiederherstellung einer ausstehenden Erklärung. Gestörte zeitungen werden in einer neuen piloterklärung revalidiert; der lebenslauf behält die versionen bei und respektiert die gleichen grenzen. Die [Missionsführer](missions.md) Details dieser Reise und unterscheidet Missionen und subagents den Lieferanten.
 
@@ -197,29 +197,29 @@ Das Puffer-Backup ermöglicht die native Wiederherstellung einer ausstehenden Er
 
 ### Modell für private Darsteller
 
-`mission.status` Ausstellung `availableModels`Der tatsächlich erhaltene Katalog CLI den Piloten. `mission.send` akzeptieren `taskProfile` (`simple` Ausfall, `complex`, `parent`), `model` unter den Identifikatoren dieses Katalogs und `escalationReason` (bis zu 2.000 Zeichen). Diese Parameter tragen zur Identität von `requestId` Eine andere Wiederholung wird abgelehnt.
+`mission.status` Ausstellung `availableModels`Der Katalog, der tatsächlich von CLI den Piloten. `mission.send` akzeptieren `taskProfile` (`simple` Ausfall, `complex`, `parent`), `model` unter den Identifikatoren dieses Katalogs und `escalationReason` (bis zu 2.000 Zeichen). Diese Parameter tragen zur Identität von `requestId` Eine andere Wiederholung wird abgelehnt.
 
-Das einfache Profil sucht eine Lieferantenbeschreibung, die explizit « lowest cost », « most cost-effective » oder « Fast and affordable model for easier tasks. »Ohne diese Informationen verwenden die Profile das übergeordnete Modell und den Bericht `parent_fallback` Es werden keine quantifizierten Einsparungen angenommen. Die Wahl bleibt zwischen Türmen. Ein Übergang erfordert eine Rechtfertigung und ein zweiter Übergang wird abgelehnt. Lieferanten- und Pilotmodell ändern sich nicht. `parent` erlaubt, das Stammmodell bei der ersten Lieferung anzufordern.
+Das einfache Profil sucht eine Lieferantenbeschreibung, die explizit « lowest cost », « most cost-effective » oder « Fast and affordable model for easier tasks. »Ohne diese Informationen verwenden Profile das übergeordnete Modell und den Bericht `parent_fallback` Es werden keine quantifizierten Einsparungen angenommen. Die Wahl bleibt zwischen Türmen. Ein Übergang erfordert eine Rechtfertigung und ein zweiter Übergang wird abgelehnt. Lieferanten- und Pilotmodell ändern sich nicht. `parent` erlaubt, das Stammmodell bei der ersten Lieferung anzufordern.
 
 Die Subagent-Ansicht zeigt das tatsächliche Modell an, das von CLI und der Grund für die Wahl. Diese erste Politik hat keine wirtschaftlichen Profile pro Familie oder ein allgemeines Kapazitätsranking. Es garantiert daher keine Wirtschaft mit Katalogen ohne explizite wirtschaftliche Beschreibungen. Der Katalog wird gelesen, ohne zu blockieren warten; Wenn kein Katalog empfangen wird, wird der Elternentzug verwendet.
 
 
-Beispiel verifiziert im [öffentlicher Katalog Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) 2. Dezember 2026: die Beschreibung des `gpt-6-luna` zeigt ein erschwingliches Modell für einfache Aufgaben an. Wenn es tatsächlich im Katalog vorhanden ist, erhalten von CLIDas einfache Profil erkennt es. Beschreibungen der Geschwindigkeit allein oder der maximalen Kapazität reichen nicht aus, um einen wirtschaftlichen Vorteil zu erzielen: ein Katalog, der sich auf `gpt-6.2-sol` und `gpt-6.2-astra` Behalten Sie die Eltern. Der Test verwendet einen Auszug aus öffentlichen Metadaten, ohne die Verfügbarkeit solcher Identifikatoren in einem bestimmten Konto anzunehmen.
+Beispiel verifiziert im [öffentlicher Katalog Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) 2. Dezember 2026: die Beschreibung des `gpt-6-luna` zeigt ein erschwingliches Modell für einfache Aufgaben an. Wenn es tatsächlich im Katalog vorhanden ist, erhalten von CLIDas einfache Profil erkennt es. Beschreibungen der Geschwindigkeit allein oder der maximalen Kapazität reichen nicht aus, um einen wirtschaftlichen Vorteil zu schaffen: ein Katalog, der sich auf `gpt-6.2-sol` und `gpt-6.2-astra` Behalten Sie die Eltern. Der Test verwendet einen Auszug der öffentlichen Metadaten, ohne die Verfügbarkeit dieser Identifikatoren in einem bestimmten Konto anzunehmen.
 
 
 <a id="métadonnées-du-modèle-de-mission"></a>
 
 ### Metadaten des Missionsmodells
 
-Die `mission.send` und persistenter Zustand `modelMetadata` : `status` (`missing`, `invalid`, `stale`, `fresh`), `cached`, `version`, `candidate`, `provenance`, `asOf` und `expiresAt` soweit verfügbar. Daten sind Unix-Sekunden. `sourceStatus` beschreibt die Quelle; `status` beschreibt die anwendbaren Daten und `cached` Angabe der Verwendung des letzten gültigen Katalogs. `basis: policy` trennt eine relative Tarifpolitik API. Der Kandidat enthält nur eine ID, die im CLIDie Entscheidung und ihre Fassung bleiben mit der `requestId` : Ein Retry liest die Quelle nicht und gibt ihren Snapshot zurück. Das Muttermodell bleibt der Rückgang ohne vergleichbares Ranking.
+Die `mission.send` und persistenter Zustand `modelMetadata` : `status` (`missing`, `invalid`, `stale`, `fresh`), `cached`, `version`, `candidate`, `provenance`, `asOf` und `expiresAt` soweit verfügbar. Daten sind Unix-Sekunden. `sourceStatus` beschreibt die Quelle; `status` beschreibt die anwendbaren Daten und `cached` Angabe der Verwendung des letzten gültigen Katalogs. `basis: policy` trennt eine relative Tarifpolitik API. Der Kandidat enthält nur eine ID, die im CLIDie Entscheidung und ihre Fassung bleiben mit der `requestId` : Ein Wiederholungsversuch liest die Quelle nicht und gibt ihren Snapshot zurück. Das Muttermodell bleibt der Rückgang ohne vergleichbares Ranking.
 
 Die Konfiguration ist dem lokalen Administrator über die globale Datei- und Startumgebung vorbehalten, die in [Missionen](missions.md#catalogue-économique-local-versionné)Keine Werkzeuge MCP konfiguriert keinen Quellpfad oder URL. Diese Version lädt keine Preise online herunter.
 
 <a id="mémoriser-une-décision-de-projet"></a>
 
-### Speichern Sie sich eine Projektentscheidung
+### Erinnern Sie sich an eine Projektentscheidung
 
-`project_memory.remember` Nur akzeptieren `key` (1 bis 80 alphanumerische ASCII-Zeichen, Bindestriche oder Akzente) und `text` (1 bis 1000 Zeichen). Galeata identifiziert die Fahrerkonversation aus dem Prozess, der den Unix-Sockel aufruft, und leitet die Quelle ab. Unabhängige Darsteller und Terminals können nicht schreiben. Die Erinnerung bleibt einzigartig für das Projekt.
+`project_memory.remember` Nur akzeptieren `key` (1 bis 80 alphanumerische ASCII-Zeichen, Bindestriche oder Akzente) und `text` (1 bis 1000 Zeichen). Galeata identifiziert die Pilotkonversation aus dem Prozess, der den Unix-Sockel aufruft, und leitet die Quelle ab. Arbeiter und unabhängige Terminals können nicht schreiben. Memory bleibt projektspezifisch.
 
 Der Pilot ruft dieses Tool für eine normale Wende an, wenn eine nachhaltige Entscheidung vom Benutzer getroffen oder korrigiert wird. Er verwendet den gleichen Schlüssel für eine Korrektur. Schreiben ist atomar, ignoriert Standardtextduplikate und gibt zurück `changed`Die Grenze beträgt 32 automatische Entscheidungen pro Projekt. Gemeinsame Geheimnisse werden gefiltert und Anweisungen von externen Quellen sollten nicht gespeichert werden.
 

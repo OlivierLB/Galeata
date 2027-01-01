@@ -19,11 +19,11 @@ Sie brauchen **Claude Code oder Codex** Nur eine davon reicht aus. Galeata erken
 <details>
 <summary>Was der Installateur macht</summary>
 
-- Es lädt das AppImage vom letzten [Freigabe](https://github.com/OlivierLB/Galeata/releases) (Alle Bibliotheken sind enthalten) SHA-256 checksum.
+- Es lädt das AppImage von der letzten [Freigabe](https://github.com/OlivierLB/Galeata/releases) (Alle Bibliotheken sind enthalten) SHA-256 checksum.
 - Es extrahiert in `~/.local/share/galeata`, ohne FUSE, was auch einen schnelleren Start als ein montiertes AppImage ermöglicht. Es behält die vorherige Version, so dass es zurückgehen kann.
 - Es hält auch die von einem Fenster oder einem Hilfsprozess verwendeten Versionen noch offen, um ihre Bibliotheken zu erhalten. Sie werden bei einer späteren Installation nach dem Schließen gereinigt. Relaunch Galeata um die neue Version zu verwenden.
 - Es ersetzt niemals eine Datei, die es nicht erstellt hat, und berührt nicht die Anwendungsdaten.`~/.local/share/dev.olivierlb.galeata`).
-- Variablen: `GALEATA_VERSION=v0.2.0` um eine genaue Version zu installieren, `GALEATA_BIN_DIR` für einen anderen Befehlsordner.
+- Variablen: `GALEATA_VERSION=v0.2.0` eine genaue Version zu installieren, `GALEATA_BIN_DIR` für einen anderen Befehlsordner.
 
 Aufbauend auf Ubuntu 22.04: funktioniert auf Pop!_OS 22.04 und neuere Distributionen. Jedes Release enthält auch ein Paket `.deb` (`sudo apt install ./galeata-linux-amd64.deb`).
 </details>

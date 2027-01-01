@@ -28,4 +28,4 @@ Você precisa **Claude Code ou Codex** Só um deles é suficiente. Galeata detec
 Construído em Ubuntu 22.04: funciona em Pop!_OS 22.04 e distribuições mais recentes. Cada versão também contém um pacote `.deb` (`sudo apt install ./galeata-linux-amd64.deb`).
 </details>
 
-Para desenvolvedores, `python3 scripts/install-linux.py` instalar a última compilação do CI (necessidades GitHub CLI ligado).
+Para os desenvolvedores, `python3 scripts/install-linux.py` instalar a última compilação do CI (necessidades GitHub CLI ligado).

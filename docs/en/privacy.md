@@ -6,7 +6,7 @@
 
 # Privacy Policy
 
-This page describes the treatments in the code of Galeata 0.1.0 at 1 December 2026. Galeata is a local Linux application maintained in the repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata). She's not asking for an account. Galeata. Its functions can initiate programs and contact the services described below.
+This page describes the treatments found in the Galeata 0.1.0 at 1 December 2026. Galeata is a local Linux application maintained in the repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata). She's not asking for an account. Galeata. Its functions can initiate programs and contact the services described below.
 
 <a id="données-conservées-sur-votre-machine"></a>
 
@@ -22,7 +22,7 @@ The editor reads and writes files in projects you open. Sessions Codex and Claud
 
 The tokens connections GitHub and GitLab embedded in the Linux Secret Service safe, under the service `dev.olivierlb.galeata`, with an entry associated with the project. They are not registered in SQLite. The disconnect function deletes this entry. Git uses your existing Git authentication mechanisms separately.
 
-The [Missions](missions.md) also retain a private copy, instructions, abstracts, and recapture metadata. Integration and resolution logs can keep the necessary versions for recovery. After full integration, the copy is cleaned and a receipt remains retained; closing a conversation does not automatically delete its copy. The copy's sensitive file filter does not detect all secrets.
+The [Missions](missions.md) also retain a private copy, instructions, abstracts and recapture metadata. Integration and resolution logs can keep the necessary versions for recovery. After full integration, the copy is cleaned and a receipt remains retained; closing a conversation does not automatically delete its copy. The copy's sensitive file filter does not detect all secrets.
 
 <a id="services-que-vous-utilisez-depuis-galeata"></a>
 
@@ -30,7 +30,7 @@ The [Missions](missions.md) also retain a private copy, instructions, abstracts,
 
 | Function | Data likely to leave the machine | Recipient |
 | --- | --- | --- |
-| Codex or Claude Code | Messages, file references, context and operations transmitted by the CLI according to its configuration and authorisations | Supplier and tools configured in this CLI |
+| Codex or Claude Code | Messages, references to files, context and operations transmitted by the CLI according to its configuration and authorisations | Supplier and tools configured in this CLI |
 | Connection GitHub or GitLab | TokenAPI, identification of repository and requests for consultation | HTTPS origin configured for this connection |
 | Fetch, pull or push Git | References and objects Git necessary for operation | Remotes configured in your repository |
 | Terminal, controls, language servers and other programs launched | Data to which these programmes access, depending on their operation | Services used by these programmes |
@@ -64,11 +64,11 @@ The Cloudflare relay necessarily receives the IP address of the connection to pr
 
 ## Retention and deletion
 
-Plans, preferences and events SQLite have no automatic expiry time. Co-operative file reservations add path and session identifiers in SQLite, with an expiration of 30 to 3,600 seconds; the expired lines are cleaned during the next mutations. Active bookings are visible to other agents of the same project to avoid collisions. Close Galeata and save what you want to keep before deleting its application directory. This removal does not remove files from your projects, or sessions from CLI, nor the entries of the system keyring : Disconnect services before deleting local data.
+Plans, preferences and events SQLite have no automatic expiry time. Co-operative file reservations add path and session identifiers in SQLite, with an expiration of 30 to 3,600 seconds; expired lines are cleaned during the next mutations. Active bookings are visible to other agents of the same project to avoid collisions. Close Galeata and save what you want to keep before deleting its application directory. This removal does not remove files from your projects, or sessions from CLI, nor the entries of the system keyring : Disconnect services before deleting local data.
 
-The recovery limits the pending gears to 16 gears of up to 32 Kio and keeps up to eight stopping gears requested. A successful report is removed from the local line. The Cloudflare relay does not keep complete reports in its Durable Object; it keeps the signatures and numbers ofissues without automatic expiry, up to a limit of 10,000 signatures, deduplication identifiers and meters. Diagram 2 report identifiers are deduplicated for 30 days. The details and behaviour of the old Node relay differ: see [relay guide](crash-relay.md).
+The recovery limits the pending gears to 16 gears of up to 32 Kio and keeps up to eight stopping gears requested. A successful report is removed from the local line. The Cloudflare relay does not keep full reports in its Durable Object; it keeps the signatures and numbers ofissues without automatic expiry, up to a limit of 10,000 signatures, deduplication identifiers and meters. Diagram 2 report identifiers are deduplicated for 30 days. The details and behaviour of the old Node relay differ: see [relay guide](crash-relay.md).
 
-The issues GitHub are not deleted automatically. To request the withdrawal of a published report, contact the maintainer from the [repository Galeata](https://github.com/OlivierLB/Galeata), indicating the number of theissue or identifying the report and without adding sensitive data. The withdrawal of a issue does not guarantee copies already made by third parties. Session files and external service data should be managed with these tools or providers.
+The issues GitHub are not deleted automatically. To request the removal of a published report, contact the maintainer from the [repository Galeata](https://github.com/OlivierLB/Galeata), indicating the number of theissue or identifying the report and without adding sensitive data. The withdrawal of a issue does not guarantee copies already made by third parties. Session files and external service data should be managed with these tools or providers.
 
 <a id="contact-et-modifications"></a>
 

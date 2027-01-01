@@ -9,7 +9,7 @@
 As correções e melhorias do projeto oficial são bem-vindas. Para uma mudança significativa, primeiro abrir um issue discutir os requisitos.
 
 1. Criar um garfo e um branch dedicado à sua mudança.
-2. Siga as instruções [desenvolvimento](development.md) e o [CLAUDE.md](../../CLAUDE.md).
+2. Siga as instruções [desenvolvimento](development.md) e a [CLAUDE.md](../../CLAUDE.md).
 3. Verifique as alterações com os comandos apropriados descritos no [guia de desenvolvimento](development.md).
 4. Abrir a pull request Próxima branch `release/X.Y.Z` com o modelo adaptado descrito a seguir. Antes da primeira tag de versão, o alvo é `main`. Apenas o próximo branch preparação da repository oficial pode então abrir um PR para `main` ; ver [processo de publicação](development.md#cycle-de-publication).
 
@@ -23,7 +23,7 @@ Qualquer texto adicionado ou modificado deve ter as suas cinco traduções no ca
 
 Verifique etiquetas alemãs longas e janelas estreitas: nenhum botão ou campo deve transbordar, e uma mudança de idioma deve manter as entradas. Usar variáveis visuais existentes.
 
-Para documentação, alterar as fontes de `docs/fr/`, então regenerar as quatro traduções com `npm run docs:translate`. Inclua os guias gerados e seus caches na mesma contribuição. As instruções de [guia de tradução](translation.md).
+Para documentação, modificar as fontes de `docs/fr/`, então regenerar as quatro traduções com `npm run docs:translate`. Inclua os guias gerados e seus caches na mesma contribuição. As instruções de [guia de tradução](translation.md).
 
 Antes de ti commit, correr `npm run i18n:check`, `npm test` e `npm run docs:check-translations`, bem como controles específicos de mudança. A CI Verifica catálogos e traduções de documentos sem descarregar um modelo. Complete o checklist multilingual do modelo RM/RP.
 
@@ -45,7 +45,7 @@ Os três modelos mantêm os mesmos títulos na mesma ordem: **Contexto**, **Alte
 
 Nas verificações, indicar os comandos realmente executados e seus resultados, em seguida, os controles não executados com sua razão. Adicione observações manuais úteis, incluindo modificação visual. Para uma correcção, descrever a reprodução e o comportamento antes/depois. Mencionar ações de migração, compatibilidade ou implantação apenas quando aplicável.
 
-Os agentes devem ler e preencher o modelo mesmo ao criar CLI ou MCP, em seguida, atualizar a descrição se o perímetro muda. Existem regras sustentáveis [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) e [PESSOAL. md](../../AGENTS.md).
+Os agentes devem ler e preencher o modelo mesmo ao criar CLI ou MCP, em seguida, atualizar a descrição se o perímetro muda. Existem regras sustentáveis [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) e [AGENTES. md](../../AGENTS.md).
 
 <a id="licence-des-contributions"></a>
 
@@ -53,10 +53,10 @@ Os agentes devem ler e preencher o modelo mesmo ao criar CLI ou MCP, em seguida,
 
 Ao apresentar uma contribuição a integrar Galeata, você concorda em propô-lo sob a licença [PolyForm Shield 1.0.0](../../LICENSE)Você deve ter os direitos necessários para apresentá-lo. Você mantém seus direitos autorais; nenhuma transferência de propriedade é solicitada.
 
-Reporte itens de terceiros e suas licenças. Não enviar código confidencial, segredos ou conteúdo cuja licença seria incompatível.
+Reporte itens de terceiros e suas licenças. Não envie nenhum código confidencial, segredos ou conteúdo cuja licença seria incompatível.
 
 <a id="utilisation-et-forks"></a>
 
 ## Utilização e garfos
 
-A utilização pessoal e profissional e as alterações são permitidas nas condições da licença. Garfos para preparar uma contribuição são bem-vindos. A licença não obriga a contribuir; restringe o fornecimento de produtos concorrentes, mesmo gratuitamente, de acordo com seu texto oficial e exceções. Não constitui um bloqueio técnico de cópias nem uma proibição geral de garfos GitHub.
+O uso pessoal e profissional e as alterações são permitidos nas condições da licença. Garfos para preparar uma contribuição são bem-vindos. A licença não obriga a contribuir; restringe o fornecimento de produtos concorrentes, mesmo gratuitamente, de acordo com seu texto oficial e exceções. Não constitui um bloqueio técnico de cópias nem uma proibição geral de garfos GitHub.

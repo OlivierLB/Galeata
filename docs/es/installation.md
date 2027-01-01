@@ -6,7 +6,7 @@
 
 # Instala Galeata
 
-Sólo un comando, sin sudo o dependencia para instalar (Linux x86_64) :
+Sólo un comando, sin sudo o dependencia de instalar (Linux x86_64) :
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/OlivierLB/Galeata/main/install.sh | sh

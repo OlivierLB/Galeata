@@ -6,7 +6,7 @@
 
 # Escribe y navega en código
 
-La sección de archivos completos de Mónaco con respaldo automático, navegación semántica, refactorización controlada y configuración de proyectos. Git, launch, project testing and debugging son independientes de este perímetro.
+La sección de archivos completos de Mónaco con respaldo automático, navegación semántica, refactorización controlada y configuración de proyectos. Git, launch, project testing and debugging are independent of this perimeter.
 
 <a id="préserver-le-travail"></a>
 
@@ -16,7 +16,7 @@ La copia de seguridad automática se activa después de un segundo sin entrada; 
 
 En la vista previa del navegador, no se intenta grabar en el disco: la interfaz indica « Brouillon local conservé » y deshabilitar el botón Guardar.
 
-Los borradores se mantienen localmente después de 300 ms sin entrar, en la versión de la página y antes de abrir otro proyecto. Una reapertura los recupera. Si el disco ha cambiado, se suspende la copia de seguridad automática: Comparar permite volver a leer las versiones, Mantenga mis cambios explícitamente adopta la nueva versión del disco como base, Reload abandona los cambios locales después de la confirmación. Los borradores cuyo archivo ha desaparecido se mantienen para la recuperación después de la re-creación.
+Los borradores se guardan localmente después de 300 ms sin entrar, en la versión de la página y antes de abrir otro proyecto. Una reapertura los recupera. Si el disco ha cambiado, se suspende la copia de seguridad automática: Comparar permite releer versiones, Mantenga mis cambios explícitamente adopta la nueva versión del disco como base, Reload abandona los cambios locales después de la confirmación. Los borradores cuyo archivo ha desaparecido se mantienen para la recuperación después de la re-creación.
 
 El almacenamiento local debe estar disponible: una interrupción repentina puede perder los últimos éxitos antes de la próxima grabación del proyecto. La vista previa del navegador mantiene borradores pero no puede escribir al post.
 
@@ -30,13 +30,13 @@ Ctrl+click y F12 abren una definición. In JavaScript/TypeScript, el Ctrl+click 
 
 El servidor puede proporcionar terminación, importación, documentación, firmas, diagnósticos, implementaciones y formato. F2 y clic derecho abren el nombre; Ctrl+. muestra las correcciones disponibles cerca del código. Alt+Shift+ O o clic derecho organiza las importaciones. Las acciones que contienen cambios de texto pasan por una vista previa/después con selección de archivos. El disco y los búferes se revisan antes de la aplicación. Se rechazan versiones obsoletas, solapas y caminos fuera del proyecto. Los cambios se aplican a los buffers con cancelación y luego siguen el ajuste automático de copia de seguridad.
 
-La creación, desplazamiento o eliminación de archivos propuestos por un servidor y comandos arbitrarios del servidor no son ejecutados por las correcciones. Esta conexión no abre definiciones fuera del proyecto.
+La creación, desplazamiento o eliminación de archivos propuestos por un servidor y comandos arbitrarios del servidor no son ejecutados por las correcciones. Las definiciones fuera del proyecto no se abren por esta conexión.
 
 <a id="recherche-et-confort"></a>
 
 ## Investigación y comodidad
 
-La investigación existente sigue siendo accesible por Ctrl+Shift+F. Filtros y patrones de sustitución añaden patrones de archivos para incluir o excluir, separados por semicolon, por ejemplo **/*.{ts,tsx}**. El reemplazo es literal y sensible a casos, como la investigación; carga todas las páginas e incluye búferes modificados. No se aplica ningún reemplazo antes de la vista previa. Una operación se limita a 100 archivos y 8 Mio de vista previa; una búsqueda demasiado amplia requiere filtros más precisos.
+La investigación existente sigue siendo accesible por Ctrl+Shift+F. Filtros y patrones de sustitución añaden patrones de archivos para incluir o excluir, separados por semicolon, por ejemplo **/*.{ts,tsx}; src/**. El reemplazo es literal y sensible a casos, como la investigación; carga todas las páginas e incluye búferes modificados. No se aplica ningún reemplazo antes de la vista previa. Una operación se limita a 100 archivos y 8 Mio de vista previa; una búsqueda demasiado amplia requiere filtros más precisos.
 
 Preferencias → Editor reúne las secciones Grabación, Lectura y Entración, Atajos y Herramientas del Idioma. El menú Archivo contiene pinning, vista lado a lado, renombre y eliminación. La barra inferior indica el estado del archivo activo y ofrece el selector de idioma común a la aplicación. Los campos de texto se validan en la salida del campo o con Enter; se reportan valores inválidos y fallos de almacenamiento. Los atajos usan Ctrl, Alt, Shift y el nombre clave (F2, F12, Espacio o letra). Los ajustes pertenecen al proyecto.
 
@@ -64,13 +64,13 @@ Ejemplo:
 }
 ```
 
-Cada entrada acepta comando, args, rootMarkers, settings, inicializationOptions y formatter. Los instructores reciben el texto en stdin y sólo devuelven el texto formateado en stdout; {path} y {relativePath} reemplazan caminos no interpretados con cáscara. Los errores dejan el búfer recuperable.
+Cada entrada acepta comando, args, rootMarkers, settings, inicializationOptions y formatter. Los formadores reciben texto sobre stdin y devuelven sólo texto formateado en stdout; {path} y {relativePath} caminos sustitutos sin interpretación de shell. Los errores dejan el búfer recuperable.
 
 La raíz del servidor es la carpeta más cercana que contiene un marcador, limitado al proyecto. Los marcadores predeterminados cubren Cargo.toml, go.mod, pyproject.toml, pyrightconfig.json, tsconfig.json, jsconfig.json y package.json según el idioma. Los subproyectos pueden tener sus propios foros. JavaScript y TypeScript compartir una instancia cuando sus configuraciones son idénticas.
 
-Presets detect rust-analyzer, pyright-langserver, typescript-language-servidor, gopls, clangd, vscode-html-language-servidor, vscode-css-language-servidor, vscode-json-language-servidor, yaml-language-servidor Cualquier idioma reconocido puede utilizar un servidor configurado explícitamente. La disponibilidad se muestra en Preferencias → Publisher → Herramientas de Idioma ; Relanzar la herramienta fuerza su re-creación a la siguiente petición.
+Presets detect rust-analyzer, pyright-langserver, typescript-language-servidor, gopls, clangd, vscode-html-language-servidor, vscode-css-language-servidor, vscode-json-language-servidor, yaml-language Cualquier idioma reconocido puede utilizar un servidor configurado explícitamente. La disponibilidad se muestra en Preferencias → Publisher → Herramientas de Idioma ; Relanzar la herramienta fuerza su re-creación a la siguiente petición.
 
-El motor TypeScript Sólo conoce los modelos abiertos: sus diagnósticos de sintaxis siguen activos, pero los diagnósticos semánticos son proporcionados por el servidor vinculado al proyecto. Esto evita falsificaciones « module introuvable » debido a la ausencia de tsconfig, ambiente y tipos de nodos_módulos en el motor aislado. Si no hay servidor disponible, no se evalúan los errores semánticos del proyecto; Este estado se indica en Preferencias → Editor → Herramientas de Idioma. Las funciones realmente anunciadas por el servidor determinan las capacidades activas. Hasta ocho casos, 128 documentos por procedimiento, 2 documentos Mio y 8 mensajes Mio. Los intercambios tienen un retraso de ocho segundos, los entrenadores quince segundos. Los procesos se detienen cuando se cambia el proyecto o se cierra la aplicación. Nuevas carreteras de idiomas.* están reservados para la interfaz, fuera MCP.
+El motor TypeScript Sólo conoce los modelos abiertos: sus diagnósticos de sintaxis permanecen activos, pero los diagnósticos semánticos son proporcionados por el servidor vinculado al proyecto. Esto evita falsificaciones « module introuvable » debido a la ausencia de tsconfig, ambiente y tipos de nodos_módulos en el motor aislado. Si no hay servidor disponible, no se evalúan los errores semánticos del proyecto; Este estado se indica en Preferencias → Editor → Herramientas de Idioma. Las funciones realmente anunciadas por el servidor determinan las capacidades activas. Hasta ocho casos, 128 documentos por procedimiento, 2 documentos Mio y 8 mensajes Mio. Los intercambios tienen un retraso de ocho segundos, los entrenadores quince segundos. Los procesos se detienen cuando se cambia el proyecto o se cierra la aplicación. Nuevas carreteras de idiomas.* están reservados para la interfaz, fuera MCP.
 
 <a id="couverture-et-vérification"></a>
 
@@ -78,7 +78,7 @@ El motor TypeScript Sólo conoce los modelos abiertos: sus diagnósticos de sint
 
 Los cincuenta idiomas iniciales tienen un ejemplo de detección y una prueba de coloración en pruebas/fixturas/lengua-samples.json. Mónaco proporciona gramática integrada; gramáticas complementarias garantizan una coloración lexical básica. Ver y Svelte reconocer bloques de script JavaScript/TypeScript, estilo CSS/SCSS/Less y expresiones de plantilla; JSX/TSX y HTML utilizan su gramática incorporada. Esta cobertura sintáctica no promete las mismas capacidades semánticas en todos los ecosistemas.
 
-Las pruebas incluyen conflictos, cancelación de cambios de vista previa, reemplazo filtrado, borradores huérfanos, preferencias, archivos mixtos y virtualización de cien mil archivos de línea. Servicios reales TypeScript, Python y JSON confirman navegación, referencias, finalización, firmas, símbolos, renombre, corrección de importación, diagnóstico y formato. Otros servidores permanecen condicionados por sus capacidades de presencia y versión.
+Las pruebas incluyen conflictos, cancelación de cambios de vista previa, reemplazo filtrado, borradores huérfanos, preferencias, archivos mixtos y virtualización de cien mil archivos de línea. Servicios reales TypeScript, Python y JSON validan navegación, referencias, terminación, firmas, símbolos, renombre, corrección de importación, diagnóstico y formato. Otros servidores permanecen condicionados por sus capacidades de presencia y versión.
 
 Para reproducir pruebas de servidor reales en una carpeta ignorada repository :
 

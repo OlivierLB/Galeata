@@ -13,7 +13,7 @@ Clique no nome branch **inferior esquerdo** para abrir o seletor rápido. Procur
 ## Ramificações e fusão
 
 - A lista separa o branches local e remoto. O filtro permite encontrar uma branch Pelo nome dele.
-- **`Activer`** altera a branch comum. Para uma branch distante, Galeata reutilizar a sua branch Monitorização ou criação local. Uma branch utilizado em outra worktree Não pode ser activado aqui.
+- **`Activer`** altera a branch comum. Para uma branch distante, Galeata reutilizar a sua branch Monitorização local ou cria-a. Uma branch utilizado em outra worktree Não pode ser activado aqui.
 - **`Créer et activer`** cria uma branch a partir da posição atual e alternar.
 - **`Fusionner`** abre uma comparação com uma fonte local ou remota e um destino local de escolha. A visão geral lista o commits integrar (primeiros 100 exibidos), arquivos e diferenças de alterações de código do ancestral comum; Ele não prevê conflitos. A fusão gira para o destino escolhido e fica lá. Requer uma árvore de trabalho limpa e abas salvas. Uma branch ocupado por outro worktree não pode servir como destino. Se uma referência tiver mudado desde a pré-visualização, atualize a comparação antes de confirmar.
 
@@ -27,7 +27,7 @@ Página **`Conflits`** listar os arquivos a serem resolvidos e permanecer acess�
 
 Clique em um arquivo para abrir três painéis: destino, resultado editável, fonte. Os nomes de branches são exibidos quando disponíveis. O ancestral comum é consultado separadamente. Em uma janela estreita, um seletor seleciona a versão exibida ao lado do resultado.
 
-Utilização « Conflit précédent » e « Conflit suivant », então escolha um bloco de destino, fonte ou ambos os blocos. Você também pode editar livremente o resultado. « Enregistrer et marquer résolu » escreve e, em seguida, indexa o arquivo; ele permanece desativado enquanto os marcadores de conflito permanecerem. Uma modificação externa do arquivo ou seu conflito bloqueia a escrita: feche e reabra o editor para voltar do estado atual.
+Utilização « Conflit précédent » e « Conflit suivant », então escolha um bloco de destino, fonte ou ambos os blocos. Você também pode editar livremente o resultado. « Enregistrer et marquer résolu » escreve e então indexa o arquivo; ele permanece desativado enquanto os marcadores de conflito permanecerem. Uma modificação externa do arquivo ou seu conflito bloqueia a escrita: feche e reabra o editor para voltar do estado atual.
 
 Os botões de versão completa substituem todo o arquivo após a confirmação; eles também permitem aceitar uma exclusão. Os arquivos binários e não UTF-8 só oferecem essas escolhas completas, preservando seus bytes. Links simbólicos, submódulos e arquivos que excedem os limites de leitura requerem uma ferramenta adequada e, em seguida, indexação manual. Os conflitos de renome são tratados de acordo com os caminhos não fundidos levantados por Git.
 
@@ -42,7 +42,7 @@ Página **`Stash`** propõe uma mensagem opcional. « Créer le stash » coloca 
 Após ter activado a branch escolher:
 
 - **`Appliquer et conserver`** : restaura os arquivos e mantém o stash.
-- **`Restaurer et retirer (pop)`** : restaura arquivos e, em seguida, remove o stash Se a operação tiver êxito. Git mantém o stash em caso de conflito.
+- **`Restaurer et retirer (pop)`** : restaura arquivos e remove o stash Se a operação tiver êxito. Git mantém o stash em caso de conflito.
 
 A restauração também restaura as alterações indexadas. Identificador de conteúdo é verificado no momento da ação para evitar restaurar outro stash se a lista tiver sido alterada num terminal.
 

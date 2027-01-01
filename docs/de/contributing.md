@@ -17,13 +17,13 @@ Fixes und Verbesserungen des offiziellen Projekts sind willkommen. Für eine sig
 
 ## Verpflichtende Übersetzungen
 
-Jede Evolution muss in Englisch verwendbar sein ()`en`), Französisch (`fr`), Spanisch (`es`), Portugiesisch (`pt-BR`) und Deutsch (`de`. Englisch bleibt die Standard- und Notfallsprache.
+Jede Evolution muss in Englisch verwendbar sein ()`en`), Französisch (`fr`), Spanisch (`es`), Portugiesisch`pt-BR`) und Deutsch (`de`. Englisch bleibt die Standard- und Notfallsprache.
 
 Jeder hinzugefügte oder geänderte Text muss seine fünf Übersetzungen im entsprechenden Feld von `src/i18n/`mit den gleichen Schlüsseln und Parametern. Dazu gehören Fehler, persistente Nachrichten, Validierungen, Bulletins und Accessibility Labels. Die englische Falte dient der Robustheit und ersetzt keine fehlende Übersetzung. Benutzerinhalte, technische Namen und externe Ausgaben bleiben unverändert.
 
 Überprüfen Sie lange deutsche Etiketten und schmale Fenster: Kein Button oder Feld darf überlaufen, und ein Sprachwechsel muss die Einträge behalten. Verwenden Sie vorhandene visuelle Variablen.
 
-Für die Dokumentation ändern Sie die Quellen von `docs/fr/`, regenerieren Sie dann die vier Übersetzungen mit `npm run docs:translate`Fügen Sie die generierten Leitfäden und ihre Caches in den gleichen Beitrag ein. Generationsanweisungen sind in der [Übersetzungsführer](translation.md).
+Zur Dokumentation ändern Sie die Quellen von `docs/fr/`, regenerieren Sie dann die vier Übersetzungen mit `npm run docs:translate`Fügen Sie die generierten Leitfäden und ihre Caches in den gleichen Beitrag ein. Generationsanweisungen sind in der [Übersetzungsführer](translation.md).
 
 Vor dir commit, Lauf `npm run i18n:check`, `npm test` und `npm run docs:check-translations`sowie änderungsspezifische Kontrollen. Die CI prüft Kataloge und Dokumentübersetzungen, ohne eine Vorlage herunterzuladen. Füllen Sie die mehrsprachige Checkliste des MR/PR-Modells aus.
 
@@ -31,7 +31,7 @@ Vor dir commit, Lauf `npm run i18n:check`, `npm test` und `npm run docs:check-tr
 
 ## Format der MR/PR
 
-Jede MRGitLab) oder PR (GitHub) verwendet eines dieser drei Modelle. Der Titel folgt zum Beispiel konventionellen Commits `feat: add session search` oder `fix: preserve terminal selection` Die Beschreibung ist auf Französisch.
+Jede MRGitLab) oder PR (GitHub) verwendet eine dieser drei Vorlagen. Der Titel folgt zum Beispiel konventionellen Commits `feat: add session search` oder `fix: preserve terminal selection` Die Beschreibung ist auf Französisch.
 
 | Typ | Wann man es benutzt | GitHub | GitLab |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ Die drei Modelle halten die gleichen Überschriften in der gleichen Reihenfolge:
 
 Geben Sie in den Prüfungen die tatsächlich ausgeführten Befehle und ihre Ergebnisse an, dann die nicht ausgeführten Steuerelemente mit ihrem Grund. Fügen Sie nützliche manuelle Beobachtungen hinzu, einschließlich visueller Änderungen. Beschreiben Sie für eine Korrektur die Reproduktion und das Verhalten davor/nachher. Erwähnen Sie Migrations-, Kompatibilitäts- oder Bereitstellungsmaßnahmen nur wenn zutreffend.
 
-Agenten müssen die Vorlage lesen und ausfüllen, auch wenn sie von CLI oder MCPAktualisieren Sie dann die Beschreibung, wenn sich der Umfang ändert. Nachhaltige Regeln sind in [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) und [PERSONAL](../../AGENTS.md).
+Agenten müssen die Vorlage lesen und ausfüllen, auch wenn sie von CLI oder MCPAktualisieren Sie dann die Beschreibung, wenn sich der Umfang ändert. Nachhaltige Regeln sind in [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) und [AGENTUREN.md](../../AGENTS.md).
 
 <a id="licence-des-contributions"></a>
 

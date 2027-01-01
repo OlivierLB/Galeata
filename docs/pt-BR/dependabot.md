@@ -21,7 +21,7 @@ A fusão só se realiza após a aprovação dos controles obrigatórios. `main`
 (`frontend`, `native`). Ainda há necessidade de ler à mão: grandes atualizações e
 atualizações menores de uma versão `0.x` (incompatível no sentido de semver).
 
-Lado dos pré-requisitos repository : opção « Allow auto-merge » activada.
+Lado pré-requisito repository : opção « Allow auto-merge » activada.
 
 Para limitar o número de PRs, as atualizações de patch são agrupadas em um
 apenas RP semanal por diretório (npm root, crash-relay, carga). As apostas
@@ -54,6 +54,6 @@ Cada alerta rejeitado está aqui listado com a sua justificação.
 | --- | --- | --- | --- |
 | GHSA-wrw7-89jp-8q8g (RUSTSEC-2024-0429) | `glib` 0, 18, 5 (Ruste) | Rejeitado: Código vulnerável não utilizado | Dependência Transitiva de Tauri 2 → `gtk` 0.18; nenhuma actualização possível antes da passagem de Tauri para GTK 4. `VariantStrIter` não é chamado por Galeata Ou os seus vícios. |
 
-Uma regra de auto-triagem (Configurações → Código de segurança → Regras de Dependbot) fecha
+Uma regra de auto-triagem (Configurações → Código de segurança → Regras Dependbot) fecha
 automaticamente este aviso se reaparecer. Não direcionar o pacote inteiro `glib` :
 Uma opinião futura que é verdadeiramente alcançável seria mascarada.

@@ -6,7 +6,7 @@
 
 # Mascotas de tortuga
 
-La tortuga aparece pequeña en la parte inferior de la barra de navegación, en lugar del antiguo espacio personal. Sigue siendo visible en cada página y sigue las acciones reales de la aplicación. Una autorización, pregunta o plan para ser validada sigue siendo una prioridad, incluso en otra conversación. Su condición está disponible en el fly-by y para los lectores de pantalla, sin palabras bajo el carácter. Los acontecimientos de Claude Code y Codex se toman en cuenta cuando los comandos se ocultan en modo « Texte uniquement ».
+La tortuga aparece pequeña en la parte inferior de la barra de navegación, en lugar del antiguo espacio personal. Sigue siendo visible en cada página y sigue las acciones reales de la aplicación. Una autorización, pregunta o plan para ser validada sigue siendo una prioridad, incluso en otra conversación. Su condición está disponible en la escala de vuelo y para los lectores de pantalla, sin palabras bajo el carácter. Los acontecimientos de Claude Code y Codex se toman en cuenta cuando los comandos se ocultan en modo « Texte uniquement ».
 
 | Evento | Animación |
 | --- | --- |
@@ -16,15 +16,15 @@ La tortuga aparece pequeña en la parte inferior de la barra de navegación, en 
 | Escribir un archivo por la AIAI | Escritura |
 | Reproducir archivos o buscar por lAI | Reflexión |
 | Ejecución de una herramienta | Breakdance |
-| Dirigir el comando en progreso (fetch, pull, push, commit, branch, fusión, stash, índice ...) | Breakdance until end of request |
+| Dirigir el comando en progreso (fetch, pull, push, commit, branch, fusión, stash, índice ...) | Breakdance until the end of the request |
 | Commit, push fusión exitosa | Gran celebración |
 | Otras acciones exitosas de Git | Salto |
 | Crear, renombrar, borrar o guardar un archivo | Escribir luego saltar |
 | Abrir un archivo o final de una búsqueda | Ojos alrededor de ella |
 | Buscar el proyecto o abrir una comparación | Reflexión |
-| La verificación comenzó desde entonces Galeata | Breakdance y luego celebración o deshonesto dependiendo del resultado |
+| La verificación comenzó desde entonces Galeata | Breakdance y luego celebración o mala conducta dependiendo del resultado |
 | Apertura del terminal | Breakdance then celebration |
-| Autorización, pregunta o plan para ser validado | Expectativa |
+| Autorización, pregunta o plan a validar | Expectativa |
 | Fin de la respuesta | Celebración |
 | Archivo guardado o paso completado | Salto |
 | Etapa final del plan finalizado | Gran celebración |
@@ -36,7 +36,7 @@ Hacer clic en la tortuga la hace bailar. El pequeño botón de pausa memoriza la
 
 <a id="déclencher-une-réaction-depuis-le-code"></a>
 
-## Trigger una reacción del código
+## Intente una reacción del código
 
 ```ts
 import { mascot } from './mascot/store.ts';
@@ -47,7 +47,7 @@ mascot.react('text-edit', conversationId); // Une conversation seulement.
 
 Las acciones disponibles son: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` y `error`. Eventos estandarizados de agentes alimentados automáticamente `onAgentEvents`Una nueva respuesta cancela la reacción anterior de esta conversación.
 
-Solicitudes `src/mascot/requests.ts` : La animación de la actividad se muestra hasta la resolución o rechazo de la verdadera promesa. Las transacciones competitivas tienen identificadores independientes. Lecturas de fondo (`git.status`, `git.overview`, los archivos revisados periódicamente, las preferencias... permanecen en silencio.
+Solicitudes `src/mascot/requests.ts` La animación de la actividad permanece mostrada hasta la resolución o rechazo de la verdadera promesa. Las transacciones competitivas tienen identificadores independientes. Lecturas de fondo (`git.status`, `git.overview`, los archivos revisados periódicamente, las preferencias... permanecen en silencio.
 
 Para vincular otra operación asincrónica:
 
@@ -65,7 +65,7 @@ try {
 }
 ```
 
-`getOverview(conversationId)` selecciona el estado de la mascota global: esperando una AI, error, operación en curso, reacción temporal y actividad AI. El cambio del proyecto cancela las reacciones e ignora las respuestas tardías del antiguo proyecto. Los comandos escritos libremente en un terminal no se adivinan de su texto; los comandos conocidos provienen de acciones de Git y herramientas de agente.
+`getOverview(conversationId)` selecciona el estado de la mascota global: esperando una AI, error, operación en curso, reacción temporal y actividad AI. El cambio del proyecto cancela las reacciones e ignora las respuestas tardías del antiguo proyecto. Los comandos escritos libremente en un terminal no se adivinan de su texto; los comandos conocidos provienen de acciones Git y herramientas de agente.
 
 El registro `src/mascot/animations.ts` define el tablero, poses, tasa y duración de las reacciones. El componente `TurtleMascot` aceptar un `agentId` y una alternativa `compact` para la barra de navegación.
 

@@ -13,7 +13,7 @@ Click on the name branch **bottom left** to open the quick selector. Look for a 
 ## Branches and merging
 
 - The list separates the branches local and remote. The filter allows to find a branch by his name.
-- **`Activer`** changes the branch common. For a branch distant, Galeata reuse its branch local monitoring or create it. One branch used in another worktree Can't be activated here.
+- **`Activer`** changes the branch common. For a branch distant, Galeata reuse its branch local monitoring or creates it. One branch used in another worktree Can't be activated here.
 - **`Créer et activer`** creates a branch from the current position and switch over.
 - **`Fusionner`** opens a comparison with a local or remote source and a local destination of choice. The overview lists the commits integrate (first 100 displayed), files and diff of source changes from common ancestor; He doesn't predict conflicts. The fusion turns to the chosen destination and stays there. It requires a clean work tree and saved tabs. One branch occupied by another worktree cannot serve as a destination. If a reference has changed since the preview, update the comparison before confirming.
 
@@ -42,7 +42,7 @@ Tab **`Stash`** proposes an optional message. « Créer le stash » sets aside t
 After having activated the branch choose:
 
 - **`Appliquer et conserver`** : restores the files and keeps the stash.
-- **`Restaurer et retirer (pop)`** : restores files and then removes the stash if the operation succeeds. Git keeps the stash in case of conflict.
+- **`Restaurer et retirer (pop)`** : restores files and removes the stash if the operation succeeds. Git keeps the stash in case of conflict.
 
 Restoration also restores indexed changes. Content identifier is reverified at the time of action to avoid restoring another stash if the list has changed in a terminal.
 

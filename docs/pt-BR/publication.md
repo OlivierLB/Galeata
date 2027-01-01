@@ -6,7 +6,7 @@
 
 # Sítio Web público
 
-O sítio público é gerado desde a repository e hospedado em GitHub Páginas no Endereço <https://olivierlb.github.io/Galeata/>. Apresenta Galeata, usar casos, documentação em cinco idiomas e notas de versões estáveis. Um feed RSS e um sitemap são gerados com o site.
+O site público é gerado desde a repository e hospedado em GitHub Páginas no Endereço <https://olivierlb.github.io/Galeata/>. Apresenta Galeata, usar casos, documentação em cinco idiomas e notas de versões estáveis. Um feed RSS e um sitemap são gerados com o site.
 
 <a id="activation-initiale"></a>
 
@@ -26,20 +26,20 @@ As capturas provêm do modo de prévia com os seus dados de demonstração; não
 
 ## Verificação local
 
-Executar `node scripts/capture-site.mjs`então `npm run site:build`O resultado está em `site-dist`Sem o arquivo de lançamento fornecido como argumento para o gerador, a lista está vazia; o link para lançamentos GitHub manter-se disponível. Os textos de apresentação estão em `site/messages.json`, com as mesmas chaves nas cinco línguas.
+Executar `node scripts/capture-site.mjs`então `npm run site:build`O resultado está em `site-dist`. Sem arquivos de lançamento fornecidos como argumento para o gerador, a lista está vazia; link para versões GitHub manter-se disponível. Os textos de apresentação estão em `site/messages.json`, com as mesmas chaves nas cinco línguas.
 
-A publicação usa apenas corredores Linux padrão e GitHub Páginas repository Público oficial. Está desactivado em cópias privadas. Limites livres de GitHub manter-se aplicável. A publicação não garante a indexação por mecanismos de busca ou por um público.
+A publicação usa apenas corredores Linux padrão e GitHub Páginas repository Público oficial. Está desactivado em cópias privadas. Limites livres de GitHub manter-se aplicável. A publicação não garante a indexação pelos motores de busca nem pelo público.
 <a id="référencement-et-mesure"></a>
 
 ## Referência e medição
 
-As páginas de casos habituais visam pesquisas relacionadas com Claude Code em Linux, em uma interface Linux para Codex e a revista Git com um agente. Estes objectivos descrevem o produto; Nenhum volume ou ranking de pesquisa é assumido. Os títulos, descrições e conteúdos são específicos de cada página. Descrições documentais são automaticamente extraídas de guias.
+As páginas de casos habituais visam pesquisas relacionadas com Claude Code em Linux, em uma interface Linux para Codex e a revista Git com um agente. Estes objectivos descrevem o produto; Nenhum volume ou ranking de pesquisa é assumido. Os títulos, descrições e conteúdos são específicos de cada página. As descrições documentais são extraídas automaticamente de guias.
 
-Controles de publicação verificam títulos, descrições, títulos principais, links internos, URLs canônicas, variantes de linguagem e dados estruturados. Os dados descrevem o software, as páginas e sua linha Ariane, sem avisos ou notas inventadas. O site permanece estático HTML sem JavaScript d) serviço de análise de exposição ou pagamento.
+Controles de publicação verificam títulos, descrições, títulos principais, links internos, URLs canônicas, variantes de linguagem e dados estruturados. Os dados descrevem o software, as páginas e sua linha Ariane, sem avisos ou notas inventadas. O site permanece estático HTML sem JavaScript d) Serviço de análise de exposição ou pagamento.
 
 Após a primeira publicação, adicione a propriedade com prefixo de URL `https://olivierlb.github.io/Galeata/` no Google Search Console. Colocar o código de validação HTML na variável GitHub Ações `SITE_GOOGLE_VERIFICATION`em seguida, reinicie o fluxo de trabalho. Enviar uma vez `https://olivierlb.github.io/Galeata/sitemap.xml`. O Mapa do Site é então atualizado automaticamente. O Console de Pesquisa permite visualizar impressões, cliques e problemas de indexação gratuitamente; Esses dados requerem consulta humana para decidir sobre desenvolvimentos editoriais.
 
-Arquivo `robots.txt` gerado neste subdiretório não substitui o da raiz do domínio: os motores consultam `/robots.txt`A descoberta também é baseada em links públicos e no mapa do site enviado. Nenhum robô deve ser bloqueado no arquivo root para este caminho.
+Arquivo `robots.txt` gerado neste subdiretório não substitui o da raiz do domínio: os motores consultam `/robots.txt`A descoberta também se baseia em links públicos e no mapa do site submetido. Nenhum robô deve ser bloqueado no arquivo root para este caminho.
 
 Referências: [variantes linguísticas](https://developers.google.com/search/docs/specialty/international/localized-versions), [URL da Canon](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) e [dados de software estruturados](https://developers.google.com/search/docs/appearance/structured-data/software-app).
 

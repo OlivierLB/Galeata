@@ -76,7 +76,16 @@
       "afin de discuter du besoin.": "to discuss the requirements.",
       "Ouvrez une": "Open a",
       ", en expliquant le problème, le changement et les vérifications réalisées.": ", explaining the problem, the change and the checks performed.",
-      "Le texte de la licence fait foi ; ce résumé ne le modifie pas. Les dépendances et ressources tierces conservent leurs licences respectives.": "The official license text governs; this summary does not amend it. Dependencies and third-party resources retain their respective licenses."
+      "Le texte de la licence fait foi ; ce résumé ne le modifie pas. Les dépendances et ressources tierces conservent leurs licences respectives.": "The official license text governs; this summary does not amend it. Dependencies and third-party resources retain their respective licenses.",
+      "Mascotte": "Mascot",
+      ") utilise l'un de ces trois modèles. Le titre suit Conventional Commits, par exemple": ") uses one of these three templates. The title follows Conventional Commits, for example",
+      "Éditeur simplifié explicitement affiché lorsque Monaco n’est pas disponible.": "The simplified editor is explicitly displayed when Monaco is unavailable.",
+      "Interrompt le tour de l’exécutant sans effacer ses fichiers": "Interrupts the worker's turn without deleting its files",
+      "Création de fichiers et dossiers, renommage et suppression de fichiers ; détection des modifications externes et refus d’écrasement silencieux.": "Create, rename and delete files and folders; detect external changes and refuse silent overwrites.",
+      "(chiffrée), avec le droit Issues en écriture sur": "(encrypted), with Issues: write permission on",
+      "Une intégration interrompue garde un journal ; le pilote peut renouveler sa déclaration pour la reprendre. Un fichier modifié entre-temps provoque un conflit ; aucune reprise ne force son écrasement. Une intégration incomplète ne peut pas être nettoyée par l’interface.": "An interrupted integration preserves its log; the pilot can repeat the integration declaration to resume it. A file modified in the meantime causes a conflict; resuming never forces an overwrite. An incomplete integration cannot be cleaned up from the interface.",
+      "Chaque entrée accepte command, args, rootMarkers, settings, initializationOptions et formatter. Les formateurs reçoivent le texte sur stdin et renvoient uniquement le texte formaté sur stdout ; {path} et {relativePath} remplacent les chemins sans interprétation par un shell. Les erreurs laissent le buffer récupérable.": "Each entry accepts command, args, rootMarkers, settings, initializationOptions and formatter. Formatters receive text on stdin and return only formatted text on stdout; {path} and {relativePath} substitute paths without shell interpretation. Errors leave the buffer recoverable.",
+      "identifie la conversation pilote à partir du processus appelant sur le socket Unix et en déduit la source. Les exécutants et les terminaux indépendants ne peuvent pas écrire. La mémoire reste propre au projet.": "identifies the pilot conversation from the process calling the Unix socket and derives the source. Workers and independent terminals cannot write. Memory remains project-specific."
     }
   },
   "targets": {

@@ -23,7 +23,7 @@ Cualquier texto añadido o modificado debe tener sus cinco traducciones en el ca
 
 Compruebe las etiquetas alemanas largas y las ventanas estrechas: ningún botón o campo debe desbordarse, y un cambio de idioma debe mantener las entradas. Use variables visuales existentes.
 
-Para la documentación, cambie las fuentes de `docs/fr/`, luego regenerar las cuatro traducciones con `npm run docs:translate`. Incluir las guías generadas y sus caches en la misma contribución. Las instrucciones de generación están en [guía de traducción](translation.md).
+Para documentación, modifique las fuentes de `docs/fr/`, luego regenerar las cuatro traducciones con `npm run docs:translate`. Incluir las guías generadas y sus caches en la misma contribución. Las instrucciones de generación están en [guía de traducción](translation.md).
 
 Antes de ti commit, corre `npm run i18n:check`, `npm test` y `npm run docs:check-translations`, así como controles de cambio específicos. El CI comprueba catálogos y traducciones de documentos sin descargar una plantilla. Complete la lista multilingüe del modelo MR/PR.
 
@@ -31,7 +31,7 @@ Antes de ti commit, corre `npm run i18n:check`, `npm test` y `npm run docs:check
 
 ## Format of MR/PR
 
-Cada RM (MR)GitLab) o PR (GitHub) utiliza uno de estos tres modelos. El título sigue a las Comisiones Convencionales, por ejemplo `feat: add session search` o `fix: preserve terminal selection` ; la descripción es en francés.
+Cada RM (MR)GitLab) o PR (GitHub) utiliza una de estas tres plantillas. El título sigue a las Comisiones Convencionales, por ejemplo `feat: add session search` o `fix: preserve terminal selection` ; la descripción es en francés.
 
 | Tipo | Cuándo utilizarlo | GitHub | GitLab |
 | --- | --- | --- | --- |
@@ -45,15 +45,15 @@ Los tres modelos mantienen los mismos títulos en el mismo orden: **Antecedentes
 
 En los cheques, indicar los comandos efectivamente ejecutados y sus resultados, luego los controles no ejecutados con su razón. Añadir observaciones manuales útiles, incluyendo la modificación visual. Para una corrección, describa la reproducción y el comportamiento antes o después. Mention migration, compatibility or deployment actions only when applicable.
 
-Los agentes deben leer y rellenar la plantilla incluso cuando crean por CLI o MCP, luego actualizar la descripción si el perímetro cambia. Reglas sostenibles [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) y [STAFF.md](../../AGENTS.md).
+Los agentes deben leer y rellenar la plantilla incluso cuando crean por CLI o MCP, luego actualizar la descripción si el perímetro cambia. Reglas sostenibles [CLAUDE.md](../../CLAUDE.md#merge-requests-et-pull-requests) y [AGENTS.md](../../AGENTS.md).
 
 <a id="licence-des-contributions"></a>
 
 ## Concesión de contribuciones
 
-Al presentar una contribución a ser integrada Galeata, usted acepta proponerlo bajo la licencia [PolyForm Shield 1.0.0](../../LICENSE)Usted debe tener los derechos necesarios para someterlo. Retiene sus derechos de autor; no se solicita transferencia de propiedad.
+Al presentar una contribución a ser integrada Galeata, usted acepta proponerlo bajo la licencia [PolyForm Shield 1.0.0](../../LICENSE)Usted debe tener los derechos necesarios para someterlo. Usted conserva sus derechos de autor; no se solicita transferencia de propiedad.
 
-Informar artículos de terceros y sus licencias. No presente código, secretos o contenido confidencial cuya licencia sería incompatible.
+Informar artículos de terceros y sus licencias. No presente ningún código, secretos o contenido confidencial cuya licencia sería incompatible.
 
 <a id="utilisation-et-forks"></a>
 

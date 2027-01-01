@@ -39,7 +39,7 @@ npm ci --prefix services/crash-relay/cloudflare
 npm test --prefix services/crash-relay/cloudflare
 ```
 
-The test compiles with Wrangler pinned then uses the real runtime `workerd` via Miniflare. LAPI GitHub is simulated: validation, refusal of bodies too big, failures/resumption, deduplication after restart, competition, limit per customer and daily ceiling. No real ticket is created.
+The test compiles with Wrangler pinned then uses the real runtime `workerd` via Miniflare. LAPI GitHub is simulated: validation, refusal of bodies too large, failures/resumption, deduplication after restart, competition, limit per customer and daily ceiling. No real ticket is created.
 
 <a id="activation-dans-ton-compte"></a>
 
@@ -48,7 +48,7 @@ The test compiles with Wrangler pinned then uses the real runtime `workerd` via 
 1. Create or use an account **Cloudflare Workers Free** and choose its subdomain `workers.dev`.
 2. Allow deployment by a token Cloudflare is limited to Workers and Durable Objects in the account. Keep token in the system keyring and provide it temporarily to Wrangler via `CLOUDFLARE_API_TOKEN`with `CLOUDFLARE_ACCOUNT_ID`. Do not create a file of token local, `.env` or `.dev.vars` Clear. None token is required for the above local checks.
 3. Launch `npm run deploy --prefix services/crash-relay/cloudflare`. The configuration only creates the Worker, its limiter and the Durable Object SQLite available in the free offer.
-4. In the Cloudflare dashboard, add the variable **secret** `GITHUB_TOKEN` (figured), with the right to appear on `OlivierLB/Galeata` Only. `GITHUB_REPOSITORY` is already configured without secret. Until the token, the relay answers 503.
+4. In the Cloudflare dashboard, add the variable **secret** `GITHUB_TOKEN` (encrypted), with Issues: write permission on `OlivierLB/Galeata` Only. `GITHUB_REPOSITORY` is already configured without secret. Until the token, the relay answers 503.
 5. Check `/health` (present configuration), then `/ready` : reading GitHub authenticated without ticket creation, result cached 15 minutes in the Durable Object. One token revoked or expiring in less than 14 days produces 503. The Law Issued in Writing is not proven by this reading; validate it once with an explicit test ticket. If GitHub does not provide the expiration header, inform `GITHUB_TOKEN_EXPIRES_AT` (ISO date) in Cloudflare variables. Without an available date, only the current validity is checked.
 6. Save Address `https://galeata-crashes.<compte>.workers.dev/crashes` in secret GitHub `GALEATA_CRASH_ENDPOINT` (releases) and **variable** Actions of the same name: `scripts/install-local.sh` the bed with `gh` for local compilations, without writing in sources. It remains overloadable by the compile environment variable. Client uses User Agent Galeata explicit for automated customers on `workers.dev`.
 
@@ -64,7 +64,7 @@ The repository public uses standard Linux runners GitHub Shares and Cloudflare a
 
 In GitHub → Settings → Secrets and variables → Actions, configure :
 
-- `GALEATA_CRASH_ENDPOINT` : HTTPS address ending with `/crashes`, transmitted to the compilation of releases (it takes precedence over the default address). A tag publication fails if it is missing.
+- `GALEATA_CRASH_ENDPOINT` : HTTPS address ending with `/crashes`, transmitted to the release compilation (it takes precedence over the default address). A tag publication fails if it is missing.
 - `CLOUDFLARE_ACCOUNT_ID` : identification of the deployment account only.
 - `CLOUDFLARE_API_TOKEN` : token dedicated to the account, rights Workers Scripts Edit and Account Settings Read. Limit it to this account and give it an expiry. Do not reuse a global key or transmit the token in a conversation.
 
@@ -90,11 +90,11 @@ The enriched report (schemas 2 and 3) contains:
 - Linux, architecture, kernel digital version and display type (Wayland/X11/unknown).
 - Start dates and last instant, session duration and RSS memory in Kio.
 - The last 32 technical events: authorized transaction name, date, duration, result and generic error code.
-- For a Rust panic: category (assertion, unwrap, index, exceedance or other), source file **of the Galeata** concerning repository, row, column and maximum 32 call symbols Galeata.
+- For Rust panic: category (assertion, unwrap, index, exceedance or other), source file **of the Galeata** concerning repository, row, column and maximum 32 call symbols Galeata.
 
 Raw panic messages, absolute paths, user names, machine names, command arguments, file contents and conversations are excluded. The token starter used to distinguish reused PIDs remains only in the local marker and is removed from the sent report.
 
-An atomic snapshot is recorded every 15 seconds, as well as every technical error. Panic causes immediate capture. The battery depends on the symbols available in the binary and can be empty in optimized version. Diagram 3 completes the snapshot with the fatal signal or native identifiers available. For a SIGKILL or a cut without recoverable diagnosis, only the last available snapshot is recoverable: the report does not claim to know the exact cause. A panic intercepted by the application is also maintained at normal closing.
+An atomic snapshot is recorded every 15 seconds, as well as every technical error. Panic causes immediate capture. The battery depends on the symbols available in the binary and can be empty in optimized version. Diagram 3 completes the snapshot with the fatal signal or native identifiers available. For a SIGKILL or a cut without recoverable diagnosis, only the last snapshot available is recoverable: the report does not claim to know the exact cause. A panic intercepted by the application is also maintained at normal closing.
 
 Failed shipments remain pending for the next launch (16 reports maximum, 32 Kio compared). Relay validation reconstructs an authorized object and refuses arbitrary technical fields. The old minimum ratios remain accepted by the relay.
 

@@ -23,10 +23,10 @@ Do not publish any flaws or secrets in a issue or pull request public.
 
 Indicate version or commit, reproductive stages, possible impact
 and, if necessary, a minimum example without identifiers or personal data.
-The maintainer will exchange with you in this private alert and coordinate
+The maintainer will be able to exchange with you in this private alert and coordinate
 publication of the correction. No response period is guaranteed.
 
-If an ID has been exposed, immediately revoke it from the supplier:
+If an identifier has been exposed, immediately revoke it from the supplier:
 delete file or file commit not enough to invalidate a secret.
 
 <a id="limites-du-mcp-interne"></a>
@@ -35,7 +35,7 @@ delete file or file commit not enough to invalidate a secret.
 
 The MCP internal is a local service stdio and socket Unix, linked to an open project. It does not expose anyAPI Public HTTP or OAuth connection. Access is based on Linux permissions: Application directory `0700`, socket `0600`. A process carried out under the same account remains within this confidence area; another user with administrative privileges may also circumvent these permissions.
 
-The published tools and their effects are described in the [contract MCP](mcp.md). Files and diffs remain confined to the project, with rejection of parent paths, absolute paths, metadata `.git` and symbolic links emerging from the project. The search tools and Git can launch `rg` and `git` with structured arguments, limited duration and output. Reading tools do not provide arbitrary control. Mission tools, however, launch a performer into a private copy and allow the driver to trigger automatic integration into the original, with buffer protection and version control. This copy does not constitute a system containment of commands or network. See [mission guide](missions.md) for limits and recovery. Tools `code.*` can also run user-configured language servers when the user has authorized for this project; These processes are not confined by the MCP and keep their own access. The MCP does not give access to the safe tokens.
+The published tools and their effects are described in the [contract MCP](mcp.md). Files and diffs remain confined to the project, with refusal of parent paths, absolute paths, metadata `.git` and symbolic links emerging from the project. The search tools and Git can launch `rg` and `git` with structured arguments, limited duration and output. Reading tools do not provide arbitrary control. Mission tools, however, launch a performer into a private copy and allow the driver to trigger automatic integration into the original, with buffer protection and version control. This copy does not constitute a system containment of commands or network. See [mission guide](missions.md) for limits and recovery. Tools `code.*` can also run user-configured language servers when the user has authorized for this project; These processes are not confined by the MCP and keep their own access. The MCP does not give access to the safe tokens.
 
 Plan tools can replace the objective, steps or condition; revisions prevent silent crashing of a competing modification. Other entries add statements or present a file in the interface. These functions do not prove the veracity of an agent's statements: a reported audit remains `agent_reported`.
 
@@ -49,7 +49,7 @@ To find the handlers: [`mcp.rs`](../../src-tauri/src/mcp.rs) publishes schematic
 
 ## Reproduce audits MCP
 
-The unit tests check the four annotations, the arguments required and the routing of the 27 published names. The native test `native_mcp_socket_exercises_all_tools_and_access_boundaries` through the real Unix socket, JSON-RPC protocol and `State::dispatch` with a Git project and a base SQLite temporary. It monitors the effects of the 27 tools, the persistence of plans and events, revision conflicts, socket permissions, forbidden paths and interface operations. It does not launch a supplier AI and does not use a remote account. A server LSP fixture checks the actual transport of the four semantic queries without third-party server installation.
+The unit tests check the four annotations, the arguments required and the routing of the 27 published names. The native test `native_mcp_socket_exercises_all_tools_and_access_boundaries` through the real Unix socket, the JSON-RPC protocol and `State::dispatch` with a Git project and a base SQLite temporary. It monitors the effects of the 27 tools, the persistence of plans and events, revision conflicts, socket permissions, forbidden paths and interface operations. It does not launch a supplier AI and does not use a remote account. A server LSP fixture checks the actual transport of the four semantic queries without third-party server installation.
 
 ```sh
 sh scripts/build-linux-docker.sh check

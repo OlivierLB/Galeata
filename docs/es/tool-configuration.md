@@ -6,18 +6,18 @@
 
 # Configuración de la herramienta AI
 
-Página **`Outils IA`** permite ver y editar archivos de configuración existentes Codex y Claude Code. Ofrece un filtro por herramienta, tipo y alcance, luego un editor de texto del archivo fuente. El inventario no ejecuta ningún comando y no monitorea carpetas en el fondo.
+Página **`Outils IA`** permite ver y editar archivos de configuración existentes Codex y Claude Code. Ofrece un filtro por herramienta, tipo y alcance, luego un editor de texto del archivo fuente. El inventario no lanza ningún comando y no monitorea carpetas en el fondo.
 
 <a id="sources-couvertes"></a>
 
 ## Fuentes abarcadas
 
 - Codex : `CODEX_HOME` o `~/.codex`, y `.codex` en el proyecto; `config.toml`, `hooks.json`, instrucciones, habilidades, agentes, ganchos, comandos y reglas.
-- Claude: `CLAUDE_CONFIG_DIR` o `~/.claude`, y `.claude` en el proyecto; `settings.json`, `settings.local.json`, instrucciones, habilidades, agentes, ganchos, comandos y reglas; `.mcp.json` en la raíz del proyecto.
+- Claude: `CLAUDE_CONFIG_DIR` o `~/.claude`, y `.claude` en el proyecto; `settings.json`, `settings.local.json`, instrucciones, habilidades, agentes, ganchos, comandos y reglas ; `.mcp.json` en la raíz del proyecto.
 - Habilidades compartidas: `.agents/skills` en el proyecto y `~/.agents/skills`.
 - Plugins: fuentes reconocidas en `plugins/cache`, presentado en consulta solamente, así como habilidades integradas y enlaces de archivos que conducen fuera de su fuente.
 
-Los ganchos y MCP puede ser incluido en la configuración general. El gerente presenta las fuentes presentes, sin asegurar que una sesión determinada las cargue. No calcula la configuración actual después de fusionarse, no navega todos los archivos de instrucciones incrustadas repository, no gestiona las políticas corporativas y no instala ni desinstala plugins. Crear nuevos archivos sigue siendo una evolución distinta.
+Los ganchos y MCP puede ser incluido en la configuración general. El gerente presenta las fuentes presentes, sin garantizar que una sesión determinada los cargue. No calcula la configuración actual después de fusionarse, no navega todos los archivos de instrucciones incrustadas repository, no gestiona las políticas corporativas y no instala ni desinstala plugins. Crear nuevos archivos sigue siendo una evolución distinta.
 
 <a id="enregistrement"></a>
 
