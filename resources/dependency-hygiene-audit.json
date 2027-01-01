@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2027-01-01",
+  "sourceCommit": "f31a86d3090ec045584bf5e61d704141f18f0a6c",
+  "environment": "Debian 13 x86_64; Node 24.24.0, npm 11.21.3, Python 3.12.16, Cargo/Rust 1.101.0",
+  "inventory": {
+    "npm": {"root": 157, "crashRelay": 140},
+    "cargo": {"external": 475, "workspace": 2},
+    "pythonFullLock": 69,
+    "reviewClassLicenses": 53,
+    "licenseNote": "Declared metadata, not a legal opinion. Generic BSD/AGPL variants remain explicitly unspecified. Python translation and relay dev tooling are not the desktop runtime. PyTorch CPU wheel metadata SHA-256 verified against its exact published index entry."
+  },
+  "auditCoverage": {
+    "npm": {"command": "npm audit --package-lock-only --json --ignore-scripts", "rootBefore": 0, "relayBefore": 3, "relayAfter": 0},
+    "osv": {"source": "https://api.osv.dev/v1/querybatch", "cargoAndPythonPinsBefore": 544, "resultsBefore": 544, "rustAdvisoryIdsBefore": 5, "pythonAdvisoryIdsBefore": 0, "changedRustPinRechecked": "serde_json@1.0.157: no IDs returned", "limitation": "No returned advisory is not proof of no vulnerability; local-version wheels, feature selection, reachability and database freshness can affect coverage."},
+    "githubSecurityAlerts": "Not verified: no authenticated alert listing available through the connector."
+  },
+  "fixed": [
+    {
+      "ecosystem": "npm", "name": "ws", "before": "8.21.0", "after": "8.23.4",
+      "ids": ["GHSA-37g9-w4hg-h9qr", "GHSA-rx28-c24h-x234", "GHSA-w7p6-25gg-jppr", "GHSA-8862-65x6-997w", "GHSA-25qv-j4h4-x525"],
+      "severity": "high (npm audit 7.5)",
+      "scope": "Miniflare/Wrangler dev tooling; installed transitive WebSocket implementation. Worker production bundle does not import it.",
+      "validation": "Exact override; no parent package upgrade. Relay npm ci and 7 tests pass. Worker bundle before/after byte-identical (19,389 bytes; SHA256 d9e1d22563671efc93d5d99a9b46a65ab24efccc083eeb35bc790417a5d81266). Remove override after upstream uses a safe pin."
+    },
+    {
+      "ecosystem": "cargo", "name": "serde_json", "before": "1.0.154", "after": "1.0.157",
+      "ids": ["RUSTSEC-2026-0649", "RUSTSEC-2026-0650", "RUSTSEC-2026-0659"],
+      "severity": "Unassigned by OSV; stack exhaustion, JSON integrity and undefined-behavior advisories.",
+      "scope": "Direct native desktop and agent-protocol dependency; project/agent JSON parsing. No direct RawValue or bool-keyed map use observed; transitive reachability not established.",
+      "validation": "Targeted Cargo resolution also moves cssparser-macros' edge from existing syn 3.0.10 to existing syn 2.0.119; no other package version changes. cargo metadata --locked and protocol tests pass. Full native/packaging verification in PR CI."
+    }
+  ],
+  "advisories": [
+    {
+      "id": "RUSTSEC-2026-0459", "ecosystem": "cargo", "name": "libsqlite3-sys", "version": "0.30.1", "severity": "CVSS v4 vector: AV:L/AC:L/AT:N/PR:N/UI:P/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N", "source": "https://rustsec.org/advisories/RUSTSEC-2026-0459.html",
+      "classification": "Unresolved security advisory; local confidentiality risk. Bundled feature active on Linux. Galeata opens local galeata.sqlite and reads CODEX_HOME/state_5.sqlite. Exposure requires the database and WAL to be writable by a less trusted party; this has not been demonstrated or excluded. Patched libsqlite3-sys 0.39/rusqlite 0.41 is a breaking migration. Keep open for prioritized independent persistence/native validation."
+    },
+    {
+      "id": "RUSTSEC-2026-0543", "ecosystem": "cargo", "name": "chrono", "version": "0.4.45", "severity": "informational (unmaintained)", "source": "https://rustsec.org/advisories/RUSTSEC-2026-0543.html",
+      "classification": "Lock/metadata entry under serde_with's optional chrono integration; cargo tree did not show an active dependency on the current Linux target. No vulnerability asserted; monitor upstream and avoid a blind replacement."
+    }
+  ],
+  "otherFindings": [
+    "serde 1.0.229 is yanked in the crates.io index; 1.0.230 is not. Current locked metadata and protocol tests work. Yank alone is not a security advisory; new resolution may fail. Review a separate compatible update before broad dependency changes.",
+    "Dependabot config on main targets release/0.2.0 (branch absent); no pip ecosystem entry. Correct target under repository release policy separately. No modification of main or shared CI workflows in this change.",
+    "Dependabot workflow auto-merges bot patch/stable minor updates after required checks; 0.x minor and major skipped. Main CI read-only contents and pinned actions; Pages has configure-pages@v5/upload-pages-artifact@v3/deploy-pages@v4 tags to pin after verification. Release/relay jobs use scoped GitHub secrets; values not read. No policy change."
+  ],
+  "packagingBaseline": {"source": "https://github.com/OlivierLB/Galeata/actions/runs/53056955099", "artifact": "galeata-linux-deb", "zipBytes": 32649880, "note": "GitHub compressed artifact size, not executable or installed size. Compare candidate PR artifact under equivalent runner and verify package smoke before merging."},
+  "policy": "The offline gate is not a live security scanner. Evaluate this normalized audit input explicitly with --advisories resources/dependency-hygiene-audit.json; two residual findings intentionally fail the optional audit gate. Existing license labels are inventoried, not blanket approved. New direct/override, source, unknown/copyleft or confirmed advisory exceptions require exact rule+subject+fingerprint, reviewer, rationale and unexpired UTC date. Baseline/review changes require actual protected PR review; the script cannot authenticate a reviewer name. No production publish, license or credential changes."
+}
