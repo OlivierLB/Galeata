@@ -4,7 +4,6 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,
 };
-use std::time::{Duration, Instant};
 use tauri::Manager;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use webkit2gtk::{
@@ -132,49 +131,11 @@ fn reload_without_acceleration(view: &webkit2gtk::WebView) -> Result<(), String>
     Ok(())
 }
 
-fn stop_activities(state: &crate::State) -> Result<(), String> {
-    state.checks.cancel_all();
-    let terminals = state
-        .terminals
-        .lock()
-        .map_err(|_| crate::error::native_text("TERMINALS_UNAVAILABLE"))?
-        .drain()
-        .map(|(_, terminal)| terminal)
-        .collect::<Vec<_>>();
-    for mut terminal in terminals {
-        terminal
-            .killer
-            .kill()
-            .map_err(|_| crate::error::native_text("TERMINAL_NOT_STOPPED"))?;
-    }
-    crate::language::stop_all();
-    let agents = state
-        .agents
-        .lock()
-        .map_err(|_| crate::error::native_text("CONVERSATIONS_UNAVAILABLE"))?
-        .drain()
-        .map(|(_, running)| running.agent)
-        .collect::<Vec<_>>();
-    for agent in &agents {
-        agent.stop();
-    }
-    // stop() returns before SIGTERM/SIGKILL completes. Session restoration must
-    // not restart the same conversations while their old processes still run.
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while agents.iter().any(|agent| agent.is_alive()) || state.checks.is_running() {
-        if Instant::now() >= deadline {
-            return Err(crate::error::native_text("ACTIVITIES_NOT_STOPPED"));
-        }
-        std::thread::sleep(Duration::from_millis(25));
-    }
-    Ok(())
-}
-
 fn recover(handle: tauri::Webview, pending: Arc<AtomicBool>) {
     // Stopping agents must not block GTK's main loop.
     tauri::async_runtime::spawn_blocking(move || {
         let state = handle.app_handle().state::<Arc<crate::State>>();
-        if let Err(message) = stop_activities(&state) {
+        if let Err(message) = state.stop_renderer_activities() {
             crate::diagnostics::record("webview.recovery_failed", 0, false);
             handle
                 .app_handle()
@@ -335,10 +296,10 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
                         crate::diagnostics::record(failure_operation(reason), 0, false);
                         match reason {
                             WebProcessTerminationReason::Crashed => {
-                                crate::crash::webview_terminated(false);
+                                crate::crash::webview_terminated(Some(false));
                             }
                             WebProcessTerminationReason::ExceededMemoryLimit => {
-                                crate::crash::webview_terminated(true);
+                                crate::crash::webview_terminated(Some(true));
                             }
                             _ => {}
                         }

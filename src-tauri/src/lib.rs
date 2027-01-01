@@ -61,6 +61,44 @@ fn required<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
         .ok_or_else(|| crate::error::AppError::message("REQUIRED_ARGUMENT", json!({"key":key})))
 }
 impl State {
+    fn stop_renderer_activities(&self) -> std::result::Result<(), String> {
+        self.checks.cancel_all();
+        let terminals = self
+            .terminals
+            .lock()
+            .map_err(|_| crate::error::native_text("TERMINALS_UNAVAILABLE"))?
+            .drain()
+            .map(|(_, terminal)| terminal)
+            .collect::<Vec<_>>();
+        for mut terminal in terminals {
+            terminal
+                .killer
+                .kill()
+                .map_err(|_| crate::error::native_text("TERMINAL_NOT_STOPPED"))?;
+        }
+        crate::language::stop_all();
+        let agents = self
+            .agents
+            .lock()
+            .map_err(|_| crate::error::native_text("CONVERSATIONS_UNAVAILABLE"))?
+            .drain()
+            .map(|(_, running)| running.agent)
+            .collect::<Vec<_>>();
+        for agent in &agents {
+            agent.stop();
+        }
+        // stop() returns before SIGTERM/SIGKILL completes. Session restoration must
+        // not restart the same conversations while their old processes still run.
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while agents.iter().any(|agent| agent.is_alive()) || self.checks.is_running() {
+            if std::time::Instant::now() >= deadline {
+                return Err(crate::error::native_text("ACTIVITIES_NOT_STOPPED"));
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        Ok(())
+    }
+
     fn current(&self) -> Result<Workspace> {
         self.workspace
             .lock()
@@ -987,7 +1025,18 @@ pub fn run() {
     platform::prepare_environment();
     let context = tauri::generate_context!();
     let software_rendering = webview_recovery::prepare_environment(&context.config().identifier);
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.on_web_content_process_terminate(|webview| {
+        webview_recovery::on_terminate(webview, |handle| {
+            let state = handle
+                .app_handle()
+                .try_state::<Arc<State>>()
+                .ok_or_else(|| crate::error::native_text("RECOVERY_INTERRUPTED"))?;
+            state.stop_renderer_activities()
+        })
+    });
+    let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(webview_recovery::init())
         .invoke_handler(tauri::generate_handler![

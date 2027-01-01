@@ -230,6 +230,7 @@ export default {
   "nativeRendererStopped": "Galeata — rendering engine stopped",
   "nativeStopAndReload": "Stop and reload",
   "nativeLeaveOpen": "Leave open",
+  "nativeRecoveryPromptMacos": "The rendering engine stopped. Reload the interface? Running agents, terminals and checks will stop. Saved files and conversations are preserved; unsaved items may be lost.",
   "nativeRecoveryPrompt": "The rendering engine stopped. You can reload the interface using software rendering to work around graphics composition issues. Software rendering will also be used for future launches. Restart Galeata after reloading to fully apply this mode.\n\nThis will stop running agents, terminals and checks. Saved files and conversations are preserved; unsaved items may be lost. The project will reopen and saved sessions will resume.",
   "resourceTitle": "Resources",
   "resourceClose": "Close resource monitor",

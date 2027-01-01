@@ -231,6 +231,7 @@ export default {
   "nativeRendererStopped": "Galeata — motor de renderização parado",
   "nativeStopAndReload": "Parar e recarregar",
   "nativeLeaveOpen": "Deixar aberto",
+  "nativeRecoveryPromptMacos": "O mecanismo de renderização parou. Recarregar a interface? Agentes, terminais e verificações em execução serão interrompidos. Arquivos e conversas salvos são preservados; itens não salvos podem ser perdidos.",
   "nativeRecoveryPrompt": "O motor de renderização parou. Você pode recarregar a interface usando renderização de software para trabalhar em torno de problemas de composição gráfica. A renderização por software também será usada nas próximas inicializações. Reinicie o Galeata após recarregar para aplicar esse modo completamente.\n\nIsto vai parar de executar agentes, terminais e verificações. Os arquivos salvos e conversas são preservados; os itens não salvos podem ser perdidos. O projeto reabrirá e as sessões salvas serão retomadas.",
   "resourceTitle": "Recursos",
   "resourceClose": "Fechar o monitor de recursos",

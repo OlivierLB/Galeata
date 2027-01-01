@@ -231,6 +231,7 @@ export default {
   "nativeRendererStopped": "Galeata — moteur d’affichage arrêté",
   "nativeStopAndReload": "Arrêter et recharger",
   "nativeLeaveOpen": "Laisser ouvert",
+  "nativeRecoveryPromptMacos": "Le moteur d’affichage s’est arrêté. Recharger l’interface ? Les agents, terminaux et contrôles seront arrêtés. Les fichiers et conversations enregistrés sont conservés ; les éléments non enregistrés peuvent être perdus.",
   "nativeRecoveryPrompt": "Le moteur d’affichage s’est arrêté. Vous pouvez recharger l’interface en rendu logiciel pour contourner les problèmes de composition graphique. Le rendu logiciel sera également utilisé aux prochains lancements. Redémarrez Galeata après le rechargement pour appliquer complètement ce mode.\n\nCette action arrêtera les agents, les terminaux et les contrôles en cours. Les fichiers et conversations enregistrés sont conservés ; les éléments non enregistrés peuvent être perdus. Le projet sera rouvert et ses sessions enregistrées seront reprises.",
   "resourceTitle": "Ressources",
   "resourceClose": "Fermer le suivi des ressources",

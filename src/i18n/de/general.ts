@@ -231,6 +231,7 @@ export default {
   "nativeRendererStopped": "Galeata — Stillstand des Tierkörperbeseitigungsmotors",
   "nativeStopAndReload": "Anhalten und erneutes Laden",
   "nativeLeaveOpen": "Offen lassen",
+  "nativeRecoveryPromptMacos": "Die Darstellungs-Engine wurde beendet. Oberfläche neu laden? Laufende Agenten, Terminals und Prüfungen werden angehalten. Gespeicherte Dateien und Gespräche bleiben erhalten; ungespeicherte Änderungen können verloren gehen.",
   "nativeRecoveryPrompt": "Der Rendering-Motor blieb stehen. Sie können die Schnittstelle mit Software-Rendering neu laden, um Grafikkompositionsprobleme zu umgehen. Die Softwaredarstellung wird auch bei zukünftigen Starts verwendet. Starten Sie Galeata nach dem Neuladen neu, um diesen Modus vollständig anzuwenden.\n\nDadurch werden Agenten, Terminals und Schecks gestoppt. Gespeicherte Dateien und Gespräche bleiben erhalten; nicht gespeicherte Elemente können verloren gehen. Das Projekt wird wieder geöffnet und gespeicherte Sitzungen werden wieder aufgenommen.",
   "resourceTitle": "Ressourcen",
   "resourceClose": "Ressourcenanzeige schließen",

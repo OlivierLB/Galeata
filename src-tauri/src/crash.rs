@@ -766,8 +766,7 @@ fn endpoint() -> Option<&'static str> {
 }
 /// The WebKit web process died while the window survived (blank page): report
 /// it immediately instead of waiting for the next launch.
-#[cfg(target_os = "linux")]
-pub fn webview_terminated(memory_limit: bool) {
+pub fn webview_terminated(memory_limit: Option<bool>) {
     static REPORTED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
     if REPORTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed) >= 3 {
         return;
@@ -781,12 +780,17 @@ pub fn webview_terminated(memory_limit: bool) {
     refresh(&mut runtime);
     let mut report = runtime.report.clone();
     report.report_id = uuid::Uuid::new_v4().to_string();
-    report.reason = "webview_crash".into();
+    report.reason = if memory_limit.is_some() {
+        "webview_crash"
+    } else {
+        "webview_terminated"
+    }
+    .into();
     report.webview = Some(
-        if memory_limit {
-            "memory_limit"
-        } else {
-            "crashed"
+        match memory_limit {
+            Some(true) => "memory_limit",
+            Some(false) => "crashed",
+            None => "terminated",
         }
         .into(),
     );
