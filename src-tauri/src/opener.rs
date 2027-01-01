@@ -33,11 +33,14 @@ pub fn validate(url: &str) -> Result<&str> {
     Ok(url)
 }
 
-/// Hands the link to `xdg-open` (structured argument, host environment,
+/// Hands the link to the native URL opener (structured argument, host environment,
 /// detached). The child is reaped in the background so no zombie remains.
 pub fn open_url(url: &str) -> Result<()> {
     let url = validate(url)?;
+    #[cfg(target_os = "linux")]
     let mut command = Command::new("xdg-open");
+    #[cfg(target_os = "macos")]
+    let mut command = Command::new("/usr/bin/open");
     command
         .arg(url)
         // Without the AppImage runtime variables (see galeata_agent_protocol::host_env).

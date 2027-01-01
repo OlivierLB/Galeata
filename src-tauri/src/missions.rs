@@ -1514,6 +1514,7 @@ mod tests {
 
 #[cfg(test)]
 mod native_tests {
+    #![cfg(target_os = "linux")]
     use super::*;
     use std::{
         collections::HashMap,
@@ -2408,6 +2409,7 @@ pub fn notify_pending(app: &AppHandle, workspace: &str, parent_id: &str) {
 
 #[cfg(test)]
 mod automatic_tests {
+    #![cfg(target_os = "linux")]
     use super::*;
     use std::{
         collections::HashMap,

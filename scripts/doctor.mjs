@@ -8,8 +8,10 @@ for (const [label, command, args, required] of [
   ['Cargo', 'cargo', ['--version'], true],
   ['Git', 'git', ['--version'], true],
   ['ripgrep', 'rg', ['--version'], true],
-  ['WebKitGTK 4.1', 'pkg-config', ['--modversion', 'webkit2gtk-4.1'], true],
-  ['GTK 3', 'pkg-config', ['--modversion', 'gtk+-3.0'], true],
+  ...(process.platform === 'darwin'
+    ? [['Xcode command line tools', 'xcode-select', ['-p'], true]]
+    : [['WebKitGTK 4.1', 'pkg-config', ['--modversion', 'webkit2gtk-4.1'], true],
+      ['GTK 3', 'pkg-config', ['--modversion', 'gtk+-3.0'], true]]),
   ['Codex', 'codex', ['--version'], false],
   ['Claude Code', 'claude', ['--version'], false],
 ]) {

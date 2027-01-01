@@ -192,7 +192,7 @@ export default {
   "errorOnlyHttpSAndMailtoLinksCanBeOpened": "Seuls les liens http(s) et mailto peuvent être ouverts",
   "errorLinkTooLong": "Lien trop long",
   "errorInvalidLink": "Lien invalide",
-  "errorCouldNotOpenTheLinkXdgOpenValue": "Impossible d’ouvrir le lien (xdg-open) : {e}",
+  "errorCouldNotOpenTheLinkXdgOpenValue": "Impossible d’ouvrir le lien : {e}",
   "errorInvalidArgumentType": "Type d’argument invalide",
   "errorInvalidArgumentValue": "Valeur d’argument invalide",
   "errorNumericValueOutOfBounds": "Valeur numérique hors limites",
@@ -258,6 +258,7 @@ export default {
   "resourceRestart": "Redémarrez Galeata pour appliquer le mode choisi.",
   "resourceSoftwareActive": "Rendu logiciel demandé pour cette session.",
   "resourceHardwareActive": "Accélération matérielle autorisée pour cette session.",
+  "errorRenderingUnavailableMacos": "Le rendu est géré par macOS. Il ne peut pas être modifié ici.",
   "errorInvalidRenderingMode": "Mode de rendu invalide.",
   "errorRenderingSaveFailed": "Impossible d’enregistrer le mode de rendu.",
   "resourcePid": "PID"

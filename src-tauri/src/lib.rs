@@ -13,6 +13,7 @@ mod mcp;
 mod missions;
 mod model_metadata;
 mod opener;
+mod platform;
 mod project_memory;
 mod remote;
 mod resources;
@@ -22,6 +23,10 @@ mod skills;
 pub mod store;
 mod terminal;
 mod tool_config;
+#[cfg(target_os = "linux")]
+mod webview_recovery;
+#[cfg(target_os = "macos")]
+#[path = "webview_recovery_macos.rs"]
 mod webview_recovery;
 pub mod workspace;
 
@@ -979,6 +984,7 @@ fn open_project_window(path: String) -> Result<()> {
 }
 
 pub fn run() {
+    platform::prepare_environment();
     let context = tauri::generate_context!();
     let software_rendering = webview_recovery::prepare_environment(&context.config().identifier);
     let app = tauri::Builder::default()
@@ -1006,12 +1012,13 @@ pub fn run() {
                 use std::os::unix::fs::PermissionsExt;
                 fs::set_permissions(&directory, fs::Permissions::from_mode(0o700))?;
             }
-            let socket = directory.join(format!("mcp-{}.sock", std::process::id()));
+            let store =
+                Store::open(&directory.join("galeata.sqlite")).map_err(std::io::Error::other)?;
+            let socket = platform::socket_path(&directory)?;
             let state = Arc::new(State {
                 editor_context: Mutex::new(Value::Null),
                 workspace: Mutex::new(None),
-                store: Store::open(&directory.join("galeata.sqlite"))
-                    .map_err(std::io::Error::other)?,
+                store,
                 terminals: Arc::new(Mutex::new(HashMap::new())),
                 agents: Mutex::new(HashMap::new()),
                 checks: Arc::new(check_runner::Runner::default()),
@@ -1021,7 +1028,10 @@ pub fn run() {
                 workspace_gate: RwLock::new(()),
             });
             app.manage(Arc::clone(&state));
-            mcp::serve(app.handle().clone(), state).map_err(std::io::Error::other)?;
+            if let Err(error) = mcp::serve(app.handle().clone(), Arc::clone(&state)) {
+                platform::remove_socket(&state.socket);
+                return Err(std::io::Error::other(error).into());
+            }
             Ok(())
         })
         .build(context)
@@ -1038,7 +1048,7 @@ pub fn run() {
             }
             language::stop_all();
             agents::stop_all(&state.agents);
-            let _ = fs::remove_file(&state.socket);
+            platform::remove_socket(&state.socket);
             crash::clean_exit();
         }
     });

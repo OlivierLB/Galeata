@@ -84,12 +84,22 @@ fn now_ms() -> u64 {
         .as_millis() as u64
 }
 // This identity never leaves the local marker. PID alone can be reused after reboot.
+#[cfg(target_os = "linux")]
 fn process_identity(pid: u32) -> Option<String> {
     let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     let start = stat.rsplit_once(')')?.1.split_whitespace().nth(19)?;
     let boot = fs::read_to_string("/proc/sys/kernel/random/boot_id").ok()?;
     Some(format!("{}:{start}", boot.trim()))
 }
+#[cfg(target_os = "macos")]
+fn process_identity(pid: u32) -> Option<String> {
+    let info = crate::platform::bsd_info(pid)?;
+    Some(format!(
+        "macos:{}:{}",
+        info.pbi_start_tvsec, info.pbi_start_tvusec
+    ))
+}
+#[cfg(target_os = "linux")]
 fn memory_kib() -> Option<u64> {
     fs::read_to_string("/proc/self/status")
         .ok()?
@@ -100,9 +110,27 @@ fn memory_kib() -> Option<u64> {
         .parse()
         .ok()
 }
+#[cfg(target_os = "macos")]
+fn memory_kib() -> Option<u64> {
+    crate::platform::task_info(std::process::id()).map(|info| info.ptinfo.pti_resident_size / 1024)
+}
+#[cfg(target_os = "linux")]
+fn kernel_release() -> String {
+    fs::read_to_string("/proc/sys/kernel/osrelease").unwrap_or_default()
+}
+#[cfg(target_os = "macos")]
+fn kernel_release() -> String {
+    let mut name = std::mem::MaybeUninit::<nix::libc::utsname>::uninit();
+    if unsafe { nix::libc::uname(name.as_mut_ptr()) } != 0 {
+        return String::new();
+    }
+    let name = unsafe { name.assume_init() };
+    unsafe { std::ffi::CStr::from_ptr(name.release.as_ptr()) }
+        .to_string_lossy()
+        .into_owned()
+}
 fn new_report() -> Report {
-    let kernel = fs::read_to_string("/proc/sys/kernel/osrelease")
-        .unwrap_or_default()
+    let kernel = kernel_release()
         .trim()
         .split('-')
         .next()
@@ -116,10 +144,12 @@ fn new_report() -> Report {
         report_id: uuid::Uuid::new_v4().to_string(),
         version: env!("CARGO_PKG_VERSION").into(),
         build: env!("GALEATA_BUILD_REVISION").into(),
-        platform: "linux".into(),
+        platform: std::env::consts::OS.into(),
         arch: std::env::consts::ARCH.into(),
         kernel,
-        display: if std::env::var_os("WAYLAND_DISPLAY").is_some() {
+        display: if cfg!(target_os = "macos") {
+            "unknown"
+        } else if std::env::var_os("WAYLAND_DISPLAY").is_some() {
             "wayland"
         } else if std::env::var_os("DISPLAY").is_some() {
             "x11"
@@ -370,6 +400,11 @@ fn recover(directory: &Path) {
         }
     }
 }
+#[cfg(target_os = "macos")]
+fn journal_native(_: u32, _: u64, _: u64) -> Option<NativeError> {
+    // No equivalent scoped GTK journal. Retain the structured local signal/panic report.
+    None
+}
 fn prune(directory: &Path, prefix: &str, keep: usize) {
     let mut files: Vec<_> = fs::read_dir(directory)
         .into_iter()
@@ -384,6 +419,7 @@ fn prune(directory: &Path, prefix: &str, keep: usize) {
 }
 /// Reads the dead process' own journal lines (GTK writes its fatal errors to
 /// stderr, which the desktop session forwards to the user journal).
+#[cfg(target_os = "linux")]
 fn journal_native(pid: u32, started_at_ms: u64, observed_at_ms: u64) -> Option<NativeError> {
     let pid = format!("_PID={pid}");
     let since = format!("--since=@{}", started_at_ms / 1000);
@@ -408,6 +444,7 @@ fn journal_native(pid: u32, started_at_ms: u64, observed_at_ms: u64) -> Option<N
     .ok()?;
     parse_native(&output)
 }
+#[cfg(any(target_os = "linux", test))]
 fn identifier(value: &str, extra: &str, limit: usize) -> Option<String> {
     (!value.is_empty()
         && value.len() <= limit
@@ -416,6 +453,7 @@ fn identifier(value: &str, extra: &str, limit: usize) -> Option<String> {
             .all(|c| c.is_ascii_alphanumeric() || c == '_' || extra.contains(c)))
     .then(|| value.to_owned())
 }
+#[cfg(any(target_os = "linux", test))]
 fn libraries(line: &str, found: &mut Vec<String>) {
     for (start, _) in line.match_indices("lib") {
         if start > 0 && line[..start].ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_') {
@@ -451,6 +489,7 @@ fn libraries(line: &str, found: &mut Vec<String>) {
         }
     }
 }
+#[cfg(any(target_os = "linux", test))]
 fn parse_native(journal: &str) -> Option<NativeError> {
     let mut best: Option<(u8, NativeError)> = None;
     let mut libs = Vec::new();
@@ -638,7 +677,17 @@ mod signals {
             };
             // A hardware fault repeats on return and reaches the previous handler;
             // a signal sent by a process (kill, abort) must be raised again.
-            if info.is_null() || (*info).si_code <= 0 {
+            #[cfg(target_os = "linux")]
+            let delivered = info.is_null() || (*info).si_code <= 0;
+            #[cfg(target_os = "macos")]
+            let delivered = info.is_null()
+                || !matches!(
+                    signal,
+                    libc::SIGSEGV | libc::SIGBUS | libc::SIGILL | libc::SIGFPE
+                )
+                || (*info).si_code <= 0
+                || (*info).si_code >= 0x10000;
+            if delivered {
                 libc::raise(signal);
             }
         }
@@ -709,10 +758,15 @@ fn transmit(directory: &Path, endpoint: &str) {
     }
 }
 fn endpoint() -> Option<&'static str> {
-    option_env!("GALEATA_CRASH_ENDPOINT").filter(|url| url.starts_with("https://"))
+    if cfg!(target_os = "linux") {
+        option_env!("GALEATA_CRASH_ENDPOINT").filter(|url| url.starts_with("https://"))
+    } else {
+        None
+    }
 }
 /// The WebKit web process died while the window survived (blank page): report
 /// it immediately instead of waiting for the next launch.
+#[cfg(target_os = "linux")]
 pub fn webview_terminated(memory_limit: bool) {
     static REPORTED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
     if REPORTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed) >= 3 {

@@ -206,3 +206,62 @@ pub fn detail(store: &Store, w: &Workspace, id: u64) -> Result<Value> {
         )
     }
 }
+
+#[cfg(test)]
+mod keychain_tests {
+    #![cfg(target_os = "macos")]
+    use super::*;
+
+    #[test]
+    #[ignore = "Uses a disposable synthetic item in an unlocked runner Keychain"]
+    fn keychain_child_fixture() {
+        let account = std::env::var("GALEATA_KEYCHAIN_FIXTURE").unwrap();
+        let entry = keyring::Entry::new("dev.olivierlb.galeata.test", &account).unwrap();
+        match std::env::var("GALEATA_KEYCHAIN_ACTION").unwrap().as_str() {
+            "write" => entry
+                .set_password("synthetic-fixture-not-a-secret")
+                .unwrap(),
+            "read" => assert_eq!(
+                entry.get_password().unwrap(),
+                "synthetic-fixture-not-a-secret"
+            ),
+            "delete" => entry.delete_credential().unwrap(),
+            "absent" => assert!(matches!(entry.get_password(), Err(keyring::Error::NoEntry))),
+            _ => panic!("Unknown fixture action"),
+        }
+    }
+
+    #[test]
+    #[ignore = "Native macOS Keychain; disposable item removed at end"]
+    fn keychain_persists_across_processes() {
+        let account = uuid::Uuid::new_v4().to_string();
+        let run = |action| {
+            std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "remote::keychain_tests::keychain_child_fixture",
+                    "--ignored",
+                ])
+                .env("GALEATA_KEYCHAIN_FIXTURE", &account)
+                .env("GALEATA_KEYCHAIN_ACTION", action)
+                .output()
+                .unwrap()
+        };
+        let write = run("write");
+        let read = run("read");
+        let delete = run("delete");
+        let absent = run("absent");
+        for (name, result) in [
+            ("write", write),
+            ("read", read),
+            ("delete", delete),
+            ("absent", absent),
+        ] {
+            assert!(
+                result.status.success(),
+                "{name}: {}",
+                String::from_utf8_lossy(&result.stdout)
+            );
+        }
+    }
+}

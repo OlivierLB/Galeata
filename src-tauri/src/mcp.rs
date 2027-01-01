@@ -243,52 +243,6 @@ fn validate(value: &Value, schema: &Value) -> Result<()> {
     Ok(())
 }
 
-#[cfg(unix)]
-fn peer_pid(stream: &std::os::unix::net::UnixStream) -> Option<u32> {
-    use nix::libc;
-    use std::os::fd::AsRawFd;
-    let mut credentials = std::mem::MaybeUninit::<libc::ucred>::uninit();
-    let mut len = std::mem::size_of::<libc::ucred>() as libc::socklen_t;
-    // SO_PEERCRED returns kernel-assigned credentials from connect(2).
-    let result = unsafe {
-        libc::getsockopt(
-            stream.as_raw_fd(),
-            libc::SOL_SOCKET,
-            libc::SO_PEERCRED,
-            credentials.as_mut_ptr().cast(),
-            &mut len,
-        )
-    };
-    if result != 0 || len as usize != std::mem::size_of::<libc::ucred>() {
-        return None;
-    }
-    u32::try_from(unsafe { credentials.assume_init() }.pid)
-        .ok()
-        .filter(|pid| *pid > 0)
-}
-
-fn within_process_tree(mut pid: u32, ancestor: u32) -> bool {
-    for _ in 0..32 {
-        if pid == ancestor {
-            return true;
-        }
-        let Some(parent) = std::fs::read_to_string(format!("/proc/{pid}/stat"))
-            .ok()
-            .and_then(|stat| {
-                stat.rsplit_once(')')
-                    .and_then(|(_, tail)| tail.split_whitespace().nth(1)?.parse::<u32>().ok())
-            })
-        else {
-            return false;
-        };
-        if parent <= 1 || parent == pid {
-            return false;
-        }
-        pid = parent;
-    }
-    false
-}
-
 pub fn serve(app: tauri::AppHandle, state: Arc<State>) -> Result<()> {
     use std::{
         fs,
@@ -335,7 +289,7 @@ pub fn serve(app: tauri::AppHandle, state: Arc<State>) -> Result<()> {
                                         envelope["conversationId"].as_str().and_then(|id| agents.get(id))
                                             .filter(|running| running.workspace == workspace.id && running.worker.is_none()
                                                 && running.agent.is_alive()
-                                                && peer_pid(&stream).is_some_and(|pid| within_process_tree(pid, running.agent.pid())))
+                                                && crate::platform::peer_pid(&stream).is_some_and(|pid| crate::platform::within_process_tree(pid, running.agent.pid())))
                                             .map(|running| running.plan_scope.clone())
                                             .ok_or_else(|| crate::error::AppError::message("MISSION_UNAVAILABLE", json!({})))?
                                     };
