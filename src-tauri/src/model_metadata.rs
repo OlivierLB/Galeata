@@ -354,7 +354,9 @@ mod policy_tests {
     fn default_policy_and_data_only_refresh_are_operational() {
         let d = tempfile::tempdir().unwrap();
         let models = json!([{"id":"gpt-6.2-astra"},{"id":"gpt-6-luna","description":"arbitrary"}]);
-        let now = 1796169600;
+        let bundled: Value =
+            serde_json::from_slice(include_bytes!("../../resources/model-metadata.json")).unwrap();
+        let now = bundled["models"][0]["asOf"].as_u64().unwrap();
         let first = load(d.path(), "codex", &models, "gpt-6.2-astra", now, false);
         assert_eq!(first["candidate"], "gpt-6-luna");
         assert_eq!(first["basis"], "policy");
@@ -384,6 +386,43 @@ mod policy_tests {
         assert_eq!(changed["version"], "reviewed-future");
     }
     #[test]
+    fn reviewed_catalog_routes_only_exact_available_economical_models() {
+        let d = tempfile::tempdir().unwrap();
+        let data: Value =
+            serde_json::from_slice(include_bytes!("../../resources/model-metadata.json")).unwrap();
+        let now = data["models"][0]["asOf"].as_u64().unwrap();
+        let expires = data["models"][0]["expiresAt"].as_u64().unwrap();
+        let codex = json!([
+            {"id":"pilot","resolvedModel":"gpt-6.3-astra"},
+            {"id":"worker","resolvedModel":"gpt-6-luna"},
+            {"id":"gpt-6.2-sol"}
+        ]);
+        let claude = json!([
+            {"id":"opus","resolvedModel":"claude-opus-5-6"},
+            {"id":"haiku","resolvedModel":"claude-haiku-5-5"},
+            {"id":"sonnet","resolvedModel":"claude-sonnet-5-6"},
+            {"id":"fable","resolvedModel":"claude-fable-5-2"}
+        ]);
+        for (provider, models, parent, worker) in [
+            ("codex", &codex, "pilot", "worker"),
+            ("claude", &claude, "opus", "haiku"),
+            ("claude", &claude, "sonnet", "haiku"),
+        ] {
+            let result = load(d.path(), provider, models, parent, now, true);
+            assert_eq!(result["candidate"], worker);
+            assert_eq!(result["basis"], "policy");
+            assert_eq!(result["status"], "fresh");
+            let expired = load(d.path(), provider, models, parent, expires, true);
+            assert_eq!(expired["status"], "stale");
+            assert!(expired["candidate"].is_null());
+        }
+        let missing = json!([{"id":"pilot","resolvedModel":"gpt-6.3-astra"}]);
+        assert!(load(d.path(), "codex", &missing, "pilot", now, false)["candidate"].is_null());
+        assert!(load(d.path(), "claude", &claude, "fable", now, false)["candidate"].is_null());
+        assert!(load(d.path(), "codex", &codex, "unknown", now, false)["candidate"].is_null());
+    }
+
+    #[test]
     fn applicability_future_dates_invalid_cache_and_unknown_baseline_are_explicit() {
         let d = tempfile::tempdir().unwrap();
         let source = d.path().join("source");
@@ -402,6 +441,7 @@ mod policy_tests {
         );
         let mut c: Value =
             serde_json::from_slice(include_bytes!("../../resources/model-metadata.json")).unwrap();
+        let reviewed_at = c["models"][0]["asOf"].as_u64().unwrap();
         fs::write(&source, c.to_string()).unwrap();
         assert_eq!(
             load_source(
@@ -410,7 +450,7 @@ mod policy_tests {
                 "absent",
                 &json!([]),
                 "unknown",
-                1796169600,
+                reviewed_at,
                 false
             )["status"],
             "missing"
@@ -422,7 +462,7 @@ mod policy_tests {
                 "codex",
                 &json!([{"id":"gpt-6-luna"}]),
                 "unknown",
-                1796169600,
+                reviewed_at,
                 false
             )["status"],
             "missing"

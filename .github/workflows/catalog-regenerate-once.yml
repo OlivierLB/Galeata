@@ -1,0 +1,55 @@
+name: Validate and translate the January model catalog
+on:
+  push:
+    branches: [fix/model-catalog-2027-01-01]
+    paths:
+      - resources/model-metadata.json
+      - docs/fr/missions.md
+      - .github/workflows/catalog-regenerate-once.yml
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    if: github.repository == 'OlivierLB/Galeata' && github.event.repository.private == false && github.ref == 'refs/heads/fix/model-catalog-2027-01-01'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: python -m pip install --no-deps -r scripts/requirements-docs.txt
+      - name: Validate the current catalog in an isolated output
+        run: |
+          catalog_tmp=$(mktemp -d)
+          trap 'rm -rf "$catalog_tmp"' EXIT
+          python scripts/update-model-metadata.py --catalog resources/model-metadata.json --output "$catalog_tmp/model-metadata.json"
+          cmp resources/model-metadata.json "$catalog_tmp/model-metadata.json"
+          python -m unittest discover -s tests -p 'test_model_metadata_update.py' -v
+      - name: Regenerate translations and validate
+        run: |
+          npm run docs:translate
+          npm run docs:check
+          npm run docs:check-translations
+          python -m unittest discover -s tests -p 'test_translate_docs.py' -v
+          node --test tests/sync-wiki.test.mjs tests/docs.test.mjs
+          git diff --check
+      - name: Commit generated documentation on the isolated branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/fix/model-catalog-2027-01-01
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git add -- docs/en docs/es docs/pt-BR docs/de docs/translation-cache*.json
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'docs: regenerate model catalog guidance'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/fix/model-catalog-2027-01-01
