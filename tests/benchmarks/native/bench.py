@@ -27,8 +27,10 @@ def run(args, **kw):
 
 
 def digest_file(path):
+    h=hashlib.sha256()
     with path.open('rb') as f:
-        return hashlib.file_digest(f, 'sha256').hexdigest()
+        for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
+    return h.hexdigest()
 
 
 def fixture(path, count):
@@ -136,7 +138,7 @@ class UI:
                 if item.getState().contains(self.at.STATE_DEFUNCT):continue
                 if item.getState().contains(self.at.STATE_SHOWING):yield item
                 stack.extend(reversed(list(item)))
-            except (RuntimeError,AttributeError):continue
+            except (RuntimeError,AttributeError,TypeError):continue
     def find(self,name,role=None,contains=False):
         for node in self.nodes():
             try:
@@ -233,7 +235,7 @@ def launch(binary, bridge, project, profile, events, full):
                     ui.type('GALEATA_BENCH_TARGET');ui.require('README.md, ligne 1',contains=True)
                 m['search_input_to_accessible_result_ms'],_=measure(search_ui)
                 def git_ui():
-                    ui.click('Git',('push button','button'));ui.require('README.md',('push button','button'),contains=True)
+                    ui.click('Git',('push button','button'));ui.require('README.md Modified',('push button','button'),contains=True)
                 m['git_view_accessible_ms'],_=measure(git_ui)
                 for name,args,check in [('workspace.search_text',{'query':'GALEATA_BENCH_TARGET'},lambda x:len(x['items'])==1 and x['items'][0]['path']=='README.md' and x['nextOffset'] is None),('git.get_status',{},lambda x:x['branch']=='main' and {f['path'] for f in x['files']}=={'README.md'})]:
                     samples[name]=[]
@@ -259,11 +261,17 @@ def launch(binary, bridge, project, profile, events, full):
                 for role,end in [('BENCH_STREAM_A',a),('BENCH_STREAM_B',b)]:
                     assert end['count']==64 and end['bytes']==16384
                     start_event=marker(role+'-start');m[role+'_fixture_emit_ms']=(end['ns']-start_event['ns'])/1e6
+                    expected=hashlib.sha256()
+                    for n in range(64):
+                        prefix=f'{role}_FRAME_{n:03d} ';expected.update((prefix+'x'*(256-len(prefix))).encode())
+                    assert end['sha256']==expected.hexdigest()
                 assert max(marker('BENCH_STREAM_A-start')['ns'],marker('BENCH_STREAM_B-start')['ns']) < min(a['ns'],b['ns']), 'streams did not overlap'
                 ui.require(b['final'],contains=True);m['visible_stream_B_final_observed_ms']=(time.monotonic_ns()-b['ns'])/1e6
                 t,_=measure(lambda:(ui.click('BENCH_STREAM_A',('page tab','push button','button')),ui.require(a['final'],contains=True)));m['hidden_stream_A_switch_to_final_ms']=t
                 new_agent();send('BENCH_MISSION');mission=marker('BENCH_MISSION-result');assert mission['status']=='ready' and mission['copy_files']>0
                 m['mission_materialization_mcp_ms']=mission['ms'];result['mission_copy']=mission
+                assert mission['copy_files']==len(run(['git','ls-files'],cwd=project).splitlines())+1, 'mission copy file count'
+                assert not list(project.glob('bench-burst-*'))
                 ui.require(marker('BENCH_MISSION-end')['final'],contains=True)
                 assert not list(project.glob('bench-burst-*'))
             # Close via the window manager; no kill counted as a clean shutdown.
@@ -278,6 +286,8 @@ def launch(binary, bridge, project, profile, events, full):
             except Exception:pass
         finally:
             monitor.finish();result['resources']=monitor.samples
+            if monitor.samples:
+                result['resource_summary']={'peak_rss_bytes':max(x['rss_bytes'] for x in monitor.samples),'observed_cpu_seconds':monitor.samples[-1]['observed_cpu_seconds'],'peak_processes':max(x['processes'] for x in monitor.samples)}
             if p.poll() is None:
                 try:os.killpg(p.pid,signal.SIGTERM);p.wait(timeout=5)
                 except subprocess.TimeoutExpired:os.killpg(p.pid,signal.SIGKILL);p.wait(timeout=5)
@@ -322,7 +332,12 @@ def main():
                 shutil.rmtree(directory)
             for mode in ('fresh-profile','warm-profile'):
                 runs=[r for r in profile_data['runs'] if r['profile_mode']==mode and not r['errors']]
-                profile_data[mode+'_summary']={k:summary([r['metrics'][k] for r in runs if k in r['metrics']]) for k in sorted({k for r in runs for k in r['metrics']})}
+                aggregated={k:[r['metrics'][k] for r in runs if k in r['metrics']] for k in sorted({k for r in runs for k in r['metrics']})}
+                for r in runs:
+                    for k,raw in r.get('samples',{}).items():aggregated.setdefault(k+'_mcp_roundtrip_ms',[]).extend(raw)
+                    for k,v in r.get('resource_summary',{}).items():aggregated.setdefault(k,[]).append(v)
+                    for k,v in r.get('idle',{}).items():aggregated.setdefault('idle_'+k,[]).append(v)
+                profile_data[mode+'_summary']={k:summary(values) for k,values in aggregated.items()}
             save()
             if errors:break
     if errors:raise SystemExit(1)

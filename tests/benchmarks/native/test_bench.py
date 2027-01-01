@@ -9,6 +9,8 @@ from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).parent))
 import bench
+import compare
+import copy
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -25,6 +27,18 @@ class BenchmarkTests(unittest.TestCase):
         self.assertIsNone(bench.summary([]));self.assertIsNone(bench.summary([1,2,3,4,5])['p95'])
         self.assertEqual(bench.summary(list(range(1,21)))['p95'],19)
         self.assertEqual(bench.summary([1,3,2])['median'],2)
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/'sample';p.write_bytes(b'abc');self.assertEqual(bench.digest_file(p),hashlib.sha256(b'abc').hexdigest())
+
+    def test_compare_rejects_mismatched_environment_or_incomplete_runs(self):
+        metric=bench.summary([1,2,2,3,4]); runs=[{'profile_mode':mode,'errors':[]} for mode in ('fresh-profile','warm-profile') for _ in range(5)]
+        a={'schema':1,'method':'native','environment':{'arch':'x86_64'},'source_sha':'a','profiles':{'small':{'fixture':{'sha256':'fixture'},'runs':runs,'fresh-profile_summary':{'startup_ms':metric},'warm-profile_summary':{'startup_ms':metric}}}}
+        b=copy.deepcopy(a);b['source_sha']='b';b['profiles']['small']['fresh-profile_summary']['startup_ms']=bench.summary([8,8,8,8,8])
+        self.assertTrue(compare.compare(a,b)['comparison']['small/fresh-profile']['startup_ms']['candidate_median_above_envelope'])
+        b['environment']['arch']='arm64'
+        with self.assertRaises(ValueError):compare.compare(a,b)
+        b=copy.deepcopy(a);b['profiles']['small']['runs'].pop()
+        with self.assertRaises(ValueError):compare.compare(a,b)
 
     def test_proc_tree_tracks_child_identity(self):
         p=subprocess.Popen([sys.executable,'-c','import time;time.sleep(10)'])
