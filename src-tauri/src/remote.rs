@@ -208,9 +208,8 @@ pub fn detail(store: &Store, w: &Workspace, id: u64) -> Result<Value> {
 }
 
 #[cfg(test)]
+#[cfg(target_os = "macos")]
 mod keychain_tests {
-    #![cfg(target_os = "macos")]
-    use super::*;
 
     #[test]
     #[ignore = "Uses a disposable synthetic item in an unlocked runner Keychain"]

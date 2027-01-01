@@ -44,8 +44,10 @@ fn macos_path(
     }
     for path in [
         "/opt/homebrew/bin",
+        "/opt/homebrew/opt/node@24/bin",
         "/opt/homebrew/sbin",
         "/usr/local/bin",
+        "/usr/local/opt/node@24/bin",
         "/usr/bin",
         "/bin",
         "/usr/sbin",

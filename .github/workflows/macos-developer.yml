@@ -40,7 +40,16 @@ jobs:
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --workspace
       - name: Verify native Keychain persistence across processes
-        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib keychain_persists_across_processes -- --ignored --test-threads=1
+        run: |
+          previous=$(security default-keychain -d user | tr -d '"')
+          previous=$(echo "$previous" | sed 's/^ *//')
+          keychain="$RUNNER_TEMP/galeata-fixture.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          trap 'security default-keychain -d user -s "$previous"; security delete-keychain "$keychain"' EXIT
+          security unlock-keychain -p "$password" "$keychain"
+          security default-keychain -d user -s "$keychain"
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --lib keychain_persists_across_processes -- --ignored --test-threads=1
       - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings
       - name: Bundle only the Apple Silicon developer application
         run: npm run package -- --target aarch64-apple-darwin --bundles app

@@ -34,6 +34,29 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run package  # Compilation et paquets Linux .deb / AppImage
 ```
 
+<a id="macos-apple-silicon-développement"></a>
+
+## macOS Apple Silicon (development)
+
+Development port on Apple Silicon only. Prerequisites: macOS 13 minimum, Xcode tools, Homebrew, Node.js 24+, Rust stable, Git and ripgrep.
+
+```sh
+xcode-select --install
+brew install node@24 ripgrep
+export PATH="/opt/homebrew/opt/node@24/bin:$HOME/.cargo/bin:$PATH"
+rustup target add aarch64-apple-darwin
+npm ci
+npm run doctor
+npm run package -- --target aarch64-apple-darwin --bundles app
+open src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Galeata.app
+```
+
+Install and authenticate Codex and Claude Code separately. The binaries are searched in the `PATH` and the usual locations of the user tools and Homebrew. Storage of tokens : `Apple Keychain` Only.
+
+The CI must check the application and the bridge `MCP` native (`arm64`). On the M2, test start from Finder and Terminal. Check the editor, Git, terminal, agents, isolated integration and resuming sessions. Public distribution, signature and notarization Apple: Off the perimeter.
+
+Linux GPU counters and the choice of software rendering are not available under macOS. Process meters are partial. After stopping WKWebView, recovery requires confirmation before stopping activities and reloading the interface.
+
 <a id="cycle-de-publication"></a>
 
 ## Publication cycle
