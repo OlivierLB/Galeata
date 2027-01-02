@@ -19,6 +19,12 @@ xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -c '
 
 Defaults: five fresh-profile and five warm-profile relaunches for each deterministic 1,000/20,000 tracked-file repository. `--profiles small --repeats 1` is a smoke only, not a baseline. Fresh profiles do **not** flush the kernel page cache; label these results as fresh profile, not cold machine. No global user profile or Git settings are reused. The fake CLI sends two overlapping streams, 64 finalized messages of 256 bytes each. Search, Git and mission scopes use the real app/MCP. The file edit and save use native UI. Timings use monotonic clocks, AT-SPI visibility, and verified output, not a fixed sleep or browser preview. Process-tree measurements sample `/proc` at 100 ms; RSS sums shared pages, CPU is a lower bound, short-lived/external processes can be missed. UI accessibility observation is not frame/pixel timing. First run seeds no real account; no paid calls.
 
+## Renderer failure diagnosis (#186)
+
+The hosted runner keeps the default automatic-rendering cohort as a strict test. A second cohort uses the existing explicit software setting in a fresh disposable profile. A crash in either cohort fails the job. Artifacts record the mode and verify the native software-mode diagnostic; do not compare unlike modes. A successful software cohort does not establish a fix for automatic rendering.
+
+On the disposable GitHub runner only, a core is inspected for a bounded WebKit stack and immediately deleted. No raw core or memory is uploaded. A missing stack is inconclusive; the native termination log and failing UI verification still count as failure.
+
 ## Evidence and gate
 
 Frozen first Linux run: [baseline report](baselines/linux-20270102.md) and [raw JSON archive](baselines/linux-20270102.zip). Warm relaunch restores the three synthetic conversations and previous editor layout. The idle sample is the first two seconds after the file tree becomes usable, not steady-state idle. Extract the baseline JSON before comparison.

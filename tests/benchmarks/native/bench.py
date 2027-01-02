@@ -195,7 +195,7 @@ def idle(monitor):
     return {'duration_seconds':elapsed,'rss_bytes':statistics.median(s['rss_bytes'] for s in samples),'observed_cpu_percent_one_core':100*(samples[-1]['observed_cpu_seconds']-samples[0]['observed_cpu_seconds'])/elapsed,'processes':max(s['processes'] for s in samples)}
 
 
-def launch(binary, bridge, project, profile, events, full):
+def launch(binary, bridge, project, profile, events, full, rendering_mode="auto"):
     profile.mkdir(exist_ok=True);events.mkdir(exist_ok=True)
     bin_dir=profile/'fake-bin';bin_dir.mkdir(exist_ok=True)
     for name in ['codex','claude']:
@@ -208,7 +208,11 @@ def launch(binary, bridge, project, profile, events, full):
     env={k:os.environ[k] for k in ('DISPLAY','DBUS_SESSION_BUS_ADDRESS','XAUTHORITY','XDG_RUNTIME_DIR') if k in os.environ}
     env.update(HOME=str(home),XDG_DATA_HOME=str(profile/'data'),XDG_CONFIG_HOME=str(profile/'config'),XDG_CACHE_HOME=str(profile/'cache'),CODEX_HOME=str(home/'.codex'),CLAUDE_CONFIG_DIR=str(home/'.claude'),PATH=f'{bin_dir}:/usr/bin:/bin',LANG='C.UTF-8',LC_ALL='C.UTF-8',NO_AT_BRIDGE='0',GTK_MODULES='atk-bridge',BENCH_FIXTURE_EVENTS=str(events),GIT_CONFIG_NOSYSTEM='1',GIT_TERMINAL_PROMPT='0')
     appdata=profile/'data/dev.olivierlb.galeata'; workspace=hashlib.sha256(str(project.resolve()).encode()).hexdigest()
-    result={'profile_mode':'fresh-profile' if full else 'warm-profile','metrics':{},'errors':[]}
+    # Only the disposable test profile is changed. The default remains automatic.
+    if rendering_mode == 'software':
+        appdata.mkdir(parents=True, exist_ok=True)
+        (appdata/'rendering-mode').write_text('software')
+    result={'profile_mode':'fresh-profile' if full else 'warm-profile','metrics':{},'errors':[], 'rendering_mode':rendering_mode}
     ui=UI(); log=profile/('fresh.log' if full else 'warm.log')
     with log.open('wb') as stdout:
         start=time.monotonic_ns(); p=subprocess.Popen([str(binary),'--project',str(project)],env=env,stdout=stdout,stderr=subprocess.STDOUT,start_new_session=True)
@@ -216,6 +220,9 @@ def launch(binary, bridge, project, profile, events, full):
         try:
             diagnostic=appdata/'diagnostics'/f'runtime-{p.pid}.log'; socket=appdata/f'mcp-{p.pid}.sock'
             wait_for(lambda: diagnostic.exists() and 'scroll.probe dom-ready ' in diagnostic.read_text(errors='replace'), 'native DOM-ready log')
+            observed_software = 'webview.software_rendering ' in diagnostic.read_text(errors='replace')
+            result['software_active'] = observed_software
+            assert observed_software == (rendering_mode == 'software'), 'unexpected rendering mode'
             result['metrics']['startup_dom_ready_ms']=(time.monotonic_ns()-start)/1e6
             def context():
                 if not socket.exists():return None
@@ -335,11 +342,13 @@ def main():
     parser.add_argument('--source-sha',required=True);parser.add_argument('--package',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True);parser.add_argument('--profiles',nargs='+',choices=PROFILES,default=list(PROFILES))
     parser.add_argument('--repeats',type=int,default=5)
+    parser.add_argument('--rendering-mode',choices=['auto','software'],default='auto')
     args=parser.parse_args()
     if not 1<=args.repeats<=20:parser.error('repeats must be 1..20')
     if not re.fullmatch('[a-f0-9]{40}',args.source_sha):parser.error('exact git SHA required')
     assert os.environ.get('DISPLAY') and os.environ.get('DBUS_SESSION_BUS_ADDRESS'),'Use isolated Xvfb and DBus session'
     data={'schema':1,'source_sha':args.source_sha,'package_sha256':digest_file(args.package),'package_bytes':args.package.stat().st_size,'binary_sha256':digest_file(args.binary),'binary_bytes':args.binary.stat().st_size,'bridge_sha256':digest_file(args.bridge),'environment':{'platform':platform.platform(),'arch':platform.machine(),'cpu':next((l.split(':',1)[1].strip() for l in Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name')),platform.processor()),'logical_cpus':os.cpu_count(),'git':run(['git','--version']),'rg':run(['rg','--version']).splitlines()[0],'webkit':run(['pkg-config','--modversion','webkit2gtk-4.1']),'display':run(['xdotool','getdisplaygeometry']),'node':run(['node','--version']),'rustc':run(['rustc','--version']),'memory_kib':int(Path('/proc/meminfo').read_text().splitlines()[0].split()[1])},'profiles':{},'method':'native installed Linux package, AT-SPI visible state and scoped MCP round-trip; no browser preview; filesystem cache not flushed; sampled process tree RSS includes shared pages; CPU lower bound excludes unsampled short-lived children; not pixel/frame timing'}
+    data['rendering_mode']=args.rendering_mode
     args.output.parent.mkdir(parents=True,exist_ok=True)
     def save():args.output.write_text(json.dumps(data,indent=2)+'\n')
     errors=0
@@ -352,7 +361,7 @@ def main():
                 info=fixture(project,PROFILES[label]);profile_data['fixture']=info
                 for full in [True,False]:
                     # Scope every repeat to a fresh synthetic repo and profile; warm relaunch reuses profile and repo.
-                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full)
+                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full,args.rendering_mode)
                     result['repeat']=i+1;profile_data['runs'].append(result);save()
                     print(label,i+1,result['profile_mode'],json.dumps(result['metrics']),result['errors'],flush=True)
                     if result['errors']:errors+=1;break

@@ -37,6 +37,8 @@ class BenchmarkTests(unittest.TestCase):
         self.assertTrue(compare.compare(a,b)['comparison']['small/fresh-profile']['startup_ms']['candidate_median_above_envelope'])
         b['environment']['arch']='arm64'
         with self.assertRaises(ValueError):compare.compare(a,b)
+        b=copy.deepcopy(a);b['rendering_mode']='software'
+        with self.assertRaises(ValueError):compare.compare(a,b)
         b=copy.deepcopy(a);b['profiles']['small']['runs'].pop()
         with self.assertRaises(ValueError):compare.compare(a,b)
 

@@ -10,7 +10,7 @@ permissions:
 jobs:
   linux-native-benchmark:
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -30,7 +30,7 @@ jobs:
       - name: Install native test tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev ripgrep xvfb xauth dbus python3-pyatspi at-spi2-core xdotool openbox
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev ripgrep xvfb xauth dbus python3-pyatspi at-spi2-core xdotool openbox gdb
       - run: /usr/bin/python3 -m unittest discover -s tests/benchmarks/native -p 'test_*.py' -v
       - run: npm ci
       - run: npm run package -- --bundles deb
@@ -59,13 +59,55 @@ jobs:
           mkdir -p test-results/native-benchmarks
           export BENCH_SOURCE_SHA=$(git rev-parse HEAD)
           export BENCH_PACKAGE="$PWD/$package" BENCH_BRIDGE="$bridge"
-          timeout 1500 xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -c '
-            set -eu
-            export NO_AT_BRIDGE=0
-            openbox >/tmp/g170-openbox.log 2>&1 &
-            wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
-            /usr/bin/python3 tests/benchmarks/native/bench.py --binary /usr/bin/galeata --bridge "$BENCH_BRIDGE" --source-sha "$BENCH_SOURCE_SHA" --package "$BENCH_PACKAGE" --output test-results/native-benchmarks/baseline.json
-          '
+          # Hosted, disposable runner only. Preserve the normal mode as a strict
+          # test; collect a separate explicitly configured software-mode cohort.
+          # Core files may contain memory: never upload them, only bounded stacks.
+          cores=$(mktemp -d /tmp/galeata186-cores.XXXXXX)
+          old_pattern=$(cat /proc/sys/kernel/core_pattern)
+          trap 'sudo sysctl -w "kernel.core_pattern=$old_pattern" >/dev/null; rm -rf "$cores"' EXIT
+          if sudo sysctl -w "kernel.core_pattern=$cores/core.%e.%p" >/dev/null && ulimit -c unlimited; then
+            printf 'Core collection enabled\n'
+          else
+            printf 'Core collection unavailable; kernel and app logs still collected\n'
+          fi
+          collect() {
+            local mode=$1
+            local report="test-results/native-benchmarks/$mode-crash-stack.txt"
+            local core executable
+            : > "$report"
+            sudo dmesg --color=never | grep -Ei 'WebKitWebPro|galeata|out of memory|oom-kill|segfault' | tail -60 >> "$report" || true
+            shopt -s nullglob
+            for core in "$cores"/core.WebKitWeb*; do
+              printf '\nCore %s (%s bytes)\n' "${core##*/}" "$(stat -c %s "$core")" >> "$report"
+              executable=$(find /usr/lib -type f -name WebKitWebProcess -print -quit)
+              if [[ -n "$executable" ]]; then
+                DEBUGINFOD_URLS=https://debuginfod.ubuntu.com timeout 120 gdb -nx -nh -batch \
+                  -iex 'set auto-load off' -iex 'set debuginfod enabled on' \
+                  -ex 'set pagination off' -ex 'info sharedlibrary' -ex 'thread apply all bt 18' \
+                  "$executable" "$core" >> "$report" 2>&1 || true
+              fi
+            done
+            # No unrelated core contents, raw memory or credentials in artifacts.
+            find "$cores" -maxdepth 1 -type f -delete
+          }
+          cohort() {
+            local mode=$1 output=$2 status=0
+            export BENCH_RENDER_MODE="$mode" BENCH_OUTPUT="$output"
+            timeout 1500 xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -c '
+              set -eu
+              export NO_AT_BRIDGE=0
+              openbox >/tmp/g170-openbox.log 2>&1 &
+              wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
+              /usr/bin/python3 tests/benchmarks/native/bench.py --binary /usr/bin/galeata --bridge "$BENCH_BRIDGE" --source-sha "$BENCH_SOURCE_SHA" --package "$BENCH_PACKAGE" --rendering-mode "$BENCH_RENDER_MODE" --output "$BENCH_OUTPUT"
+            ' || status=$?
+            collect "$mode"
+            return "$status"
+          }
+          auto_status=0; software_status=0
+          cohort auto test-results/native-benchmarks/baseline.json || auto_status=$?
+          cohort software test-results/native-benchmarks/software-diagnostic.json || software_status=$?
+          printf 'Normal mode: %s; software diagnostic: %s\n' "$auto_status" "$software_status"
+          test "$auto_status" = 0 && test "$software_status" = 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

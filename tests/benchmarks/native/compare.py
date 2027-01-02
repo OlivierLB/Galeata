@@ -11,6 +11,8 @@ LOWER_IS_BETTER = ('_ms','_bytes','_seconds','_percent_one_core')
 def compare(base, candidate):
     if base['schema']!=candidate['schema'] or base['method']!=candidate['method'] or base['environment']!=candidate['environment']:
         raise ValueError('incompatible schema, method or environment; no performance comparison')
+    if base.get('rendering_mode', 'auto') != candidate.get('rendering_mode', 'auto'):
+        raise ValueError('different rendering modes; no performance comparison')
     if set(base['profiles'])!=set(candidate['profiles']):raise ValueError('different profiles')
     report={}
     for name,p in base['profiles'].items():
