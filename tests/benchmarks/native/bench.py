@@ -218,6 +218,9 @@ def launch(binary, bridge, project, profile, events, full):
                 try:return bridge_call(bridge,socket,workspace,'workspace.get_context',{})
                 except (RuntimeError,subprocess.SubprocessError,json.JSONDecodeError):return None
             assert wait_for(context,'native workspace IPC')['workspace']['id']==workspace
+            # Restore saved conversations and layout before navigating; native IPC is ready earlier.
+            ui.require(project.name,('push button','button'),contains=False)
+            result['metrics']['startup_workspace_accessible_ms']=(time.monotonic_ns()-start)/1e6
             # Actual usable UI control, not a sleeping process or browser preview.
             ui.click('Files',('push button','button','toggle button'))
             ui.click('File tree',('push button','button','toggle button'))
