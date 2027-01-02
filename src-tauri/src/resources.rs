@@ -2,11 +2,11 @@
 use serde_json::{json, Value};
 use std::{
     collections::{HashMap, HashSet},
-    fs,
-    path::Path,
     sync::{Mutex, OnceLock},
     time::{Duration, Instant},
 };
+#[cfg(any(target_os = "linux", test))]
+use std::{fs, path::Path};
 
 #[derive(Clone, Debug)]
 struct Process {
@@ -18,6 +18,7 @@ struct Process {
     rss: u64,
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn parse_stat(pid: u32, text: &str, page_size: u64) -> Option<Process> {
     let end = text.rfind(')')?;
     let name = text.get(text.find('(')? + 1..end)?.to_owned();
@@ -61,6 +62,7 @@ struct Gpu {
     partial: bool,
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn drm_client(text: &str) -> Option<(String, Option<u64>, HashMap<String, u64>)> {
     let fields: HashMap<_, _> = text
         .lines()
@@ -91,6 +93,7 @@ fn drm_client(text: &str) -> Option<(String, Option<u64>, HashMap<String, u64>)>
     Some((key, vram, engines))
 }
 
+#[cfg(any(target_os = "linux", test))]
 fn gpu_usage(proc: &Path, pids: &HashSet<u32>) -> Gpu {
     let mut result = Gpu::default();
     let mut seen = HashSet::new();
@@ -132,18 +135,14 @@ struct Sampler {
 }
 
 impl Sampler {
+    #[cfg(any(target_os = "linux", test))]
     fn sample(&mut self, proc: &Path, root: u32, page_size: u64, ticks_per_second: f64) -> Value {
-        let now = Instant::now();
         if self
             .at
-            .is_some_and(|at| now.duration_since(at) < Duration::from_secs(1))
+            .is_some_and(|at| at.elapsed() < Duration::from_secs(1))
         {
             return self.value.clone();
         }
-        let elapsed = self
-            .at
-            .filter(|at| now.duration_since(*at) <= Duration::from_secs(10))
-            .map(|at| now.duration_since(at).as_secs_f64());
         let mut partial = false;
         let mut processes = Vec::new();
         if let Ok(entries) = fs::read_dir(proc) {
@@ -169,8 +168,30 @@ impl Sampler {
         } else {
             partial = true;
         }
+        let gpu = gpu_usage(proc, &descendants(&processes, root));
+        self.sample_processes(processes, root, ticks_per_second, partial, gpu)
+    }
+
+    fn sample_processes(
+        &mut self,
+        processes: Vec<Process>,
+        root: u32,
+        ticks_per_second: f64,
+        partial: bool,
+        mut gpu: Gpu,
+    ) -> Value {
+        let now = Instant::now();
+        if self
+            .at
+            .is_some_and(|at| now.duration_since(at) < Duration::from_secs(1))
+        {
+            return self.value.clone();
+        }
+        let elapsed = self
+            .at
+            .filter(|at| now.duration_since(*at) <= Duration::from_secs(10))
+            .map(|at| now.duration_since(at).as_secs_f64());
         let pids = descendants(&processes, root);
-        let mut gpu = gpu_usage(proc, &pids);
         let mut total_rss = 0;
         let mut total_cpu = 0.0;
         let mut any_cpu = false;
@@ -219,6 +240,7 @@ impl Sampler {
     }
 }
 
+#[cfg(target_os = "linux")]
 pub fn snapshot() -> Value {
     static SAMPLER: OnceLock<Mutex<Sampler>> = OnceLock::new();
     // sysconf queries constants and does not dereference pointers.
@@ -229,6 +251,85 @@ pub fn snapshot() -> Value {
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .sample(Path::new("/proc"), std::process::id(), page_size, ticks)
+}
+
+#[cfg(target_os = "macos")]
+pub fn snapshot() -> Value {
+    use nix::libc;
+    static SAMPLER: OnceLock<Mutex<Sampler>> = OnceLock::new();
+    let mut sampler = SAMPLER
+        .get_or_init(|| Mutex::new(Sampler::default()))
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    if sampler
+        .at
+        .is_some_and(|at| at.elapsed() < Duration::from_secs(1))
+    {
+        return sampler.value.clone();
+    }
+    const LIMIT: usize = 32768;
+    let mut pids = vec![0i32; LIMIT];
+    // proc_listallpids returns the count, not the byte count; bound memory and work.
+    let count = unsafe {
+        libc::proc_listallpids(
+            pids.as_mut_ptr().cast(),
+            (LIMIT * std::mem::size_of::<i32>()) as i32,
+        )
+    };
+    pids.truncate(count.max(0) as usize);
+    let mut processes = Vec::new();
+    for pid in pids
+        .into_iter()
+        .filter_map(|pid| u32::try_from(pid).ok())
+        .filter(|pid| *pid > 0)
+    {
+        if let Some(info) = crate::platform::bsd_info(pid) {
+            let bytes: Vec<_> = info
+                .pbi_comm
+                .iter()
+                .take_while(|c| **c != 0)
+                .map(|c| *c as u8)
+                .collect();
+            processes.push(Process {
+                pid,
+                parent: info.pbi_ppid,
+                name: String::from_utf8_lossy(&bytes).into_owned(),
+                start: info
+                    .pbi_start_tvsec
+                    .saturating_mul(1_000_000)
+                    .saturating_add(info.pbi_start_tvusec),
+                ticks: 0,
+                rss: 0,
+            });
+        }
+    }
+    let root = std::process::id();
+    let tree = descendants(&processes, root);
+    processes.retain_mut(|process| {
+        if !tree.contains(&process.pid) {
+            return false;
+        }
+        let Some(info) = crate::platform::task_info(process.pid) else {
+            return false;
+        };
+        let start = info
+            .pbsd
+            .pbi_start_tvsec
+            .saturating_mul(1_000_000)
+            .saturating_add(info.pbsd.pbi_start_tvusec);
+        if start != process.start {
+            return false;
+        }
+        process.ticks = info
+            .ptinfo
+            .pti_total_user
+            .saturating_add(info.ptinfo.pti_total_system);
+        process.rss = info.ptinfo.pti_resident_size;
+        true
+    });
+    // WebKit's XPC service processes need not be descendants. Unified GPU
+    // memory/engine counters are not comparable to DRM. Mark coverage partial.
+    sampler.sample_processes(processes, root, 1e9, true, Gpu::default())
 }
 
 #[cfg(test)]

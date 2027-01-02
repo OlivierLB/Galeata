@@ -1,0 +1,64 @@
+name: macOS developer port
+on:
+  pull_request:
+    branches: [release/0.3.0, main]
+  push:
+    branches: [feat/270-macos-arm64, release/0.3.0, main]
+permissions:
+  contents: read
+jobs:
+  macos-arm64:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          components: rustfmt, clippy
+          targets: aarch64-apple-darwin
+      - name: Record actual native architecture
+        run: |
+          test "$(uname -m)" = arm64
+          sw_vers
+          xcodebuild -version
+          rustc -vV
+          node --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          workspaces: src-tauri
+          prefix-key: macos-arm64-v1
+          cache-on-failure: true
+      - name: Install missing native search prerequisite
+        run: command -v rg || brew install ripgrep
+      - run: npm ci
+      - run: npm run build
+      - run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml --workspace
+      - name: Verify native Keychain persistence across processes
+        run: |
+          previous=$(security default-keychain -d user | tr -d '"')
+          previous=$(echo "$previous" | sed 's/^ *//')
+          keychain="$RUNNER_TEMP/galeata-fixture.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          trap 'security default-keychain -d user -s "$previous"; security delete-keychain "$keychain"' EXIT
+          security unlock-keychain -p "$password" "$keychain"
+          security default-keychain -d user -s "$keychain"
+          cargo test --locked --manifest-path src-tauri/Cargo.toml --lib keychain_persists_across_processes -- --ignored --test-threads=1
+      - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings
+      - name: Bundle only the Apple Silicon developer application
+        run: npm run package -- --target aarch64-apple-darwin --bundles app
+      - name: Launch installed app, verify WKWebView IPC and scoped MCP
+        run: python3 scripts/smoke-macos-developer.py src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Galeata.app
+      - name: Preserve developer artifact (no release or notarization)
+        run: ditto -c -k --sequesterRsrc --keepParent src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Galeata.app Galeata-arm64-developer.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: macos-arm64-developer
+          path: Galeata-arm64-developer.zip
+          retention-days: 7

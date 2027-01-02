@@ -232,7 +232,9 @@ fn get(store: &Store, w: &Workspace, id: &str) -> Result<Value> {
 }
 fn folder(data: &Path, id: &str) -> Result<PathBuf> {
     uuid::Uuid::parse_str(id).map_err(io)?;
-    let root = data.join("missions");
+    // Darwin temporary paths can have a /var or /tmp alias. Canonicalize only
+    // the trusted app data parent, then keep refusing symlink mission directories.
+    let root = data.canonicalize().map_err(io)?.join("missions");
     let path = root.join(id);
     for p in [&root, &path] {
         if p.symlink_metadata()
@@ -1060,6 +1062,26 @@ mod tests {
         save(&store, &w, &mut body).unwrap();
         (temp, store, w, dir, body)
     }
+    #[test]
+    fn canonical_data_alias_does_not_allow_symlink_mission_directories() {
+        let temp = tempfile::tempdir().unwrap();
+        let data = temp.path().join("data");
+        let alias = temp.path().join("alias");
+        let outside = temp.path().join("outside");
+        fs::create_dir(&data).unwrap();
+        fs::create_dir(&outside).unwrap();
+        std::os::unix::fs::symlink(&data, &alias).unwrap();
+        let id = uuid::Uuid::new_v4().to_string();
+        let expected = data.canonicalize().unwrap().join("missions").join(&id);
+        assert_eq!(folder(&alias, &id).unwrap(), expected);
+        std::os::unix::fs::symlink(&outside, data.join("missions")).unwrap();
+        assert!(folder(&alias, &id).is_err());
+        fs::remove_file(data.join("missions")).unwrap();
+        fs::create_dir(data.join("missions")).unwrap();
+        std::os::unix::fs::symlink(&outside, data.join("missions").join(&id)).unwrap();
+        assert!(folder(&alias, &id).is_err());
+        assert_eq!(fs::read_dir(&outside).unwrap().count(), 0);
+    }
     fn arguments(dir: &Path) -> Value {
         let base = read_manifest(&dir.join("manifest.json")).unwrap();
         let current = scan(&dir.join("working")).unwrap();
@@ -1078,7 +1100,7 @@ mod tests {
         fs::create_dir_all(&assets).unwrap();
         large_file(&assets.join("image-4.jpg"), 4 * 1024 * 1024);
         large_file(&assets.join("portfolio.pdf"), 47 * 1024 * 1024);
-        let dir = temp.path().join("large-mission");
+        let dir = temp.path().canonicalize().unwrap().join("large-mission");
         fs::create_dir(&dir).unwrap();
         let base = prepare_copy(&w, &dir).unwrap();
         durable_write(
@@ -1513,6 +1535,7 @@ mod tests {
 }
 
 #[cfg(test)]
+#[cfg(target_os = "linux")]
 mod native_tests {
     use super::*;
     use std::{
@@ -2407,6 +2430,7 @@ pub fn notify_pending(app: &AppHandle, workspace: &str, parent_id: &str) {
 }
 
 #[cfg(test)]
+#[cfg(target_os = "linux")]
 mod automatic_tests {
     use super::*;
     use std::{

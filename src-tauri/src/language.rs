@@ -525,8 +525,26 @@ fn annotate_edit(
             .map_err(|_| "URI invalide")?
             .to_file_path()
             .map_err(|_| "URI locale requise")?;
+        // An LSP may return an equivalent noncanonical root URI (notably
+        // Darwin's /var -> /private/var). Normalize only an ancestor that
+        // identifies the workspace root. Keep the original relative suffix:
+        // workspace.resolve must still reject traversal, .git and escapes.
         let relative = path
             .strip_prefix(&workspace.root)
+            .or_else(|_| {
+                path.ancestors()
+                    .skip(1)
+                    .take(128)
+                    .find(|ancestor| {
+                        ancestor
+                            .canonicalize()
+                            .is_ok_and(|root| root == workspace.root)
+                    })
+                    .map_or_else(
+                        || path.strip_prefix(&workspace.root),
+                        |ancestor| path.strip_prefix(ancestor),
+                    )
+            })
             .map_err(|_| "Modification hors du projet")?;
         let relative = relative.to_str().ok_or("Chemin non UTF-8")?;
         let resolved = workspace.resolve(relative, false)?;
@@ -822,6 +840,34 @@ while True:
         assert!(annotate_edit(
             &workspace,
             &mut stale,
+            std::time::SystemTime::now(),
+            &HashMap::new()
+        )
+        .is_err());
+        let alias_dir = tempfile::tempdir().unwrap();
+        let alias = alias_dir.path().join("workspace-alias");
+        std::os::unix::fs::symlink(&workspace.root, &alias).unwrap();
+        let alias_uri = url::Url::from_file_path(alias.join("a.ts"))
+            .unwrap()
+            .to_string();
+        let mut alias_edit = json!({"changes":{alias_uri.clone():[]}});
+        annotate_edit(
+            &workspace,
+            &mut alias_edit,
+            std::time::SystemTime::now(),
+            &HashMap::new(),
+        )
+        .unwrap();
+        assert!(alias_edit["_galeataStamps"][&alias_uri].is_string());
+        std::fs::create_dir(workspace.root.join(".git")).unwrap();
+        std::fs::write(workspace.root.join(".git/private"), "private").unwrap();
+        let forbidden = url::Url::from_file_path(alias.join(".git/private"))
+            .unwrap()
+            .to_string();
+        let mut forbidden_edit = json!({"changes":{forbidden:[]}});
+        assert!(annotate_edit(
+            &workspace,
+            &mut forbidden_edit,
             std::time::SystemTime::now(),
             &HashMap::new()
         )

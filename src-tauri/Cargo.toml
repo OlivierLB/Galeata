@@ -30,7 +30,6 @@ tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
 tauri = { version = "2.13", features = [] }
-gtk = "0.19"
 tauri-plugin-dialog = "2.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -42,12 +41,17 @@ uuid = { version = "1", features = ["v4"] }
 sha2 = "0.10"
 thiserror = "2"
 ureq = { version = "2.12", features = ["json"] }
-keyring = { version = "3", features = ["sync-secret-service"] }
 url = "2"
 nix = { version = "0.29", features = ["signal", "process"] }
 galeata-agent-protocol = { path = "crates/agent-protocol" }
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+keyring = { version = "3", features = ["sync-secret-service"] }
 # Same version as wry, for native crash reporting and recovery.
 webkit2gtk = { version = "3", features = ["v2_38"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
 
 [dev-dependencies]
 tempfile = "3"

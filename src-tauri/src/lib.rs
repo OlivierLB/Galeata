@@ -13,6 +13,7 @@ mod mcp;
 mod missions;
 mod model_metadata;
 mod opener;
+mod platform;
 mod project_memory;
 mod remote;
 mod resources;
@@ -22,6 +23,10 @@ mod skills;
 pub mod store;
 mod terminal;
 mod tool_config;
+#[cfg(target_os = "linux")]
+mod webview_recovery;
+#[cfg(target_os = "macos")]
+#[path = "webview_recovery_macos.rs"]
 mod webview_recovery;
 pub mod workspace;
 
@@ -56,6 +61,44 @@ fn required<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
         .ok_or_else(|| crate::error::AppError::message("REQUIRED_ARGUMENT", json!({"key":key})))
 }
 impl State {
+    fn stop_renderer_activities(&self) -> std::result::Result<(), String> {
+        self.checks.cancel_all();
+        let terminals = self
+            .terminals
+            .lock()
+            .map_err(|_| crate::error::native_text("TERMINALS_UNAVAILABLE"))?
+            .drain()
+            .map(|(_, terminal)| terminal)
+            .collect::<Vec<_>>();
+        for mut terminal in terminals {
+            terminal
+                .killer
+                .kill()
+                .map_err(|_| crate::error::native_text("TERMINAL_NOT_STOPPED"))?;
+        }
+        crate::language::stop_all();
+        let agents = self
+            .agents
+            .lock()
+            .map_err(|_| crate::error::native_text("CONVERSATIONS_UNAVAILABLE"))?
+            .drain()
+            .map(|(_, running)| running.agent)
+            .collect::<Vec<_>>();
+        for agent in &agents {
+            agent.stop();
+        }
+        // stop() returns before SIGTERM/SIGKILL completes. Session restoration must
+        // not restart the same conversations while their old processes still run.
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while agents.iter().any(|agent| agent.is_alive()) || self.checks.is_running() {
+            if std::time::Instant::now() >= deadline {
+                return Err(crate::error::native_text("ACTIVITIES_NOT_STOPPED"));
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        Ok(())
+    }
+
     fn current(&self) -> Result<Workspace> {
         self.workspace
             .lock()
@@ -730,6 +773,8 @@ impl State {
                 let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
                 webview_recovery::rendering_settings(&directory, args["mode"].as_str())
             }
+            // Read-only compatibility for projects without a frontend layout snapshot.
+            "preferences.get" if !agent => self.store.preference(&w.id, "layout"),
             "model_metadata.configuration" if !agent => {
                 let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
                 Ok(
@@ -979,9 +1024,21 @@ fn open_project_window(path: String) -> Result<()> {
 }
 
 pub fn run() {
+    platform::prepare_environment();
     let context = tauri::generate_context!();
     let software_rendering = webview_recovery::prepare_environment(&context.config().identifier);
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.on_web_content_process_terminate(|webview| {
+        webview_recovery::on_terminate(webview, |handle| {
+            let state = handle
+                .app_handle()
+                .try_state::<Arc<State>>()
+                .ok_or_else(|| crate::error::native_text("RECOVERY_INTERRUPTED"))?;
+            state.stop_renderer_activities()
+        })
+    });
+    let app = builder
         .plugin(tauri_plugin_dialog::init())
         .plugin(webview_recovery::init())
         .invoke_handler(tauri::generate_handler![
@@ -1006,12 +1063,13 @@ pub fn run() {
                 use std::os::unix::fs::PermissionsExt;
                 fs::set_permissions(&directory, fs::Permissions::from_mode(0o700))?;
             }
-            let socket = directory.join(format!("mcp-{}.sock", std::process::id()));
+            let store =
+                Store::open(&directory.join("galeata.sqlite")).map_err(std::io::Error::other)?;
+            let socket = platform::socket_path(&directory)?;
             let state = Arc::new(State {
                 editor_context: Mutex::new(Value::Null),
                 workspace: Mutex::new(None),
-                store: Store::open(&directory.join("galeata.sqlite"))
-                    .map_err(std::io::Error::other)?,
+                store,
                 terminals: Arc::new(Mutex::new(HashMap::new())),
                 agents: Mutex::new(HashMap::new()),
                 checks: Arc::new(check_runner::Runner::default()),
@@ -1021,7 +1079,10 @@ pub fn run() {
                 workspace_gate: RwLock::new(()),
             });
             app.manage(Arc::clone(&state));
-            mcp::serve(app.handle().clone(), state).map_err(std::io::Error::other)?;
+            if let Err(error) = mcp::serve(app.handle().clone(), Arc::clone(&state)) {
+                platform::remove_socket(&state.socket);
+                return Err(std::io::Error::other(error).into());
+            }
             Ok(())
         })
         .build(context)
@@ -1038,7 +1099,7 @@ pub fn run() {
             }
             language::stop_all();
             agents::stop_all(&state.agents);
-            let _ = fs::remove_file(&state.socket);
+            platform::remove_socket(&state.socket);
             crash::clean_exit();
         }
     });

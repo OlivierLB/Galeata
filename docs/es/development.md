@@ -34,6 +34,29 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run package  # Compilation et paquets Linux .deb / AppImage
 ```
 
+<a id="macos-apple-silicon-développement"></a>
+
+## macOS Apple Silicon (desarrollo)
+
+Versión de desarrollo exclusiva para Apple Silicon. Requiere macOS 13 o posterior, las herramientas de línea de comandos de Xcode, Homebrew, Node.js 24+, Rust estable, Git y ripgrep.
+
+```sh
+xcode-select --install
+brew install node@24 ripgrep
+export PATH="/opt/homebrew/opt/node@24/bin:$HOME/.cargo/bin:$PATH"
+rustup target add aarch64-apple-darwin
+npm ci
+npm run doctor
+npm run package -- --target aarch64-apple-darwin --bundles app
+open src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Galeata.app
+```
+
+Instala y autentica Codex y Claude Code por separado. Galeata busca sus ejecutables en el `PATH` y en las ubicaciones habituales de herramientas del usuario y Homebrew. Los tokens solo se guardan en el llavero del sistema (`Apple Keychain`).
+
+La CI debe verificar que la aplicación y el puente `MCP` sean nativos para `arm64`. En el M2, prueba el inicio desde Finder y Terminal. Verifica el editor, Git, el terminal, los agentes, la integración aislada y la reanudación de sesiones. La distribución pública, la firma de código y la notarización de Apple quedan fuera del alcance.
+
+Los contadores de GPU de Linux y la selección de renderizado por software no están disponibles en macOS. Los contadores de procesos son parciales. Si WKWebView se detiene, la recuperación requiere confirmar antes de detener actividades y recargar la interfaz.
+
 <a id="cycle-de-publication"></a>
 
 ## Ciclo de publicación

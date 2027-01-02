@@ -749,11 +749,11 @@
   "COULD_NOT_OPEN_THE_LINK_XDG_OPEN_VALUE": {
     "domain": "general",
     "key": "errorCouldNotOpenTheLinkXdgOpenValue",
-    "en": "Could not open the link (xdg-open): {e}",
-    "fr": "Impossible d’ouvrir le lien (xdg-open) : {e}",
-    "de": "Konnte den Link nicht öffnen (xdg-open): {e}",
-    "es": "No podía abrir el enlace (xdg-open): {e}",
-    "pt-BR": "Não foi possível abrir o link (xdg- open): {e}"
+    "en": "Could not open the link: {e}",
+    "fr": "Impossible d’ouvrir le lien : {e}",
+    "de": "Link konnte nicht geöffnet werden: {e}",
+    "es": "No se pudo abrir el enlace: {e}",
+    "pt-BR": "Não foi possível abrir o link: {e}"
   },
   "INVALID_CHECK_CONFIGURATION": {
     "domain": "checks",
@@ -1855,5 +1855,23 @@
     "es": "Memoria del proyecto no válida o demasiado grande",
     "pt-BR": "Memória do projeto inválida ou muito grande",
     "de": "Ungültiges oder zu großes Projektgedächtnis"
+  },
+  "RENDERING_UNAVAILABLE_MACOS": {
+    "domain": "general",
+    "key": "errorRenderingUnavailableMacos",
+    "en": "Rendering is managed by macOS and cannot be changed here.",
+    "fr": "Le rendu est géré par macOS. Il ne peut pas être modifié ici.",
+    "es": "macOS gestiona la renderización. No se puede cambiar aquí.",
+    "pt-BR": "A renderização é gerenciada pelo macOS e não pode ser alterada aqui.",
+    "de": "macOS verwaltet die Darstellung. Sie kann hier nicht geändert werden."
+  },
+  "RECOVERY_PROMPT_MACOS": {
+    "domain": "general",
+    "key": "nativeRecoveryPromptMacos",
+    "en": "The rendering engine stopped. Reload the interface? Running agents, terminals and checks will stop. Saved files and conversations are preserved; unsaved items may be lost.",
+    "fr": "Le moteur d’affichage s’est arrêté. Recharger l’interface ? Les agents, terminaux et contrôles seront arrêtés. Les fichiers et conversations enregistrés sont conservés ; les éléments non enregistrés peuvent être perdus.",
+    "de": "Die Darstellungs-Engine wurde beendet. Oberfläche neu laden? Laufende Agenten, Terminals und Prüfungen werden angehalten. Gespeicherte Dateien und Gespräche bleiben erhalten; ungespeicherte Änderungen können verloren gehen.",
+    "es": "El motor de renderización se detuvo. ¿Recargar la interfaz? Se detendrán los agentes, terminales y comprobaciones en curso. Se conservan los archivos y conversaciones guardados; los elementos sin guardar pueden perderse.",
+    "pt-BR": "O mecanismo de renderização parou. Recarregar a interface? Agentes, terminais e verificações em execução serão interrompidos. Arquivos e conversas salvos são preservados; itens não salvos podem ser perdidos."
   }
 }

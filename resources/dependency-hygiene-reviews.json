@@ -16,6 +16,70 @@
       "reviewer": "OlivierLB",
       "rationale": "Maintainer approved on 2027-01-01. Exact oxlint-tsgolint 7.1.2000 MIT development backend; type-aware promise checks compatible with TypeScript 7 and reusable after #205, no production dependency.",
       "expires": "2027-01-31"
+    },
+    {
+      "rule": "LICENSE_REVIEW",
+      "subject": "cargo:src-tauri/Cargo.lock:core-foundation@0.9.4:registry+https://github.com/rust-lang/crates.io-index",
+      "fingerprint": "5eccf2d96c3fe203c3a1ec22baeff6c5d47b6f038d026536cb9bb62a185ff4d2",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer approved the macOS Keychain backend on 2027-01-01. Exact core-foundation@0.9.4, MIT OR Apache-2.0 verified from Cargo metadata; OSV returned no advisory for this version. iOS-only lock entry; not compiled on Apple Silicon macOS.",
+      "expires": "2027-01-31"
+    },
+    {
+      "rule": "LICENSE_REVIEW",
+      "subject": "cargo:src-tauri/Cargo.lock:security-framework-sys@2.17.0:registry+https://github.com/rust-lang/crates.io-index",
+      "fingerprint": "50b23856f9d27bc38954f79405c56115fe0f9a819a94e32b4d7d72b368056a85",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer approved the macOS Keychain backend on 2027-01-01. Exact security-framework-sys@2.17.0, MIT OR Apache-2.0 verified from Cargo metadata; OSV returned no advisory for this version. Used by the macOS backend.",
+      "expires": "2027-01-31"
+    },
+    {
+      "rule": "LICENSE_REVIEW",
+      "subject": "cargo:src-tauri/Cargo.lock:security-framework@2.11.1:registry+https://github.com/rust-lang/crates.io-index",
+      "fingerprint": "7512566fb8b86676475e832eb1ccb0511a0213a6a21200ed3795ee671a9d650e",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer approved the macOS Keychain backend on 2027-01-01. Exact security-framework@2.11.1, MIT OR Apache-2.0 verified from Cargo metadata; OSV returned no advisory for this version. iOS-only lock entry; not compiled on Apple Silicon macOS.",
+      "expires": "2027-01-31"
+    },
+    {
+      "rule": "LICENSE_REVIEW",
+      "subject": "cargo:src-tauri/Cargo.lock:security-framework@3.7.0:registry+https://github.com/rust-lang/crates.io-index",
+      "fingerprint": "e4cddf8c3615e33824db43ce89cf8c84d673c104814f9e91e9fe2f30911c9144",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer approved the macOS Keychain backend on 2027-01-01. Exact security-framework@3.7.0, MIT OR Apache-2.0 verified from Cargo metadata; OSV returned no advisory for this version. Used by the macOS backend.",
+      "expires": "2027-01-31"
+    },
+    {
+      "rule": "NEW_DIRECT",
+      "subject": "cargo:src-tauri/Cargo.toml:target.cfg(target_os = \"linux\").dependencies:gtk",
+      "fingerprint": "495277d6c7aeafa6d5145668c8540e2f9292ff0ecbea4173afc2998c4a400b4f",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer authorized #270 on 2027-01-01. Existing gtk dependency moved unchanged to Linux-specific scope; no new Linux dependency or version.",
+      "expires": "2027-01-31"
+    },
+    {
+      "rule": "NEW_DIRECT",
+      "subject": "cargo:src-tauri/Cargo.toml:target.cfg(target_os = \"linux\").dependencies:keyring",
+      "fingerprint": "f037c1547d717b5bbc92a4c740faa10fd544982d96e85471bdbd178d82d81719",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer authorized #270 on 2027-01-01. Existing keyring dependency moved unchanged to Linux-specific scope; no new Linux dependency or version.",
+      "expires": "2027-01-31"
+    },
+    {
+      "rule": "NEW_DIRECT",
+      "subject": "cargo:src-tauri/Cargo.toml:target.cfg(target_os = \"linux\").dependencies:webkit2gtk",
+      "fingerprint": "bfee95b5758ee60dd8f4fb7e72448004a41d1de6fc10e7216d91d8666582b99d",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer authorized #270 on 2027-01-01. Existing webkit2gtk dependency moved unchanged to Linux-specific scope; no new Linux dependency or version.",
+      "expires": "2027-01-31"
+    },
+    {
+      "rule": "NEW_DIRECT",
+      "subject": "cargo:src-tauri/Cargo.toml:target.cfg(target_os = \"macos\").dependencies:keyring",
+      "fingerprint": "4745649f80dd66a916b72e5ae49ce0cf3385003130fdd65539a53ba175bf07cc",
+      "reviewer": "OlivierLB",
+      "rationale": "Maintainer approved on 2027-01-01: use the existing keyring 3.6.3 apple-native backend for macOS, with persistent system Keychain storage; no mock or plaintext store.",
+      "expires": "2027-01-31"
     }
   ]
 }

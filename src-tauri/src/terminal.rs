@@ -326,6 +326,7 @@ mod flow_tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")]
     #[ignore = "requires an isolated GTK display: xvfb-run -a cargo test --lib native_terminal_flow -- --ignored --test-threads=1"]
     fn native_terminal_flow_preserves_large_pty_output_with_processing_acknowledgements() {
         use tauri::Listener;
