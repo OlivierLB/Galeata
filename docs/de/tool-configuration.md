@@ -4,9 +4,9 @@
 
 <a id="configuration-des-outils-ia"></a>
 
-# Werkzeugkonfiguration AI
+# Konfiguration von AI
 
-Seite **`Outils IA`** ermöglicht das Anzeigen und Bearbeiten vorhandener Konfigurationsdateien von Codex und Claude CodeEs bietet einen Filter nach Werkzeug, Typ und Umfang, dann einen Texteditor der Quelldatei. Das Inventar startet keine Befehle und überwacht keine Ordner im Hintergrund.
+Seite **`Outils IA`** ermöglicht das Anzeigen und Bearbeiten bestehender Konfigurationsdateien für Codex und Claude Code. Es bietet Filter nach Werkzeug, Typ und Geltungsbereich sowie einen Texteditor für die Quelldatei. Die Inventarisierung führt keine Befehle aus und überwacht im Hintergrund keine Verzeichnisse.
 
 <a id="sources-couvertes"></a>
 
@@ -15,20 +15,20 @@ Seite **`Outils IA`** ermöglicht das Anzeigen und Bearbeiten vorhandener Konfig
 - Codex : `CODEX_HOME` oder `~/.codex`, und `.codex` im Projekt; `config.toml`, `hooks.json`, Anweisungen, Fähigkeiten, Agenten, Haken, Befehle und Regeln.
 - Claude: `CLAUDE_CONFIG_DIR` oder `~/.claude`, und `.claude` im Projekt; `settings.json`, `settings.local.json`Anweisungen, Fähigkeiten, Agenten, Haken, Befehle und Regeln; `.mcp.json` an der Wurzel des Projekts.
 - Geteilte Fähigkeiten: `.agents/skills` im Projekt und `~/.agents/skills`.
-- Plugins: anerkannte Quellen in `plugins/cache`, nur in Konsultation vorgestellt, sowie integrierte Fähigkeiten und Dateilinks, die aus ihrer Quelle führen.
+- Plugins: anerkannte Quellen in `plugins/cache`, sind schreibgeschützt, ebenso integrierte Skills und Verzeichnisverknüpfungen, die außerhalb ihrer Quelle liegen.
 
-Die Haken und MCP kann in die allgemeinen Einstellungen einbezogen werden. Der Manager präsentiert die vorhandenen Quellen, ohne zu garantieren, dass eine bestimmte Sitzung sie lädt. Es berechnet nicht die tatsächliche Konfiguration nach dem Zusammenführen, durchsucht nicht alle eingebetteten Anweisungen von repositoryverwaltet keine Unternehmensrichtlinien und installiert oder deinstalliert keine Plugins. Das Erstellen neuer Dateien bleibt eine deutliche Entwicklung.
+Die Haken und MCP können in allgemeinen Einstellungen erscheinen. Die Verwaltung listet vorhandene Quellen auf, ohne zu garantieren, dass eine bestimmte Sitzung sie lädt. Sie berechnet weder die effektiv zusammengeführte Konfiguration noch durchsucht sie alle verschachtelten Anweisungsdateien im Repository, verwaltet Unternehmensrichtlinien oder installiert beziehungsweise deinstalliert Plugins. Das Erstellen neuer Dateien bleibt eine separate Funktion.
 
 <a id="enregistrement"></a>
 
 ## Sparen
 
-Das Laden von Inhalten erfolgt durch Klicken mit einem Limit von 512 Kio. JSON und TOML müssen vor dem Schreiben syntaxisch gültig sein; die Validierung der Bedeutung der Optionen bleibt die des Tools. Die Ausgabe nicht reformat die anderen Abschnitte. Ein Druck erkennt externe Änderungen; das Schreiben ersetzt die Datei atomar, indem es ihre Berechtigungen behält. Quellen werden von ihrer kennung auf nativer seite gefunden, ohne einen willkürlichen pfad zu akzeptieren, der von der schnittstelle gesendet wird.
+Inhalte werden beim Anklicken geladen, bis zu einer Grenze von 512 KiB. JSON und TOML müssen vor dem Speichern syntaktisch gültig sein; das Werkzeug ist selbst für die semantische Prüfung seiner Optionen verantwortlich. Beim Bearbeiten werden andere Abschnitte nicht neu formatiert. Ein Fingerabdruck erkennt externe Änderungen; Speichervorgänge ersetzen die Datei atomar und erhalten ihre Berechtigungen. Die native Seite löst Quellen anhand ihrer ID auf; von der Oberfläche gelieferte beliebige Pfade werden abgewiesen.
 
-Ein Entwurf bleibt beim Browsen zwischen den Seiten vorhanden. Das Ändern von Quelle, Tool oder Aktualisierung erfordert ausdrücklich das Verlassen eines Entwurfs. Die Aufzeichnung wirkt sich nicht automatisch auf eine bereits begonnene Sitzung aus: Das Öffnen einer neuen Sitzung des Tools ermöglicht es Ihnen, die Konfigurationen wieder aufzunehmen.
+Entwürfe bleiben bei der Navigation zwischen Seiten erhalten. Der Wechsel der Quelle oder des Werkzeugs sowie eine Aktualisierung erfordern ausdrückliches Verwerfen des Entwurfs. Speichern ändert eine bestehende Sitzung nicht automatisch: Starten Sie eine neue Sitzung des Werkzeugs, um die aktualisierte Konfiguration zu verwenden.
 
-Das Inventar ist auf 600 Dateien, 4.000 besuchte Dateien und sieben Abstiegsstufen begrenzt. Die Seite zeigt das erreichte Limit an. Der Inhalt wird nicht im Aktivitäts-Tracking gesendet. Native Methoden `tools.config.*` sind für die Schnittstelle reserviert, ohne neues Tool MCP.
+Das Inventar ist auf 600 Dateien, 4.000 besuchte Verzeichnisse und sieben Verschachtelungsebenen begrenzt. Die Seite kennzeichnet das Erreichen der Grenze. Inhalte werden nicht an die Aktivitätserfassung gesendet. Native Methoden `tools.config.*` sind der Oberfläche vorbehalten, ohne ein Werkzeug hinzuzufügen zu MCP.
 
-Der Vorschaumodus verwendet Beispiele: Es wird keine lokale Konfiguration geändert.
+Der Vorschaumodus verwendet Beispiele; lokale Konfigurationen werden nicht verändert.
 
-Verweise auf Formate und Bereiche: [Konfiguration Codex](https://developers.openai.com/codex/config-basic), [subagents Codex](https://developers.openai.com/codex/subagents), [Einstellungen Claude Code](https://code.claude.com/docs/en/settings)Die Verfügbarkeit einer Option hängt von der installierten Version ab.
+Referenzen zu Format und Geltungsbereich: [Konfiguration Codex](https://developers.openai.com/codex/config-basic), [Unteragenten Codex](https://developers.openai.com/codex/subagents), [Einstellungen Claude Code](https://code.claude.com/docs/en/settings)Die Verfügbarkeit einer Option hängt von der installierten Version ab.

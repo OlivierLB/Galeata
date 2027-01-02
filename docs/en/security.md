@@ -10,55 +10,55 @@
 
 ## Supported versions
 
-Galeata is in active development. Security corrections are applied
-to the branch `main` and the latest published version. The old versions
+Galeata is in active development. Security fixes are applied
+to the branch `main` and to the latest published release. Older versions
 do not receive separate patches.
 
 <a id="signaler-une-vulnérabilité"></a>
 
 ## Reporting a vulnerability
 
-Use it [private vulnerability reporting GitHub](https://github.com/OlivierLB/Galeata/security/advisories/new).
-Do not publish any flaws or secrets in a issue or pull request public.
+Use the [private vulnerability reporting GitHub](https://github.com/OlivierLB/Galeata/security/advisories/new).
+Do not disclose vulnerabilities or secrets in a issue or pull request that is public.
 
-Indicate version or commit, reproductive stages, possible impact
-and, if necessary, a minimum example without identifiers or personal data.
-The maintainer will be able to exchange with you in this private alert and coordinate
-publication of the correction. No response period is guaranteed.
+Provide the version or commit, steps to reproduce, possible impact
+and, if needed, a minimal example without credentials or personal data.
+The maintainer can discuss the issue with you privately through the report and coordinate
+the release of the fix. No response deadline is guaranteed.
 
-If an identifier has been exposed, immediately revoke it from the supplier:
-delete file or file commit not enough to invalidate a secret.
+If a credential has been exposed, revoke it immediately with the provider:
+Deleting the file or commit is not sufficient to invalidate a secret.
 
 <a id="limites-du-mcp-interne"></a>
 
 ## Limits of MCP Internal
 
-The MCP internal is a local service stdio and socket Unix, linked to an open project. It does not expose anyAPI Public HTTP or OAuth connection. Access is based on Linux permissions: Application directory `0700`, socket `0600`. A process carried out under the same account remains within this confidence area; another user with administrative privileges may also circumvent these permissions.
+The MCP server is a local service using stdio and a Unix socket, tied to an open project. It exposes no public HTTP API or OAuth connection. Access relies on Linux permissions: application data directory `0700`, socket `0600`. A process running under the same account is within this trust boundary; another user with administrator privileges can also bypass these permissions.
 
-The published tools and their effects are described in the [contract MCP](mcp.md). Files and diffs remain confined to the project, with refusal of parent paths, absolute paths, metadata `.git` and symbolic links emerging from the project. The search tools and Git can launch `rg` and `git` with structured arguments, limited duration and output. Reading tools do not provide arbitrary control. Mission tools, however, launch a performer into a private copy and allow the driver to trigger automatic integration into the original, with buffer protection and version control. This copy does not constitute a system containment of commands or network. See [mission guide](missions.md) for limits and recovery. Tools `code.*` can also run user-configured language servers when the user has authorized for this project; These processes are not confined by the MCP and keep their own access. The MCP does not give access to the safe tokens.
+The published tools and their effects are described in the [contract MCP](mcp.md). Files and diffs are restricted to the project, rejecting parent paths, absolute paths, `.git` metadata and symbolic links pointing outside the project. Search and Git tools may run `rg` and `git` with structured arguments, time limits and output limits. Read-only tools do not let callers provide arbitrary commands. Mission tools do launch an executor in a private copy and allow the pilot to trigger automatic integration into the original, with buffer protection and version checks. This copy is not an operating-system sandbox for commands or network access. See the [mission guide](missions.md) for limitations and recovery. The `code.*` tools can also launch user-configured language servers when the user has authorized this for the project. These processes are not confined by the MCP and keep their own access. The MCP does not provide access to the keyring containing tokens.
 
-Plan tools can replace the objective, steps or condition; revisions prevent silent crashing of a competing modification. Other entries add statements or present a file in the interface. These functions do not prove the veracity of an agent's statements: a reported audit remains `agent_reported`.
+Plan tools can replace the objective, steps or their state; revisions prevent silent overwrites of concurrent changes. Other write operations add declarations or present a file in the interface. These features do not prove an agent's claims are true: a reported verification remains `agent_reported`.
 
-This restriction applies to the server MCP of the Galeata. The CLI Codex and Claude Code, the terminal, controls and language servers launched by the user are separate processes, subject to their own permissions and settings. The content of files, project instructions and tool results remains a potentially unreliable entry for an agent.
+This restriction applies to the server MCP on Galeata. The CLI Codex and Claude Code, terminals, checks and language servers launched by the user are separate processes, subject to their own permissions and settings. File contents, project instructions and tool results remain potentially untrusted inputs for an agent.
 
-The [crash relays](crash-relay.md) is a separate service, under `services/crash-relay/`. Its deployment variables (`GITHUB_TOKEN`, `GITHUB_TOKEN_FILE`, `GITHUB_REPOSITORY`, `LISTEN_HOST`, `PORT`) are not parameters to be provided to the customer MCP. Sound token to contact GitHub for reports; it is not distributed with the application or read by the tools MCP. An analysis of the whole repository can combine these two components in the same inventory: their access must be assessed separately.
+The [crash relay](crash-relay.md) is a separate service, under `services/crash-relay/`. Its deployment variables (`GITHUB_TOKEN`, `GITHUB_TOKEN_FILE`, `GITHUB_REPOSITORY`, `LISTEN_HOST`, `PORT`) are not settings to provide to the MCP client. Its token is used to contact GitHub for reports; it is not distributed with the application or read by the MCP. An analysis of the whole repository may list both components in one inventory; their access must be assessed separately.
 
-To find the handlers: [`mcp.rs`](../../src-tauri/src/mcp.rs) publishes schematics, validates calls and serves socket; [`State::dispatch` in `lib.rs`](../../src-tauri/src/lib.rs) receives calls with `agent=true`, applies the clearance guards and calls [`store.rs`](../../src-tauri/src/store.rs), [`workspace.rs`](../../src-tauri/src/workspace.rs) or [`git.rs`](../../src-tauri/src/git.rs). New views, reservations and targeted operations are in [`agent_tools.rs`](../../src-tauri/src/agent_tools.rs). [`galeata-mcp.rs`](../../src-tauri/src/bin/galeata-mcp.rs) only transport stdio to this socket. The [native test](../../src-tauri/src/mcp_native_tests.rs) uses this production path without replacing the handlers.
+To find the handlers: [`mcp.rs`](../../src-tauri/src/mcp.rs) publishes schemas, validates calls and serves the socket; [`State::dispatch` in `lib.rs`](../../src-tauri/src/lib.rs) receives calls with `agent=true`, applies authorization guards and calls [`store.rs`](../../src-tauri/src/store.rs), [`workspace.rs`](../../src-tauri/src/workspace.rs) or [`git.rs`](../../src-tauri/src/git.rs). New views, reservations and targeted operations are in [`agent_tools.rs`](../../src-tauri/src/agent_tools.rs). [`galeata-mcp.rs`](../../src-tauri/src/bin/galeata-mcp.rs) only handles stdio transport to this socket. The [native test](../../src-tauri/src/mcp_native_tests.rs) uses this production path without replacing the handlers.
 
 <a id="reproduire-les-vérifications-mcp"></a>
 
-## Reproduce audits MCP
+## Reproduce the checks MCP
 
-The unit tests check the four annotations, the arguments required and the routing of the 27 published names. The native test `native_mcp_socket_exercises_all_tools_and_access_boundaries` through the real Unix socket, the JSON-RPC protocol and `State::dispatch` with a Git project and a base SQLite temporary. It monitors the effects of the 27 tools, the persistence of plans and events, revision conflicts, socket permissions, forbidden paths and interface operations. It does not launch a supplier AI and does not use a remote account. A server LSP fixture checks the actual transport of the four semantic queries without third-party server installation.
+Unit tests check the four annotations, required arguments and routing of the 27 published names. The native test `native_mcp_socket_exercises_all_tools_and_access_boundaries` goes through the actual Unix socket, JSON-RPC protocol and `State::dispatch` with a Git project and a base SQLite database, both temporary. It checks the effects of all 27 tools, persistence of plans and events, revision conflicts, socket permissions, forbidden paths and interface-only operations. It does not launch an AI provider or use a remote account. A fixture LSP server verifies actual transport of all four semantic requests without installing a third-party server.
 
 ```sh
 sh scripts/build-linux-docker.sh check
 ```
 
-This script also runs the native test under a virtual screen and an isolated D-Bus session. The [CI](../../.github/workflows/ci.yml) So do I. A success of these tests does not amount to an external audit or independent observation of M8ven. The Privacy Policy describes the [data and recipients](privacy.md), including automatic crash reports.
+This script also runs the native test under a virtual screen and an isolated D-Bus session. The [CI](../../.github/workflows/ci.yml) does the same. Passing these tests is not equivalent to an external audit or independent observation by M8ven. The privacy policy describes the [data and recipients](privacy.md), including automatic crash reports.
 
 <a id="contexte-éditeur-et-réservations"></a>
 
-## Context editor and reservations
+## Editor context and reservations
 
-Buffer sharing and semantic access are two separate local permissions, deactivated by default and activated only by the interface for the current project. Unrecorded selection and changes are only available if the editor sharing is active; the snapshots expire after 30 seconds. File reservations are cooperative, temporary and limited to the project: they are not a lock on the file system. Liberation and renewal call for token reservation, session owner and conversation original. The readings of activity and handoff filter the conversation before limiting the results.
+Buffer sharing and semantic access are two separate local permissions, disabled by default and enabled only through the interface for the current project. Selection and unsaved changes are accessible only when editor sharing is enabled; snapshots expire after 30 seconds. File reservations are cooperative, temporary and project-scoped; they are not file system locks. Release and renewal require the token for the reservation, the owning session and the original conversation. Reads of activity and handoff filter by conversation before limiting results.

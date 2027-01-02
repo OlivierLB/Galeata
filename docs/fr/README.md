@@ -2,7 +2,7 @@
 
 # Galeata
 
-Un IDE local pour développer avec vos agents : fichiers, code, terminal, Git, plan vivant et reprise de sessions dans le même espace.
+Un IDE local pour Claude Code et Codex. Déléguez des tâches dans des copies privées du projet, puis intégrez les modifications en protégeant les saisies non enregistrées et les changements en conflit.
 
 **Release `0.2.0`. Linux x86_64 uniquement.** La compilation, les tests et le paquet Debian sont validés dans la CI. Les essais interactifs et les connexions aux comptes restent à effectuer ; voir [l’état des vérifications](validation.md).
 

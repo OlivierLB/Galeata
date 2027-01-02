@@ -28,6 +28,20 @@ NOTICES = {
     "pt-BR": "> Tradução automática com Argos Translate. A fonte editorial é a versão francesa. O aplicativo usa inglês por padrão; você pode alterar o idioma nas Preferências.\n\n",
     "de": "> Automatisch mit Argos Translate übersetzt. Die französische Fassung ist die redaktionelle Quelle. Die Anwendung startet auf Englisch; die Sprache lässt sich in den Einstellungen ändern.\n\n",
 }
+# Translate generic technical nouns; preserve product names and Git commands.
+# Protected code, URLs and paths are never affected.
+LOCALIZED_TERMS = {
+    "es": {"repository": "repositorio", "repositories": "repositorios", "subagents": "subagentes",
+           "handoff": "transferencia", "handoffs": "transferencias", "system keyring": "llavero del sistema",
+           "SHA-256 checksum": "suma de verificación SHA-256"},
+    "pt-BR": {"repository": "repositório", "repositories": "repositórios", "subagents": "subagentes",
+              "handoff": "transferência", "handoffs": "transferências", "system keyring": "chaveiro do sistema",
+              "SHA-256 checksum": "soma de verificação SHA-256"},
+    "de": {"repository": "Repository", "repositories": "Repositories", "subagents": "Unteragenten",
+           "handoff": "Übergabe", "handoffs": "Übergaben", "system keyring": "Systemschlüsselbund",
+           "SHA-256 checksum": "SHA-256-Prüfsumme", "token": "Token", "tokens": "Tokens",
+           "branch": "Branch", "branches": "Branches"},
+}
 # Order matters: a code span, comment, image or destination is indivisible.
 PROTECTED = re.compile(
     r"(?P<code>(?P<ticks>`+)(?!`)[\s\S]*?(?<!`)(?P=ticks)(?!`))"
@@ -78,19 +92,30 @@ def brazilian_portuguese(text):
     return re.sub(r"\b(?:" + "|".join(words) + r")\b", replace, text, flags=re.IGNORECASE)
 
 
-def translate_markdown(source, translate, glossary=None, anchors=True, postprocess=lambda text: text):
+def translate_markdown(source, translate, glossary=None, anchors=True, postprocess=lambda text: text, reviewed=None):
     """Translate prose fragments while retaining original Markdown bytes."""
     glossary = glossary or {}
+    reviewed = reviewed or {}
     terms = sorted(glossary.get("terms", {}), key=len, reverse=True)
     term_pattern = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, terms)) + r")(?!\w)") if terms else None
 
     def prose(text):
+        if text.strip() in reviewed:
+            return plain(text)
         if term_pattern:
             result, start = [], 0
             for match in term_pattern.finditer(text):
                 result.extend([plain(text[start:match.start()]), glossary["terms"][match[0]]])
                 start = match.end()
-            return "".join(result) + plain(text[start:])
+            result.append(plain(text[start:]))
+            # A translated contraction or punctuation fragment may end/start
+            # with a word beside a protected term (d’API -> the API).
+            joined = ""
+            for part in result:
+                if joined and part and joined[-1].isalnum() and part[0].isalnum():
+                    joined += " "
+                joined += part
+            return joined
         return plain(text)
 
     def plain(text):
@@ -205,6 +230,21 @@ def generate(root=ROOT, check=False, backend_factory=load_backend, locale="en"):
         config = {"model": config["targets"][locale]["model"], "glossary": {"terms": {value: value for value in config["glossary"]["terms"].values()}}}
     engine = digest(json_text({"version": PIPELINE_VERSION, "config": config,
                               "requirements": (root / "scripts/requirements-docs.txt").read_text()}))
+    # Reviewed exact source fragments override automatic translations without
+    # invalidating the model cache for unrelated text. Changed source fragments
+    # cannot reuse an obsolete review.
+    reviewed_path = docs / "reviewed-translations.json"
+    reviewed = json.loads(reviewed_path.read_text()) if reviewed_path.exists() else {}
+    if not isinstance(reviewed, dict) or set(reviewed) - {"en", "es", "pt-BR", "de"}:
+        raise ValueError("Invalid reviewed translation locales")
+    for language, phrases in reviewed.items():
+        if not isinstance(phrases, dict) or any(
+                not isinstance(text, str) or not text.strip() or "\n" in text or "\r" in text
+                for text in phrases.values()):
+            raise ValueError(f"Invalid reviewed translation fragments for {language}")
+    glossary = dict(config["glossary"])
+    glossary["terms"] = {**glossary.get("terms", {}), **LOCALIZED_TERMS.get(locale, {})}
+    glossary["phrases"] = {**glossary.get("phrases", {}), **reviewed.get(locale, {})}
     cache_file = docs / ("translation-cache.json" if locale == "en" else f"translation-cache-{locale}.json")
     old = json.loads(cache_file.read_text()) if cache_file.exists() else {}
     segments = old.get("segments", {}) if old.get("engine") == engine else {}
@@ -236,8 +276,9 @@ def generate(root=ROOT, check=False, backend_factory=load_backend, locale="en"):
         if source_locale == "en" and body.startswith(NOTICE):
             body = body[len(NOTICE):]
         content = navigation(name, locale) + "\n\n" + NOTICES[locale]
-        content += translate_markdown(body, translate, config["glossary"], anchors=locale == "en",
-                                      postprocess=brazilian_portuguese if locale == "pt-BR" else lambda text: text)
+        content += translate_markdown(body, translate, glossary, anchors=locale == "en",
+                                      postprocess=brazilian_portuguese if locale == "pt-BR" else lambda text: text,
+                                      reviewed=reviewed.get(locale, {}))
         outputs[docs / locale / name] = content
         pages[name] = {"source": digest(source), "translation": digest(content)}
         print(f"{'Check' if check else 'Translate'} {locale}: {name}", flush=True)

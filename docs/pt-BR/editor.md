@@ -4,51 +4,51 @@
 
 <a id="écrire-et-naviguer-dans-le-code"></a>
 
-# Escreva e navegue em código
+# Escrita e navegação de código
 
-A seção de arquivos Mônaco completa com backup automático, navegação semântica, refatoração controlada e configurações de projeto. Git, lançamento, teste de projeto e depuração são independentes deste perímetro.
+A seção Arquivos amplia o Monaco com salvamento automático, navegação semântica, refatoração controlada e configurações por projeto. Git, execução, testes do projeto e depuração estão fora deste escopo.
 
 <a id="préserver-le-travail"></a>
 
 ## Preservar o trabalho
 
-O backup automático é ativado após um segundo sem entrada; ele desativa pelo projeto. Ctrl+S registra imediatamente. Os scripts são serializados por arquivo e protegidos pelo selo do disco. Uma velha resposta nunca marca greves recentes como registadas. Uma falha retém o texto e não resulta em um ciclo de reteste do mesmo conteúdo.
+O salvamento automático ocorre após um segundo sem digitação e pode ser desativado por projeto. Ctrl+S salva imediatamente. As gravações são serializadas por arquivo e protegidas pelo marcador de versão do disco. Uma resposta antiga nunca marca edições mais recentes como salvas. Uma falha de salvamento preserva o texto e não tenta salvar repetidamente o mesmo conteúdo.
 
-Na prévia do navegador, nenhuma salvamento no disco é tentada: a interface indica « Brouillon local conservé » e desactivar o botão Salvar.
+Na prévia do navegador, não há tentativa de salvamento no disco: a interface exibe « Brouillon local conservé » e desativa o botão Salvar.
 
-Os rascunhos são mantidos localmente após 300 ms sem entrar, no lançamento da página e antes de abrir outro projeto. Uma reabertura traz-nos de volta. Se o disco mudou, o backup automático é suspenso: Compare permite reler versões, Mantenha minhas alterações explicitamente adota a nova versão do disco como uma base, Reload abandona alterações locais após a confirmação. Os rascunhos cujo arquivo desapareceu são retidos para recuperação após a recriação.
+Os rascunhos são armazenados localmente após 300 ms sem digitação, ao sair da página e antes de abrir outro projeto. Reabrir restaura os rascunhos. Se o arquivo no disco tiver mudado, o salvamento automático é pausado. Comparar permite revisar ambas as versões; Manter minhas alterações adota explicitamente a nova versão do disco como base; Recarregar descarta as alterações locais após confirmação. Rascunhos de arquivos ausentes são mantidos para recuperação após a recriação do arquivo.
 
-Armazenamento local deve estar disponível: uma interrupção súbita pode perder os últimos hits antes da próxima salvamento do rascunho. A prévia do navegador mantém os rascunhos, mas não consegue escrever na publicação.
+O armazenamento local deve estar disponível. Uma interrupção abrupta pode perder a digitação mais recente antes do próximo salvamento do rascunho. A prévia do navegador preserva rascunhos, mas não pode salvar na estação de trabalho.
 
-Os arquivos abertos mantêm seu modelo, cancelamento, seleção e rolagem entre as abas. As vistas lado a lado compartilham o modelo. O aplicativo restaura abas, pinos, associações de segunda visão e linguagem; modelos e documentos do servidor são liberados quando os arquivos são fechados.
+Os arquivos abertos mantêm seu modelo, histórico de desfazer, seleção e posição de rolagem entre abas. Visualizações lado a lado compartilham um modelo. O aplicativo restaura abas, fixações, a segunda visualização e associações de linguagem. Modelos e documentos do servidor são liberados ao fechar arquivos.
 
 <a id="comprendre-et-modifier"></a>
 
-## Compreender e modificar
+## Compreensão e edição de código
 
-Ctrl+clique e F12 abra uma definição. In JavaScript/TypeScript, o Ctrl+clique no caminho de uma importação abre o arquivo para a declaração do primeiro símbolo importado (ou importação padrão). Resolução relativa carrega o módulo sob demanda e usa o motor TypeScript embutida se o servidor externo estiver faltando; aliases locais, extensões omitidas e arquivos de índice são levados em conta. Importações sem símbolo abrem o início do arquivo. O clique direito permite sua visualização e busca de referência. Os resultados têm modelos carregados sob demanda para exibir seu conteúdo. Alt+Esquerda/Alt+Viagem à direita através das posições visitadas. Ctrl+ Shift+ O procura pelos símbolos do arquivo e Ctrl+T para o projeto na paleta temporária existente. Estes comandos também são acessíveis clicando com o botão direito e o Ctrl+ P paleta; Não há nenhuma barra adicional no editor.
+Ctrl+clique e F12 abra uma definição. In JavaScript/TypeScript, Ctrl+clique em um caminho de importação abre o arquivo na declaração do primeiro símbolo importado (ou da importação padrão). A resolução relativa carrega o módulo sob demanda e usa o mecanismo integrado TypeScript se o servidor externo estiver indisponível; aliases locais, extensões omitidas e arquivos de índice são suportados. Importações sem símbolos abrem o início do arquivo. O menu de contexto oferece prévia e busca de referências. Os modelos de resultados são carregados sob demanda para exibir seu conteúdo. Alt+Esquerda/Alt+Direita navegam pelos locais visitados. Ctrl+Shift+O procura símbolos no arquivo e Ctrl+T no projeto, na paleta temporária existente. Esses comandos também estão disponíveis no menu de contexto e na paleta Ctrl+P. Nenhuma barra de ferramentas adicional ocupa o editor.
 
-O servidor pode fornecer conclusão, importação, documentação, assinaturas, diagnósticos, implementações e formatação. F2 e clique com o botão direito abrir o renomear; Ctrl+. mostra as correções disponíveis perto do código. Alt+Shift+ O ou clique direito organiza importações. Ações contendo alterações de texto passam por uma pré-visualização Antes/Após com a seleção de arquivos. O disco e buffers são novamente verificados antes da aplicação. Versões ultrapassadas, sobreposições e caminhos fora do projeto são rejeitados. As alterações são aplicadas em buffers com cancelamento e, em seguida, siga a configuração de backup automático.
+O servidor pode fornecer preenchimento automático, importações, documentação, assinaturas, diagnósticos, implementações e formatação. F2 e o menu de contexto abrem Renomear; Ctrl+. exibe ações de código disponíveis. Alt+Shift+O ou o menu de contexto organizam importações. Ações com alterações de texto passam por uma prévia Antes/Depois com seleção de arquivos. O disco e os buffers são verificados novamente antes da aplicação. Versões desatualizadas, alterações sobrepostas e caminhos fora do projeto são rejeitados. Alterações são aplicadas aos buffers com suporte a desfazer e seguem a configuração de salvamento automático.
 
-A criação, deslocamento ou exclusão de arquivos propostos por um servidor e comandos de servidor arbitrários não são executados pelas correções. Configurações fora do projeto não são abertas por esta conexão.
+Ações de código não executam operações propostas pelo servidor de criação, movimentação ou exclusão de arquivos nem comandos arbitrários. Configurações fora do projeto não são abertas por essa integração.
 
 <a id="recherche-et-confort"></a>
 
-## Investigação e conforto
+## Pesquisa e usabilidade
 
-A pesquisa existente permanece acessível por Ctrl+Shift+F. Filtros e substituição adicionam padrões de arquivos para incluir ou excluir, separados por ponto e vírgula, por exemplo **/*. {ts, tsx}; src/**. A substituição é literal e sensível a casos, como pesquisa; carrega todas as páginas e inclui buffers modificados. Nenhuma substituição é aplicada antes da prévia. Uma operação é limitada a 100 arquivos e 8 Mio pré-visualização; uma pesquisa muito ampla requer filtros mais precisos.
+A pesquisa existente continua disponível por meio de Ctrl+Shift+F. Filtros e substituição adiciona padrões de inclusão e exclusão de arquivos separados por ponto e vírgula, por exemplo **/*. {ts, tsx}; src/**. A substituição é literal e diferencia maiúsculas de minúsculas, assim como a pesquisa. Carrega todas as páginas e inclui buffers modificados. Nada é substituído antes da prévia. Cada operação se limita a 100 arquivos e 8 MiB de dados da prévia; pesquisas amplas exigem filtros mais específicos.
 
-Preferências → Editor reúne as seções Salvamento, Leitura e Entrada, Atalhos e Ferramentas de Língua. O menu Arquivo contém visualização lado a lado, renomeação e exclusão. A barra inferior indica o status do arquivo ativo e oferece o seletor de idioma comum ao aplicativo. Os campos de texto são validados na saída do campo ou com Enter; são reportados valores inválidos e falhas de armazenamento. Atalhos usam Ctrl, Alt, Shift e nome de tecla (F2, F12, Espaço ou letra). As configurações pertencem ao projeto.
+Preferências → Editor inclui Salvamento, Leitura e digitação, Atalhos e Ferramentas de linguagem. O menu Arquivo inclui fixação, visualização lado a lado, renomeação e exclusão. A barra inferior mostra o status do arquivo ativo e oferece o seletor de linguagem compartilhado. Campos de texto são validados ao perder o foco ou pressionar Enter; valores inválidos e falhas no armazenamento são informados. Atalhos usam Ctrl, Alt, Shift e o nome da tecla (F2, F12, Space ou uma letra). As configurações são específicas de cada projeto.
 
-A formatação da cópia de segurança está desabilitada por padrão. Uma vez ativado, termina antes de escrever e abandona um resultado que expirou durante a entrada. O treinador explicitamente configurado é uma prioridade, seguido pelo servidor, em seguida, ferramentas nativas para JavaScript/TypeScript, JSON, CSS/SCSS/Less e HTML. As ferramentas usam a configuração do projeto.
+Formatar ao salvar é desativado por padrão. Quando ativado, a formatação termina antes da salvamento e descarta resultados que ficaram desatualizados durante a digitação. O formatador configurado explicitamente tem prioridade, seguido pelo servidor e pelas ferramentas nativas do Monaco para JavaScript/TypeScript, JSON, CSS/SCSS/Less e HTML. As ferramentas usam a configuração do projeto.
 
-Os arquivos .editorconfig são lidos da pasta de arquivos para o root do projeto, com padrões legacy, root=true, unset e path. travessão_estilo, indentação_Tamanho e aba_largura ajustar o modelo; fim_da_linha, corte_a seguir_whitspace e inserir_Final_newline normaliza o texto gravado. O conteúdo permanece UTF-8, de acordo com o acesso ao arquivo existente.
+Arquivos .editorconfig são lidos do diretório do arquivo até a raiz do projeto, com suporte a herança, root=true, unset e padrões de caminho. indent_estilo, indentação_size e tab_width configuram o modelo; end_of_linha, corte_a seguir_whitespace e insert_final_newline normalizam o texto salvo. O conteúdo permanece em UTF-8, conforme o acesso existente a arquivos.
 
 <a id="serveurs-et-formateurs"></a>
 
-## Servidores e formadores
+## Servidores e formatadores
 
-O menu Configurar Servidores e Treinamentos mantém uma configuração JSON nas preferências locais do projeto. Nenhuma ferramenta é instalada automaticamente pela aplicação. Os comandos são executados com argumentos estruturados e um ambiente de host limpo de variáveis AppImage.
+O menu Configurar servidores e formatadores armazena a configuração JSON nas preferências locais do projeto. O aplicativo não instala ferramentas automaticamente. Os comandos usam argumentos estruturados e um ambiente do host sem as variáveis do AppImage.
 
 Exemplo:
 
@@ -66,21 +66,21 @@ Exemplo:
 
 Cada entrada aceita comando, args, rootMarkers, configurações, inicializaçãoOpções e formatação. Os formadores recebem texto no stdin e devolvem apenas texto formatado no stdout; {path} e {relativePath} substituem caminhos sem interpretação do shell. Erros deixam o buffer recuperável.
 
-A raiz do servidor é a pasta mais próxima contendo um marcador, limitado ao projeto. Os marcadores padrão cobrem Cargo.toml, go.mod, pyproject.toml, pyrightconfig.json, tsconfig.json, jsconfig.json e package.json de acordo com o idioma. Subprojetos podem ter seus próprios fóruns. JavaScript e TypeScript compartilhar uma instância quando suas configurações são idênticas.
+A raiz do servidor é o diretório mais próximo que contém um marcador, dentro dos limites da raiz do projeto. Os marcadores padrão incluem Cargo.toml, go.mod, pyproject.toml, pyrightconfig.json, tsconfig.json, jsconfig.json e package.json, conforme a linguagem. Subprojetos podem ter suas próprias instâncias. JavaScript e TypeScript compartilhar uma instância quando suas configurações são idênticas.
 
-Predefinições detectam ferrugem-analisador, pyright-langserver, typescript-language-server, gopls, clangd, vscode-html-language-server, vscode-css-language-server, vscode-json-language-server, yaml-language-server, view-language-server, svelteserver, lua-language-server, zls, solargraph e intellephense. Qualquer idioma reconhecido pode usar um servidor explicitamente configurado. A disponibilidade é exibida em Preferências → Editora → Ferramentas de idioma ; Relacionando a ferramenta força sua recriação para o próximo pedido.
+As predefinições detectam rust-analyzer, pyright-langserver, typescript-language-server, gopls, clangd, vscode-html-language-server, vscode-css-language-server, vscode-json-language-server, yaml-language-server, bash-language-server, vue-language-server, svelteserver, lua-language-server, zls, solargraph e intelephense. Qualquer linguagem reconhecida pode usar um servidor configurado explicitamente. A disponibilidade aparece em Preferências → Editor → Ferramentas de linguagem; Reiniciar ferramenta força a recriação da ferramenta na próxima solicitação.
 
-O motor TypeScript Só conhece modelos abertos: seus diagnósticos de sintaxe permanecem ativos, mas diagnósticos semânticos são fornecidos pelo servidor vinculado ao projeto. Isto evita falsificações « module introuvable » devido à ausência de tsconfig, ambiente e tipos de nós_módulos no motor isolado. Se nenhum servidor estiver disponível, os erros semânticos do projeto não são avaliados; Este status está indicado em Preferências → Editor → Ferramentas de idioma. As funções realmente anunciadas pelo servidor determinam as capacidades ativas. Até oito instâncias, 128 documentos por processo, 2 documentos Mio e 8 mensagens Mio. As trocas têm um atraso de oito segundos, os treinadores quinze segundos. Os processos são parados quando o projeto é alterado ou a aplicação é fechada. Novas estradas de linguagem.* são reservados para a interface, fora MCP.
+O componente integrado TypeScript conhece apenas modelos abertos. Seus diagnósticos sintáticos continuam ativos, mas os semânticos vêm do servidor vinculado ao projeto. Isso evita falsos « module introuvable » causados pela falta de tsconfig, tipos ambientes e módulos node_no mecanismo isolado. Se não houver servidor disponível, erros semânticos do projeto não são avaliados. Esse estado é exibido em Preferências → Editor → Ferramentas de linguagem. Os recursos ativos dependem do que o servidor realmente anuncia. Os limites são oito instâncias, 128 documentos por instância, 2 MiB por documento e 8 MiB por mensagem. Solicitações expiram após oito segundos; formatadores após quinze segundos. Os processos param ao trocar de projeto ou fechar o aplicativo. Novas rotas de linguagem.* são reservadas à interface, fora de MCP.
 
 <a id="couverture-et-vérification"></a>
 
 ## Cobertura e verificação
 
-As primeiras cinquenta línguas têm um exemplo de detecção e um teste de coloração em tests/fixtures/language-samples.json. Mônaco oferece gramática integrada; gramáticas complementares garantem uma coloração lexical básica. Ver e Svelte reconhecer blocos de script JavaScript/TypeScript, CSS/SCSS/Less estilo e expressões de modelo; JSX/TSX e HTML usam sua gramática incorporada. Esta cobertura sintática não promete as mesmas capacidades semânticas em todos os ecossistemas.
+As primeiras cinquenta linguagens têm um exemplo de detecção e um teste de realce de sintaxe em tests/fixtures/language-samples.json. O Monaco fornece gramáticas integradas; gramáticas complementares oferecem realce léxico básico. Vue e Svelte reconhecem blocos script usando JavaScript/TypeScript, blocos de estilo CSS/SCSS/Less e expressões de template; JSX/TSX e HTML usam suas gramáticas integradas. Essa cobertura de sintaxe não garante recursos semânticos idênticos entre ecossistemas.
 
-Os testes incluem conflitos, cancelamento de alterações de visualização, substituição filtrada, rascunhos órfãos, preferências, arquivos mistos e virtualização de um arquivo de 100 mil linhas. Serviços reais TypeScript, Python e JSON validar navegação, referências, conclusão, assinaturas, símbolos, renome, correção de importação, diagnósticos e formatação. Outros servidores permanecem condicionados por suas capacidades de presença e versão.
+Os testes incluem conflitos, desfazer alterações da prévia, substituição filtrada, rascunhos órfãos, preferências, arquivos com linguagens mistas e virtualização de um arquivo de 100.000 linhas. Serviços reais de linguagem TypeScript, Python e JSON validam navegação, referências, preenchimento automático, assinaturas, símbolos, renomeação, correções de importação, diagnósticos e formatação. Outros servidores dependem da instalação e dos recursos de sua versão.
 
-Para reproduzir os testes reais do servidor em uma pasta ignorada repository :
+Para executar novamente os testes com servidores reais em um diretório ignorado pelo repositório :
 
 ```sh
 rtk npm install --prefix src-tauri/target/lsp-validation --no-audit --no-fund --package-lock=false typescript-language-server@4.3.3 typescript@5.9.3 vscode-langservers-extracted@4.10.0 pyright@1.1.407
@@ -91,11 +91,11 @@ Essas dependências são usadas apenas para testes; elas não são instaladas gl
 
 <a id="matrice-des-cinquante-langages-initiaux"></a>
 
-## Matriz das cinquenta línguas originais
+## Matriz das primeiras cinquenta linguagens
 
-A coluna servidora indica a predefinição proposta, sem garantir sua presença. « Configurable » usa o mesmo contrato LSP e requer uma configuração explícita adaptada ao servidor selecionado. A formatação nativa está disponível para JavaScript/TypeScript ; outros usam seu servidor ou o treinador configurado.
+A coluna de servidor mostra a predefinição sugerida, sem garantir sua instalação. « Configurable » usa o mesmo protocolo que LSP e requer uma configuração explícita adaptada ao servidor selecionado. A formatação nativa está disponível para JavaScript/TypeScript ; as outras linguagens usam seu servidor ou formatador configurado.
 
-| Língua | Exemplo testado | Colorir | Servidor inicial |
+| Língua | Exemplo testado | Realce de sintaxe | Servidor padrão |
 |---|---|---|---|
 | javascript | `sample.js` | Mónaco | typescript- language- server |
 | digitação | `sample.ts` | Mónaco | typescript- language- server |
@@ -104,8 +104,8 @@ A coluna servidora indica a predefinição proposta, sem garantir sua presença.
 | c | `sample.c` | Mónaco | clangd |
 | cpp | `sample.cpp` | Mónaco | clangd |
 | csharp | `Sample.cs` | Mónaco | Configurável |
-| Vai. | `sample.go` | Mónaco | gopls |
-| áspero | `sample.rs` | Mónaco | Analisador áspero |
+| go | `sample.go` | Mónaco | gopls |
+| rust | `sample.rs` | Mónaco | rust-analyzer |
 | php | `sample.php` | Mónaco | intelefense |
 | rubi | `sample.rb` | Mónaco | solargraph |
 | rápido | `sample.swift` | Mónaco | Configurável |
@@ -114,36 +114,36 @@ A coluna servidora indica a predefinição proposta, sem garantir sua presença.
 | scala | `sample.scala` | Mónaco | Configurável |
 | r | `sample.r` | Mónaco | Configurável |
 | júlia | `sample.jl` | Mónaco | Configurável |
-| matlab | `sample.m` | lexical suplementar | Configurável |
+| matlab | `sample.m` | Realce léxico complementar | Configurável |
 | lua | `sample.lua` | Mónaco | lua-linguagem-servidor |
 | perl | `sample.pl` | Mónaco | Configurável |
 | shell | `sample.sh` | Mónaco | bash- language- server |
 | powershell | `sample.ps1` | Mónaco | Configurável |
 | sql | `sample.sql` | Mónaco | Configurável |
 | objetivo-c | `sample.mm` | Mónaco | clangd |
-| Groovy | `sample.groovy` | lexical suplementar | Configurável |
+| Groovy | `sample.groovy` | Realce léxico complementar | Configurável |
 | vb | `sample.vb` | Mónaco | Configurável |
 | fsharp | `sample.fs` | Mónaco | Configurável |
-| clojur | `sample.clj` | Mónaco | Configurável |
+| clojure | `sample.clj` | Mónaco | Configurável |
 | elixir | `sample.ex` | Mónaco | Configurável |
-| erlang | `sample.erl` | lexical suplementar | Configurável |
-| Haskell | `sample.hs` | lexical suplementar | Configurável |
-| ocaml | `sample.ml` | lexical suplementar | Configurável |
-| lisp | `sample.lisp` | lexical suplementar | Configurável |
+| erlang | `sample.erl` | Realce léxico complementar | Configurável |
+| haskell | `sample.hs` | Realce léxico complementar | Configurável |
+| ocaml | `sample.ml` | Realce léxico complementar | Configurável |
+| lisp | `sample.lisp` | Realce léxico complementar | Configurável |
 | esquema | `sample.scm` | Mónaco | Configurável |
-| raquete | `sample.rkt` | lexical suplementar | Configurável |
-| clojurescript | `sample.cljs` | lexical suplementar | Configurável |
+| raquete | `sample.rkt` | Realce léxico complementar | Configurável |
+| clojurescript | `sample.cljs` | Realce léxico complementar | Configurável |
 | coffescript | `sample.coffee` | Mónaco | Configurável |
-| cristal | `sample.cr` | lexical suplementar | Configurável |
-| nim | `sample.nim` | lexical suplementar | Configurável |
-| zig | `sample.zig` | lexical suplementar | zls |
-| d | `sample.d` | lexical suplementar | Configurável |
-| Fortran | `sample.f90` | lexical suplementar | Configurável |
-| Cobol | `sample.cob` | lexical suplementar | Configurável |
-| ada | `sample.adb` | lexical suplementar | Configurável |
-| Pascal | `sample.pas` | Mónaco | Configurável |
-| Asm | `sample.asm` | lexical suplementar | Configurável |
-| solidez | `sample.sol` | lexical suplementar | Configurável |
-| vhdl | `sample.vhd` | lexical suplementar | Configurável |
+| cristal | `sample.cr` | Realce léxico complementar | Configurável |
+| nim | `sample.nim` | Realce léxico complementar | Configurável |
+| zig | `sample.zig` | Realce léxico complementar | zls |
+| d | `sample.d` | Realce léxico complementar | Configurável |
+| fortran | `sample.f90` | Realce léxico complementar | Configurável |
+| cobol | `sample.cob` | Realce léxico complementar | Configurável |
+| ada | `sample.adb` | Realce léxico complementar | Configurável |
+| pascal | `sample.pas` | Mónaco | Configurável |
+| asm | `sample.asm` | Realce léxico complementar | Configurável |
+| solidez | `sample.sol` | Realce léxico complementar | Configurável |
+| vhdl | `sample.vhd` | Realce léxico complementar | Configurável |
 | verilog | `sample.v` | Mónaco | Configurável |
 | tcl | `sample.tcl` | Mónaco | Configurável |

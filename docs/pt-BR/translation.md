@@ -6,47 +6,47 @@
 
 # Tradução da documentação
 
-Francês em `docs/fr/` é a fonte editável. Páginas de `docs/en/` são gerados automaticamente com Argos TranslateVersões em espanhol (`docs/es/`), Português do Brasil (`docs/pt-BR/`) e alemão (`docs/de/`) são então gerados a partir do inglês. Todos são publicados na wiki. O README e o wiki apresentam o inglês como prioridade, com um link para o francês. A linguagem da documentação é independente da configuração da aplicação.
+Francês em `docs/fr/` é a fonte editável. As páginas de `docs/en/` são gerados automaticamente com Argos Translate Versões em espanhol (`docs/es/`), português brasileiro (`docs/pt-BR/`) e alemão (`docs/de/`) são geradas a partir do inglês. Todas as versões são publicadas no wiki. O README e o wiki priorizam o inglês, com link para o francês. O idioma da documentação é independente da configuração do aplicativo.
 
 <a id="langue-de-lapplication"></a>
 
-## Língua do pedido
+## Idioma do aplicativo
 
-A interface começa em inglês. Em preferências gerais, a seção Idioma permite que você escolha Inglês, Francês, Español, Português (Brasil) ou Deutsch para todos os projetos de post, em seguida, uma exceção para cada campo. Por exemplo: global French, Git in English. Um domínio segue a linguagem geral desde que não sejam definidas exceções. Alterar a linguagem geral mantém as exceções; Dois botões removem as exceções ou restauram tudo em inglês.
+A interface usa inglês por padrão. Em Preferências gerais, Idioma permite selecionar English, Français, Español, Português (Brasil) ou Deutsch para todos os projetos do dispositivo, com exceções por domínio. Por exemplo: francês globalmente, inglês no Git. Um domínio segue o idioma global salvo se tiver uma exceção. Alterar o idioma global mantém as exceções. Dois botões permitem limpar as exceções ou redefinir tudo para inglês.
 
-As alterações aplicam-se imediatamente e sincronizam entre as janelas. Abrir arquivos, rascunhos, conversas e diálogos são mantidos. Os menus internos de Mônaco permanecem em inglês. O conteúdo do usuário, respostas do agente, saídas de ordem e diagnósticos externos não são traduzidos. Antigos eventos registrados permanecem legíveis em sua língua original.
+Mudanças se aplicam imediatamente e são sincronizadas entre janelas. Arquivos abertos, rascunhos, conversas e entradas de diálogos são preservados. Os menus internos do Monaco permanecem em inglês. Conteúdo do usuário, respostas de agentes, saídas de comandos e diagnósticos externos não são traduzidos. Eventos antigos registrados continuam legíveis no idioma original.
 
-Os catálogos de interface são mantidos em `src/i18n/en/`, `src/i18n/fr/`, `src/i18n/es/`, `src/i18n/pt-BR/` e `src/i18n/de/`, separados em dez domínios: geral, preferências, arquivos, editor, Git, agentes, planos, controles, páginas e integrações. O inglês define as teclas digitadas; o francês usa as mesmas chaves e parâmetros. Use frases completas, parâmetros para dados variáveis e treinadores de idiomas para datas, números e plurales. Componentes comuns seguem o domínio chamado.
+Os catálogos da interface são mantidos em `src/i18n/en/`, `src/i18n/fr/`, `src/i18n/es/`, `src/i18n/pt-BR/` e `src/i18n/de/`, organizados em dez domínios: geral, preferências, arquivos, editor, Git, agentes, planos, verificações, páginas e integrações. O inglês define as chaves tipadas; o francês usa as mesmas chaves e parâmetros. Use frases completas, parâmetros para dados variáveis e formatação adequada ao idioma para datas, números e plurais. Componentes compartilhados seguem o domínio chamador.
 
-Para uma mensagem mantida em um estado ou evento, salve uma referência de tradução e um texto em inglês de backup e, em seguida, traduza para a renderização. Erros nativos usam código e parâmetros estáveis em `src/i18n/errors.json` ; as respostas MCP Mantenha um envelope de texto em inglês. Textos antigos e textos de usuário nunca são usados como chaves de tradução. Preferências são armazenadas em `galeata:i18n`com uma versão, linguagem geral e exceções. Um backup impossível é relatado; a escolha permanece ativa na janela.
+Para uma mensagem persistida no estado ou em um evento, armazene a referência de tradução e um fallback em inglês e traduza durante a renderização. Erros nativos usam um código estável e parâmetros em `src/i18n/errors.json` ; respostas de MCP mantêm um envelope de texto em inglês. Strings antigas e textos de usuários nunca servem como chaves de tradução. As preferências ficam armazenadas em `galeata:i18n`, incluindo versão, idioma global e exceções. Falhas ao salvar são sinalizadas; o idioma escolhido continua ativo na janela.
 
-Verifique as teclas, configurações e textos JSX com `npm run i18n:check`, em seguida, testes unitários e caminhos do navegador. O cenário `tests/ui/language.spec.ts` cobre o inglês por padrão, idiomas mistos, persistência, sincronização e preservação do conteúdo do editor. Cenários históricos usam explicitamente uma configuração francesa.
+Verifique chaves, parâmetros e textos JSX com `npm run i18n:check`e depois execute testes unitários e cenários de navegador. O cenário `tests/ui/language.spec.ts` cobre inglês padrão, idiomas mistos, persistência, sincronização e preservação do conteúdo do editor. Cenários históricos selecionam explicitamente o francês.
 
 <a id="fonctionnement-automatique"></a>
 
-## Operação automática
+## Fluxo automatizado
 
-Ligado `main`, cada modificação de fontes francesas, glossário ou gerador lança fluxo de trabalho `Documentation and wiki`. O lançamento manual também é possível desde `main`. Workflow só traduz fragmentos ausentes do cache, controles de documentos, registros em inglês e seu cache no repository, em seguida, publicar o wiki na mesma execução. Nenhum segundo fluxo de trabalho desencadeado pela commit O bot é necessário.
+Ligado `main`, qualquer alteração das fontes francesas, do glossário ou do gerador aciona o workflow `Documentation and wiki`. Também é possível executá-lo manualmente a partir de `main`. O workflow traduz somente fragmentos ausentes do cache, valida os documentos, commits o inglês e seu cache no repositório e publica o wiki na mesma execução. Não é necessário um segundo workflow acionado pelo commit do bot.
 
-Esta operação usa corredores Linux padrão livres para repositories Público. Não requer qualquer chave para API Sem assinatura, sem computador pessoal ligado. A token Temporário GitHub As ações existentes só são usadas para salvar arquivos e publicar o wiki. Uma regra de protecção `main` que estabelece a commits do bot pode bloquear esta escrita: falha será visível em Ações, sem publicar uma versão parcialmente traduzida.
+Esse workflow usa runners Linux padrão e gratuitos para repositórios que são públicos. Não precisa de uma chave de tradução para uma API , uma assinatura ou um computador pessoal ligado. O token emitido temporariamente pelo GitHub Actions serve apenas para commit os arquivos e publicar o wiki. Uma regra de proteção de branch protegendo `main` que proíba commits do bot pode impedir a salvamento. A falha aparece no Actions, sem publicar uma versão parcialmente traduzida.
 
-Os modelos francês-inglês 1.9, inglês-espanhol 1.0, inglês-português 1.9 e inglês-alemão 1.3 são baixados de Argos e verificados pela SHA-256 antes da instalação em um cache isolado. O português automático é adaptado aos termos brasileiros nos catálogos de interface. As dependências estão presas `scripts/requirements-docs.txt`. O modelo usa a CPU. Os textos não são enviados para API remoto; somente o download inicial de dependências e modelo requer a rede.
+Os modelos francês–inglês 1.9, inglês–espanhol 1.0, inglês–português 1.9 e inglês–alemão 1.3 são baixados do Argos e verificados por SHA-256 antes da instalação em cache isolado. Traduções automáticas para português são adaptadas à terminologia brasileira nos catálogos da interface. As dependências têm versões fixadas em `scripts/requirements-docs.txt`. O modelo roda na CPU. O texto não é enviado a uma API remota; apenas o download inicial das dependências e do modelo exige acesso à rede.
 
 <a id="modifier-ou-ajouter-une-page"></a>
 
 ## Editar ou adicionar uma página
 
-1. Editar página em `docs/fr/`. Para uma nova página, escolha um nome técnico estável e adicione os links no resumo.
+1. Edite a página em `docs/fr/`. Para uma nova página, escolha um nome técnico estável e adicione links ao sumário.
 2. Iniciar cada página com a navegação do idioma, substituindo o nome do arquivo:
 
 ```md
 [English](../en/example.md) · [Français](example.md) · [Español](../es/example.md) · [Português (Brasil)](../pt-BR/example.md) · [Deutsch](../de/example.md)
 ```
 
-3. Mantenha os comandos, caminhos, identificadores e nomes exatos dos botões entre acentos graves. Os textos das aspas francesas também são preservados.
-4. Verificar as fontes com `npm run docs:check`. Antes commit, regenerar as quatro línguas com `npm run docs:translate` e incluir guias e seus esconderijos. A CI da pull requests verifica todas as traduções com `npm run docs:check-translations`, sem baixar um modelo; uma tradução desatualizada bloqueia a contribuição. O fluxo de trabalho de publicação novamente verifica a geração após a integração.
+3. Preserve os comandos, caminhos, identificadores e rótulos exatos dos botões entre crases. Textos entre aspas francesas também são preservados.
+4. Verificar as fontes com `npm run docs:check`. Antes do commit, regenerar as quatro línguas com `npm run docs:translate` e incluir guias e seus esconderijos. A CI da pull requests verifica todas as traduções com `npm run docs:check-translations`, sem baixar um modelo. Traduções desatualizadas bloqueiam contribuições. O workflow de publicação verifica novamente a geração após a integração.
 
-Para corrigir um termo traduzido, emendar o glossário em `docs/translation.json`Regenerar. Os itens `terms` substituir os termos exatos; entradas `phrases` Corrigir fragmentos completos. Não alterar as páginas em inglês diretamente ou `docs/translation-cache.json`.
+Para corrigir um termo traduzido, edite o glossário em `docs/translation.json`, depois gere os guias novamente. Para corrigir uma frase, adicione o trecho original exato e sua tradução a `docs/reviewed-translations.json` no idioma de destino. As correções revisadas têm prioridade sobre a tradução automática. Se o texto original mudar, a correção deixa de se aplicar. Não edite diretamente os guias gerados nem os arquivos de cache.
 
 <a id="générer-et-vérifier-en-local"></a>
 
@@ -64,24 +64,24 @@ npm run docs:check-translations
 python -m unittest discover -s tests -p 'test_translate_docs.py' -v
 ```
 
-`scripts/requirements-docs.txt` congela todas as dependências, incluindo as dependências indirectas. Opção `--no-deps` instala exatamente estas versões. É necessário, porque `argostranslate` 1.11.0 exige `stanza` 1.10.1, que é vulnerável (CVE-2026-54499). Ver [Dependabot](dependabot.md#écarts-de-dépendances-imposés).
+`scripts/requirements-docs.txt` fixa as versões de todas as dependências, inclusive as indiretas. A opção `--no-deps` instala exatamente estas versões. É necessário, porque `argostranslate` 1.11.0 exige `stanza` 1.10.1, que é vulnerável (CVE-2026-54499). Ver [Dependabot](dependabot.md#écarts-de-dépendances-imposés).
 
-A primeira geração instala um modelo de cerca de 67 MB. O esconderijo dele está dentro. `~/.cache/galeata-docs`, editável com `GALEATA_DOCS_CACHE`. Ambiente Python e modelos permanecem fora dos arquivos rastreados. Segue-se o cache dos fragmentos traduzidos para evitar refazer o texto inalterado entre duas máquinas ou execuções. Excluir uma fonte remove sua tradução na próxima geração.
+A primeira geração instala um modelo de aproximadamente 67 MB. Seu cache fica em `~/.cache/galeata-docs`, configurável com `GALEATA_DOCS_CACHE`. O ambiente Python e os modelos não são versionados. O cache de fragmentos traduzidos é versionado para não retraduzir textos inalterados em outras máquinas ou execuções. Remover uma fonte remove sua tradução na próxima geração.
 
-`docs:check-translations` funciona sem Argos ou rede quando as traduções estão atualizadas. Compara os documentos e cache esperados das fontes; Uma mudança manual do inglês é detectada.
+`docs:check-translations` funciona sem Argos nem acesso à rede quando as traduções estão atualizadas. Compara os documentos e o cache esperados com as fontes, detectando alterações manuais no inglês.
 
 <a id="contrôles-et-limites"></a>
 
-## Controles e limites
+## Verificações e limitações
 
-O gerador protege blocos de código, código online, destinos de links, imagens e tags HTML. Verifica arquivos direcionados, âncoras locais e correspondência de página. As páginas em inglês conservam âncoras francesas explícitas para ligações entre guias. O wiki recebe dois conjuntos de páginas separadas, uma navegação linguística e referências das antigas páginas francesas. Páginas manuais wiki são mantidas.
+O gerador protege blocos de código, código inline, destinos de links, imagens e tags HTML. As verificações conferem arquivos vinculados, âncoras locais e correspondência entre páginas. Páginas em inglês mantêm âncoras francesas explícitas para links entre guias. O wiki recebe dois conjuntos distintos de páginas, navegação por idioma e redirecionamentos das antigas páginas francesas. Páginas do wiki mantidas manualmente são preservadas.
 
-Tradução de máquina não garante fidelidade de significado. Reveja, em especial, as instruções de segurança e os resumos das licenças antes de se orgulhar; o texto oficial [LICENÇA](../../LICENSE) É verdade. Fragmentos separados por elementos técnicos podem não ter contexto. As imagens e seu possível texto não são traduzidos.
+A tradução automática não garante precisão semântica. Revise cuidadosamente as instruções de segurança e resumos de licenças antes de confiar neles; o texto oficial de [LICENÇA](../../LICENSE) prevalece. Fragmentos separados por elementos técnicos podem perder o contexto. Imagens e eventuais textos incorporados não são traduzidos.
 
 <a id="attribution-du-modèle"></a>
 
 ## Atribuição do modelo
 
-Argos Translate é um software licenciado pelo MIT. O modelo embalado inglês-francês é derivado do modelo licenciado CC BY 4.0 OPUS-MT: Jörg Tiedemann e Santhosh Shottingal, « OPUS-MT — Building open translation services for the World »EAMT 2020. As traduções são geradas a partir de fontes francesas Galeata ; o modelo é usado sem modificação.
+Argos Translate é um software sob licença MIT. O modelo francês–inglês empacotado deriva do modelo OPUS-MT sob CC BY 4.0: Jörg Tiedemann e Santhosh Thottingal, « OPUS-MT — Building open translation services for the World », EAMT 2020. Traduções são geradas a partir das fontes francesas de Galeata ; o modelo é usado sem modificação.
 
 Fontes: [Argos Translate](https://github.com/argosopentech/argos-translate), [OPUS-MT](https://github.com/Helsinki-NLP/OPUS-MT), [Licença CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [faturamento GitHub Ações](https://docs.github.com/en/actions/concepts/billing-and-usage).

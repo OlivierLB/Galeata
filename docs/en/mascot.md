@@ -6,33 +6,33 @@
 
 # Turtle mascot
 
-The turtle appears small at the bottom of the navigation bar, instead of the old personal space. It remains visible on each page and follows the actual actions of the application. An authorization, question or plan to be validated remain a priority, even in another conversation. His condition is available on the flyover and for the screen readers, without wording under the character. The events of Claude Code and Codex remain taken into account when the commands are hidden in mode « Texte uniquement ».
+The turtle appears at the bottom of the navigation bar in place of the old personal area. It stays visible on every page and responds to actual application activity. A permission request, question or plan awaiting approval takes priority, even in another conversation. Its status is available on hover and to screen readers, without a label below the character. Events from Claude Code and Codex are still reflected when commands are hidden in « Texte uniquement ».
 
 | Event | Animation |
 | --- | --- |
-| Rest | Eyes around her |
-| Reflecting or starting the agent | Reflection |
-| Answer or change of text | Writing |
-| Writing a file by theAI | Writing |
-| Play files or search by lAI | Reflection |
-| Execution of a tool | Breakdance |
-| Git command in progress (fetch, pull, push, commit, branch, merger, stash, index...) | Breakdance until the end of the request |
-| Commit, push successful merger | Great celebration |
+| Rest | Looks around |
+| Agent thinking or starting up | Thinking |
+| Reply or text edit | Writing |
+| File written by the AI | Writing |
+| File read or search by the AI | Thinking |
+| Tool execution | Breakdance |
+| Git command in progress (fetch, pull, push, commit, branch, merge, stash, index...) | Breakdance until the request completes |
+| Commit, push or merge succeeds | Big celebration |
 | Other successful Git action | Jump |
-| Creating, renaming, deleting or saving a file | Writing then jumping |
-| Open a file or end of a search | Eyes around her |
-| Search the project or open a comparator | Reflection |
-| Verification started since Galeata | Breakdance and then celebration or malfeasance depending on the result |
+| Creating, renaming, deleting or saving a file | Writing, then a jump |
+| File opened or search completed | Looks around |
+| Project search or diff viewer opened | Thinking |
+| Check started from Galeata | Breakdance, then celebration or clumsy move depending on the result |
 | Opening the terminal | Breakdance then celebration |
-| Authorization, question or plan to be validated | Expectation |
+| Permission request, question or plan awaiting approval | Waiting |
 | End of reply | Celebration |
 | File saved or step completed | Jump |
-| Final stage of the plan completed | Great celebration |
-| Error | Maladdress |
+| Final plan step completed | Big celebration |
+| Error | Clumsy move |
 
-A celebration reflects an event received; it does not certify the quality of the work or the success of the tests.
+A celebration reflects a received event; it does not certify the quality of the work or that tests passed.
 
-Clicking on the turtle makes her dance. The small pause button memorizes the animation choice in the browser. Setting animation reduction system is a priority. Animations stop when the page or mascot is hidden.
+Click the turtle to make it dance. The small pause button remembers your animation setting in the browser. The system's reduced-motion preference takes priority. Animations stop when the page or mascot is hidden.
 
 <a id="déclencher-une-réaction-depuis-le-code"></a>
 
@@ -45,9 +45,9 @@ mascot.react('file-saved'); // Réaction globale temporaire.
 mascot.react('text-edit', conversationId); // Une conversation seulement.
 ```
 
-The actions available are: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` and `error`. Standardized events of agents automatically feed `onAgentEvents`. A new response cancels the previous reaction of this conversation.
+The actions available are: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` and `error`. Normalized agent events automatically feed `onAgentEvents`. A new reply cancels the previous reaction in that conversation.
 
-Requests go through `src/mascot/requests.ts` The activity animation remains displayed until the resolution or rejection of the true promise. Competitive transactions have independent identifiers. Background readings (`git.status`, `git.overview`, files reviewed periodically, preferences... remain silent.
+Requests go through `src/mascot/requests.ts` : the activity animation stays visible until the actual promise resolves or rejects. Concurrent operations have independent IDs. Background reads (`git.status`, `git.overview`, periodically reread files, preferences…) remain silent.
 
 To link another asynchronous operation:
 
@@ -65,20 +65,20 @@ try {
 }
 ```
 
-`getOverview(conversationId)` selects the state of the global mascot: waiting for a AI, error, ongoing operation, temporary reaction and activity AI. The project change cancels the reactions and ignores the late responses of the old project. Commands typed freely in a terminal are not guessed from its text; known commands come from Git actions and agent tools.
+`getOverview(conversationId)` selects the global mascot state: waiting for a AI, error, ongoing operation, temporary reaction and activity of the AI. Switching projects cancels reactions and ignores late responses from the previous project. Free-form terminal commands are not inferred from their text; known commands come from Git actions and agent tools.
 
-The register `src/mascot/animations.ts` defines the board, poses, rate and duration of reactions. The component `TurtleMascot` accept a `agentId` and one alternative `compact` for the navigation bar.
+The registry `src/mascot/animations.ts` defines the sprite sheet, poses, frame rate and reaction duration. The component `TurtleMascot` accepts an `agentId` optionally, and the variant `compact` for the navigation bar.
 
 <a id="missions-et-mcp"></a>
 
 ## Missions and MCP
 
-Calls MCP the existing reactions: `mission.ensure` and `mission.status` trigger the reflection, `mission.send` and `mission.results` writing, `mission.interrupt` waiting and `mission.propose_integration` the great celebration. Errors, authorizations, preferences and reduction of animations remain taken into account. A response to a call does not prove successful integration; see [mission guide](missions.md).
+Calls MCP mission calls trigger existing reactions: `mission.ensure` and `mission.status` trigger thinking, `mission.send` and `mission.results` writing, `mission.interrupt` waiting and `mission.propose_integration` a big celebration. Errors, permission requests, preferences and reduced-motion settings are still respected. A reaction to a call does not prove successful integration; see the [mission guide](missions.md).
 
 <a id="images"></a>
 
 ## Images
 
-The 33 PNGs provided in the file `turtle` contain eight distinct boards. They are copied without modification in `public/mascot/turtle`under explicit names. `manifest.json` combines each original with its board and retains its own SHA-256 checksum ; identical copies share the same file.
+The 33 PNG files supplied in the folder `turtle` contain eight distinct sprite sheets. They are copied unchanged to `public/mascot/turtle`, under descriptive names. `manifest.json` maps each original to its sprite sheet and retains its SHA-256 checksum ; identical copies share the same file.
 
-The cyan background is made transparent in memory. The poses are separated and prepared once per board, then shared between conversations. The rendering uses a canvas and does not cause React to be returned to each image or fragment of response. The animation follows the clock of the screen, with a limited rendering of 30 images per second and a short melt between the poses to soften the movements.
+The cyan background is made transparent in memory. Poses are extracted and prepared once per sprite sheet, then shared across conversations. Rendering uses a canvas and does not trigger a React re-render for every frame or reply fragment. Animation follows the display clock, capped at 30 frames per second, with a short crossfade between poses.
