@@ -6,15 +6,15 @@
 
 # Ensaios e verificações
 
-O botão **`Tests et contrôles`** abre uma janela usando o componente Preferências e estilo. Selecione uma ou mais verificações e execute a seleção. Comandos usam arquivos salvos no disco. Fechar a janela não os impede; o botão do rodapé indica uma execução activa.
+O botão **`Tests et contrôles`** abre uma janela usando o componente Preferências e estilo. Selecione uma ou mais verificações e execute a seleção. Comandos usam arquivos salvos no disco. Fechar a janela não os impede; o botão do rodapé indica uma execução ativa.
 
 <a id="catalogue-et-configuration"></a>
 
 ## Catálogo e configuração
 
-A descoberta é passiva: ela lê os arquivos do projeto sem iniciar um comando. Ele reconhece scripts npm/pnpm/yarn/bun para testar, construir, fiar e digitar, Carga, Go, certas configurações Python, Composer, Maven e scripts .NET. Os scripts de monitoramento ou correção automáticos estão excluídos. A presença do executável é verificada; as dependências do projeto serão realmente verificadas no lançamento.
+A descoberta é passiva: lê os arquivos do projeto sem executar comandos. Reconhece scripts de teste, build, lint e verificação de tipos do npm/pnpm/yarn/bun, Cargo, Go, determinadas configurações do Python, scripts do Composer, Maven e .NET. Scripts de monitoramento e de correção automática são excluídos. A disponibilidade do executável é verificada; as dependências do projeto só são efetivamente verificadas quando o comando é executado.
 
-A busca é limitada a três níveis e mil entradas, excluindo dependências e pastas de compilação. Um controle pode ser adicionado ou modificado na interface: programa, argumentos separados linha por linha, pasta relativa e atraso máximo. Seleções e perfis são registrados por projeto. Uma seleção não contém mais de 32 controles, com 64 comandos personalizados e 20 perfis máximos.
+A descoberta se limita a três níveis e mil entradas, excluindo dependências e diretórios de build. As verificações podem ser adicionadas ou editadas na interface: executável, um argumento por linha, diretório relativo e tempo limite. Seleções e perfis são salvos por projeto. Cada seleção admite até 32 verificações, com no máximo 64 comandos personalizados e 20 perfis.
 
 Um projeto pode também fornecer `.galeata/checks.json` :
 
@@ -39,12 +39,12 @@ Os caminhos permanecem confinados ao projeto. Uma alteração local com o mesmo 
 
 ## Execução e resultados
 
-Apenas um comando é executado entre janelas Galeata A mesma instalação. Os argumentos são encaminhados diretamente para o programa. O tempo padrão é de 600 segundos, configurável entre 1 e 3.600 segundos. O cancelamento termina o grupo de processo; deixando a aplicação interrompe seus cheques.
+Apenas um comando é executado por vez entre as Galeata janelas da mesma instalação. Os argumentos são passados diretamente ao executável. O tempo limite padrão é de 600 segundos, configurável de 1 a 3.600 segundos. Cancelar encerra o grupo de processos; sair do aplicativo interrompe suas verificações.
 
-Os resultados indicam o comando, pasta, duração, código de saída e status: sucesso, falha, bloqueio, cancelamento, expiração ou saída excessiva. Os erros executáveis e alguns casos Python sem testes são distintos. Os resultados são apresentados por ordem; Ainda não há um explorador de cada teste ou analisador universal JUnit/JSON.
+Os resultados mostram o comando, diretório, duração, código de saída e status: sucesso, falha, bloqueado, cancelado, tempo limite atingido ou saída excessiva. Erros de executável e certas execuções Python sem testes são diferenciados. Os resultados são exibidos por comando; ainda não há um explorador por teste ou um analisador universal JUnit/JSON.
 
-As saídas estão carregadas sob demanda, limitadas aos últimos 16 Kio. Um comando superior a 8 Mio de saída total é interrompido. Oito execuções recentes são mantidas por projeto. Um resultado de uma sessão anterior ou antes de uma modificação do projeto é relatado. Falhas podem ser reeleitas.
+A saída é carregada sob demanda, limitada aos últimos 16 KiB. Comandos cuja saída total ultrapassa 8 MiB são interrompidos. As oito execuções mais recentes são mantidas por projeto. Resultados de sessão anterior ou anteriores a uma alteração no projeto são sinalizados. Verificações com falha podem ser selecionadas novamente.
 
-O seguimento é baseado em eventos, sem questionamento periódico em repouso. O bloqueio limita o número de comandos simultâneos; cada ferramenta permanece responsável por seus próprios processos paralelos. O modo de visualização do navegador permite que você descubra a seleção e os perfis, mas não executa nenhum controle.
+O monitoramento é orientado por eventos, sem consultas periódicas quando ocioso. O bloqueio limita os comandos simultâneos; cada ferramenta continua responsável por seus próprios processos paralelos. A prévia no navegador permite selecionar verificações e perfis, mas não executa verificações.
 
-Métodos `checks.*` são reservados para a interface nativa. A história do antigo mecanismo de verificação permanece separada.
+Métodos `checks.*` são reservados à interface nativa. O histórico do mecanismo de verificação antigo é mantido separadamente.

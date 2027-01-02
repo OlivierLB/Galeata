@@ -4,9 +4,9 @@
 
 <a id="configuration-des-outils-ia"></a>
 
-# Tool Configuration AI
+# Configuration for AI
 
-Page **`Outils IA`** allows to view and edit existing configuration files of Codex and Claude Code. It offers a filter by tool, type and scope, then a text editor of the source file. The inventory does not launch any commands and does not monitor folders in the background.
+Page **`Outils IA`** lets you view and edit existing configuration files for Codex and Claude Code. It offers filters by tool, type and scope, and a text editor for the source file. Inventory collection runs no commands and does not watch folders in the background.
 
 <a id="sources-couvertes"></a>
 
@@ -15,20 +15,20 @@ Page **`Outils IA`** allows to view and edit existing configuration files of Cod
 - Codex : `CODEX_HOME` or `~/.codex`, and `.codex` in the project; `config.toml`, `hooks.json`, instructions, skills, agents, hooks, commands and rules.
 - Claude: `CLAUDE_CONFIG_DIR` or `~/.claude`, and `.claude` in the project; `settings.json`, `settings.local.json`, instructions, skills, agents, hooks, commands and rules ; `.mcp.json` at the root of the project.
 - Shared Skills: `.agents/skills` in the project and `~/.agents/skills`.
-- Plugins: recognized sources in `plugins/cache`, presented in consultation only, as well as integrated skills and file links leading out of their source.
+- Plugins: recognized sources in `plugins/cache`, are read-only, as are built-in skills and folder links pointing outside their source.
 
-The hooks and MCP may be included in the general settings. The manager presents the sources present, without guaranteeing that a given session loads them. It does not calculate the actual configuration after merge, does not browse all the embedded instructions files of repository, does not manage corporate policies and does not install or uninstall plugins. Creating new files remains a distinct evolution.
+The hooks and MCP may appear in general settings. The manager lists sources that exist without guaranteeing that a given session loads them. It does not compute the effective merged configuration or traverse all nested instruction files in the repository, manage enterprise policies, or install or uninstall plugins. Creating new files remains a separate feature.
 
 <a id="enregistrement"></a>
 
 ## Saving
 
-Content loading is done by clicking, with a limit of 512 Kio. JSON and TOML must be syntaxically valid before writing; the validation of the meaning of the options remains that of the tool. The edition does not reformat the other sections. A print detects external changes; writing replaces the file atomicly by keeping its permissions. Sources are found native side from their identifier, without accepting arbitrary path sent by the interface.
+Content loads on click, with a 512 KiB limit. JSON and TOML must be syntactically valid before saving; the tool itself is responsible for validating option semantics. Editing does not reformat other sections. A fingerprint detects external changes; saves replace the file atomically and preserve its permissions. Sources are resolved by ID on the native side; arbitrary paths supplied by the interface are rejected.
 
-A draft remains present while browsing between pages. Changing source, tool or updating requires explicitly abandoning a draft. The recording does not automatically affect a session already started: opening a new session of the tool allows you to resume its configurations.
+Drafts are retained when navigating between pages. Switching source or tool, or refreshing, requires explicitly discarding a draft. Saving does not automatically change an existing session: start a new session of the tool to use its updated configuration.
 
-The inventory is limited to 600 files, 4,000 files visited and seven levels of descent. The page indicates the limit reached. Content is not sent in activity tracking. Native methods `tools.config.*` are reserved for the interface, without new tool MCP.
+The inventory is limited to 600 files, 4,000 visited directories and seven levels of nesting. The page indicates when the limit is reached. Contents are not sent to activity tracking. Native methods `tools.config.*` are reserved for the interface, without adding a tool to MCP.
 
-The preview mode uses examples: no local configuration is changed.
+Preview mode uses examples; no local configuration is changed.
 
-References to formats and ranges: [configuration Codex](https://developers.openai.com/codex/config-basic), [subagents Codex](https://developers.openai.com/codex/subagents), [settings Claude Code](https://code.claude.com/docs/en/settings). The availability of an option depends on the version installed.
+Format and scope references: [configuration Codex](https://developers.openai.com/codex/config-basic), [subagents Codex](https://developers.openai.com/codex/subagents), [settings Claude Code](https://code.claude.com/docs/en/settings). The availability of an option depends on the version installed.

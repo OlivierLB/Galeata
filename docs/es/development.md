@@ -4,9 +4,9 @@
 
 <a id="développer-et-compiler"></a>
 
-# Elaboración y compilación
+# Desarrollo y compilación
 
-Prerequisitos: Node.js 24+, Rust estable con Cargo, Git, ripgrep y las dependencias de Linux de Tauri 2. Bajo Ubuntu/Debian:
+Requisitos: Node.js 24+, Rust estable con Cargo, Git, ripgrep y las dependencias Linux de Tauri 2. En Ubuntu/Debian:
 
 ```sh
 sudo apt-get update
@@ -23,7 +23,7 @@ npm run doctor
 npm run desktop
 ```
 
-`npm run desktop` compila interfaz y puerta de entrada MCPEl lanzamiento de Tauri con Quick. Sin cuenta Galeata es necesario. Codex y Claude Code son opcionales: instalarlos y autenticarlos por separado para utilizar aquí.
+`npm run desktop` compila la interfaz y el puente de MCP, y después inicia Tauri con Vite. No se requiere una cuenta de Galeata . Codex y Claude Code son opcionales: instálalos y autentícate por separado para utilizarlos aquí.
 
 ```sh
 npm run dev       # Aperçu navigateur, données d’exemple explicitement identifiées
@@ -38,7 +38,7 @@ npm run package  # Compilation et paquets Linux .deb / AppImage
 
 ## macOS Apple Silicon (desarrollo)
 
-Puerto de desarrollo en Apple Silicon solamente. Prerrequisitos: macOS 13 mínimo, herramientas Xcode, Homebrew, Node.js 24+, Rust estable, Git y ripgrep.
+Versión de desarrollo exclusiva para Apple Silicon. Requiere macOS 13 o posterior, las herramientas de línea de comandos de Xcode, Homebrew, Node.js 24+, Rust estable, Git y ripgrep.
 
 ```sh
 xcode-select --install
@@ -51,60 +51,60 @@ npm run package -- --target aarch64-apple-darwin --bundles app
 open src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Galeata.app
 ```
 
-Instalar y autenticar Codex y Claude Code por separado. Los binarios son buscados en el `PATH` y las ubicaciones habituales de las herramientas de usuario y Homebrew. Almacenamiento tokens : `Apple Keychain` Sólo.
+Instala y autentica Codex y Claude Code por separado. Galeata busca sus ejecutables en el `PATH` y en las ubicaciones habituales de herramientas del usuario y Homebrew. Los tokens solo se guardan en el llavero del sistema (`Apple Keychain`).
 
-El CI debe comprobar la aplicación y el puente `MCP` nativo`arm64`). En el M2, comienzan las pruebas desde Finder y Terminal. Compruebe el editor, Git, terminal, agentes, integración aislada y sesiones de resumición. Distribución pública, firma y notarización Apple: fuera del perímetro.
+La CI debe verificar que la aplicación y el puente `MCP` sean nativos para `arm64`. En el M2, prueba el inicio desde Finder y Terminal. Verifica el editor, Git, el terminal, los agentes, la integración aislada y la reanudación de sesiones. La distribución pública, la firma de código y la notarización de Apple quedan fuera del alcance.
 
-Los contadores de Linux GPU y la elección de renderización de software no están disponibles bajo macOS. Los medidores de proceso son parciales. Después de detener WKWebView, la recuperación requiere confirmación antes de detener las actividades y volver a cargar la interfaz.
+Los contadores de GPU de Linux y la selección de renderizado por software no están disponibles en macOS. Los contadores de procesos son parciales. Si WKWebView se detiene, la recuperación requiere confirmar antes de detener actividades y recargar la interfaz.
 
 <a id="cycle-de-publication"></a>
 
 ## Ciclo de publicación
 
-El ciclo es aplicado por `branch-policy.yml`, según las decisiones de [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) y [#69](https://github.com/OlivierLB/Galeata/pull/69). La presencia de la etiqueta define la versión, incluso si los binarios aún no se publican.
+El ciclo de publicación se aplica mediante `branch-policy.yml`, conforme a [PR #66](https://github.com/OlivierLB/Galeata/pull/66), [#68](https://github.com/OlivierLB/Galeata/pull/68) y [#69](https://github.com/OlivierLB/Galeata/pull/69). La etiqueta define la versión, aunque aún no se hayan publicado los binarios.
 
-1. Antes de la primera etiqueta `vX.Y.Z`, objetivos de la RP `main`. The contributions then target the branch `release/X.Y.Z` versión más pequeña que la última etiqueta. El branches de esto branch preparación. Sólo esto branch de la repository funcionario `main`.
-2. Integrar todas las contribuciones previstas en branch preparación, incluidos los resultados de copias privadas a través del piloto de la misión. Alinear la versión en `package.json`, la raíz de `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y la entrada de la solicitud `src-tauri/Cargo.lock`. La biblioteca interna mantiene su propio número de versión.
-3. Regenerar los cuatro idiomas desde `docs/fr/`, y luego realizar el `CLAUDE.md`, incluyendo la instalación local. Preparación Open PR para `main` con el modelo del repository y espere hasta que pasen los controles necesarios. Las protecciones incluyen: `frontend`, `native` y `branch-policy` No los pasees.
-4. Incorpore este PR, luego compruebe que commit para ser publicado está en `main`contiene todas las contribuciones previstas y la versión esperada. Crear y push etiqueta `vX.Y.Z` on commit integrado, nunca en una copia privada o estado incompleto. No mueva una etiqueta existente.
-5. Flujo de trabajo `release.yml` cheques versión y membresía a `main`, construyó la AppImage y el `.deb` en Ubuntu 22.04, luego probar la instalación y comenzar en Ubuntu 22.04 y 24.04. El relé de choque debe configurarse para una publicación de etiquetas. Después de estos cheques, publica los paquetes, `VERSION`, `SHA256SUMS` y certificados de procedencia. Compruebe el éxito del flujo de trabajo y los cuatro archivos de lanzamiento; crear la etiqueta por sí sola no prueba una publicación exitosa.
-6. Flujo de trabajo `release-branch-cleanup.yml` eliminar el branch correspondiente a la etiqueta sólo si todo commits se guardan en la etiqueta y si esta etiqueta pertenece a `main`Se niega a branch modificado durante la verificación. La eliminación se activa por etiqueta, independientemente del éxito de la publicación; en caso de fracaso, mantenga la etiqueta y diagnostice el flujo de trabajo antes de reiniciar.
-7. Para el próximo ciclo, seleccione explícitamente la siguiente versión, cree su branch de preparación desde `main` y actualizar los cuatro `.github/dependabot.yml` a esto branch por un PR. El siguiente número no se deduce automáticamente. Consultar nuevas contribuciones y actualizaciones de dependencias.
+1. Antes de la primera etiqueta `vX.Y.Z`, las PR se dirigen a `main`. Después, las contribuciones se dirigen a la branch `release/X.Y.Z` con la versión más baja superior a la última etiqueta. Las branches de desarrollo parten de esa branch de preparación de la versión. Solo esta branch de la repositorio del proyecto oficial puede dirigirse a `main`.
+2. Fusiona todas las contribuciones previstas en la branch de preparación de la versión, incluidos los resultados de copias privadas integrados por el piloto de la misión. Alinea la versión en `package.json`, la raíz de `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y la entrada de la aplicación en `src-tauri/Cargo.lock`. La biblioteca interna mantiene su propio número de versión.
+3. Regenera los cuatro idiomas a partir de `docs/fr/`y ejecuta las comprobaciones de `CLAUDE.md`, incluida la instalación local. Abre la PR de preparación de la versión dirigida a `main` con la plantilla de repositorio y espera a que se superen las comprobaciones obligatorias. Las protecciones de ramas incluyen `frontend`, `native` y `branch-policy` ; no las eludas.
+4. Fusiona esa PR y comprueba que la commit para ser publicado está en `main`, contiene todas las contribuciones previstas y tiene la versión esperada. Crea y push la etiqueta `vX.Y.Z` en ese commit tras la integración, nunca en una copia privada o en un estado incompleto. No muevas una etiqueta existente.
+5. El flujo de trabajo `release.yml` comprueba la versión y que el commit pertenece a `main`, compila la AppImage y el `.deb` en Ubuntu 22.04 y, después, prueba la instalación y el inicio en Ubuntu 22.04 y 24.04. El relé de informes de fallos debe estar configurado para publicar mediante etiquetas. Tras las comprobaciones, el flujo de trabajo publica los paquetes, `VERSION`, `SHA256SUMS` y las certificaciones de procedencia. Comprueba que el flujo de trabajo se completó correctamente y que existen los cuatro archivos de la versión. Una etiqueta por sí sola no demuestra una publicación correcta.
+6. El flujo de trabajo `release-branch-cleanup.yml` elimina la branch correspondiente a la etiqueta sólo si todo commits se conservan en la etiqueta y el commit pertenece a `main`etiquetado. Rechaza una branch modificada durante la comprobación. La etiqueta activa la eliminación, tanto si la publicación se completa como si no. Si falla la publicación, conserva la etiqueta y diagnostica el flujo de trabajo antes de reintentar.
+7. Para el siguiente ciclo, elige explícitamente la siguiente versión y crea su branch de preparación de la versión a partir de `main` y actualiza los cuatro destinos en `.github/dependabot.yml` a esa branch mediante una PR. La siguiente versión no se deduce automáticamente. Comprueba los destinos de las nuevas contribuciones y de las actualizaciones de dependencias.
 
-La repetición sin publicación es posible con `gh workflow run release.yml --ref release/X.Y.Z` : Recopilación y pruebas de arranque funcionan, sin crear Release. Después de la publicación, consulte también los flujos de trabajo del wiki y el sitio web público; vea [publicación guía](publication.md).
+Es posible simular el proceso sin publicar mediante `gh workflow run release.yml --ref release/X.Y.Z` : las pruebas de compilación e inicio se ejecutan sin crear una versión. Después de publicar, comprueba también los flujos de trabajo del wiki y del sitio público; consulta [publicación guía](publication.md).
 
-Arreglos de protocolo de agentes (`tests/fixtures/agents/*.jsonl`) se regeneran con el CLI instalado y autenticado. El script consume un poco de cuota, retiene los accesorios existentes excepto `--force` y elimina caminos personales, correos electrónicos, herramientas y configuración privada:
+Datos de prueba del protocolo de agentes (`tests/fixtures/agents/*.jsonl`) se pueden regenerar con las CLI instaladas y autenticadas. El script consume parte de la cuota, conserva los datos de prueba existentes salvo que se invoque con `--force` y elimina rutas personales, direcciones de correo, herramientas y configuraciones privadas:
 
 ```sh
 node scripts/capture-agent-protocol.mjs --provider claude|codex|all [--scenario basic|plan|question|auto|todo] [--force] [--codex-bin CHEMIN]
 ```
 
-`scripts/probe/` comprobar cómo CLI ver las herramientas MCP de la Galeata, con un servidor falso que registra llamadas, sin tocar la aplicación. Por ejemplo, si Codex llama a las herramientas sin solicitar permiso y sigue las instrucciones para mantener el plan:
+`scripts/probe/` comprueba cómo las CLI ven las herramientas de MCP on Galeata, utilizando un servidor simulado que registra las llamadas sin interactuar con la aplicación. Por ejemplo, para averiguar si Codex llama a herramientas sin solicitar permiso y sigue la instrucción de mantenimiento del plan:
 
 ```sh
 python3 -I scripts/probe/codex_mcp_probe.py DOSSIER JOURNAL -c 'mcp_servers.galeata.default_tools_approval_mode="approve"' [--task TEXTE] [--instructions TEXTE]
 ```
 
-La versión del navegador no puede acceder a archivos locales, ejecutar un terminal o conectar un servicio. Presenta la interfaz con un proyecto de ejemplo. Su plan de demostración se mantiene en el almacenamiento del navegador, independientemente de SQLite.
+La versión de navegador no puede acceder a los archivos locales, ejecutar un terminal ni conectar servicios. Muestra la interfaz con un proyecto de ejemplo. Su plan de demostración se almacena en el navegador de forma independiente de SQLite.
 
 <a id="ressources-et-budgets-mémoire"></a>
 
-## Recursos de memoria y presupuestos
+## Supervisión de recursos y presupuestos de memoria
 
-El botón Recursos en la barra de estado abre el seguimiento RAM, CPU y GPU. La medida se refiere al proceso Galeata y sus descendientes actuales, incluyendo WebKit, agentes, terminales y servidores de idiomas. Se actualiza cada dos segundos durante la pantalla del panel y luego se suspende cuando la ventana está oculta o el panel cerrado. La historia gráfica conserva un máximo de 30 mediciones.
+El botón Recursos de la barra de estado abre la supervisión de RAM, CPU y GPU. Mide el proceso de Galeata y sus descendientes actuales, incluidos WebKit, agentes, terminales y servidores de lenguaje. Las mediciones se actualizan cada dos segundos mientras el panel está visible y se pausan si se oculta la ventana o se cierra el panel. El gráfico conserva hasta 30 mediciones.
 
-RAM es la suma de los Memoranda Residente RSS: páginas compartidas se pueden contar varias veces. La CPU se calcula por diferencia de metros Linux, con 100% para un núcleo; la primera medida no está disponible. La tabla muestra no más de cien procesos, ordenados por RAM. Los procesos separados y los que se convierten en niños de otro proceso ya no forman parte del perímetro.
+La RAM es la suma del RSS (memoria residente); las páginas compartidas pueden contarse varias veces. El uso de CPU se calcula a partir de los cambios en los contadores de Linux; el 100 % corresponde a un núcleo. La primera lectura no está disponible. La tabla muestra hasta 100 procesos ordenados por RAM. Los procesos desvinculados o reasignados a otro proceso padre dejan de incluirse.
 
-Las mediciones de GPU utilizan metros DRM disponibles en archivos Linux `fdinfo`. Descriptores duplicados del mismo cliente y periférico son deduplicados. La actividad es una suma de los tiempos del motor GPU y puede superar el 100%; no representa un porcentaje general de ocupación del mapa. VRAM puede ser parcial y algunos pilotos no publican medidores compatibles. Un valor no disponible se muestra explícitamente, nunca reemplazado por cero. No se activa ningún control externo o instalación piloto.
+Las mediciones de GPU utilizan los contadores DRM disponibles en los archivos de Linux `fdinfo`. Los descriptores duplicados del mismo cliente y dispositivo se deduplican. La actividad es la suma del tiempo de los motores de GPU y puede superar el 100 %; no representa la utilización total de la GPU. Las lecturas de VRAM pueden ser parciales y algunos controladores no exponen contadores compatibles. Los valores no disponibles se indican explícitamente, nunca como cero. No se ejecutan comandos externos ni se instalan controladores.
 
-Cada conversación apunta un presupuesto de doscientos artículos o cuatro Mio estimado en memoria. Los artículos terminados anteriores se registran en SQLite antes de su remoción, después se puede buscar en páginas de cincuenta artículos. Se mantienen mensajes continuos, instrumentos activos y solicitudes de procesamiento; Por consiguiente, este presupuesto es flexible. Un fallo de almacenamiento mantiene los originales en memoria y muestra una advertencia. Una página histórica reemplaza al anterior para limitar la memoria de consulta. El caché local puede contener texto e imágenes; cerrar explícitamente una conversación elimina su caché después de los escritos actuales. Los archivos dejados por una parada de aplicación permanecen en su base local.
+Cada conversación tiene un objetivo de consumo de memoria de 200 elementos o 4 MiB estimados. Los elementos antiguos completados se almacenan en SQLite antes de retirarlos de la memoria, y quedan disponibles en páginas de 50 elementos. Se conservan los mensajes en curso, las herramientas activas y las solicitudes pendientes, por lo que este límite es flexible. Los fallos de almacenamiento conservan los originales en memoria y muestran un aviso. Cada página de historial sustituye a la anterior para limitar el uso de memoria. La caché local puede contener texto e imágenes. Cerrar explícitamente una conversación elimina su caché después de completar las escrituras pendientes. Los archivos de historial que quedan tras cerrar la aplicación permanecen en la base de datos local.
 
-Cada terminal permite un máximo de 64 Kio de salida en tránsito a xterm. Los bytes se pagan después del procesamiento, luego la lectura nativa reanuda: un comando chatty puede disminuir en lugar de acumular su salida en la memoria. Las terminales permanecen activas en pestañas ocultas; el cursor deja de parpadear. Las vistas de conversaciones ocultas deja de recibir actualizaciones visuales, sin interrumpir agentes o colas de mensajes.
+Cada terminal permite como máximo 64 KiB de salida pendiente hacia xterm. Los bytes se confirman después de procesarse y luego se reanudan las lecturas nativas: un comando con mucha salida puede ralentizarse en vez de acumularla en memoria. Los terminales permanecen activos en las pestañas ocultas; el cursor deja de parpadear. Las vistas de conversación ocultas dejan de recibir actualizaciones visuales sin interrumpir a los agentes ni las colas de mensajes.
 
-El mismo panel le permite elegir el renderizado automático, hardware o software. La renderización de software puede aumentar el costo de la CPU. Los ajustes de Skia se aplican al inicio: siga el mensaje para reiniciar Galeata. El modo automático conserva el plegado de software aceptado al recuperarse después de estrellarse. Estos límites no constituyen una medida de ganancia RAM o GPU en un controlador dado; compare los mismos escenarios antes y después de la modificación.
+El mismo panel permite elegir renderizado automático, por hardware o por software. El renderizado por software puede aumentar la carga de CPU. Los ajustes de Skia se aplican al iniciar; sigue el aviso para reiniciar Galeata. El modo automático conserva la alternativa de renderizado por software aceptada durante la recuperación de un fallo. Estos límites no son mediciones de ahorro de RAM o GPU para un controlador concreto. Compara situaciones idénticas antes y después del cambio.
 
 <a id="parcours-des-missions"></a>
 
-## Visitas sobre el terreno
+## Flujo de trabajo de las misiones
 
-El [Guía de misión](missions.md) describe el curso actual, la declaración final del piloto, la integración automática, los conflictos y la recuperación limitada. Un secuencial por intérprete de conversación está disponible. Los resultados históricos de las pruebas anteriores no prueban solo esta ruta instalada; los controles reportados por un agente permanecen `agent_reported`.
+El [guía de misiones](missions.md) describe el flujo actual, la declaración explícita de finalización por el piloto, la integración automática, los conflictos y la recuperación limitada. Hay un único ejecutor secuencial por conversación. Los resultados históricos de pruebas anteriores no validan por sí solos este flujo en una aplicación instalada. Las comprobaciones declaradas por los agentes siguen siendo `agent_reported`.

@@ -6,33 +6,33 @@
 
 # Schildkrötenmaskottchen
 
-Die Schildkröte erscheint klein an der Unterseite der Navigationsleiste, anstelle des alten persönlichen Raumes. Es bleibt auf jeder Seite sichtbar und folgt den tatsächlichen Aktionen der Anwendung. Eine Genehmigung, Frage oder ein Plan, der validiert werden soll, bleibt eine Priorität, auch in einem anderen Gespräch. Sein Zustand ist auf dem Überflug und für die Bildschirmleser verfügbar, ohne Formulierung unter dem Charakter. Die Ereignisse von Claude Code und Codex bleiben berücksichtigt, wenn die Befehle im Modus ausgeblendet werden « Texte uniquement ».
+Die Schildkröte erscheint unten in der Navigationsleiste anstelle des bisherigen persönlichen Bereichs. Sie bleibt auf jeder Seite sichtbar und reagiert auf tatsächliche Anwendungsaktivität. Berechtigungsanfragen, Fragen oder auf Freigabe wartende Pläne haben Vorrang, auch in anderen Konversationen. Ihr Zustand ist beim Überfahren mit der Maus und für Bildschirmleseprogramme zugänglich, ohne Beschriftung unter der Figur. Ereignisse von Claude Code und Codex werden weiterhin angezeigt, wenn Befehle verborgen sind in « Texte uniquement ».
 
 | Veranstaltung | Animation |
 | --- | --- |
-| Ruhezeit | Augen um sie herum |
-| Reflektieren oder Starten des Agenten | Reflexion |
-| Antwort oder Änderung des Textes | Schreiben |
-| Schreiben einer Datei durch theAI | Schreiben |
-| Dateien abspielen oder nach lAI suchen | Reflexion |
-| Ausführung eines Tools | Breakdance |
-| Git-Kommando im Gangefetch, pull, push, commit, branch, Fusion, stash, Index ... | Breakdance bis zum Ende der Anfrage |
-| Mittelbindung, push Erfolgreiche Fusion | Große Feier |
+| Ruhezeit | Schaut sich um |
+| Agent denkt nach oder startet | Denkt nach |
+| Antwort oder Textänderung | Schreiben |
+| Von der AI | Schreiben |
+| Von der AI | Denkt nach |
+| Werkzeugausführung | Breakdance |
+| Git-Kommando im Gange fetch, pull, push, commit, Branch, Merge, stash, Index ... | Breakdance bis zum Abschluss der Anfrage |
+| Mittelbindung, push oder Merge erfolgreich | Großer Jubel |
 | Weitere erfolgreiche Git-Aktion | Sprung |
-| Erstellen, Umbenennen, Löschen oder Speichern einer Datei | Schreiben und Springen |
-| Öffnen einer Datei oder Ende einer Suche | Augen um sie herum |
-| Durchsuchen Sie das Projekt oder öffnen Sie einen Vergleicher | Reflexion |
-| Verifizierung begann seit Galeata | Breakdance und dann Feier oder Fehlverhalten je nach Ergebnis |
+| Erstellen, Umbenennen, Löschen oder Speichern einer Datei | Schreiben, dann ein Sprung |
+| Datei geöffnet oder Suche abgeschlossen | Schaut sich um |
+| Projektsuche oder Diff-Ansicht geöffnet | Denkt nach |
+| Prüfung gestartet über Galeata | Breakdance, dann Jubel oder eine unbeholfene Bewegung je nach Ergebnis |
 | Öffnen des Terminals | Breakdance und Feiern |
-| Genehmigung, Frage oder Plan zur Validierung | Erwartung |
+| Berechtigungsanfrage, Frage oder auf Freigabe wartender Plan | Wartet |
 | Ende der Antwort | Feiern |
 | Datei gespeichert oder Schritt abgeschlossen | Sprung |
-| Abschlussphase des Plans | Große Feier |
-| Fehler | Adresse |
+| Letzter Planschritt abgeschlossen | Großer Jubel |
+| Fehler | Unbeholfene Bewegung |
 
-Eine Feier spiegelt eine erhaltene Veranstaltung wider; sie bescheinigt nicht die Qualität der Arbeit oder den Erfolg der Tests.
+Der Jubel zeigt ein empfangenes Ereignis an; er bestätigt weder die Arbeitsqualität noch das Bestehen von Tests.
 
-Ein Klick auf die Schildkröte lässt sie tanzen. Der kleine Pause-Button merkt sich die Animationsauswahl im Browser. Das Einstellen des Animationsreduktionssystems hat Priorität. Animationen hören auf, wenn die Seite oder das Maskottchen ausgeblendet ist.
+Klicken Sie auf die Schildkröte, damit sie tanzt. Die kleine Pause-Schaltfläche speichert Ihre Animationseinstellung im Browser. Die Systemeinstellung für reduzierte Bewegungen hat Vorrang. Animationen werden angehalten, wenn die Seite oder das Maskottchen verborgen ist.
 
 <a id="déclencher-une-réaction-depuis-le-code"></a>
 
@@ -45,9 +45,9 @@ mascot.react('file-saved'); // Réaction globale temporaire.
 mascot.react('text-edit', conversationId); // Une conversation seulement.
 ```
 
-Folgende Maßnahmen stehen zur Verfügung: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` und `error`Standardisierte Ereignisse von Agenten werden automatisch gefüttert `onAgentEvents`Eine neue Antwort hebt die vorherige Reaktion dieses Gesprächs ab.
+Folgende Maßnahmen stehen zur Verfügung: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` und `error`. Normalisierte Agentenereignisse speisen automatisch `onAgentEvents`. Eine neue Antwort beendet die vorherige Reaktion in derselben Konversation.
 
-Anfragen gehen durch `src/mascot/requests.ts` Die Aktivitätsanimation bleibt bis zur Auflösung oder Ablehnung des wahren Versprechens angezeigt. Wettbewerbsfähige Transaktionen haben unabhängige Identifikatoren. Hintergrundwerte ()`git.status`, `git.overview`, Dateien regelmäßig überprüft, Präferenzen ... schweigen.
+Anfragen gehen durch `src/mascot/requests.ts` : Die Aktivitätsanimation bleibt sichtbar, bis das zugrunde liegende Promise erfolgreich endet oder fehlschlägt. Gleichzeitige Vorgänge haben unabhängige IDs. Lesevorgänge im Hintergrund (`git.status`, `git.overview`, periodisch erneut eingelesene Dateien, Einstellungen usw.) bleiben ohne Animation.
 
 Um eine andere asynchrone Operation zu verknüpfen:
 
@@ -65,20 +65,20 @@ try {
 }
 ```
 
-`getOverview(conversationId)` wählt den Zustand des globalen Maskottchens aus: Warten auf ein AI, Fehler, laufender Betrieb, temporäre Reaktion und Aktivität AIDie Projektänderung hebt die Reaktionen auf und ignoriert die späten Reaktionen des alten Projekts. Befehle, die frei in einem Terminal eingegeben werden, werden nicht aus seinem Text erraten; bekannte Befehle stammen aus Git-Aktionen und Agenten-Tools.
+`getOverview(conversationId)` wählt den globalen Zustand des Maskottchens aus: Warten auf eine AI, Fehler, laufender Vorgang, vorübergehende Reaktion und Aktivität des AI. Ein Projektwechsel beendet Reaktionen und ignoriert verspätete Antworten des vorherigen Projekts. Freie Terminalbefehle werden nicht anhand ihres Texts interpretiert; bekannte Befehle stammen aus Git-Aktionen und Agentenwerkzeugen.
 
-Das Register `src/mascot/animations.ts` definiert das Board, Posen, Rate und Dauer der Reaktionen. Die Komponente `TurtleMascot` akzeptieren a `agentId` und eine Alternative `compact` für die Navigationsleiste.
+Die Registrierung `src/mascot/animations.ts` definiert Sprite-Sheet, Posen, Bildrate und Reaktionsdauer. Die Komponente `TurtleMascot` akzeptiert optional eine `agentId` , und die Variante `compact` für die Navigationsleiste.
 
 <a id="missions-et-mcp"></a>
 
 ## Missionen und MCP
 
-Anrufe MCP bestehende Reaktionen: `mission.ensure` und `mission.status` die Reflexion auslösen, `mission.send` und `mission.results` schriftlich, `mission.interrupt` Warten und `mission.propose_integration` Die große Feier. Fehler, Berechtigungen, Präferenzen und Reduktionen von Animationen bleiben dabei berücksichtigt. Eine Antwort auf einen Anruf beweist keine erfolgreiche Integration; siehe [Missionsführer](missions.md).
+Anrufe MCP Missionsaufrufe lösen bestehende Reaktionen aus: `mission.ensure` und `mission.status` lösen Nachdenken aus, `mission.send` und `mission.results` schriftlich, `mission.interrupt` Warten und `mission.propose_integration` einen großen Jubel. Fehler, Berechtigungsanfragen, Einstellungen und reduzierte Bewegung werden weiterhin berücksichtigt. Eine Reaktion auf einen Aufruf belegt keine erfolgreiche Integration; siehe den [Missionsleitfaden](missions.md).
 
 <a id="images"></a>
 
 ## Bilder
 
-Die 33 PNGs in der Datei `turtle` Es gibt acht verschiedene Boards. Sie werden ohne Änderung kopiert in `public/mascot/turtle`Unter expliziten Namen. `manifest.json` kombiniert jedes Original mit seinem Board und behält seine eigenen SHA-256 checksum Gleiche Kopien teilen sich die gleiche Datei.
+Die 33 im Verzeichnis bereitgestellten PNG-Dateien `turtle` enthalten acht verschiedene Sprite-Sheets. Sie werden unverändert nach `public/mascot/turtle`kopiert und erhalten beschreibende Namen. `manifest.json` ordnet jedes Original seinem Sprite-Sheet zu und behält seine SHA-256-Prüfsumme Gleiche Kopien teilen sich die gleiche Datei.
 
-Der Cyan-Hintergrund wird im Gedächtnis transparent gemacht. Die Posen werden einmal pro Brett getrennt und vorbereitet und dann zwischen den Gesprächen geteilt. Das Rendering verwendet eine Canvas und bewirkt nicht, dass React zu jedem Bild oder Fragment der Antwort zurückgegeben wird. Die Animation folgt der Uhr des Bildschirms, mit einer begrenzten Wiedergabe von 30 Bildern pro Sekunde und einer kurzen Schmelze zwischen den Posen, um die Bewegungen zu erweichen.
+Der cyanfarbene Hintergrund wird im Arbeitsspeicher transparent gemacht. Posen werden einmal pro Sprite-Sheet extrahiert und vorbereitet und dann konversationsübergreifend verwendet. Das Rendering erfolgt über ein Canvas und löst weder für jedes Bild noch für jedes Antwortfragment ein erneutes React-Rendering aus. Die Animation folgt dem Anzeigetakt, begrenzt auf 30 Bilder pro Sekunde, mit kurzer Überblendung zwischen den Posen.

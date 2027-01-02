@@ -6,33 +6,33 @@
 
 # Mascotas de tortuga
 
-La tortuga aparece pequeña en la parte inferior de la barra de navegación, en lugar del antiguo espacio personal. Sigue siendo visible en cada página y sigue las acciones reales de la aplicación. Una autorización, pregunta o plan para ser validada sigue siendo una prioridad, incluso en otra conversación. Su condición está disponible en la escala de vuelo y para los lectores de pantalla, sin palabras bajo el carácter. Los acontecimientos de Claude Code y Codex se toman en cuenta cuando los comandos se ocultan en modo « Texte uniquement ».
+La tortuga aparece en la parte inferior de la barra de navegación, en el lugar del antiguo espacio personal. Permanece visible en todas las páginas y responde a la actividad real de la aplicación. Una solicitud de permiso, una pregunta o un plan pendiente de aprobación tiene prioridad, incluso en otra conversación. Su estado está disponible al pasar el cursor y para los lectores de pantalla, sin una etiqueta bajo el personaje. Los eventos de Claude Code y Codex se siguen teniendo en cuenta cuando los comandos se ocultan en « Texte uniquement ».
 
 | Evento | Animación |
 | --- | --- |
-| Descanso | Ojos alrededor de ella |
-| Reflejar o comenzar el agente | Reflexión |
-| Respuesta o cambio de texto | Escritura |
-| Escribir un archivo por la AIAI | Escritura |
-| Reproducir archivos o buscar por lAI | Reflexión |
+| Descanso | Mira a su alrededor |
+| Agente pensando o iniciándose | Reflexión |
+| Respuesta o edición de texto | Escritura |
+| Archivo escrito por el AI | Escritura |
+| Lectura de archivo o búsqueda por parte del AI | Reflexión |
 | Ejecución de una herramienta | Breakdance |
-| Dirigir el comando en progreso (fetch, pull, push, commit, branch, fusión, stash, índice ...) | Breakdance until the end of the request |
-| Commit, push fusión exitosa | Gran celebración |
+| Dirigir el comando en progreso (fetch, pull, push, commit, branch, fusión, stash, índice ...) | Breakdance hasta que finalice la solicitud |
+| Commit, push o fusión correctos | Gran celebración |
 | Otras acciones exitosas de Git | Salto |
-| Crear, renombrar, borrar o guardar un archivo | Escribir luego saltar |
-| Abrir un archivo o final de una búsqueda | Ojos alrededor de ella |
-| Buscar el proyecto o abrir una comparación | Reflexión |
-| La verificación comenzó desde entonces Galeata | Breakdance y luego celebración o mala conducta dependiendo del resultado |
+| Crear, renombrar, borrar o guardar un archivo | Escritura y luego un salto |
+| Apertura de archivo o finalización de búsqueda | Mira a su alrededor |
+| Búsqueda en el proyecto o apertura del comparador | Reflexión |
+| Comprobación iniciada desde Galeata | Breakdance y después celebración o movimiento torpe según el resultado |
 | Apertura del terminal | Breakdance then celebration |
-| Autorización, pregunta o plan a validar | Expectativa |
+| Solicitud de permiso, pregunta o plan pendiente de aprobación | Espera |
 | Fin de la respuesta | Celebración |
 | Archivo guardado o paso completado | Salto |
-| Etapa final del plan finalizado | Gran celebración |
-| Error | Maladdress |
+| Último paso del plan completado | Gran celebración |
+| Error | Movimiento torpe |
 
-Una celebración refleja un evento recibido; no certifica la calidad del trabajo o el éxito de las pruebas.
+Una celebración refleja un evento recibido; no certifica la calidad del trabajo ni que las pruebas hayan sido superadas.
 
-Hacer clic en la tortuga la hace bailar. El pequeño botón de pausa memoriza la opción de animación en el navegador. Establecer sistema de reducción de animación es una prioridad. Las animaciones se detienen cuando la página o la mascota está oculta.
+Haz clic en la tortuga para que baile. El pequeño botón de pausa recuerda tu ajuste de animación en el navegador. La preferencia del sistema para reducir el movimiento tiene prioridad. Las animaciones se detienen cuando la página o la mascota están ocultas.
 
 <a id="déclencher-une-réaction-depuis-le-code"></a>
 
@@ -45,9 +45,9 @@ mascot.react('file-saved'); // Réaction globale temporaire.
 mascot.react('text-edit', conversationId); // Une conversation seulement.
 ```
 
-Las acciones disponibles son: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` y `error`. Eventos estandarizados de agentes alimentados automáticamente `onAgentEvents`Una nueva respuesta cancela la reacción anterior de esta conversación.
+Las acciones disponibles son: `text-edit`, `file-opened`, `file-changed`, `file-saved`, `step-completed`, `plan-completed`, `play` y `error`. Los eventos normalizados de los agentes alimentan automáticamente `onAgentEvents`. Una nueva respuesta cancela la reacción anterior en esa conversación.
 
-Solicitudes `src/mascot/requests.ts` La animación de la actividad permanece mostrada hasta la resolución o rechazo de la verdadera promesa. Las transacciones competitivas tienen identificadores independientes. Lecturas de fondo (`git.status`, `git.overview`, los archivos revisados periódicamente, las preferencias... permanecen en silencio.
+Solicitudes `src/mascot/requests.ts` : la animación de actividad permanece visible hasta que se resuelve o rechaza la promesa real. Las operaciones simultáneas tienen identificadores independientes. Las lecturas en segundo plano (`git.status`, `git.overview`, archivos releídos periódicamente, preferencias…) permanecen silenciosas.
 
 Para vincular otra operación asincrónica:
 
@@ -65,20 +65,20 @@ try {
 }
 ```
 
-`getOverview(conversationId)` selecciona el estado de la mascota global: esperando una AI, error, operación en curso, reacción temporal y actividad AI. El cambio del proyecto cancela las reacciones e ignora las respuestas tardías del antiguo proyecto. Los comandos escritos libremente en un terminal no se adivinan de su texto; los comandos conocidos provienen de acciones Git y herramientas de agente.
+`getOverview(conversationId)` selecciona el estado global de la mascota: espera de una AI, error, operación en curso, reacción temporal y actividad de la AI. Cambiar de proyecto cancela las reacciones e ignora las respuestas tardías del proyecto anterior. Los comandos escritos libremente en un terminal no se deducen de su texto; los comandos conocidos proceden de las acciones Git y las herramientas de los agentes.
 
-El registro `src/mascot/animations.ts` define el tablero, poses, tasa y duración de las reacciones. El componente `TurtleMascot` aceptar un `agentId` y una alternativa `compact` para la barra de navegación.
+El registro `src/mascot/animations.ts` define la hoja de sprites, las poses, la cadencia y la duración de las reacciones. El componente `TurtleMascot` acepta un `agentId` opcionalmente, y la variante `compact` para la barra de navegación.
 
 <a id="missions-et-mcp"></a>
 
 ## Misiones y MCP
 
-Llamadas MCP las reacciones existentes: `mission.ensure` y `mission.status` desencadenar la reflexión, `mission.send` y `mission.results` escribiendo, `mission.interrupt` esperando y `mission.propose_integration` la gran celebración. Se siguen teniendo en cuenta errores, autorizaciones, preferencias y reducción de animaciones. Una respuesta a una llamada no demuestra una integración exitosa; véase [Guía de misión](missions.md).
+Llamadas MCP de misión activan las reacciones existentes: `mission.ensure` y `mission.status` activan la reflexión, `mission.send` y `mission.results` escribiendo, `mission.interrupt` esperando y `mission.propose_integration` una gran celebración. Se siguen teniendo en cuenta errores, solicitudes de permiso, preferencias y ajustes de reducción de movimiento. Una reacción a una llamada no demuestra que la integración se haya completado correctamente; consulta la [guía de misiones](missions.md).
 
 <a id="images"></a>
 
 ## Imágenes
 
-Los 33 PNG proporcionados en el archivo `turtle` contienen ocho tablas distintas. Son copiados sin modificación en `public/mascot/turtle`bajo nombres explícitos. `manifest.json` combina cada original con su tablero y conserva su propio SHA-256 checksum ; copias idénticas comparten el mismo archivo.
+Los 33 archivos PNG proporcionados en la carpeta `turtle` contienen ocho hojas de sprites distintas. Se copian sin modificaciones en `public/mascot/turtle`, con nombres descriptivos. `manifest.json` asocia cada original con su hoja de sprites y conserva su suma de verificación SHA-256 ; copias idénticas comparten el mismo archivo.
 
-El fondo cian se hace transparente en la memoria. Las poses están separadas y preparadas una vez por junta, luego compartidas entre conversaciones. El renderizado utiliza un lienzo y no hace que React sea devuelto a cada imagen o fragmento de respuesta. La animación sigue el reloj de la pantalla, con un renderizado limitado de 30 imágenes por segundo y un corto derretimiento entre las poses para suavizar los movimientos.
+El fondo cian se hace transparente en memoria. Las poses se extraen y preparan una vez por hoja de sprites, y después se comparten entre conversaciones. El renderizado usa un canvas y no provoca un nuevo renderizado de React en cada fotograma o fragmento de respuesta. La animación sigue el reloj de la pantalla, se limita a 30 fotogramas por segundo y usa una breve transición entre poses para suavizar los movimientos.

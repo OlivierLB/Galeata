@@ -45,9 +45,9 @@ npm run package -- --target aarch64-apple-darwin --bundles app
 open src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Galeata.app
 ```
 
-Installez et authentifiez Codex et Claude Code séparément. Les binaires sont recherchés dans le `PATH` et les emplacements habituels des outils utilisateur et de Homebrew. Stockage des jetons : `Apple Keychain` uniquement.
+Installez et authentifiez Codex et Claude Code séparément. Les binaires sont recherchés dans le `PATH` et les emplacements habituels des outils utilisateur et de Homebrew. Les jetons sont stockés uniquement dans le trousseau Apple (`Apple Keychain`).
 
-La CI doit vérifier l’application et la passerelle `MCP` natives (`arm64`). Sur le M2, tester le démarrage depuis Finder et Terminal. Vérifier l’éditeur, Git, le terminal, les agents, l’intégration isolée et la reprise des sessions. Distribution publique, signature et notarisation Apple : hors périmètre.
+La CI doit vérifier que l’application et la passerelle `MCP` utilisent l’architecture `arm64`. Sur le M2, tester le démarrage depuis Finder et Terminal. Vérifier l’éditeur, Git, le terminal, les agents, l’intégration isolée et la reprise des sessions. Distribution publique, signature et notarisation Apple : hors périmètre.
 
 Les compteurs GPU Linux et le choix du rendu logiciel ne sont pas disponibles sous macOS. Les compteurs de processus sont partiels. Après arrêt de WKWebView, la récupération exige une confirmation avant d'arrêter les activités et de recharger l'interface.
 

@@ -6,54 +6,54 @@
 
 # Gerenciar o Git Galeata
 
-Clique no nome branch **inferior esquerdo** para abrir o seletor rápido. Procurar um branch, use as setas em seguida, digite para ativá-la, ou selecione-a e use seu botão de ativação. Favoritos e branches recentes são prioridades e mantidas por projeto. « Gérer les branches et les stash » Abra o gerente completo. A página Git mantém o acesso ao gestor.
+Clique no nome da branch **no canto inferior esquerdo** para abrir o seletor rápido. Procurar um branch, use as setas e Enter para alternar para ela, ou selecione-a e use seu botão de ativação. Favoritos e branches recentes são priorizados e mantidos por projeto. « Gérer les branches et les stash » abre o gerenciador completo. A página Git mantém os links para o gerenciador.
 
 <a id="branches-et-fusion"></a>
 
 ## Ramificações e fusão
 
-- A lista separa o branches local e remoto. O filtro permite encontrar uma branch Pelo nome dele.
-- **`Activer`** altera a branch comum. Para uma branch distante, Galeata reutilizar a sua branch Monitorização local ou cria-a. Uma branch utilizado em outra worktree Não pode ser activado aqui.
-- **`Créer et activer`** cria uma branch a partir da posição atual e alternar.
-- **`Fusionner`** abre uma comparação com uma fonte local ou remota e um destino local de escolha. A visão geral lista o commits integrar (primeiros 100 exibidos), arquivos e diferenças de alterações de código do ancestral comum; Ele não prevê conflitos. A fusão gira para o destino escolhido e fica lá. Requer uma árvore de trabalho limpa e abas salvas. Uma branch ocupado por outro worktree não pode servir como destino. Se uma referência tiver mudado desde a pré-visualização, atualize a comparação antes de confirmar.
+- A lista separa o branches em grupos locais e remotos. Use o filtro para encontrar uma branch pelo nome.
+- **`Activer`** altera a branch atualmente selecionada. Para uma branch em um remoto, Galeata reutiliza sua branch local de rastreamento ou cria uma. Uma branch em uso em outra worktree não pode ser ativada aqui.
+- **`Créer et activer`** cria uma branch a partir da posição atual e alterna para ela.
+- **`Fusionner`** abre uma comparação entre uma origem local ou remota e o destino local escolhido. A prévia lista os commits a integrar (os 100 primeiros são exibidos), os arquivos e um diff das alterações da origem desde o ancestral comum. Ela não prevê conflitos. A mesclagem alterna para o destino selecionado e permanece nele. Exige uma árvore de trabalho limpa e abas salvas. Uma branch em uso em outra worktree não pode ser usada como destino. Se uma referência mudar após a prévia, atualize a comparação antes de confirmar.
 
-Git mantém sua proteção contra esmagamento de modificações locais. Galeata pede para salvar ou fechar as abas modificadas antes de uma operação que altera os arquivos. Os arquivos abertos são lidos após a operação; uma alteração introduzida durante a operação é mantida e reportada como externa.
+O Git mantém suas proteções contra a sobrescrita de alterações locais. Galeata pede para salvar ou fechar abas modificadas antes das operações que alteram arquivos. Os arquivos abertos são relidos em seguida. Edições feitas durante a operação são preservadas e reportadas como alterações externas.
 
 <a id="résoudre-les-conflits"></a>
 
-## Resolvendo conflitos
+## Resolução de conflitos
 
-Página **`Conflits`** listar os arquivos a serem resolvidos e permanecer acessíveis de « Suivre la résolution ». Uma mesclagem de conflitos abre esta página automaticamente.
+A **`Conflits`** lista os arquivos com conflitos a resolver e permanece acessível por « Suivre la résolution ». Uma mesclagem com conflitos abre automaticamente essa aba.
 
-Clique em um arquivo para abrir três painéis: destino, resultado editável, fonte. Os nomes de branches são exibidos quando disponíveis. O ancestral comum é consultado separadamente. Em uma janela estreita, um seletor seleciona a versão exibida ao lado do resultado.
+Clique em um arquivo para abrir três painéis: destino, resultado editável, fonte. Os nomes de branches são exibidos quando disponíveis. O ancestral comum pode ser consultado separadamente. Em uma janela estreita, um seletor escolhe a versão exibida ao lado do resultado.
 
-Utilização « Conflit précédent » e « Conflit suivant », então escolha um bloco de destino, fonte ou ambos os blocos. Você também pode editar livremente o resultado. « Enregistrer et marquer résolu » escreve e então indexa o arquivo; ele permanece desativado enquanto os marcadores de conflito permanecerem. Uma modificação externa do arquivo ou seu conflito bloqueia a escrita: feche e reabra o editor para voltar do estado atual.
+Utilização « Conflit précédent » e « Conflit suivant », depois escolha o bloco do destino, o bloco da origem ou ambos. Também é possível editar livremente o resultado. « Enregistrer et marquer résolu » grava o arquivo e o adiciona ao stage. Permanece desativado enquanto existirem marcadores de conflito. Alterações externas ao arquivo ou ao conflito impedem gravações. Feche e reabra o editor para usar o estado atual.
 
-Os botões de versão completa substituem todo o arquivo após a confirmação; eles também permitem aceitar uma exclusão. Os arquivos binários e não UTF-8 só oferecem essas escolhas completas, preservando seus bytes. Links simbólicos, submódulos e arquivos que excedem os limites de leitura requerem uma ferramenta adequada e, em seguida, indexação manual. Os conflitos de renome são tratados de acordo com os caminhos não fundidos levantados por Git.
+Os botões de versão completa substituem todo o arquivo após confirmação; também permitem aceitar uma exclusão. Arquivos binários e não UTF-8 oferecem apenas essas opções de versão completa, preservando seus bytes. Links simbólicos, submódulos e arquivos que excedem os limites de leitura exigem uma ferramenta apropriada e intervenção manual staging. Conflitos de renomeação são tratados de acordo com os caminhos não mesclados informados pelo Git.
 
-« Terminer la fusion » está disponível uma vez que os conflitos são indexados. « Annuler la fusion » Regressa ao estado anterior; a confirmação impede o encerramento das correcções a esta fusão. Conflitos decorrentes de stash não são apresentados como uma fusão cancelável. Alterações não gravadas no resultado requerem confirmação antes de fechar o editor.
+« Terminer la fusion » fica disponível após adicionar os conflitos resolvidos ao stage. « Annuler la fusion » retorna ao estado anterior. Uma confirmação alerta que as resoluções da mesclagem serão descartadas. Conflitos de um stash não são apresentados como uma mesclagem que pode ser abortada. Alterações não salvas no resultado exigem confirmação antes de fechar o editor.
 
 <a id="mettre-des-modifications-de-côté"></a>
 
-## Colocar as alterações de lado
+## Salvar alterações em stash
 
-Página **`Stash`** propõe uma mensagem opcional. « Créer le stash » coloca de lado as alterações rastreadas e arquivos não rastreados, sem incluir arquivos ignorados pelo Git.
+A **`Stash`** oferece uma mensagem opcional. « Créer le stash » coloca de lado as alterações rastreadas e arquivos não rastreados, sem incluir arquivos ignorados pelo Git.
 
-Após ter activado a branch escolher:
+Após ter activado a branch que desejar, escolha:
 
 - **`Appliquer et conserver`** : restaura os arquivos e mantém o stash.
 - **`Restaurer et retirer (pop)`** : restaura arquivos e remove o stash Se a operação tiver êxito. Git mantém o stash em caso de conflito.
 
-A restauração também restaura as alterações indexadas. Identificador de conteúdo é verificado no momento da ação para evitar restaurar outro stash se a lista tiver sido alterada num terminal.
+Restaurar também recupera as alterações adicionadas ao stage. O identificador do conteúdo é verificado novamente ao executar a ação para evitar restaurar um stash se a lista tiver sido alterada num terminal.
 
 <a id="synchroniser"></a>
 
 ## Sincronizar
 
-- **`Récupérer (fetch)`** atualiza as referências de todos repositories Remoto, sem alterar arquivos de trabalho.
-- **`Mettre à jour (pull)`** Encaminhar a branch de seu rastreamento remoto, somente se fast-forward é possível. Resta abordar explicitamente uma divergência.
-- **`Publier (push)`** enviar commits. Para o primeiro push, escolher o repository remoto em « Branches et stash » : o rastreamento remoto é configurado.
+- **`Récupérer (fetch)`** atualiza as referências de todos repositórios configurados como remotos, sem modificar os arquivos de trabalho.
+- **`Mettre à jour (pull)`** avança a branch a partir de sua branch de rastreamento remoto, somente se um fast-forward for possível. Divergências devem ser tratadas explicitamente.
+- **`Publier (push)`** envia a commits. Para o primeiro push, escolher o repositório para usar como remoto em « Branches et stash » : a branch de rastreamento remoto é então configurada.
 
-Gerenciador exibe rastreamento remoto e números de commits publicar e recuperar. Estes números reflectem referências localmente conhecidas; fetch Actualiza-os.
+O gerenciador exibe o rastreamento remoto e o número de commits para push a enviar e receber. Esses números refletem referências conhecidas localmente; fetch as atualiza.
 
-A visualização do navegador simula essas ações em seus exemplos de memória. Ele nunca tem acesso. repository Local. Os comandos reais requerem uma aplicação de tela.
+A prévia do navegador simula essas ações com exemplos em memória. Nunca acessa o repositório em seu computador. Comandos reais exigem o aplicativo de desktop.

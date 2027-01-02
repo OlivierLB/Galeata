@@ -65,6 +65,11 @@ def main(app):
                 if result.get("result", {}).get("isError") is False:
                     return result
             wait_for(context)
+            # First-open layout compatibility is exercised by the real frontend.
+            # Diagnostics record failures but not every successful fast request.
+            time.sleep(2)
+            assert not any("preferences.get" in line and "ok=false" in line
+                           for line in log.read_text().splitlines()), "first workspace layout request failed"
             assert rpc(bridge, endpoint, "wrong-workspace", "workspace.get_context", {}).get("error")
             status = rpc(bridge, endpoint, workspace, "git.get_status", {})
             assert status.get("result", {}).get("isError") is False, status
