@@ -896,6 +896,8 @@ mod tests {
                     assert!(Instant::now() < deadline);
                     std::thread::sleep(Duration::from_millis(5));
                 };
+                // Accepted sockets can inherit nonblocking mode on macOS.
+                stream.set_nonblocking(false).unwrap();
                 stream
                     .set_read_timeout(Some(Duration::from_secs(3)))
                     .unwrap();
@@ -903,7 +905,7 @@ mod tests {
                 let mut length = 0;
                 loop {
                     let mut line = String::new();
-                    reader.read_line(&mut line).unwrap();
+                    assert!(reader.read_line(&mut line).unwrap() > 0);
                     if line == "\r\n" {
                         break;
                     }
