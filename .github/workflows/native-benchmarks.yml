@@ -100,16 +100,19 @@ jobs:
               wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
               args=()
               if [[ $BENCH_RUN_KIND == soak ]]; then args=(--profiles large --repeats 1 --soak-cycles 50); fi
+              if [[ $BENCH_RUN_KIND == recovery-* ]]; then args=(--profiles small --repeats 1 --recovery-mode "${BENCH_RUN_KIND#recovery-}"); fi
               /usr/bin/python3 tests/benchmarks/native/bench.py --binary /usr/bin/galeata --bridge "$BENCH_BRIDGE" --source-sha "$BENCH_SOURCE_SHA" --package "$BENCH_PACKAGE" --rendering-mode "$BENCH_RENDER_MODE" --output "$BENCH_OUTPUT" "${args[@]}"
             ' || status=$?
             collect "$kind"
             return "$status"
           }
-          auto_status=0; soak_status=0
+          auto_status=0; soak_status=0; accept_status=0; decline_status=0
           cohort auto test-results/native-benchmarks/baseline.json baseline || auto_status=$?
           cohort auto test-results/native-benchmarks/soak.json soak || soak_status=$?
-          printf 'Normal mode: %s; long soak: %s\n' "$auto_status" "$soak_status"
-          test "$auto_status" = 0 && test "$soak_status" = 0
+          cohort auto test-results/native-benchmarks/recovery-accept.json recovery-accept || accept_status=$?
+          cohort auto test-results/native-benchmarks/recovery-decline.json recovery-decline || decline_status=$?
+          printf 'Normal: %s; soak: %s; recovery accept: %s; decline: %s\n' "$auto_status" "$soak_status" "$accept_status" "$decline_status"
+          test "$auto_status" = 0 && test "$soak_status" = 0 && test "$accept_status" = 0 && test "$decline_status" = 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

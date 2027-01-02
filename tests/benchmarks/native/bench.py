@@ -128,6 +128,106 @@ def same_process_alive(pid, started):
     except (OSError,ValueError,IndexError):return False
 
 
+def owned_web_process(root):
+    """Select exactly one real WebKit renderer in the disposable app's tree."""
+    candidates=[]
+    for pid,row in proc_tree(root).items():
+        if pid==root:continue
+        try:
+            if Path(os.readlink(f'/proc/{pid}/exe')).name=='WebKitWebProcess':
+                candidates.append((pid,row[1]))
+        except OSError:continue
+    return candidates[0] if len(candidates)==1 else None
+
+
+def terminate_owned_renderer(root):
+    """Use a pidfd so a recycled PID cannot be signalled. Never run on a user session."""
+    if os.environ.get('GITHUB_ACTIONS')!='true':
+        raise RuntimeError('renderer fault injection is limited to disposable CI')
+    pid,started=wait_for(lambda:owned_web_process(root),'one owned WebKit renderer')
+    fd=os.pidfd_open(pid)
+    try:
+        # Revalidate ancestry and exact process identity after opening the pidfd.
+        assert owned_web_process(root)==(pid,started) and same_process_alive(pid,started), 'renderer identity changed'
+        signal.pidfd_send_signal(fd,signal.SIGKILL)
+    finally:os.close(fd)
+    wait_for(lambda:not same_process_alive(pid,started),'injected renderer exited',10)
+    return pid,started
+
+
+def recovery_probe(ui, root, profile, diagnostic, events, project, marker, context, mode, result):
+    """Verify the actual native consent dialog, then the documented recovery path."""
+    result['phase']='recovery:prepare'
+    role='BENCH_STREAM_A'; tab='BENCH_RECOVERY_SAVED'; draft='BENCH_RECOVERY_DRAFT'
+    ui.click(role,('page tab','push button','button','toggle button'))
+    ui.click('Rename '+role,('push button','button'))
+    ui.focus('Conversation name');ui.keys('ctrl+a');ui.type(tab);ui.keys('Return')
+    ui.require(tab,('page tab','push button','button','toggle button'))
+    ui.focus('Message to agent');ui.type(draft)
+    def draft_visible():
+        node=ui.find('Message to agent')
+        return node is not None and draft in UI.exposed_text(node)
+    wait_for(draft_visible,'synthetic draft visible before fault')
+    # The project session persists after a 400 ms debounce; give WebKit storage time to flush.
+    time.sleep(2)
+    assert draft_visible()
+    saved_bytes=(project/'README.md').read_bytes()
+    marker_path=profile/'data/dev.olivierlb.galeata/software-rendering'
+    assert not marker_path.exists(), 'unexpected prior recovery marker'
+    before=diagnostic.read_text(errors='replace'); ready=before.count('scroll.probe dom-ready ')
+    assert ready>0
+    existing={}
+    for role in ('BENCH_STREAM_A','BENCH_STREAM_B','BENCH_MISSION'):
+        start=marker(role+'-start'); identity=proc_tree(root).get(start['pid'])
+        assert identity is not None and same_process_alive(start['pid'],identity[1]), 'agent not alive before fault'
+        existing[start['thread']]=(start['pid'],identity[1])
+    result['phase']='recovery:inject'
+    renderer=terminate_owned_renderer(root)
+    result['recovery']={'choice':mode,'injected_renderer_pid':renderer[0],'before_dom_ready':ready}
+    def logs():return diagnostic.read_text(errors='replace')
+    wait_for(lambda:any(logs().count(x)>before.count(x) for x in ('webview.crashed ','webview.terminated ')), 'native renderer termination logged')
+    result['phase']='recovery:prompt'
+    ui.require('Stop and reload',('push button','button'))
+    ui.require('Leave open',('push button','button'))
+    time.sleep(1.5)
+    assert logs().count('scroll.probe dom-ready ')==ready, 'reload before consent'
+    assert logs().count('webview.recovery_started ')==before.count('webview.recovery_started '), 'recovery before consent'
+    assert not marker_path.exists(), 'marker before consent'
+    result['recovery']['consent_before_reload']=True
+    if mode=='decline':
+        ui.click('Leave open',('push button','button'))
+        wait_for(lambda:ui.find('Leave open',('push button','button')) is None,'dialog dismissed')
+        time.sleep(1.5)
+        assert logs().count('scroll.probe dom-ready ')==ready and not marker_path.exists()
+        assert logs().count('webview.recovery_started ')==before.count('webview.recovery_started ')
+        assert all(same_process_alive(*identity) for identity in existing.values()), 'declined recovery stopped agents'
+        assert (project/'README.md').read_bytes()==saved_bytes
+        result['recovery'].update(declined_without_reload=True,saved_file_preserved=True)
+    else:
+        ui.click('Stop and reload',('push button','button'))
+        result['phase']='recovery:reload'
+        wait_for(lambda:logs().count('webview.recovery_started ')>before.count('webview.recovery_started '),'accepted recovery logged')
+        wait_for(lambda:logs().count('scroll.probe dom-ready ')>ready,'reloaded native DOM')
+        assert marker_path.read_bytes()==b'1\n','accepted recovery marker missing'
+        wait_for(lambda:all(not same_process_alive(*identity) for identity in existing.values()),'prior agent processes stopped',10)
+        assert wait_for(context,'native workspace IPC after recovery')
+        ui.click('Agents and sessions',('push button','button','toggle button'))
+        ui.click(tab,('page tab','push button','button','toggle button'))
+        wait_for(draft_visible,'saved conversation draft restored')
+        assert (project/'README.md').read_bytes()==saved_bytes
+        result['phase']='recovery:resume'
+        # Fixture confirms the original session ID, and a real new message is processed.
+        original_thread=marker('BENCH_STREAM_A-start')['thread']
+        resumes=wait_for(lambda:list(events.glob(f'resume-{original_thread}-*.json')) or None,'original synthetic session resumed')
+        assert any(json.loads(path.read_text())['pid']!=existing[original_thread][0] for path in resumes)
+        ui.focus('Message to agent');ui.keys('ctrl+a');ui.type('BENCH_SOAK_999');ui.click('Send',('push button','button','toggle button'))
+        end=marker('BENCH_SOAK_999-end');assert end['count']==64 and end['bytes']==16384
+        assert marker('BENCH_SOAK_999-start')['thread']==original_thread,'wrong resumed session'
+        ui.require(end['final'],contains=True)
+        result['recovery'].update(old_agents_stopped=True,draft_restored=True,saved_file_preserved=True,session_resumed=True,new_message_observed=True,software_marker=True)
+    result.pop('phase',None)
+
+
 class Monitor:
     def __init__(self,pid):
         self.pid=pid; self.samples=[]; self.known={}; self.stop=threading.Event()
@@ -225,7 +325,7 @@ def idle(monitor):
     return {'duration_seconds':elapsed,'rss_bytes':statistics.median(s['rss_bytes'] for s in samples),'observed_cpu_percent_one_core':100*(samples[-1]['observed_cpu_seconds']-samples[0]['observed_cpu_seconds'])/elapsed,'processes':max(s['processes'] for s in samples)}
 
 
-def launch(binary, bridge, project, profile, events, full, rendering_mode="auto", soak_cycles=0):
+def launch(binary, bridge, project, profile, events, full, rendering_mode="auto", soak_cycles=0, recovery_mode="none"):
     profile.mkdir(exist_ok=True);events.mkdir(exist_ok=True)
     bin_dir=profile/'fake-bin';bin_dir.mkdir(exist_ok=True)
     for name in ['codex','claude']:
@@ -252,7 +352,7 @@ def launch(binary, bridge, project, profile, events, full, rendering_mode="auto"
             wait_for(lambda: diagnostic.exists() and 'scroll.probe dom-ready ' in diagnostic.read_text(errors='replace'), 'native DOM-ready log')
             observed_software = 'webview.software_rendering ' in diagnostic.read_text(errors='replace')
             result['software_active'] = observed_software
-            assert observed_software == (rendering_mode == 'software'), 'unexpected rendering mode'
+            assert observed_software == (rendering_mode == 'software' or (recovery_mode=='accept' and not full)), 'unexpected rendering mode'
             result['metrics']['startup_dom_ready_ms']=(time.monotonic_ns()-start)/1e6
             def context():
                 if not socket.exists():return None
@@ -355,6 +455,7 @@ def launch(binary, bridge, project, profile, events, full, rendering_mode="auto"
                     result['soak']['final_resources']=resource_snapshot(p.pid,profile)
                     assert len(result['soak']['cycles'])==soak_cycles
                     result.pop('phase',None)
+                if recovery_mode!='none':recovery_probe(ui,p.pid,profile,diagnostic,events,project,marker,context,recovery_mode,result)
             # Close via the window manager; no kill counted as a clean shutdown.
             window=run(['xdotool','search','--onlyvisible','--pid',p.pid]).splitlines()[0]
             run(['xdotool','windowactivate','--sync',window,'key','alt+F4']);p.wait(timeout=20)
@@ -403,14 +504,17 @@ def main():
     parser.add_argument('--repeats',type=int,default=5)
     parser.add_argument('--rendering-mode',choices=['auto','software'],default='auto')
     parser.add_argument('--soak-cycles',type=int,default=0)
+    parser.add_argument('--recovery-mode',choices=['none','accept','decline'],default='none')
     args=parser.parse_args()
     if not 0<=args.soak_cycles<=100:parser.error('soak cycles must be 0..100')
+    if args.recovery_mode!='none' and (args.soak_cycles or args.rendering_mode!='auto' or os.environ.get('GITHUB_ACTIONS')!='true'):parser.error('recovery requires disposable CI, auto mode and no soak')
     if not 1<=args.repeats<=20:parser.error('repeats must be 1..20')
     if not re.fullmatch('[a-f0-9]{40}',args.source_sha):parser.error('exact git SHA required')
     assert os.environ.get('DISPLAY') and os.environ.get('DBUS_SESSION_BUS_ADDRESS'),'Use isolated Xvfb and DBus session'
     data={'schema':1,'source_sha':args.source_sha,'package_sha256':digest_file(args.package),'package_bytes':args.package.stat().st_size,'binary_sha256':digest_file(args.binary),'binary_bytes':args.binary.stat().st_size,'bridge_sha256':digest_file(args.bridge),'environment':{'platform':platform.platform(),'arch':platform.machine(),'cpu':next((l.split(':',1)[1].strip() for l in Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name')),platform.processor()),'logical_cpus':os.cpu_count(),'git':run(['git','--version']),'rg':run(['rg','--version']).splitlines()[0],'webkit':run(['pkg-config','--modversion','webkit2gtk-4.1']),'display':run(['xdotool','getdisplaygeometry']),'node':run(['node','--version']),'rustc':run(['rustc','--version']),'memory_kib':int(Path('/proc/meminfo').read_text().splitlines()[0].split()[1])},'profiles':{},'method':'native installed Linux package, AT-SPI visible state and scoped MCP round-trip; no browser preview; filesystem cache not flushed; sampled process tree RSS includes shared pages; CPU lower bound excludes unsampled short-lived children; not pixel/frame timing'}
     data['rendering_mode']=args.rendering_mode
     data['soak_cycles']=args.soak_cycles
+    data['recovery_mode']=args.recovery_mode
     args.output.parent.mkdir(parents=True,exist_ok=True)
     def save():args.output.write_text(json.dumps(data,indent=2)+'\n')
     errors=0
@@ -423,7 +527,7 @@ def main():
                 info=fixture(project,PROFILES[label]);profile_data['fixture']=info
                 for full in [True,False]:
                     # Scope every repeat to a fresh synthetic repo and profile; warm relaunch reuses profile and repo.
-                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full,args.rendering_mode,args.soak_cycles)
+                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full,args.rendering_mode,args.soak_cycles,args.recovery_mode)
                     result['repeat']=i+1;profile_data['runs'].append(result);save()
                     print(label,i+1,result['profile_mode'],json.dumps(result['metrics']),result['errors'],flush=True)
                     if result['errors']:errors+=1;break

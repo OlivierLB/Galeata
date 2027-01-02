@@ -54,6 +54,9 @@ def main():
             emit({'id': rid, 'result': {'userAgent': 'galeata-bench-fixture'}})
         elif method in ('thread/start', 'thread/resume'):
             thread = params.get('threadId', thread)
+            if method == 'thread/resume':
+                assert re.fullmatch(r'00000000-0000-4000-8000-[0-9]{12}', thread), 'unexpected synthetic session'
+                mark(f'resume-{thread}-{os.getpid()}', {'thread':thread,'pid':os.getpid()})
             emit({'id': rid, 'result': {'thread': {'id': thread, 'turns': [], 'model': 'fake'}, 'model': 'fake'}})
         elif method == 'model/list':
             emit({'id': rid, 'result': {'data': [{'id': 'fake', 'model': 'fake', 'displayName': 'Fixture', 'description': 'Synthetic', 'isDefault': True, 'supportedReasoningEfforts': []}], 'nextCursor': None}})
@@ -68,7 +71,7 @@ def main():
             emit({'id': rid, 'result': {'turn': {'id': turn}}})
             emit({'method': 'turn/started', 'params': {'threadId': thread, 'turn': {'id': turn, 'status': 'inProgress'}}})
             start_ns = time.monotonic_ns()
-            mark(role+'-start', {'ns': start_ns, 'pid': os.getpid()})
+            mark(role+'-start', {'ns': start_ns, 'pid': os.getpid(), 'thread':thread})
             if role == 'BENCH_MISSION':
                 result, ms = mcp('mission.ensure', {'objective': 'Synthetic benchmark', 'criteria': 'Do not change original'})
                 working = Path(result['path'])

@@ -42,6 +42,16 @@ class BenchmarkTests(unittest.TestCase):
         b=copy.deepcopy(a);b['profiles']['small']['runs'].pop()
         with self.assertRaises(ValueError):compare.compare(a,b)
 
+    def test_fault_injection_refuses_non_ci_and_performance_comparison(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, {'GITHUB_ACTIONS':'false'}):
+            with self.assertRaisesRegex(RuntimeError,'disposable CI'):
+                bench.terminate_owned_renderer(os.getpid())
+        base={'schema':1,'method':'native','environment':{},'profiles':{},'source_sha':'a'}
+        candidate={**base,'recovery_mode':'accept'}
+        with self.assertRaisesRegex(ValueError,'fault-injection'):
+            compare.compare(base,candidate)
+
     def test_proc_tree_tracks_child_identity(self):
         p=subprocess.Popen([sys.executable,'-c','import time;time.sleep(10)'])
         try:
