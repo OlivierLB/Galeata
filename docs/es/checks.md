@@ -12,9 +12,9 @@ El botón **`Tests et contrôles`** abre una ventana usando el componente Prefer
 
 ## Catálogo y configuración
 
-El descubrimiento es pasivo: lee los archivos del proyecto sin iniciar un comando. Reconoce scripts npm/pnpm/yarn/bun para la prueba, construcción, lint y escritura, Cargo, Go, ciertas configuraciones Python, Composer, Maven y .NET scripts. Se excluyen los scripts de monitoreo o corrección automáticos. La presencia del ejecutable es verificada; las dependencias del proyecto serán verificadas en el lanzamiento.
+La detección es pasiva: lee los archivos del proyecto sin ejecutar comandos. Reconoce scripts de prueba, compilación, lint y comprobación de tipos de npm/pnpm/yarn/bun, Cargo, Go, determinadas configuraciones de Python, scripts de Composer, Maven y .NET. Se excluyen los scripts de vigilancia y los que aplican correcciones automáticamente. Se comprueba la disponibilidad del ejecutable; las dependencias del proyecto se comprueban realmente al ejecutar un comando.
 
-La búsqueda se limita a tres niveles y mil entradas, excluyendo dependencias y carpetas de compilación. Se puede agregar o modificar un control en la interfaz: programa, línea de argumentos separados, carpeta relativa y demora máxima. Las selecciones y perfiles se registran por proyecto. Una selección contiene no más de 32 controles, con 64 comandos personalizados y 20 perfiles máximos.
+La detección se limita a tres niveles y mil entradas, excluidos los directorios de dependencias y compilación. Se pueden añadir o editar comprobaciones en la interfaz: ejecutable, un argumento por línea, directorio relativo y tiempo máximo. Las selecciones y perfiles se guardan por proyecto. Cada selección se limita a 32 comprobaciones, con un máximo de 64 comandos personalizados y 20 perfiles.
 
 Un proyecto también puede proporcionar `.galeata/checks.json` :
 
@@ -37,14 +37,14 @@ Los caminos permanecen limitados al proyecto. Un cambio local con el mismo ident
 
 <a id="exécution-et-résultats"></a>
 
-## Aplicación y resultados
+## Ejecución y resultados
 
-Sólo un comando funciona entre ventanas Galeata la misma instalación. Los argumentos se envían directamente al programa. El tiempo predeterminado es de 600 segundos, configurable entre 1 y 3.600 segundos. La cancelación termina el grupo de proceso; dejar la aplicación interrumpe sus cheques.
+Solo se ejecuta un comando a la vez entre las Galeata ventanas de una misma instalación. Los argumentos se pasan directamente al ejecutable. El tiempo máximo predeterminado es de 600 segundos, configurable entre 1 y 3 600 segundos. Cancelar termina el grupo de procesos; salir de la aplicación detiene sus comprobaciones.
 
-Los resultados indican el comando, carpeta, duración, código de salida y estado: éxito, fracaso, bloqueo, cancelación, caducidad o salida excesiva. Se distinguen errores ejecutables y algunos casos Python sin pruebas. Los resultados se presentan por orden; Aún no hay un explorador de cada prueba o analizador universal JUnit/JSON.
+Los resultados muestran el comando, el directorio, la duración, el código de salida y el estado: éxito, fallo, bloqueo, cancelación, tiempo agotado o salida excesiva. Se distinguen los errores del ejecutable y algunas ejecuciones de Python sin pruebas. Los resultados se muestran por comando; aún no existe un explorador por prueba ni un analizador universal de JUnit/JSON.
 
-Las salidas están cargadas bajo demanda, limitadas a los últimos 16 Kio. Se detiene un comando superior a 8 Mio de salida total. Ocho ejecuciones recientes se mantienen por proyecto. A result of a previous session or prior to a modification of the project is reported. Los fracasos pueden ser reelegidos.
+La salida se carga bajo demanda y se limita a los últimos 16 KiB. Se detienen los comandos que superan los 8 MiB de salida total. Se conservan las ocho ejecuciones recientes por proyecto. Se señalan los resultados de una sesión anterior o anteriores a un cambio en el proyecto. Las comprobaciones fallidas se pueden seleccionar de nuevo.
 
-El seguimiento se basa en acontecimientos, sin cuestionamientos periódicos en reposo. El bloqueo limita el número de comandos simultáneos; cada herramienta sigue siendo responsable de sus propios procesos paralelos. El modo de vista previa del navegador le permite descubrir la selección y los perfiles, pero no ejecuta ningún control.
+El seguimiento se basa en eventos, sin consultas periódicas en reposo. El bloqueo limita los comandos simultáneos; cada herramienta sigue siendo responsable de sus propios procesos paralelos. La vista previa del navegador permite seleccionar comprobaciones y perfiles, pero no ejecuta comprobaciones.
 
-Métodos `checks.*` están reservados para la interfaz nativa. La historia del antiguo mecanismo de verificación sigue siendo separada.
+Métodos `checks.*` están reservadas a la interfaz nativa. El historial del mecanismo de verificación antiguo se conserva por separado.

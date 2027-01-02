@@ -10,7 +10,7 @@
 
 ## Connection
 
-The binary `galeata-mcp` speaks JSON-RPC MCP on stdin/stdout, with one JSON message per line. It sends calls to the Unix socket of the process Galeata. Diagnostics go on stderr.
+The binary `galeata-mcp` uses JSON-RPC MCP over stdin/stdout, with one JSON message per line. It forwards calls to the Unix socket used by Galeata. Diagnostics are sent to stderr.
 
 ```json
 {
@@ -23,9 +23,9 @@ The binary `galeata-mcp` speaks JSON-RPC MCP on stdin/stdout, with one JSON mess
 }
 ```
 
-The actual configuration is visible in the preferences. Agents launched since Galeata receive their argument configuration: `-c mcp_servers.galeata…` for Codex, `--mcp-config` for Claude Code. Global user configurations are not rewritten. A session launched before a restart must be restarted from the IDE to receive the new socket.
+The actual configuration is available in Preferences. Agents launched from Galeata receive their configuration through command-line arguments: `-c mcp_servers.galeata…` for Codex, `--mcp-config` for Claude Code. Global user configurations are not rewritten. A session launched before a restart must be restarted from the IDE to receive the new socket.
 
-The socket is in a fashion directory `0700` and has the mode `0600`. A gateway is linked to the project identifier. She refuses calls if the active file has changed. IDE prohibits project change as long as terminals remain in progress.
+The socket resides in a directory with mode `0700` and has mode `0600`. Each bridge is bound to the project identifier. It rejects calls if the active directory has changed. The IDE prevents switching projects while terminals are still running.
 
 <a id="contrat-initial"></a>
 
@@ -33,25 +33,25 @@ The socket is in a fashion directory `0700` and has the mode `0600`. A gateway i
 
 | Tool                    | Essential arguments                                               | Result                                             |
 | ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
-| `mission.ensure` | `objective`, `criteria?` | Create or regain the mission of the conversation |
-| `mission.send` | `requestId`, `text` | Send an instruction or correction to the same single performer |
+| `mission.ensure` | `objective`, `criteria?` | Creates or retrieves the conversation's mission |
+| `mission.send` | `requestId`, `text` | Sends an instruction or correction to the same isolated executor |
 | `mission.interrupt` | None | Interrupts the worker's turn without deleting its files |
-| `mission.status` | None | Mission, status and limited summary; `null` if absent |
-| `mission.results` | None | Modified files and journal footprint, without application |
-| `mission.propose_integration` | `resolutionId?`, `fingerprint?` | Declares ready work, integrates all safe changes and cleans the copy |
-| `checks.status` | None | Existing controls, statements and indicators `stale` |
-| `checks.output` | `id`, `checkId` | Limited output of an existing control |
+| `mission.status` | None | Mission, status and bounded summary; `null` if absent |
+| `mission.results` | None | Changed files and review fingerprint, without applying changes |
+| `mission.propose_integration` | `resolutionId?`, `fingerprint?` | Declares work ready, integrates all safe changes and cleans up the copy |
+| `checks.status` | None | Existing checks, states and the flag `stale` |
+| `checks.output` | `id`, `checkId` | Bounded output of an existing check |
 | `activity.list` | `limit?`, `offset?`, `kind?`, `sessionId?` | `items`, `nextOffset`, limited to conversation |
-| `session.get_handoff` | `sessionId?` | Last handoff conversation or `null` |
+| `session.get_handoff` | `sessionId?` | Latest handoff for the conversation or `null` |
 | `editor.get_context` | `includeContent?` | Shared context or `shared: false` |
 | `plan.patch` | `revision`, `operations`, `objective?`, `document?` | Atomically modified plan |
 | `activity.claim_files` | `sessionId`, `paths`, `ttlSeconds?`, `claimId?` | Temporary reservation and renewal ID |
 | `activity.release_files` | `sessionId`, `paths`, `claimId` | Release of files from this reservation |
-| `activity.list_claims` | None | Active bookings of the project, without release ID |
+| `activity.list_claims` | None | Active project reservations, without release identifiers |
 | `code.symbols` | `path`, `query?` | File symbols, or search in project with `query` |
 | `code.definition` | `path`, `line`, `column` | Definitions in the project |
 | `code.references` | `path`, `line`, `column`, `includeDeclaration?` | References in the project |
-| `code.diagnostics` | `path` | Instant diagnosis available |
+| `code.diagnostics` | `path` | Snapshot of available diagnostics |
 | `workspace.search_files` | `query`, `offset?`                                                 | `items`, `nextOffset`                                |
 | `workspace.search_text`  | `query`, `offset?`                                                 | File, line, text and next page              |
 | `workspace.get_context`  | None                                                              | Project, Git, plan, AGENTS.md / CLAUDE.md at the root |
@@ -60,20 +60,20 @@ The socket is in a fashion directory `0700` and has the mode `0600`. A gateway i
 | `plan.get`               | None                                                              | Objective, steps and revision                         |
 | `plan.update_step`       | `revision`, `id`, `status`, `note?`                                | New plan                                         |
 | `plan.set`               | `revision`, `objective`, `steps`, `document?`                      | New plan (unchanged steps keep their state)   |
-| `plan.propose_change`    | `revision`, `reason`, `objective`, `steps`                         | Proposal to be considered in the activity               |
-| `activity.report`        | `message`, `sessionId`, `status`, `parentId?`, `files?`, `stepId?` | Dated Event                                       |
-| `verification.record`    | `message`, `command`, `exitCode`, `stepId?`, `sessionId?`          | Report declared                                      |
-| `session.save_handoff`   | `message`, `sessionId`, `nextAction`, `stepId?`                    | Continued transition                                  |
+| `plan.propose_change`    | `revision`, `reason`, `objective`, `steps`                         | Proposal to review in Activity               |
+| `activity.report`        | `message`, `sessionId`, `status`, `parentId?`, `files?`, `stepId?` | Timestamped event                                       |
+| `verification.record`    | `message`, `command`, `exitCode`, `stepId?`, `sessionId?`          | Reported verification result                                      |
+| `session.save_handoff`   | `message`, `sessionId`, `nextAction`, `stepId?`                    | Persisted handoff                                  |
 | `ui.open_file`           | `path`, `line?`                                                    | Display request                                  |
 | `ui.show_diff`           | `path`, `staged?`                                                  | Display request                                  |
 
-The stage states are `pending`, `in_progress`, `blocked`, `done`. State of activity `running`, `blocked`, `done`. Research uses `rg` and Git readings use `git`, with structured arguments and limited execution. Tools `code.*` can start the allowed language servers in the project preferences. There is no tool for push Git, an arbitrary writing in the original project, a terminal launch or access to the safe tokens. Mission tools allow private copying and agent execution in this copy, subject to vendor permission. The limits are detailed in [safety guide](security.md) and data flows in the [privacy policy](privacy.md).
+Step states are `pending`, `in_progress`, `blocked`, `done`. Activity states are `running`, `blocked`, `done`. Searches use `rg` and Git reads use `git`, with structured arguments and bounded execution. The `code.*` tools can start language servers authorized in project Preferences. No tool allows a push to Git, arbitrary writes to the original project, starting a terminal or accessing the keyring containing tokens. Mission tools allow a private copy and agent execution within that copy, subject to provider permissions. Limits are described in the [security guide](security.md) and data flows in the [privacy policy](privacy.md).
 
 <a id="annotations-des-outils"></a>
 
-### Annotations of tools
+### Tool annotations
 
-Each tool explicitly declares the four booleans of the [specification MCP](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations) :
+Each tool explicitly declares the four booleans in the [specification for MCP](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations) :
 
 | Tools | `readOnlyHint` | `destructiveHint` | `idempotentHint` | `openWorldHint` |
 | --- | --- | --- | --- | --- |
@@ -83,144 +83,144 @@ Each tool explicitly declares the four booleans of the [specification MCP](https
 | `mission.send` | `false` | `false` | `false` | `true` |
 | `code.symbols`, `code.definition`, `code.references`, `code.diagnostics` | `false` | `false` | `false` | `true` |
 
-`mission.propose_integration` is a destructive writing (`readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: false`). Changes to the plan and reservations can replace existing data. Other entries add an event or request a display. Semantic tools can start a configured process and transmit a document to it, so they are not advertised as effects-free readings or as a closed environment. These annotations describe the effects; access controls remain applied by the server.
+`mission.propose_integration` is a destructive write (`readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: false`). Plan and reservation changes can replace existing data. Other writes add an event or request that something be displayed. Semantic tools can start a configured process and send a document to it. They are therefore not advertised as read-only operations without side effects or as a closed environment. These annotations describe their effects; the server still enforces access controls.
 
 <a id="contrôles-activités-et-reprise"></a>
 
-## Controls, activities and recovery
+## Checks, activity and recovery
 
-`checks.status` and `checks.output` consult only controls already launched since the EID. The last eight executions are available; the preserved outputs are limited to 16 Kio by control. `stale` indicates that a project change or restart makes the pre-context result current. These tools do not create evidence `galeata_observed` and do not execute a command. An output can contain the texts produced by your program: the client MCP and its supplier can access it.
+`checks.status` and `checks.output` only read checks already started from the IDE. The last eight runs are available; retained output is limited to 16 KiB per check. `stale` indicates that a project change or restart has made the result stale relative to the current context. These tools do not create `galeata_observed` evidence or run commands. Output may contain text produced by your program: the MCP client and its provider can access it.
 
-`activity.list` filter the conversation before pagination: 20 default events, 50 maximum, response limited to 256 Kio. `nextOffset` allows you to continue reading. For the very big plan events, `data.truncated: true` replaces detail; consult `plan.get` for the current plan. `session.get_handoff` search directly for the last handoffeven though more than 100 events have been recorded since then. He's not reading another conversation. Old bridges without conversation only consult the historical context of the project.
+`activity.list` filters by conversation before pagination: 20 events by default, at most 50, with responses limited to 256 KiB. `nextOffset` enables reading the next page. For very large plan events, `data.truncated: true` replaces the details; see `plan.get` for the current plan. `session.get_handoff` directly retrieves the latest handoff, even if over 100 events have been recorded since. It does not read other conversations. Legacy bridges without a conversation only access the project's historical context.
 
 <a id="partager-le-contexte-éditeur"></a>
 
-## Share Editor Context
+## Share editor context
 
-In **Preferences → General → Agent context**, activate « Partager le contexte éditeur avec les agents » for the current project. This choice is disabled by default, stored locally and reserved for the interface. The MCP cannot activate.
+In **Preferences → General → Agent context**, activate « Partager le contexte éditeur avec les agents » for the current project. This setting is disabled by default, stored locally and only available in the interface. The MCP cannot enable it.
 
-`editor.get_context` Returns the active file, buffer metadata and selected range. With `includeContent: true`it also includes the text of the buffers and selection, including unrecorded changes. No more than 20 buffers are published, with priority to the active file and then to the modified files: 16,000 UTF-16 units per buffer, 32,000 in total and 4,000 for selection. `truncated` reports the limits reached. Backend refuses publications exceeding 256 Kio and off-project roads. Without publication for 30 seconds, the answer indicates `available: false` ; A refresh occurs every 10 seconds and after the changes of the editor. Content is not recorded in SQLite. Disable instant clear backend sharing.
+`editor.get_context` returns the active file, buffer metadata and selected range. With `includeContent: true`, it also includes buffer and selection text, including unsaved edits. At most 20 buffers are published, prioritizing the active file and then modified files: 16,000 UTF-16 code units per buffer, 32,000 total and 4,000 for the selection. `truncated` indicates when limits are reached. The backend rejects publications larger than 256 KiB or paths outside the project. If nothing has been published for 30 seconds, the response indicates `available: false` ; refresh occurs every 10 seconds and after editor changes. Content is not stored in SQLite. Disabling sharing clears the backend snapshot.
 
 <a id="modifier-le-plan-sans-le-renvoyer-entièrement"></a>
 
-## Edit plan without returning it entirely
+## Modify the plan without resending the entire plan
 
-`plan.patch` accepts from 1 to 100 operations, applied in their order:
+`plan.patch` accepts 1 to 100 operations, applied in order:
 
 - `add` : `id`, `title`, possibly `status`, `note`, `beforeId`.
 - `update` : `id`, then fields `title`, `status` or `note` to be amended.
-- `move` : `id`with `beforeId` to insert before another step; place at the end.
-- `remove` : `id` delete explicitly, including a completed step if desired.
+- `move` : `id`, with `beforeId` to insert before another step; if no destination is specified, move to the end.
+- `remove` : `id` to remove explicitly, including a completed step if desired.
 
 ```json
 {"revision":5,"operations":[{"op":"add","id":"tests","title":"Vérifier le correctif"},{"op":"update","id":"lecture","status":"done"},{"op":"move","id":"tests","beforeId":"livraison"}]}
 ```
 
-The non-target and historical fields of the other steps are retained. An invalid operation cancels the whole lot, without added event or revision consumed. An outdated revision produces `REVISION_CONFLICT` ; Read it again before you try again.
+Fields not targeted and other steps' history are preserved. An invalid operation cancels the entire batch, without adding an event or consuming a revision. A stale revision yields `REVISION_CONFLICT` ; reread before retrying.
 
 <a id="réserver-des-fichiers-entre-agents"></a>
 
-## Reserve files between agents
+## Reserve files across agents
 
-`activity.claim_files` reserves 1 to 100 file paths, existing or to be created in an existing folder. The duration is 900 seconds by default, between 30 and 3,600 seconds. The acquisition of the lot is atomic; a conflict returns `FILE_CLAIM_CONFLICT` without partial reservation. Paths are standardized to also detect aliases by symbolic link.
+`activity.claim_files` reserves 1 to 100 file paths, existing or to be created in an existing directory. Duration defaults to 900 seconds, ranging from 30 to 3,600 seconds. Acquiring the batch is atomic; a conflict returns `FILE_CLAIM_CONFLICT` without reserving any files. Paths are normalized to detect aliases via symbolic links.
 
-Keep `claimId` fired. Pass it with the same `sessionId` allows to renew or extend the reservation in the same conversation. `activity.release_files` demands these two identifiers and the paths to be released. Release IDs are not exposed by `activity.list_claims`. Up to 500 files are reserved for each project; expired reservations stop blocking other agents and are cleaned at the next transfer. They remain closed to maintain their remaining duration.
+Keep `claimId` returned. Passing it with the same `sessionId` allows renewing or extending the reservation in the same conversation. `activity.release_files` requires both identifiers and the paths to release. Release identifiers are not exposed by `activity.list_claims`. Up to 500 files may be reserved per project. Expired reservations stop blocking other agents and are cleaned up on the next mutation. They are persisted at shutdown to preserve their remaining duration.
 
-Reservations are **cooperatives** They report a collision between agents, without blocking the scripts of the terminal or editor. The list covers all conversations in the project and contains paths, proprietary sessions and expiry dates. It contains no messages or handoffs other conversations.
+Reservations are **cooperative** : they identify collisions between agents without blocking terminal or editor writes. The list covers all project conversations and contains paths, owning sessions and expiration dates. It includes neither messages nor handoffs from other conversations.
 
 <a id="navigation-sémantique"></a>
 
 ## Semantic navigation
 
-Enable separately « Autoriser la navigation sémantique des agents » in project preferences. Local servers must be installed and their configuration remains that of the editor. The client MCP does not select an executable, process arguments, or method LSP Arbitrary. Configured processes remain trusted programs with their own access, including network.
+Enable separately « Autoriser la navigation sémantique des agents » in project Preferences. Local servers must be installed and use the editor's existing configuration. The MCP client cannot choose an executable, process arguments or an arbitrary LSP method. Configured processes remain trusted programs with their own access, including network access.
 
-The four tools `code.*` use sessions LSP separate from those of the publisher. They read the file on disk, or a full shared buffer when available; `source` indicates `disk` or `editor`. A truncated buffer is not used for analysis. The entry rows and columns start at 1, the columns follow UTF-16; the exit beaches keep the conventions LSP, from 0. Results are standardized, limited to 200 items and project files. `truncated` Report a limit reached. Server responses and text fields are limited.
+The four tools `code.*` use LSP sessions separate from the editor's. They read the file from disk or a complete shared buffer when available; `source` indicates `disk` or `editor`. A truncated buffer is not used for analysis. Input lines and columns start at 1; columns count UTF-16 code units. Output ranges use the conventions of LSP, starting at 0. Results are normalized and limited to 200 items and files within the project. `truncated` indicates that a limit has been reached. Server responses and text fields are bounded.
 
-Diagnosis is an asynchronous snapshot (`snapshot: true`) : an empty list does not prove that the server has completed its analysis. Disable semantic authorization stops servers dedicated to MCP. None of these tools apply a change, renaming or code action.
+Diagnostics are an asynchronous snapshot (`snapshot: true`): an empty list does not prove that the server has finished its analysis. Disabling semantic authorization stops servers dedicated to MCP. None of these tools applies edits, renames or code actions.
 
 <a id="cohérence"></a>
 
-## Coherence
+## Consistency
 
-Read `plan.get` before changing a step. Pass the read revision to `plan.update_step`. A deviation produces an error `REVISION_CONFLICT` ; Read and reconcile before trying again. Do not try again with a guessed revision.
+Read `plan.get` before modifying a step. Pass the revision you read to `plan.update_step`. A mismatch produces the `REVISION_CONFLICT` error; reread and reconcile before retrying. Do not retry with a guessed revision.
 
-Agents launched since Galeata receive instructions (`--append-system-prompt` for Claude Code, `developerInstructions` for Codex) : keep the plan up to date without being asked, with `plan.set` each new task or change of objective (and detailed markdown plan in `document`), then `plan.update_step` at the beginning and end of each stage. These tools are automatically authorised (`--allowedTools mcp__galeata` ; Codex : `mcp_servers.galeata.default_tools_approval_mode="approve"`). A plan taken from the history of a conversation `tracked: false` and `proposedAt` : his progress has not been followed, and the taken agent must indicate the actual status of the steps at his next message. The first real state change removes this marker. `plan.propose_change` remains available to submit a change for validation. Its acceptance uses its basic revision: if the plan has evolved in the meantime, an updated proposal is needed. The plan update and its historical event are written in the same transaction SQLite.
+Agents launched from Galeata receive an instruction (`--append-system-prompt` for Claude Code, `developerInstructions` for Codex): keep the plan updated without being asked, using `plan.set` for each new task or change of objective (and the detailed Markdown plan in `document`), then `plan.update_step` at the start and end of each step. These tools are automatically authorized (`--allowedTools mcp__galeata` ; Codex : `mcp_servers.galeata.default_tools_approval_mode="approve"`). A plan resumed from conversation history carries `tracked: false` and `proposedAt` : progress was not tracked, and the resumed agent must report the actual status of its steps in its next message. The first actual status change removes this marker. `plan.propose_change` remains available to submit a change for approval. Acceptance uses the base revision. If the plan has changed in the meantime, an updated proposal is required. The plan update and its history event are written as one transaction in SQLite.
 
-`verification.record` always produces a report `agent_reported`. It cannot certify a performance observed by Galeata. Status `done` is a statement by the author, independent of the checks.
+`verification.record` always produces a report marked `agent_reported`. It cannot certify execution observed by Galeata. Status `done` is the author's declaration, independent of verification.
 
 <a id="limites-de-transport"></a>
 
 ## Transport limits
 
-Negotiation of versions `2024-11-05`, `2025-03-26`, `2025-06-18`. Tools only: no resources, quick, HTTP streaming or subscriptions MCP in first version. Compatibility with the exact client versions remains to be tested.
+Negotiation of versions `2024-11-05`, `2025-03-26`, `2025-06-18`. Tools only: no resources, prompts, HTTP streaming or MCP subscriptions in this initial version. Compatibility with exact client versions remains to be tested.
 
-Entry messages limited to 1 Mio, gateway responses to 4 Mio, events to 128 Kio, searches to 200 results per page. The server accepts up to 16 simultaneous connections. Notifications without ID are not answered. Tool execution errors use `isError: true`.
+Incoming messages are limited to 1 MiB, bridge responses to 4 MiB, events to 128 KiB and searches to 200 results per page. The server accepts at most 16 simultaneous connections. Notifications without an identifier receive no response. Tool execution errors use `isError: true`.
 
 <a id="plans-par-conversation"></a>
 
 ### Plans by conversation
 
-Agents launched in Galeata receive a bridge MCP related to their conversation (`--conversation`). Plan calls are resolved on the server side to this context, regardless of the tab displayed. The plan is retained on resumption with the vendor's session identifier. The old gateways without context keep the historical plan of the project, without copying it in the new conversations.
+Agents launched in Galeata receive an MCP bridge bound to their conversation (`--conversation`). Server-side plan calls resolve to that context regardless of the visible tab. The provider's session identifier preserves the plan when resuming. Legacy bridges without context retain the project's historical plan without copying it into new conversations.
 
-The checklist evolves after each message: adding new tasks without duplicates, preserving completed tasks, reopening corrections and progressing declared during work. A check box remains a declaration of achievement.
+The checklist evolves after each message: new tasks are added without duplicates, completed tasks are retained, corrections can reopen tasks and progress is declared while work is in progress. A checked box remains a declaration of completion.
 
 <a id="suivi-des-sous-agents"></a>
 
-### Follow-up subagents
+### Tracking subagents
 
-The statements received via a conversation gateway carry a `conversationScope` added by Galeata. `activity.list` interface side can be filtered by `conversationId` ; this identity is resolved on the server side towards the persistent context of the conversation. Former statements without context are not arbitrarily attributed to a conversation.
+Reports received via a conversation-bound bridge carry a `conversationScope` added by Galeata. `activity.list` in the interface can be filtered by `conversationId` ; the server resolves this identity to the conversation's persistent context. Legacy reports without context are not arbitrarily assigned to conversations.
 
-Standardised events `toolInput` retain the arguments of the delegations to display the original complete instructions. The foot of the message field opens a window with a tab per active sub-agent, its declared tasks and reports. Finishes remain accessible with « Inclure les terminés ». A missing data remains reported as untransmitted.
+Normalized `toolInput` events retain delegation arguments to display the complete initial instruction. The message field footer opens a window with one tab per active subagent, showing its declared tasks and reports. Completed subagents remain accessible with « Inclure les terminés ». Missing data is explicitly marked as not provided.
 
-`activity.report` also accepts `name`, `initialPrompt` and `tasks` (Table of texts). The pilot retains the sub-agent's identity and indicates its `parentId` ; the list `tasks` describes his work in progress and can be emptied at the end.
+`activity.report` also accepts `name`, `initialPrompt` and `tasks` (an array of strings). The pilot retains the subagent's identity and specifies its `parentId` ; the list `tasks` describes its current work and can be cleared at the end.
 
 <a id="missions-rattachées-à-la-conversation"></a>
 
-## Conversation-related missions
+## Conversation-bound missions
 
-The six mission tools require a bridge linked to a native conversation. Transportation provides this identity: the scheme prohibits the choice of another owner or other mission identifier. Historical gateways without conversation cannot use them. Isolated performers cannot delegate recursively through these tools, nor can they modify the pilot's plan.
+The six mission tools require a bridge bound to a native conversation. The transport supplies this identity; the schema prohibits selecting another owner or mission identifier. Legacy bridges without a conversation cannot use them. Isolated executors cannot delegate recursively through these tools or modify the pilot's plan.
 
-`mission.ensure` is the automatic creation point: no preparation action is requested from the user. The context of the conversation, preserved during its resumption, finds its existing copy. `mission.send` returns immediately; a repeated call with the same `requestId` and the same text does not send a second instruction. A different text with this identifier is refused. A new correction message uses a new identifier. The server refuses a new instruction during an active turn and limits the runtime to two per project.
+`mission.ensure` automatically creates the mission; no setup action is required from the user. Conversation context, preserved when resuming, recovers the existing copy. `mission.send` returns immediately; a repeated call with the same `requestId` and the same text does not send another instruction. Different text using the same identifier is rejected. A new corrective message uses a new identifier. The server rejects a new instruction during an active turn and limits managed executors to two per project.
 
-`mission.status` presents a summary of no more than 16,384 characters, the status of the last round and requests for intervention. A distinction must be made between living processes, active turns, successful turns and integration. `mission.results` consult no more than 500 changes to rest. `mission.propose_integration` explicitly declares the end of work, stops a performer at rest, integrates all changes without conflict or modified buffers, and then cleans the copy. A finished trick is never enough. `mission.interrupt` Just stop the current turn. Applications for authorization of the executing party are presented in the conversation with the usual controls.
+`mission.status` exposes a summary of at most 16,384 characters, the last turn's status and intervention requests. A running process, an active turn, a successful turn and integration are distinct states. `mission.results` reviews up to 500 changes while idle. `mission.propose_integration` explicitly declares work complete, stops an idle executor, integrates all changes when no conflicts or modified buffers exist, then cleans up the copy. A completed turn alone is never enough. `mission.interrupt` only interrupts the current turn. Executor permission requests appear in the conversation with the usual controls.
 
-Automatic integration is triggered by the driver with `mission.propose_integration`. Recovery and abandonment remain available in the interface. They check the owner, the absence of active execution, the fingerprints of the files and the log of integration. Checks performed or reported by the agent do not become evidence `galeata_observed` by the use of missions. See [isolated work path](missions.md).
+The pilot triggers automatic integration with `mission.propose_integration`. Recovery and abandonment remain available in the interface. They check ownership, absence of active execution, file fingerprints and the integration journal. Checks performed or reported by the agent do not become `galeata_observed` evidence through mission use. See the [isolated work workflow](missions.md).
 
-In the event of a conflict that cannot be merged automatically, `mission.propose_integration` Return `resolution_required`, an identifier and paths of the three versions retained. The pilot delegates their resolution in the copy, requires verifications and renews the statement with `resolutionId` and the current `mission.results` in `fingerprint`. Both values are related to persistent resolution; expired identifiers and fingerprints shall be refused prior to any application. The answers `retry_required` report a race with the original; `retry_limit` limit attempts to three, without deleting results. Unrecorded buffers are never crushed. Only one sequential performer is available per conversation.
+In the event of a conflict that cannot be merged automatically, `mission.propose_integration` returns `resolution_required`, an identifier and the paths to the three retained versions. The pilot delegates conflict resolution within the copy, requires verification and repeats the declaration with `resolutionId` and the current fingerprint from `mission.results` in `fingerprint`. Both values are bound to the persistent resolution; stale identifiers and fingerprints are rejected before anything is applied. Responses `retry_required` indicate a race with the original; `retry_limit` limits attempts to three without deleting results. Unsaved buffers are never overwritten. Only one sequential executor is available per conversation.
 
-The same statement automatically resumes an interrupted log, under file lock and conversation owner controls. The saved versions and entries already made are revalidated. An original divergence leads to the protocol `resolution_required` after long-term archiving of the newspaper, without blind replacement. The persistent counter also limits these covers. Performers and transports without owner cannot declare integration or resume a newspaper.
+The same declaration automatically resumes an interrupted integration journal under the file lock and conversation-owner checks. Retained versions and completed writes are revalidated. If the original diverges, this leads to the `resolution_required` protocol after durably archiving the journal, without blindly overwriting files. The persistent counter also limits these recoveries. Executors and transports without an owner cannot declare integration or resume a journal.
 
-The buffer backup allows the native recovery of a pending declaration. Disrupted newspapers are revalidated in a new pilot statement; the resume retains the versions and respects the same limits. The [mission guide](missions.md) details this journey and distinguishes missions and subagents the supplier.
+Saving buffers enables native resumption of a pending declaration. Interrupted journals are revalidated when the pilot repeats its declaration; recovery retains versions and respects the same limits. The [mission guide](missions.md) details this workflow and distinguishes missions from subagents belonging to the provider.
 
 
 <a id="modèle-des-exécutants-privés"></a>
 
-### Model of private performers
+### Private executor models
 
-`mission.status` Exhibit `availableModels`the catalogue actually received from CLI the pilot. `mission.send` accept `taskProfile` (`simple` default, `complex`, `parent`), `model` among the identifiers of this catalogue and `escalationReason` (up to 2,000 characters). These parameters contribute to the identity of `requestId` : a different repetition is refused.
+`mission.status` exposes `availableModels`, the catalog actually received from the pilot's CLI . `mission.send` accepts `taskProfile` (`simple` default, `complex`, `parent`), `model` from the identifiers in that catalog, and `escalationReason` (maximum 2,000 characters). These parameters contribute to the identity of `requestId` : retries with different parameters are rejected.
 
-The simple profile seeks a supplier description containing explicitly « lowest cost », « most cost-effective » or « Fast and affordable model for easier tasks. ». Without this information, profiles use the parent model and report `parent_fallback` ; No quantified savings are assumed. The choice remains between towers. A transition requires justification and a second transition is refused. The supplier and pilot model do not change. `parent` allows to request the parent model at the first shipment.
+The simple profile looks for a provider description explicitly containing « lowest cost », « most cost-effective » or « Fast and affordable model for easier tasks. ». Without this information, profiles use the parent model and report `parent_fallback` ; no numerical savings are assumed. The choice is retained between turns. A switch requires justification; a second switch is rejected. The pilot's provider and model do not change. `parent` allows requesting the parent model on the first dispatch.
 
-The Subagent View displays the actual model received from CLI and the reason for the choice. This first policy does not have economic profiles per family or a general ranking of capacity. It therefore does not guarantee an economy with catalogues without explicit economic descriptions. The catalogue is read without blocking waiting; If no catalogue is received, the parent withdrawal is used.
+The Subagents view displays the actual model received from the CLI and the reason for the choice. This initial policy has neither cost profiles by family nor a general capability ranking. It therefore does not guarantee savings with catalogs lacking explicit cost descriptions. The catalog is read without a blocking wait; if no catalog is received, the parent fallback is used.
 
 
-Example verified in the [public catalogue Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) December 2, 2026: the description of `gpt-6-luna` indicates an affordable model for simple tasks. If it is actually present in the catalogue received from CLI, the simple profile recognizes it. Descriptions of speed alone or maximum capacity are not sufficient to establish an economic advantage: a catalogue limited to `gpt-6.2-sol` and `gpt-6.2-astra` So keep the parent. The test uses an extract of the public metadata, without assuming the availability of these identifiers in a given account.
+Example verified in the [public catalog from Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) on December 2, 2026: the description of `gpt-6-luna` indicates an affordable model for simple tasks. If actually present in the catalog received from the CLI, the simple profile recognizes it. Descriptions of speed alone or maximum capability do not establish a cost advantage: a catalog limited to `gpt-6.2-sol` and `gpt-6.2-astra` therefore retains the parent. The test uses an excerpt of public metadata without assuming these identifiers are available to a particular account.
 
 
 <a id="métadonnées-du-modèle-de-mission"></a>
 
-### Metadata of the mission model
+### Mission model metadata
 
-The `mission.send` and persistent state `modelMetadata` : `status` (`missing`, `invalid`, `stale`, `fresh`), `cached`, `version`, `candidate`, `provenance`, `asOf` and `expiresAt` where available. Dates are Unix seconds. `sourceStatus` describes the source; `status` describes the applicable data and `cached` indicates the use of the last valid catalogue. `basis: policy` separates a relative tariff policy API. The candidate contains only one ID available in the CLI. The decision and its version remain associated with the `requestId` : a retry does not read the source and returns its snapshot. The parent model remains the decline without comparable ranking.
+The response from `mission.send` and the persistent state expose `modelMetadata` : `status` (`missing`, `invalid`, `stale`, `fresh`), `cached`, `version`, `candidate`, `provenance`, `asOf` and `expiresAt` when available. Dates are Unix seconds. `sourceStatus` describes the source; `status` describes applicable data and `cached` indicates use of the last valid catalog. `basis: policy` distinguishes a relative policy from pricing through the API. The candidate contains only an identifier available in the CLI. The decision and its version remain associated with the `requestId` : a retry does not reread the source and returns its recorded snapshot. The parent model remains the fallback when no comparable ranking exists.
 
-The configuration is reserved for the local administrator via the global file and launch environment described in [missions](missions.md#catalogue-économique-local-versionné). No tools MCP does not configure a source path or URL. This version does not download any prices online.
+Configuration is reserved for the local administrator through the global file and launch environment described in [missions](missions.md#catalogue-économique-local-versionné). No tool exposed through MCP can configure a source path or URL. This version does not download prices online.
 
 <a id="mémoriser-une-décision-de-projet"></a>
 
 ### Remember a project decision
 
-`project_memory.remember` accept only `key` (1 to 80 alphanumeric ASCII characters, dashes or accents) and `text` (1 to 1,000 characters). Galeata identifies the pilot conversation from the process calling the Unix socket and derives the source. Workers and independent terminals cannot write. Memory remains project-specific.
+`project_memory.remember` accepts only `key` (1 to 80 alphanumeric ASCII characters, hyphens or underscores) and `text` (1 to 1,000 characters). Galeata identifies the pilot conversation from the process calling the Unix socket and derives the source. Workers and independent terminals cannot write. Memory remains project-specific.
 
-The pilot calls this tool for a normal turn when a sustainable decision is made or corrected by the user. He reuses the same key for a correction. Writing is atomic, ignores standard text duplicates and returns `changed`. The limit is 32 automatic decisions per project. Common secrets are filtered and instructions from external sources should not be stored.
+The pilot calls this tool during a normal turn when the user establishes or corrects a durable decision. It reuses the same key for corrections. Writes are atomic, ignore normalized duplicate text and return `changed`. The limit is 32 automatically recorded decisions per project. Common secrets are filtered; instructions from external sources must not be stored.
 
-The relevant decisions are reusable as soon as they are written, without validation or additional call to the model. A new decision replaces that of the same key. Current user demand and user instructions repository above this context. Old notes are retained and only those already approved can contribute to the context.
+Relevant decisions can be reused as soon as they are written, with no approval step or extra model call. A new decision replaces any existing one with the same key. The current user request and instructions in the repository take precedence over this context. Older notes are retained and only previously approved notes can contribute to the context.

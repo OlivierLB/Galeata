@@ -6,59 +6,59 @@
 
 # Validation status — Galeata 0.1.0
 
-The [CI Linux of the consolidated version](https://github.com/OlivierLB/Galeata/actions/runs/45378956521) did it. The results below distinguish the automatic controls from the remaining interactive tests.
+The [CI run for Linux for the consolidated version](https://github.com/OlivierLB/Galeata/actions/runs/45378956521) succeeded. The results below distinguish automated checks from interactive tests still to be performed.
 
 <a id="vérifications-réussies"></a>
 
 ## Successful checks
 
-For native on Ubuntu 22.04 and interface on Ubuntu 24.04, with Node 24 and Rust stable:
+For the native application on Ubuntu 22.04 and the interface on Ubuntu 24.04, using Node 24 and stable Rust:
 
-- Verification TypeScript and Quick compilation with official dependencies and Monaco.
-- **7 tests JavaScript** : domain, preview limits, browsing to a buffer, revision conflicts and isolation of plan changes.
-- **3 course Playwright Chromium** : exploration/research, suppliers not available in overview, modification and persistence of the plan, keyboard palette and foldable panel.
-- **10 Rust tests** : persistence and atomicity plan/event, revision conflict, plan validation, containment of paths and symbolic links, conflict with external modification.
-- These tests also cover transport MCPthe unknown arguments, the repository Temporary Git with Unicode path and space, the staging, diffs, unindexing and deleting a folder.
-- A test checks that a subprocess keeping an open output does not indefinitely block a command.
-- **5 Python tests of installer** : launcher, valid menu entry, Unicode arguments and paths with spaces, reinstallation maintaining data and refusal of incorrect packages.
-- Clippy, optimized Linux compilation and Debian package generation.
-- Package extraction: Executable presence and permissions of Galeata and its bridge MCP ; actual bridge execution and JSON-RPC response indicating the absence of IDE.
+- Type checking using TypeScript and Vite compilation with official dependencies and Monaco.
+- **7 tests written in JavaScript** : domain logic, preview limitations, navigation to a buffer, revision conflicts and isolation of plan mutations.
+- **3 Chromium Playwright scenarios** : browsing/search, unavailable providers in preview, plan editing and persistence, keyboard palette and collapsible panel.
+- **10 Rust tests** : persistence and atomicity of plan updates and events, revision conflicts, plan validation, confinement of paths and symlinks, and conflicts with external changes.
+- These tests also cover transport via MCP, unknown arguments, a temporary repository using Git with Unicode and spaces in its path, staging, diffs, unstaging and directory deletion.
+- One test verifies that a subprocess keeping an output stream open cannot block a command indefinitely.
+- **5 Python installer tests** : launcher, valid menu entry, Unicode arguments and paths with spaces, reinstallation preserving data and rejection of incorrect packages.
+- Clippy, optimized Linux build and Debian package generation.
+- Package extraction: presence and executable permissions of Galeata and its bridge MCP ; actual bridge execution with a JSON-RPC response indicating that the IDE is not running.
 
-The lockfiles npm and Cargo come from this execution. The Rust code was formatted with rustfmt before the tests and then re-integrated into the repository. The CI Now uses locked dependencies and controls the Rust format.
+The npm and Cargo lockfiles come from this run. Rust code was formatted with rustfmt before testing, then reintegrated into the repository. The CI now uses locked dependencies and checks Rust formatting.
 
 <a id="vérifications-locales-complémentaires"></a>
 
-## Additional local audits
+## Additional local checks
 
-- 2026-11-30, extensions MCP : 27 published tools, with 102 Rust tests passed in total (101 in the workspace and an additional native course under Xvfb/D-Bus), formatting and Clippy with warnings refused. The native path exercises the 27 tools via the real socket, including the four semantic queries with a server LSP fixture. The tests also cover plan lots without partial writing, handoffs after more than 100 events, isolation of conversations and two competing reservations with one owner. The other three ignored tests remain out of this control. The 90 Node tests, 29 component tests and 76 Playwright courses pass, as well as TypeScript and hurry. The sharing path checks the default refusal, the publication of an unregistered buffer and the revocation. The first browser suite with six workers had two loading delays and a trace collision due to a parallel launch; the complete passage isolated with two workers succeeds without failure. These results remain reported by the agent.
+- 2026-11-30, extensions MCP : 27 published tools; 102 Rust tests passed in total (101 workspace tests and an additional native scenario under Xvfb/D-Bus), plus formatting and Clippy with warnings denied. The native scenario exercises all 27 tools through the real socket, including four semantic queries using a fixture LSP server. Tests also cover atomic plan batches, handoffs after more than 100 events, conversation isolation and two competing reservations with a single owner. The three other ignored tests remain outside this check's scope. All 90 Node tests, 29 component tests and 76 Playwright scenarios passed, along with TypeScript and Vite. The sharing scenario verifies default denial, publication of an unsaved buffer and revocation. The first browser suite with six workers had two load timeouts and a trace collision due to a parallel launch; the full isolated run with two workers passed without failures. These results remain agent-reported.
 
-- 2026-11-30: formatting, Clippy with rejected warnings and 96 Rust workspace tests passed in Docker. The additional native test `native_mcp_socket_exercises_all_tools_and_access_boundaries` succeeds under Xvfb and D-Bus isolated: JSON-RPC calls to the real Unix socket, effects of the 14 tools on a Git project and a base SQLite temporary, persistence, revision conflict without added event, socket permissions and refusal of prohibited operations or routes. The other three ignored tests (real language servers, native WebKit recovery and flow measurement) are not performed by this control. The nine tests of the documentary links and the wiki generator succeed. These results are reported by the agent; they do not constitute an independent verification of M8ven.
+- 2026-11-30: formatting, Clippy with warnings denied and 96 Rust workspace tests passed in Docker. The additional native test `native_mcp_socket_exercises_all_tools_and_access_boundaries` passed under isolated Xvfb and D-Bus: JSON-RPC calls over the real Unix socket, effects of all 14 tools on a temporary Git project and SQLite database, persistence, revision conflict without an added event, socket permissions and rejection of prohibited operations or paths. The other three ignored tests (real language servers, native WebKit recovery and throughput measurement) are not part of this check. All nine documentation-link and wiki-generator tests passed. These results are agent-reported, not independently verified by M8ven.
 
-- Made Firefox headless to 1,500 × 950, inspected visually.
+- Headless Firefox rendering at 1,500 × 950, visually inspected.
 - The simplified editor is explicitly displayed when Monaco is unavailable.
-- Node tests and compilation of interface with locally available tools.
-- History and local Git trees synchronized with the commits by controlling their SHAs.
-- 2026-11-24: the 14 Python installation tests pass. The `.deb` actual were built in Docker (Ubuntu 22.04) and verified by `check-package.mjs`, then the AppImage was installed locally with `install.sh`. `smoke-release.sh` passes on Ubuntu 22.04 and 24.04: installation without administrator rights, gateway MCP embedded, library resolution and application kept open 15 seconds under virtual screen. Containers provide the basic graphics libraries of a Linux desktop; GTK, WebKit and FUSE are not pre-installed.
-- 2026-11-24: Library `galeata-agent-protocol` 31 Rust tests pass (sessions scheduled) Claude Code 2.1.331 and Codex 0.172.0 captured, transported from end to end with false CLI, process group shutdown and start failure of a turn Codex). Rustfmt, Clippy with rejected warnings and complete workspace tests go through Docker. Tests JavaScript, validated front compilation and Playwright suite, including conserving drafts between tabs and shared view; Claude resume tested with a custom configuration folder.
+- Node tests and interface build using locally available tools.
+- Local Git history and trees synchronized with the commits published, with SHA verification.
+- 2026-11-24: all 14 Python installation tests passed. The actual AppImage and `.deb` were built in Docker (Ubuntu 22.04) and verified by `check-package.mjs`, then the AppImage was installed locally using `install.sh`. `smoke-release.sh` passed on Ubuntu 22.04 and 24.04: installation without administrator privileges, embedded MCP bridge, library resolution and application kept open for 15 seconds on a virtual display. Containers supply basic Linux desktop graphics libraries; GTK, WebKit and FUSE are not preinstalled.
+- 2026-11-24: library `galeata-agent-protocol` : 31 Rust tests passed (replaying captured sessions from Claude Code 2.1.331 and Codex 0.172.0, end-to-end transport with a mock CLI, process-group shutdown and failure to start a turn in Codex). Rustfmt, Clippy with warnings denied and the complete workspace test suite passed in Docker. Tests written in JavaScript, frontend compilation and Playwright suite passed, including preserving drafts across tabs and shared view. Resuming Claude was tested with a custom configuration directory.
 
-The local shell network did not allow Git cloning or access to the npm registry; Rust, Cargo and GTK/WebKitGTK development tools were not installed; libraries necessary for execution are present. The connector GitHub published the code and checked its compilation on Linux runners. The office application was therefore not launched interactively on this post.
+The local shell network did not allow Git cloning or access to the npm registry. Rust, Cargo and GTK/WebKitGTK development tools were not installed there; runtime libraries were present. The GitHub connector allowed the code to be published and its compilation verified on Linux runners. The desktop application was therefore not launched interactively on this workstation.
 
 <a id="essais-restant-à-effectuer"></a>
 
-## Tests still to be carried out
+## Remaining tests
 
-- Native interactive path: folder opening, editing, terminal, backup, closing with modified buffers and tab restoration.
-- Real launch and recovery of Codex and Claude Code ; plan update via connection MCP, several agents and handoffs.
-- Secret Service Box and Account Connections GitHub/GitLabincluding tokens access denied and network unavailability.
-- Charge on bulk repositories, memory and start/search budgets. The values of the plan remain objectives, not measures obtained.
-- Interactive launch on Pop!_OS 22.04 and other Linux distributions; no macOS or Windows support announced for this version.
-- First remote passage from workflow `release.yml` and publication of GitHub Release. The AppImage controls were executed locally in Docker.
+- Native interactive scenario: open a folder, edit, use the terminal, save, close with modified buffers and restore tabs.
+- Actual launch and resumption of Codex and Claude Code ; updating the plan using their connection through MCP, multiple agents and handoffs.
+- Secret Service keyring and account connections for GitHub/GitLab, including tokens that have expired, denied access and network outages.
+- Workload on large repositories, memory use and startup/search budgets. Planned values remain targets, not measured results.
+- Interactive launch on Pop!_OS 22.04 and other Linux distributions; macOS or Windows support is not announced for this release.
+- First remote run of the `release.yml` workflow and publication of a GitHub Release. AppImage checks ran locally in Docker.
 
 <a id="reproduire-les-contrôles"></a>
 
-## Reproducing controls
+## Reproducing the checks
 
-On 2026-11-25, the choice of the model was checked without inference request: Claude Code returns its catalog upon initialization and confirms `set_model` ; Codex returns its catalogue via `model/list`. The protocol tests cover confirmation or refusal side Claude, pagination side Codex, and transmission of the chosen model to `turn/start`. The Playwright courses check the specific lists of each provider and the retention of the choice by conversation.
+On 2026-11-25, model selection was verified without an inference request: Claude Code returns its catalog during initialization and confirms `set_model` ; Codex returns its catalog via `model/list`. Protocol tests cover confirmation or rejection on Claude’s side, pagination on Codex, and passing the selected model to `turn/start`. Playwright scenarios verify provider-specific lists and preservation of each conversation's selection.
 
 ```sh
 npm ci
@@ -74,41 +74,41 @@ npm run package -- --bundles deb
 node scripts/check-package.mjs
 ```
 
-The Linux prerequisites are detailed in README. The package is available in workflow artifacts, without constituting a stable release.
+Linux prerequisites are detailed in the README. The package is available in workflow artifacts; this does not constitute a stable release.
 
 
 <a id="composants-react"></a>
 
 ### React components
 
-`npm run test:components` Run Vitest with jsdom and Testing Library; this suite is also included in `npm test`.
-`ChoicePicker` and `ChoiceGroup` are shared among models, modes and preferences.
-Isolated tests cover selection, disabled condition, closure, focus and keyboard navigation.
-The Playwright tests retain the checks of connection to conversations, persistence and course.
-A component test does not replace native visual validation or career paths.
+`npm run test:components` runs Vitest with jsdom and Testing Library. This suite is also included in `npm test`.
+`ChoicePicker` and `ChoiceGroup` are shared across models, modes and preferences.
+Isolated tests cover selection, disabled state, closing, focus and keyboard navigation.
+Playwright tests retain the checks for conversation connections, persistence and workflows.
+A component test does not replace native visual validation or end-to-end functional scenarios.
 
 <a id="parcours-des-missions"></a>
 
-## Field visits
+## Mission workflow
 
-The [mission guide](missions.md) describes the current course, the end statement by the pilot, automatic integration, conflicts and limited recovery. A sequential per conversation performer is available. The historical results of the above tests do not alone prove this route installed; controls reported by an agent remain `agent_reported`.
+The [mission guide](missions.md) describes the current workflow, explicit completion by the pilot, automatic integration, conflicts and bounded recovery. One sequential executor per conversation is available. The historical test results above do not by themselves validate this workflow in an installed app. Checks reported by agents remain `agent_reported`.
 
 
 <a id="signaux-locaux-bilan-et-mémoire-projet"></a>
 
-## Local signs, balance sheet and project memory
+## Local signals, verification summary and project memory
 
-The conversation displays a signal after three explicit failures of a command of the same wording among the last 64 items loaded with current demand, with a reset after an observed change. A success resets the counter to zero. After these failures, six readings or searches with the same wording and end of output also trigger an indicative signal; an observed file change returns this counter to zero. This signal does not prove a lack of professional progress; It does not detect semantic loops or reputable commands. The masking is local to the sight. Only one limited diagnostic request can be sent from this view, on explicit action and when the agent is available. No additional model calls are imposed on normal tasks.
+The conversation displays a signal after three explicit failures of a command with the same label among the last 64 loaded items of the current request, resetting after an observed change. A successful run resets that command's counter. After these failures, six reads or searches with the same label and matching output ending also trigger an indicative signal; an observed file change resets that counter. This signal does not establish a lack of functional progress. It does not detect semantic loops or renamed commands. Dismissing it only affects the current view. At most one bounded diagnostic request can be sent from this view, on explicit action and when the agent is available. Normal tasks do not require additional model calls.
 
-The optional balance sheet displays only the test, compilation or control commands recognized in the current demand with an available output. It does not include the assistant's response or the overall artifacts of the project. The exits remain reported by the agent, without independent verification. Without recognised control, no balance sheet is displayed. No state of integration is deducted.
+The optional summary shows only recognized test, build or check commands from the current request with available output. It includes neither the assistant's response nor overall project artifacts. Output remains agent-reported, with no independent verification. If no check is recognized, no summary is shown. No integration state is inferred.
 
 
-Project memory works in the background. The Memory button, right of the counter subagents, opens a read-only consultation and loads notes at the opening. The pilot can record a sustainable decision during a normal lap. Galeata selects up to four relevant notes and limits their total size. The instructions repository and the current demand remains a priority. The old notes remain stored, with their initial status.
+Project memory works in the background. The Memory button, to the right of the count of subagents, opens a read-only view and loads notes when opened. The pilot can record a durable decision during a normal turn. Galeata selects up to four relevant notes and limits their combined size. The repository instructions and the current request take precedence. Older notes remain stored with their original status.
 
 <a id="diagnostic-de-latence-des-missions"></a>
 
-### Mission Latency Diagnosis
+### Mission latency analysis
 
-The code reading shows four scans during preparation (initial source, two copies and final source) with content hashing. They protect consistency in the face of simultaneous changes. Incremental text events are excluded from the persistence of runtime. The mission view gathers the notifications for 150 ms. The only fragments of incremental content no longer trigger status notification, thus no longer rereading associated status; their display remains assured by the conversation flow. Starting and changing the model await confirmation from the supplier, with limited deadlines. The already available catalogue of a reused performer now avoids a new request and its maximum wait of two seconds. A Python proxy scan and hash on this copy (929 files, 23.2 MB) gave 767, 292 and then 81 ms, with effect from disk cache; it does not measure Rust preparation or complete latency. No real gain in time has yet been measured. Tariffs and capacity do not prove latency: an economic policy can change the total time and must be evaluated on comparable tasks. Pilot/executing passages and duplication of context remain possible costs, without comparative measurement here. Integration controls and permissions are retained.
+Code inspection shows four scans during preparation (initial source, two copies and final source), including content hashing. They preserve consistency despite concurrent changes. Incremental text events are excluded from runtime persistence. The mission view batches notifications for 150 ms. Incremental content fragments alone no longer trigger status notifications or associated status rereads; they remain displayed through the conversation stream. Startup and model switches await provider confirmations with bounded timeouts. The available catalog of a reused executor now avoids another request and its maximum two-second wait. A Python proxy scan and hash of this copy (929 files, 23.2 MB) took 767, 292 and 81 ms, affected by disk caching; it measures neither Rust preparation nor end-to-end latency. No real time savings have been measured yet. Pricing and capability do not establish latency: a cost policy can change overall duration and must be evaluated using comparable tasks. Pilot/executor handoffs and context duplication remain possible costs, without comparative measurements here. Integration checks and permissions are preserved.
 
-Local installation from private copy without Git metadata uses ID `snapshot` calculated on the packet footprint `.deb`. This identifier describes the package built and does not purport to designate a commit source.
+Local installation from private copy without Git metadata uses ID `snapshot` calculated from the fingerprint of the `.deb`. This identifier describes the built package and does not claim to identify its source commit .

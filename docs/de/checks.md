@@ -12,9 +12,9 @@ Der Button **`Tests et contrôles`** öffnet ein Fenster mit der Komponente Prä
 
 ## Katalog und Konfiguration
 
-Die Entdeckung ist passiv: Sie liest die Projektdateien, ohne einen Befehl zu starten. Es erkennt npm/pnpm/yarn/bun Skripte zum Testen, Builden, Flusen und Tippen, Cargo, Go, bestimmte Python-Konfigurationen, Composer, Maven und .NET Skripte. Automatische Überwachungs- oder Korrekturskripte sind ausgeschlossen. Das Vorhandensein der ausführbaren Datei wird überprüft; die Projektabhängigkeiten werden beim Start tatsächlich überprüft.
+Die Erkennung erfolgt passiv: Sie liest Projektdateien, ohne Befehle auszuführen. Sie erkennt Test-, Build-, Lint- und Typprüfskripte für npm/pnpm/yarn/bun, Cargo, Go, bestimmte Python-Konfigurationen, Composer-Skripte, Maven und .NET. Überwachungsskripte und Skripte für automatische Korrekturen sind ausgeschlossen. Die Verfügbarkeit der ausführbaren Datei wird geprüft; die Projektabhängigkeiten werden erst bei der Ausführung eines Befehls geprüft.
 
-Die Suche ist auf drei Ebenen und tausend Einträge beschränkt, wobei Abhängigkeiten und Zusammenstellungsordner ausgeschlossen sind. Ein Steuerelement kann in der Schnittstelle hinzugefügt oder geändert werden: Programm, separate Argumente Zeile für Zeile, relativer Ordner und maximale Verzögerung. Auswahlen und Profile werden nach Projekt aufgezeichnet. Eine Auswahl enthält nicht mehr als 32 Steuerelemente mit 64 benutzerdefinierten Befehlen und 20 maximalen Profilen.
+Die Erkennung ist auf drei Ebenen und tausend Einträge begrenzt; Abhängigkeiten und Build-Verzeichnisse sind ausgeschlossen. Prüfungen lassen sich in der Oberfläche hinzufügen oder bearbeiten: ausführbare Datei, ein Argument pro Zeile, relatives Verzeichnis und Zeitlimit. Auswahl und Profile werden pro Projekt gespeichert. Jede Auswahl umfasst höchstens 32 Prüfungen; insgesamt sind bis zu 64 benutzerdefinierte Befehle und 20 Profile möglich.
 
 Ein Projekt kann auch `.galeata/checks.json` :
 
@@ -37,14 +37,14 @@ Die Wege bleiben auf das Projekt beschränkt. Eine lokale Änderung mit dem glei
 
 <a id="exécution-et-résultats"></a>
 
-## Durchführung und Ergebnisse
+## Ausführung und Ergebnisse
 
-Nur ein Befehl läuft zwischen Fenstern Galeata die gleiche Anlage. Die Argumente werden direkt an das Programm weitergeleitet. Die Standardzeit beträgt 600 Sekunden, konfigurierbar zwischen 1 und 3.600 Sekunden. Die Stornierung beendet die Prozessgruppe; das Verlassen der Anwendung unterbricht ihre Überprüfungen.
+Jeweils nur ein Befehl läuft über alle Galeata Fenster derselben Installation hinweg. Argumente werden direkt an die ausführbare Datei übergeben. Das Standardzeitlimit beträgt 600 Sekunden und ist von 1 bis 3.600 Sekunden einstellbar. Ein Abbruch beendet die Prozessgruppe; beim Beenden der Anwendung werden ihre Prüfungen gestoppt.
 
-Die Ergebnisse geben den Befehl, den Ordner, die Dauer, den Ausgabecode und den Status an: Erfolg, Misserfolg, Blockierung, Stornierung, Ablauf oder übermäßige Ausgabe. Ausführbare Fehler und einige Python-Fälle ohne Tests werden unterschieden. Die Ergebnisse werden auf Bestellung präsentiert; Es gibt noch keinen Explorer für jeden Test oder JUnit/JSON Universalanalysator.
+Die Ergebnisse zeigen Befehl, Verzeichnis, Dauer, Exitcode und Status: erfolgreich, fehlgeschlagen, blockiert, abgebrochen, Zeitlimit überschritten oder zu viele Ausgaben. Fehler der ausführbaren Datei und bestimmte Python-Ausführungen ohne Tests werden gesondert erkannt. Die Ergebnisse werden pro Befehl angezeigt; eine Ansicht für einzelne Tests oder eine universelle JUnit-/JSON-Auswertung gibt es noch nicht.
 
-Die Ausgänge werden bei Bedarf geladen, begrenzt auf die letzten 16 Kio. Ein Befehl über 8 Mio Gesamtausgabe wird gestoppt. Acht kürzliche Hinrichtungen werden pro Projekt beibehalten. Ein Ergebnis einer vorherigen Sitzung oder vor einer Änderung des Projekts wird gemeldet. Fehler können wiedergewählt werden.
+Ausgaben werden bei Bedarf geladen und auf die letzten 16 KiB begrenzt. Befehle werden gestoppt, sobald ihre Gesamtausgabe 8 MiB überschreitet. Pro Projekt bleiben acht aktuelle Ausführungen erhalten. Ergebnisse einer früheren Sitzung oder vor einer Projektänderung werden gekennzeichnet. Fehlgeschlagene Prüfungen lassen sich erneut auswählen.
 
-Follow-up basiert auf Ereignissen, ohne periodische Befragung in Ruhe. Das Schloss begrenzt die Anzahl der gleichzeitigen Befehle; jedes Werkzeug bleibt für seine eigenen parallelen Prozesse verantwortlich. Der Browser-Vorschau-Modus ermöglicht es Ihnen, die Auswahl und Profile zu entdecken, führt jedoch keine Steuerung aus.
+Die Erfassung ist ereignisgesteuert und erfolgt im Leerlauf ohne periodische Abfragen. Die Sperre begrenzt gleichzeitig laufende Befehle; jedes Werkzeug bleibt für seine eigenen parallelen Prozesse verantwortlich. Die Browservorschau unterstützt die Auswahl von Prüfungen und Profilen, führt aber keine Prüfungen aus.
 
-Methoden `checks.*` sind für die native Schnittstelle reserviert. Die Geschichte des alten Verifikationsmechanismus bleibt getrennt.
+Methoden `checks.*` sind der nativen Oberfläche vorbehalten. Der bisherige Verlauf des alten Prüfmechanismus bleibt separat erhalten.

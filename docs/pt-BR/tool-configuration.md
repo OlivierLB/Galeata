@@ -4,9 +4,9 @@
 
 <a id="configuration-des-outils-ia"></a>
 
-# Configuração da Ferramenta AI
+# Configuração das ferramentas de AI
 
-Página **`Outils IA`** permite visualizar e editar arquivos de configuração existentes de Codex e Claude Code. Oferece um filtro por ferramenta, tipo e escopo, em seguida, um editor de texto do arquivo fonte. O inventário não lança nenhum comando e não monitora pastas em segundo plano.
+Página **`Outils IA`** permite visualizar e editar arquivos de configuração existentes de Codex e Claude Code. Oferece filtros por ferramenta, tipo e escopo, e um editor de texto para o arquivo-fonte. A coleta do inventário não executa comandos nem monitora pastas em segundo plano.
 
 <a id="sources-couvertes"></a>
 
@@ -15,20 +15,20 @@ Página **`Outils IA`** permite visualizar e editar arquivos de configuração e
 - Codex : `CODEX_HOME` ou `~/.codex`, e `.codex` No projeto; `config.toml`, `hooks.json`, instruções, habilidades, agentes, ganchos, comandos e regras.
 - Claude: `CLAUDE_CONFIG_DIR` ou `~/.claude`, e `.claude` No projeto; `settings.json`, `settings.local.json`, instruções, habilidades, agentes, ganchos, comandos e regras ; `.mcp.json` na raiz do projeto.
 - Competências partilhadas: `.agents/skills` no projeto e `~/.agents/skills`.
-- Plugins: fontes reconhecidas em `plugins/cache`, apresentados apenas em consulta, bem como habilidades integradas e links de arquivos que conduzem para fora de sua fonte.
+- Plugins: fontes reconhecidas em `plugins/cache`, são somente leitura, assim como skills integradas e links de pasta que apontam para fora da origem.
 
-Os ganchos e MCP pode ser incluído nas configurações gerais. O gerente apresenta as fontes presentes, sem garantir que determinada sessão as carregue. Ele não calcula a configuração real após mesclar, não navega todos os arquivos de instruções incorporados de repository, não gerencia políticas corporativas e não instala ou desinstala plugins. Criar novos arquivos permanece uma evolução distinta.
+Os ganchos e MCP podem aparecer nas configurações gerais. O gerenciador lista fontes existentes sem garantir que uma determinada sessão as carregue. Não calcula a configuração efetiva após mesclagem nem percorre todos os arquivos de instruções aninhados no repositório, gerencia políticas empresariais ou instala ou desinstala plugins. Criar novos arquivos continua sendo um recurso separado.
 
 <a id="enregistrement"></a>
 
 ## Salvando
 
-O carregamento do conteúdo é feito clicando, com um limite de 512 Kio. JSON e TOML devem ser válidos sixticamente antes de escrever; a validação do significado das opções permanece a da ferramenta. A edição não reforma as outras secções. Uma impressão detecta alterações externas; a escrita substitui o arquivo de forma atómica mantendo as suas permissões. As fontes são encontradas no lado nativo de seu identificador, sem aceitar o caminho arbitrário enviado pela interface.
+O conteúdo é carregado ao clicar, com limite de 512 KiB. JSON e TOML devem ser sintaticamente válidos antes de salvar; a própria ferramenta é responsável por validar a semântica das opções. Editar não reformata outras seções. Uma impressão digital detecta alterações externas; os salvamentos substituem o arquivo atomicamente e preservam suas permissões. As fontes são resolvidas por ID no lado nativo; caminhos arbitrários fornecidos pela interface são rejeitados.
 
-Um rascunho permanece presente enquanto navega entre páginas. Mudar a fonte, ferramenta ou atualização requer explicitamente abandonar um rascunho. A salvamento não afeta automaticamente uma sessão já iniciada: abrir uma nova sessão da ferramenta permite que você retome suas configurações.
+Os rascunhos são mantidos ao navegar entre páginas. Trocar de fonte ou ferramenta, ou atualizar, exige descartar explicitamente um rascunho. Salvar não altera automaticamente uma sessão existente: inicie uma nova sessão da ferramenta para usar a configuração atualizada.
 
-O inventário está limitado a 600 arquivos, 4.000 arquivos visitados e sete níveis de descida. A página indica o limite alcançado. O conteúdo não é enviado no rastreamento de atividade. Métodos nativos `tools.config.*` são reservados para a interface, sem nova ferramenta MCP.
+O inventário se limita a 600 arquivos, 4.000 diretórios visitados e sete níveis de aninhamento. A página indica quando o limite é atingido. O conteúdo não é enviado ao monitoramento de atividade. Métodos nativos `tools.config.*` são reservados à interface, sem adicionar uma ferramenta ao MCP.
 
-O modo de prévia usa exemplos: nenhuma configuração local é alterada.
+O modo de prévia utiliza exemplos; nenhuma configuração local é alterada.
 
-Referências aos formatos e gamas: [configuração Codex](https://developers.openai.com/codex/config-basic), [subagents Codex](https://developers.openai.com/codex/subagents), [configurações Claude Code](https://code.claude.com/docs/en/settings). A disponibilidade de uma opção depende da versão instalada.
+Referências de formato e escopo: [configuração Codex](https://developers.openai.com/codex/config-basic), [subagentes Codex](https://developers.openai.com/codex/subagents), [configurações Claude Code](https://code.claude.com/docs/en/settings). A disponibilidade de uma opção depende da versão instalada.

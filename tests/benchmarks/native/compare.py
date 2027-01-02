@@ -15,6 +15,7 @@ def compare(base, candidate):
         raise ValueError('different rendering modes; no performance comparison')
     if base.get('soak_cycles',0)!=candidate.get('soak_cycles',0):raise ValueError('different soak workloads')
     if base.get('recovery_mode','none')!='none' or candidate.get('recovery_mode','none')!='none':raise ValueError('fault-injection results are not performance baselines')
+    if base.get('focus_mode','atspi')!=candidate.get('focus_mode','atspi'):raise ValueError('different native input modes')
     if set(base['profiles'])!=set(candidate['profiles']):raise ValueError('different profiles')
     report={}
     for name,p in base['profiles'].items():

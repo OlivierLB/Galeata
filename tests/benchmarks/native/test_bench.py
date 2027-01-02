@@ -52,6 +52,20 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'fault-injection'):
             compare.compare(base,candidate)
 
+    def test_pointer_focus_does_not_invoke_atspi_grab_focus(self):
+        from unittest.mock import Mock, patch
+        ui=object.__new__(bench.UI);ui.at=Mock();ui.focus_mode='pointer'
+        component=Mock();component.getExtents.return_value=Mock(x=20,y=30,width=10,height=6)
+        node=Mock();node.queryComponent.return_value=component
+        ui.require=Mock(return_value=node)
+        with patch.object(bench,'run') as command:
+            ui.focus('Conversation name')
+            command.assert_called_once_with(['xdotool','mousemove',25,33,'click','1'])
+        component.grabFocus.assert_not_called()
+        ui.focus_mode='atspi';component.grabFocus.return_value=True
+        ui.focus('Conversation name')
+        component.grabFocus.assert_called_once_with()
+
     def test_proc_tree_tracks_child_identity(self):
         p=subprocess.Popen([sys.executable,'-c','import time;time.sleep(10)'])
         try:

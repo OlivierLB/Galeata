@@ -23,7 +23,7 @@ Avant de committer, exécutez `npm run i18n:check`, `npm test` et `npm run docs:
 
 ## Format des MR/PR
 
-Chaque MR (GitLab) ou PR (GitHub) utilise l'un de ces trois modèles. Le titre suit Conventional Commits, par exemple `feat: add session search` ou `fix: preserve terminal selection` ; la description est rédigée en français.
+Chaque MR (GitLab) ou PR (GitHub) utilise l'un de ces trois modèles. Le titre suit Conventional Commits, par exemple `feat: add session search` ou `fix: preserve terminal selection` ; la description peut être rédigée en anglais ou en français.
 
 | Type | Quand l'utiliser | GitHub | GitLab |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Chaque MR (GitLab) ou PR (GitHub) utilise l'un de ces trois modèles. Le titre s
 
 Sur GitHub, le modèle standard sert de description par défaut ; pour un autre type, copiez le contenu du fichier correspondant. Sur GitLab, sélectionnez le modèle dans la liste des modèles de description. Ces modèles seront proposés par la plateforme une fois intégrés à la branche par défaut.
 
-Les trois modèles gardent les mêmes rubriques, dans le même ordre : **Contexte**, **Changements**, **Vérifications**, **Risques et déploiement**, **Références**. Conservez ces rubriques, remplacez les indications par des faits et retirez les commentaires d'aide. Une phrase par rubrique suffit pour une petite MR. Une rubrique sans application porte « Sans objet » avec une raison courte.
+Les trois modèles gardent les mêmes rubriques, dans le même ordre : `Context`, `Changes`, `Verification`, `Risks and deployment`, `References`. Conservez ces rubriques, remplacez les indications par des faits et retirez les commentaires d'aide. Une phrase par rubrique suffit pour une petite MR. Une rubrique sans application porte « N/A » ou « Sans objet » avec une raison courte.
 
 Dans les vérifications, indiquez les commandes réellement exécutées et leurs résultats, puis les contrôles non exécutés avec leur raison. Ajoutez les observations manuelles utiles, notamment pour une modification visuelle. Pour une correction, décrivez la reproduction et le comportement avant/après. Mentionnez les migrations, compatibilités ou actions de déploiement uniquement lorsqu'elles s'appliquent.
 

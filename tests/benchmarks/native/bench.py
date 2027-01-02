@@ -157,13 +157,20 @@ def terminate_owned_renderer(root):
 
 def recovery_probe(ui, root, profile, diagnostic, events, project, marker, context, mode, result):
     """Verify the actual native consent dialog, then the documented recovery path."""
-    result['phase']='recovery:prepare'
+    result['phase']='recovery:select-saved-tab'
     role='BENCH_STREAM_A'; tab='BENCH_RECOVERY_SAVED'; draft='BENCH_RECOVERY_DRAFT'
     ui.click(role,('page tab','push button','button','toggle button'))
+    result['phase']='recovery:rename-click'
     ui.click('Rename '+role,('push button','button'))
-    ui.focus('Conversation name');ui.keys('ctrl+a');ui.type(tab);ui.keys('Return')
+    result['phase']='recovery:rename-focus'
+    ui.focus('Conversation name')
+    result['phase']='recovery:rename-type'
+    ui.keys('ctrl+a');ui.type(tab);ui.keys('Return')
     ui.require(tab,('page tab','push button','button','toggle button'))
-    ui.focus('Message to agent');ui.type(draft)
+    result['phase']='recovery:draft-focus'
+    ui.focus('Message to agent')
+    result['phase']='recovery:draft-type'
+    ui.type(draft)
     def draft_visible():
         node=ui.find('Message to agent')
         return node is not None and draft in UI.exposed_text(node)
@@ -255,9 +262,9 @@ class Monitor:
 
 
 class UI:
-    def __init__(self):
+    def __init__(self,focus_mode="pointer"):
         import pyatspi
-        self.at=pyatspi
+        self.at=pyatspi;self.focus_mode=focus_mode
     def nodes(self):
         # Isolated DBus and Xvfb session. Only inspect the Galeata accessibility tree.
         # AT-SPI objects can disappear during window/process transitions. A negative
@@ -303,7 +310,16 @@ class UI:
         run(['xdotool','mousemove',box.x+box.width//2,box.y+box.height//2,'click','1'])
     def focus(self,name,role=None):
         obj=self.require(name,role)
-        if not obj.queryComponent().grabFocus():self.click(name,role)
+        if self.focus_mode=='atspi':
+            # Diagnostic only: this is the exact WebKit AT-SPI GrabFocus path
+            # that aborted twice before fault injection.
+            if not obj.queryComponent().grabFocus():self.click(name,role)
+            return
+        # Use the same input path as mouse users. Keep AT-SPI enabled for
+        # discovery and observation; do not turn off accessibility in Galeata.
+        box=obj.queryComponent().getExtents(self.at.DESKTOP_COORDS)
+        if box.width<=0 or box.height<=0:raise RuntimeError('unusable focus control')
+        run(['xdotool','mousemove',box.x+box.width//2,box.y+box.height//2,'click','1'])
     def keys(self,*args):run(['xdotool','key','--clearmodifiers',*args])
     def type(self,text):run(['xdotool','type','--clearmodifiers','--delay','0',text])
     def debug(self):
@@ -325,7 +341,7 @@ def idle(monitor):
     return {'duration_seconds':elapsed,'rss_bytes':statistics.median(s['rss_bytes'] for s in samples),'observed_cpu_percent_one_core':100*(samples[-1]['observed_cpu_seconds']-samples[0]['observed_cpu_seconds'])/elapsed,'processes':max(s['processes'] for s in samples)}
 
 
-def launch(binary, bridge, project, profile, events, full, rendering_mode="auto", soak_cycles=0, recovery_mode="none"):
+def launch(binary, bridge, project, profile, events, full, rendering_mode="auto", soak_cycles=0, recovery_mode="none", focus_mode="pointer"):
     profile.mkdir(exist_ok=True);events.mkdir(exist_ok=True)
     bin_dir=profile/'fake-bin';bin_dir.mkdir(exist_ok=True)
     for name in ['codex','claude']:
@@ -343,7 +359,7 @@ def launch(binary, bridge, project, profile, events, full, rendering_mode="auto"
         appdata.mkdir(parents=True, exist_ok=True)
         (appdata/'rendering-mode').write_text('software')
     result={'profile_mode':'fresh-profile' if full else 'warm-profile','metrics':{},'errors':[], 'rendering_mode':rendering_mode}
-    ui=UI(); log=profile/('fresh.log' if full else 'warm.log')
+    ui=UI(focus_mode); log=profile/('fresh.log' if full else 'warm.log')
     with log.open('wb') as stdout:
         start=time.monotonic_ns(); p=subprocess.Popen([str(binary),'--project',str(project)],env=env,stdout=stdout,stderr=subprocess.STDOUT,start_new_session=True)
         monitor=Monitor(p.pid)
@@ -505,6 +521,7 @@ def main():
     parser.add_argument('--rendering-mode',choices=['auto','software'],default='auto')
     parser.add_argument('--soak-cycles',type=int,default=0)
     parser.add_argument('--recovery-mode',choices=['none','accept','decline'],default='none')
+    parser.add_argument('--focus-mode',choices=['pointer','atspi'],default='pointer')
     args=parser.parse_args()
     if not 0<=args.soak_cycles<=100:parser.error('soak cycles must be 0..100')
     if args.recovery_mode!='none' and (args.soak_cycles or args.rendering_mode!='auto' or os.environ.get('GITHUB_ACTIONS')!='true'):parser.error('recovery requires disposable CI, auto mode and no soak')
@@ -515,6 +532,7 @@ def main():
     data['rendering_mode']=args.rendering_mode
     data['soak_cycles']=args.soak_cycles
     data['recovery_mode']=args.recovery_mode
+    data['focus_mode']=args.focus_mode
     args.output.parent.mkdir(parents=True,exist_ok=True)
     def save():args.output.write_text(json.dumps(data,indent=2)+'\n')
     errors=0
@@ -527,7 +545,7 @@ def main():
                 info=fixture(project,PROFILES[label]);profile_data['fixture']=info
                 for full in [True,False]:
                     # Scope every repeat to a fresh synthetic repo and profile; warm relaunch reuses profile and repo.
-                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full,args.rendering_mode,args.soak_cycles,args.recovery_mode)
+                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full,args.rendering_mode,args.soak_cycles,args.recovery_mode,args.focus_mode)
                     result['repeat']=i+1;profile_data['runs'].append(result);save()
                     print(label,i+1,result['profile_mode'],json.dumps(result['metrics']),result['errors'],flush=True)
                     if result['errors']:errors+=1;break

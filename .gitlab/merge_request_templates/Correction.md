@@ -1,26 +1,26 @@
-<!-- Fill every section in French; keep headings and remove helper comments. -->
-## Contexte
+<!-- Fill every section in English or French; keep headings and remove helper comments. -->
+## Context
 
 <!-- Describe the bug, affected users or conditions, reproduction steps, expected and observed behavior. -->
 
-## Changements
+## Changes
 
 <!-- Explain the cause, the fix and the behavior before/after. -->
 
-## Vérifications
+## Verification
 
 <!-- Report the reproduction outcome after the fix, relevant regression checks and actual command results. State checks not run and why; do not claim a CI result from local checks. -->
-- Exécutées :
-- Non exécutées et raison :
+- Run:
+- Not run and why:
 
-- [ ] Textes ajoutés ou modifiés disponibles en EN, FR, ES, PT-BR et DE, avec les mêmes clés et paramètres ; ou sans objet, expliqué ci-dessus.
-- [ ] Libellés allemands longs et affichage étroit vérifiés pour les écrans modifiés ; ou sans objet, expliqué ci-dessus.
-- [ ] Guides traduits et caches régénérés si les sources documentaires changent ; `npm run i18n:check` et `npm run docs:check-translations` réussissent.
+- [ ] Added or changed text available in EN, FR, ES, PT-BR and DE with matching keys and parameters; or N/A, explained above.
+- [ ] Long German labels and narrow layouts checked for modified screens; or N/A, explained above.
+- [ ] Translated guides and caches regenerated if documentation sources change; `npm run i18n:check` and `npm run docs:check-translations` pass.
 
-## Risques et déploiement
+## Risks and deployment
 
-<!-- Identify affected neighboring behavior, compatibility and any rollout/rollback actions. Otherwise write "Sans objet" with a short reason. -->
+<!-- Identify affected neighboring behavior, compatibility and any rollout/rollback actions. Otherwise write "N/A" or "Sans objet" with a short reason. -->
 
-## Références
+## References
 
-<!-- Link the bug report or useful evidence; use a closing keyword only if this fix resolves the issue. Otherwise write "Sans objet" with a short reason. -->
+<!-- Link the bug report or useful evidence; use a closing keyword only if this fix resolves the issue. Otherwise write "N/A" or "Sans objet" with a short reason. -->

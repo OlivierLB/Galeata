@@ -6,53 +6,53 @@
 
 # Öffentliche Website
 
-Die öffentliche Website wird seit der repository und gehostet auf GitHub Seiten unter Adresse <https://olivierlb.github.io/Galeata/>. Sie präsentiert Galeata, Use Cases, Dokumentation in fünf Sprachen und Notizen von stabilen Versionen. Ein RSS-Feed und eine Sitemap werden mit der Site generiert.
+Die öffentliche Website wird generiert aus dem Repository und gehostet auf GitHub Pages unter <https://olivierlb.github.io/Galeata/>. Sie präsentiert Galeata, Anwendungsfälle, Dokumentation in fünf Sprachen und Hinweise zu stabilen Releases. Die Website enthält einen generierten RSS-Feed und eine Sitemap.
 
 <a id="activation-initiale"></a>
 
 ## Erstaktivierung
 
-In den Parametern von repository GitHub, offen **Seiten** und wählen **GitHub Aktionen** als Quelle. Deployments seit `main` Umwelt `github-pages`Zusammenführung von Änderungen `main`Führen Sie dann den Workflow aus **Öffentliche Website** Gegebenenfalls. Es ist keine benutzerdefinierte Domain oder kostenpflichtiger Service erforderlich.
+In den Einstellungen für das Repository GitHub, offen **Seiten** und wählen **GitHub Aktionen** als Quelle. Erlauben Sie Bereitstellungen von `main` in der Umgebung `github-pages`Zusammenführung von Änderungen `main`Führen Sie dann den Workflow aus **Öffentliche Website** bei Bedarf. Eine eigene Domain oder ein kostenpflichtiger Dienst sind nicht erforderlich.
 
 <a id="publication-automatique"></a>
 
 ## Automatische Veröffentlichung
 
-Workflow veröffentlicht Änderungen der Website auf `main`, Veröffentlichungen veröffentlicht, geändert oder gelöscht und Dokumentation nach erfolgreichem Wiki-Übersetzungs- und Synchronisationsworkflow. Entwürfe und Preversionen sind ausgeschlossen. Download-Links verweisen auf die neueste stabile Version. Workflow stellt alle Release-Seiten wieder her GitHub.
+Der Workflow veröffentlicht Website-Änderungen am `main`, veröffentlichte, bearbeitete oder gelöschte Releases sowie Dokumentation nach erfolgreichem Übersetzungs- und Wiki-Synchronisierungsworkflow. Entwürfe und Vorabversionen sind ausgeschlossen. Download-Links verweisen auf die neueste stabile Version. Der Workflow ruft alle Release-Seiten ab von GitHub.
 
-Die Fänge stammen aus dem Vorschaumodus mit seinen Demonstrationsdaten; es werden keine Benutzerbürodaten erfasst. Sie werden während der Veröffentlichung regeneriert. Versionsnotizen behalten ihre Originalsprache.
+Screenshots stammen aus dem Vorschaumodus mit Demodaten; dabei werden keine Daten vom Desktop des Benutzers erfasst. Sie werden bei der Veröffentlichung neu generiert. Release-Hinweise bleiben in ihrer ursprünglichen Sprache.
 
 <a id="vérification-locale"></a>
 
 ## Lokale Überprüfung
 
-Lauf `node scripts/capture-site.mjs`dann `npm run site:build`Das Ergebnis ist in `site-dist`Ohne Release-Dateien, die dem Generator als Argument zur Verfügung gestellt werden, ist die Liste leer; Link zu Releases GitHub verfügbar bleiben. Präsentationstexte sind in `site/messages.json`mit den gleichen Schlüsseln in den fünf Sprachen.
+Lauf `node scripts/capture-site.mjs`, anschließend `npm run site:build`Das Ergebnis ist in `site-dist`. Wird dem Generator keine Release-Datei übergeben, bleibt die Liste leer; der Link zu den Releases von GitHub bleibt verfügbar. Der Einführungstext befindet sich in `site/messages.json`mit den gleichen Schlüsseln in den fünf Sprachen.
 
-Die Publikation verwendet nur Standard-Linux-Läufer und GitHub Seiten repository Offizielle Öffentlichkeit. Es ist auf privaten Kopien deaktiviert. Freie Grenzen von GitHub anwendbar bleiben. Die Publikation garantiert keine Indexierung durch Suchmaschinen oder ein Publikum.
+Die Publikation verwendet nur Standard-Linux-Läufer und GitHub Pages des Repository , das offiziell öffentlich ist. Die Veröffentlichung ist in privaten Kopien deaktiviert. Die Limits des kostenlosen Tarifs von GitHub anwendbar bleiben. Die Publikation garantiert keine Indexierung durch Suchmaschinen oder ein Publikum.
 <a id="référencement-et-mesure"></a>
 
-## Referenz und Messung
+## Sichtbarkeit in der Suche und Messung
 
-Die üblichen Fallseiten zielen auf Suchen im Zusammenhang mit Claude Code auf Linux, an einer Linux-Schnittstelle für Codex und Git Magazin mit einem Agenten. Diese Ziele beschreiben das Produkt; Es wird kein Forschungsvolumen oder Ranking angenommen. Die Titel, Beschreibungen und Inhalte sind für jede Seite spezifisch. Dokumentarbeschreibungen werden automatisch aus Guides extrahiert.
+Die Anwendungsfallseiten richten sich an Suchanfragen nach Claude Code unter Linux, eine Linux-Oberfläche für Codex und agentengestützter Git-Review. Diese Suchziele beschreiben das Produkt; Suchvolumen oder Platzierungen werden nicht vorausgesetzt. Titel, Beschreibungen und Inhalte sind auf jeder Seite einzigartig. Dokumentationsbeschreibungen werden automatisch aus den Leitfäden extrahiert.
 
-Publikationskontrollen prüfen Titel, Beschreibungen, Haupttitel, interne Links, kanonische URLs, Sprachvarianten und strukturierte Daten. Die Daten beschreiben die Software, die Seiten und ihren Ariane-Thread, ohne dass Notizen oder Notizen erfunden wurden. Die Website bleibt statisches HTML ohne JavaScript d) Anzeige- oder Pay-Analyse-Service.
+Die Veröffentlichungsprüfungen validieren Titel, Beschreibungen, Hauptüberschriften, interne Links, kanonische URLs, Sprachvarianten und strukturierte Daten. Die strukturierten Daten beschreiben die Software, Seiten und Navigationspfade, ohne erfundene Rezensionen oder Bewertungen. Die Website bleibt statisches HTML, ohne JavaScript für das Rendern oder einen kostenpflichtigen Analysedienst.
 
-Nach der ersten Veröffentlichung, fügen Sie die Eigenschaft mit Präfix der URL `https://olivierlb.github.io/Galeata/` In der Google Search Console. HTML-Validierungscode in Variable einfügen GitHub Aktionen `SITE_GOOGLE_VERIFICATION`Dann starten Sie den Workflow neu. Einmal einreichen `https://olivierlb.github.io/Galeata/sitemap.xml`Die Sitemap wird dann automatisch aktualisiert. Search Console ermöglicht es Ihnen, Impressionen, Klicks und Indexierungsprobleme kostenlos anzuzeigen; Diese Daten erfordern eine menschliche Konsultation, um über redaktionelle Entwicklungen zu entscheiden.
+Fügen Sie nach der ersten Veröffentlichung die URL-Präfix-Property hinzu `https://olivierlb.github.io/Galeata/` in der Google Search Console ein. Tragen Sie den HTML-Bestätigungscode in die Variable GitHub Aktionen `SITE_GOOGLE_VERIFICATION`, und führen Sie anschließend den Workflow erneut aus. Reichen Sie einmalig `https://olivierlb.github.io/Galeata/sitemap.xml`. Die Sitemap wird anschließend automatisch aktualisiert. Die Search Console liefert Impressionen, Klicks und Indexierungsdaten issues kostenlos; sie müssen von Menschen geprüft werden, um Inhaltsänderungen abzuleiten.
 
-Datei `robots.txt` generiert in diesem Unterverzeichnis ersetzt nicht die Domänenwurzel: die Engines konsultieren `/robots.txt`Die Entdeckung basiert auch auf öffentlichen Links und der eingereichten Sitemap. Kein Roboter sollte in der Root-Datei für diesen Pfad blockiert werden.
+Datei `robots.txt` , die in diesem Unterverzeichnis generiert wird, ersetzt die Datei im Domainstamm nicht: Suchmaschinen verwenden `/robots.txt`. Die Erkennung erfolgt außerdem über öffentliche Links und die eingereichte Sitemap. Die Datei im Domainstamm darf Crawler nicht von diesem Pfad ausschließen.
 
-Referenzen: [Sprachvarianten](https://developers.google.com/search/docs/specialty/international/localized-versions), [Canon URL](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) und [strukturierte Softwaredaten](https://developers.google.com/search/docs/appearance/structured-data/software-app).
+Referenzen: [Sprachvarianten](https://developers.google.com/search/docs/specialty/international/localized-versions), [Kanonische URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) und [Strukturierte Softwaredaten](https://developers.google.com/search/docs/appearance/structured-data/software-app).
 
 <a id="visibilité-dans-les-réponses-des-ia"></a>
 
-## Sichtbarkeit in den Antworten von AI
+## Sichtbarkeit in Antworten von AI
 
-Die Website veröffentlicht eine Seite mit Fakten und Antworten nach Sprache, mit stabilen Ankern, Voraussetzungen, Plattform, Lizenz und Links zu Privatsphäre und Verifizierung. Die neueste stabile Version stammt aus Releases GitHubohne manuell kopierte Nummer. Diese Informationen sind für Besucher und Roboter gleichermaßen sichtbar.
+Die Website veröffentlicht eine Seite mit Fakten und Antworten für jede Sprache, mit stabilen Ankern, Voraussetzungen, Plattform, Lizenz und Links zu Datenschutz- und Validierungsdetails. Die neueste stabile Version stammt aus den Releases auf GitHub, ohne die Versionsnummer manuell zu kopieren. Diese Informationen sind für Besucher und Crawler gleichermaßen sichtbar.
 
-Jede Seite hat eine Markdown-Version, die in ihrem HTML verlinkt ist. Indizes `llms.txt` die Website und jede Sprache verweisen auf diese Exporte und offiziellen Quellen. Sie werden während der Veröffentlichung generiert; die Tests überprüfen ihre Ziele und die Konsistenz mit den angezeigten Fakten. `llms.txt` ist eine vorgeschlagene Konvention, ohne Gewährleistung der Verwendung durch einen Motor oder Zitat. SEO-Grundlagen und Inhaltsqualität bleiben unerlässlich.
+Jede Seite hat eine Markdown-Version, auf die ihr HTML verweist. Die Indizes `llms.txt` für die Website und jede Sprache verweisen auf diese Exporte und offizielle Quellen. Sie werden bei der Veröffentlichung generiert. Tests prüfen Ziele und Übereinstimmung mit den angezeigten Fakten. `llms.txt` ist eine vorgeschlagene Konvention, ohne Garantie, dass Suchmaschinen sie nutzen oder die Website zitieren. SEO-Grundlagen und Inhaltsqualität bleiben entscheidend.
 
-Kontrolldatei `/robots.txt` an der Wurzel der Domäne und mögliche Netzwerkschutzmaßnahmen während der Aktivierung. Forschungsroboter `OAI-SearchBot` und `Claude-SearchBot` muss in der Lage sein, die Website für ihre jeweilige Indexierung zugreifen. `GPTBot` und `ClaudeBot` für andere Zwecke verwendet werden, wie z. B. Schulungen: Ihre Autorisierung ist keine Bedingung, die für die Referenzierung hinzugefügt werden muss. Dieses Projekt GitHub Pages ändert die Regeln des Domain-Roots nicht. Die Unterverzeichnisdatei ist nur informativ für diese Regeln.
+Prüfen Sie die Datei `/robots.txt` im Domainstamm und etwaige Netzwerk-Schutzmechanismen bei der Aktivierung. Die Suchcrawler `OAI-SearchBot` und `Claude-SearchBot` müssen für ihre jeweiligen Indizes auf die Website zugreifen können. `GPTBot` und `ClaudeBot` haben unterschiedliche Zwecke, einschließlich Training. Ihre Zulassung ist für die Suchindexierung nicht erforderlich. Diese GitHub Pages-Projekt verändert keine Regeln im Domainstamm. Die Datei im Unterverzeichnis dient in Bezug auf diese Regeln lediglich zur Information.
 
-Diese Einführung macht keine Anrufe zahlen an die AI. Sie erleichtert den Zugang und das Verständnis von Inhalten; Es erzwingt keine Empfehlung oder misst automatisch alle Zitate in Assistenten.
+Diese Einrichtung tätigt keine kostenpflichtigen Aufrufe an AI. Dadurch werden Inhalte leichter zugänglich und verständlich, aber Empfehlungen lassen sich nicht erzwingen und nicht jede Zitierung durch Assistenten automatisch messen.
 
-Quellen: [OpenAI Roboter](https://developers.openai.com/api/docs/bots), [Anthropische Roboter](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Funktionen AI Google Suche](https://developers.google.com/search/docs/appearance/ai-features) und [Vorschlag](https://llmstxt.org/).
+Quellen: [OpenAI-Crawler](https://developers.openai.com/api/docs/bots), [Anthropic-Crawler](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Funktionen AI in Google Search](https://developers.google.com/search/docs/appearance/ai-features) und [llms.txt-Vorschlag](https://llmstxt.org/).
