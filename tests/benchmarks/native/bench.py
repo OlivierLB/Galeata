@@ -293,6 +293,8 @@ def launch(binary, bridge, project, profile, events, full):
             try:result['accessibility_debug']=ui.debug()
             except Exception:pass
             try:
+                # Pixels are retained only on the disposable official CI runner.
+                if os.environ.get('GITHUB_ACTIONS') != 'true':raise RuntimeError('screenshot disabled outside CI')
                 import gi
                 gi.require_version('Gdk','3.0')
                 from gi.repository import Gdk
