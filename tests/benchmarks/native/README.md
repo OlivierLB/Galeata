@@ -1,6 +1,6 @@
 # Native performance baseline (#170)
 
-Opt-in benchmark; no production instrumentation, no agent account, no network inference, no changes to required CI gates. Use a disposable Linux x86-64 session with an installed release-mode `.deb` and the matching MCP bridge. The workflow `Native benchmark evidence` builds and installs the exact PR head, runs on Ubuntu 22.04, and uploads raw JSON even on failure. The first baseline starts from release `e9f53a7b4802593e708556b6d7bedb5e7dce5269`; product files are unchanged in the benchmark PR.
+Opt-in benchmark; no production instrumentation, no agent account, no network inference, no changes to required CI gates. Use a disposable Linux x86-64 session with an installed release-mode `.deb` and the matching MCP bridge. The workflow `Native benchmark evidence` builds and installs the exact PR head, runs on Ubuntu 22.04, and uploads raw JSON even on failure. The first baseline starts from release `e9f53a7b4802593e708556b6d7bedb5e7dce5269`; the first attempt exposed a release-blocking regression: the frontend still reads `preferences.get` on first open, but v0.2.0 removed that native read handler. The first valid baseline will include its narrowly scoped restoration (desktop only, legacy layout read; no write or agent access). Failed runs remain evidence of the original checkout, not a performance baseline.
 
 ## Run
 

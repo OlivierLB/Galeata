@@ -214,13 +214,16 @@ def launch(binary, bridge, project, profile, events, full):
                 except (RuntimeError,subprocess.SubprocessError,json.JSONDecodeError):return None
             assert wait_for(context,'native workspace IPC')['workspace']['id']==workspace
             # Actual usable UI control, not a sleeping process or browser preview.
-            ui.click('Files',('push button','button','toggle button')); ui.require('README.md',('tree item', 'push button','button','toggle button'))
+            ui.click('Files',('push button','button','toggle button'))
+            ui.click('File tree',('push button','button','toggle button'))
+            ui.require('group-000',('tree item','push button','button','toggle button'))
             result['metrics']['startup_first_file_tree_ms']=(time.monotonic_ns()-start)/1e6
             result['idle']=idle(monitor)
             if full:
                 m=result['metrics']; samples=result['samples']={}
                 def open_file():
-                    ui.click('README.md',('tree item','push button','button','toggle button'));ui.require('Editor README.md',contains=True)
+                    ui.keys('ctrl+p');ui.focus('File or action');ui.type('README.md')
+                    ui.click('README.md',('push button','button'));ui.require('Editor README.md',contains=True)
                 m['editor_open_accessible_ms'],_=measure(open_file)
                 # Monaco content editable may only expose an unnamed textarea; use real control focus and disk verification.
                 editor=ui.require('Editor README.md',contains=True)
@@ -296,7 +299,9 @@ def launch(binary, bridge, project, profile, events, full):
                 # Only previously observed process identities belonging to the fixture.
                 try:os.kill(child,signal.SIGTERM)
                 except ProcessLookupError:pass
-            if result['errors']:result['log_tail']=log.read_text(errors='replace')[-6000:]
+            if result['errors']:
+                result['log_tail']=log.read_text(errors='replace')[-6000:]
+                if diagnostic.exists():result['diagnostic_tail']=diagnostic.read_text(errors='replace')[-12000:]
     return result
 
 
