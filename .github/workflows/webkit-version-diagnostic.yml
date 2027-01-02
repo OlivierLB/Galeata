@@ -7,7 +7,60 @@ on:
 permissions:
   contents: read
 jobs:
+  minimal-focus:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install system GTK and WebKit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev xvfb xauth dbus python3-pyatspi at-spi2-core openbox
+      - name: Build minimal native widget
+        run: |
+          mkdir -p test-results/minimal-focus
+          dpkg-query -W libwebkit2gtk-4.1-0 libjavascriptcoregtk-4.1-0 | tee test-results/minimal-focus/packages.txt
+          git rev-parse HEAD > test-results/minimal-focus/source.txt
+          cc -Wall -Wextra -Werror tests/benchmarks/native/focus-probe.c -o /tmp/galeata-focus-probe $(pkg-config --cflags --libs webkit2gtk-4.1)
+      - name: Distinguish input focus, autoFocus and tablist structure
+        run: |
+          result=0
+          for case in plain-manual plain-autofocus flat-autofocus tablist-manual tablist-autofocus; do
+            export CASE="$case"
+            export OUT="$PWD/test-results/minimal-focus/$case"
+            status=0
+            timeout 45 xvfb-run -a dbus-run-session -- bash -c '
+              export NO_AT_BRIDGE=0 GTK_MODULES=atk-bridge
+              openbox >/dev/null 2>&1 &
+              wm=$!
+              /tmp/galeata-focus-probe "$CASE" >"$OUT.native.log" 2>&1 &
+              app=$!
+              trap "kill $app $wm 2>/dev/null || true; wait $app $wm 2>/dev/null || true" EXIT
+              probe_status=0
+              timeout 25 /usr/bin/python3 tests/benchmarks/native/focus-probe.py "$CASE" >"$OUT.atspi.log" 2>&1 || probe_status=$?
+              sleep 1
+              cat "$OUT.native.log" "$OUT.atspi.log"
+              if grep -q "web-process-terminated" "$OUT.native.log"; then exit 90; fi
+              exit "$probe_status"
+            ' || status=$?
+            printf '%s: %s\n' "$case" "$status" | tee -a test-results/minimal-focus/results.txt
+            if [ "$status" -ne 0 ]; then result=1; fi
+          done
+          exit "$result"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: minimal-focus-${{ matrix.os }}
+          path: test-results/minimal-focus/
   linux-webkit-version:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
