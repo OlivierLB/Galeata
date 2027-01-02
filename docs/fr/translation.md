@@ -36,7 +36,7 @@ Les modèles français–anglais 1.9, anglais–espagnol 1.0, anglais–portugai
 3. Conserver les commandes, chemins, identifiants et noms exacts des boutons entre accents graves. Les textes entre guillemets français sont également préservés.
 4. Vérifier les sources avec `npm run docs:check`. Avant le commit, régénérer les quatre langues avec `npm run docs:translate` et inclure les guides et leurs caches. La CI des pull requests vérifie toutes les traductions avec `npm run docs:check-translations`, sans télécharger de modèle ; une traduction périmée bloque la contribution. Le workflow de publication vérifie à nouveau la génération après intégration.
 
-Pour corriger un terme traduit, modifier le glossaire dans `docs/translation.json`, puis régénérer. Les entrées `terms` remplacent des termes exacts ; les entrées `phrases` corrigent des fragments complets. Ne pas modifier directement les pages anglaises ni `docs/translation-cache.json`.
+Pour corriger un terme traduit, modifier le glossaire dans `docs/translation.json`, puis régénérer. Pour corriger une phrase, ajouter le fragment source exact et sa traduction dans `docs/reviewed-translations.json` sous la langue cible. Une correction relue prévaut sur la traduction automatique. Si le texte source change, la correction ne s’applique plus. Ne pas modifier directement les guides générés ni les caches.
 
 ## Générer et vérifier en local
 

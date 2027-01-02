@@ -10,11 +10,11 @@ The button **`Tests et contrôles`** opens a window using the Preferences compon
 
 <a id="catalogue-et-configuration"></a>
 
-## Catalogue and configuration
+## Catalog and configuration
 
-The discovery is passive: it reads the project files without starting a command. It recognizes npm/pnpm/yarn/bun scripts for testing, build, lint and typing, Cargo, Go, certain Python configurations, Composer, Maven and .NET scripts. Automatic monitoring or correction scripts are excluded. The presence of the executable is checked; the project dependencies will actually be verified at launch.
+Discovery is passive: it reads project files without executing commands. It recognizes npm/pnpm/yarn/bun test, build, lint and type-check scripts, Cargo, Go, certain Python configurations, Composer scripts, Maven and .NET. Watch scripts and scripts that automatically apply fixes are excluded. Executable availability is checked; project dependencies are actually checked when a command runs.
 
-The search is limited to three levels and a thousand entries, excluding dependencies and compilation folders. A control can be added or modified in the interface: program, separate arguments line by line, relative folder and maximum delay. Selections and profiles are recorded by project. A selection contains no more than 32 controls, with 64 custom commands and 20 maximum profiles.
+Discovery is limited to three levels and a thousand entries, excluding dependencies and build directories. Checks can be added or edited in the interface: executable, one argument per line, relative directory and timeout. Selections and profiles are saved per project. Each selection is limited to 32 checks, with at most 64 custom commands and 20 profiles.
 
 A project may also provide `.galeata/checks.json` :
 
@@ -37,14 +37,14 @@ The paths remain confined to the project. A local change with the same identifie
 
 <a id="exécution-et-résultats"></a>
 
-## Implementation and results
+## Execution and results
 
-Only one command runs between windows Galeata the same installation. The arguments are forwarded directly to the program. The default time is 600 seconds, configurable between 1 and 3,600 seconds. The cancellation ends the process group; leaving the application interrupts its checks.
+Only one command runs at a time across Galeata windows of the same installation. Arguments are passed directly to the executable. The default timeout is 600 seconds, configurable from 1 to 3,600 seconds. Canceling terminates the process group; quitting the application stops its checks.
 
-The results indicate the command, folder, duration, output code and status: success, failure, blocking, cancellation, expiration or excessive output. Executable errors and some Python cases without tests are distinguished. The results are presented by order; There is not yet an explorer of each test or JUnit/JSON universal analyser.
+Results show the command, directory, duration, exit code and status: success, failure, blocked, canceled, timed out or excessive output. Executable errors and certain Python runs with no tests are distinguished. Results are shown by command; there is not yet a per-test explorer or universal JUnit/JSON parser.
 
-The exits are loaded on demand, limited to the last 16 Kio. A command exceeding 8 Mio total output is stopped. Eight recent executions are kept per project. A result of a previous session or prior to a modification of the project is reported. Failures can be re-elected.
+Output is loaded on demand, limited to the last 16 KiB. Commands exceeding 8 MiB of total output are stopped. Eight recent runs are retained per project. Results from a prior session or predating a project change are flagged. Failed checks can be selected again.
 
-Follow-up is based on events, without periodic questioning at rest. The lock limits the number of simultaneous commands; each tool remains responsible for its own parallel processes. The browser preview mode allows you to discover the selection and profiles, but does not run any controls.
+Tracking is event-driven, without polling while idle. The lock limits concurrent commands; each tool remains responsible for its own parallel processes. Browser preview supports check selection and profiles but runs no checks.
 
-Methods `checks.*` are reserved for the native interface. The history of the old verification mechanism remains separate.
+Methods `checks.*` are reserved for the native interface. The old verification mechanism's history is retained separately.

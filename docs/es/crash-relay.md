@@ -4,31 +4,31 @@
 
 <a id="relais-de-plantages--signalement-sans-compte-github"></a>
 
-# Relés de accidentes: informe sin cuenta GitHub
+# Servicio de retransmisión de informes de fallos: notificación sin cuenta a GitHub
 
 Código: [`services/crash-relay/`](../../services/crash-relay/).
 
 <a id="hébergement-retenu--cloudflare-workers-free"></a>
 
-## Alojamiento: Cloudflare Workers Free
+## Alojamiento elegido: Cloudflare Workers Free
 
-El relé preferido está ahora [`services/crash-relay/cloudflare/`](../../services/crash-relay/cloudflare/). Utiliza un subdominio HTTPS libre `galeata-crashes.<compte>.workers.dev` No se requiere ningún servidor o dominio adquirido. Mantenga la cuenta en **Workers Free** Las cuotas de Obrero Libre y Objeto Sostenible bloquean las operaciones más allá de los límites. No suscribirse a un plan pagado para este servicio.
+El relé preferido está ahora [`services/crash-relay/cloudflare/`](../../services/crash-relay/cloudflare/). Utiliza un subdominio HTTPS libre `galeata-crashes.<compte>.workers.dev` No se requiere ningún servidor o dominio adquirido. Mantenga la cuenta en **Workers Free** ; las cuotas gratuitas de Worker y Durable Object bloquean las operaciones que superen los límites. No contrates un plan de pago para este servicio.
 
-El Trabajador utiliza el mismo validador y formato de ticket que el relé Node. Un objeto duradero con almacenamiento **SQLite** mantiene hasta 10.000 firmas sin expiración, incluso después de reiniciar, y limita los intentos de escritura general GitHub (creaciones y metros) a **25 por día UTC**, errores incluidos. Un límite de almacenamiento alcanzado rechaza nuevas firmas con 429, sin eliminar los grupos existentes. Otras solicitudes reciben 429 y permanecen en el puesto para un futuro envío. Las firmas ya transmitidas reciben 204 sin nuevas entradas. El almacenamiento sólo contiene firmas, números de los siguientes, identificadores aleatorios de informes, declaraciones y metros; informes completos se envían directamente a GitHub.
+El Trabajador utiliza el mismo validador y formato de ticket que el relé Node. Un objeto duradero con almacenamiento **SQLite** conserva hasta 10 000 firmas sin caducidad, incluso tras reinicios, y limita el total de intentos de escritura en GitHub (issue creación y actualizaciones de contadores) a **25 por día UTC**, incluidos los errores. Al alcanzar el límite de almacenamiento, las nuevas firmas se rechazan con HTTP 429 sin eliminar los grupos existentes. Las solicitudes adicionales reciben HTTP 429 y permanecen en el equipo para un reintento posterior. Las firmas ya enviadas reciben HTTP 204 sin una nueva issue. El almacenamiento solo contiene firmas y números de issues, identificadores aleatorios de informes, estados y contadores; los informes completos se envían directamente a GitHub.
 
-Una limitación de nubes de cinco consultas por minuto y IP protege la entrada (aproximado metro por punto de presencia). La IP no se añade al informe ni se almacena por el código de relé. Los cuerpos están limitados a 32 Kio. La aplicabilidad del trabajador está deshabilitada. Una cuota alcanzada nunca produce una falsa confirmación de envío.
+Un límite de Cloudflare de cinco solicitudes por minuto y por IP protege el punto de entrada (contador aproximado por punto de presencia). El código del servicio no añade las direcciones IP a los informes ni las almacena. Los cuerpos de las solicitudes se limitan a 32 KiB. La observabilidad de la aplicación Worker está desactivada. Alcanzar una cuota nunca genera una confirmación falsa de envío.
 
 <a id="ce-qui-remonte-rapports-schéma-3"></a>
 
-### Qué pasa (Informes de horario 3)
+### Qué datos se envían (esquema 3)
 
-- **Panic Rust** Categoría, archivo y línea Galeata, batería limitada a símbolos Galeata.
-- **Señal fatal** (`SIGSEGV`, `SIGABRT`, `SIGBUS`, `SIGILL`, `SIGFPE`, `SIGQUIT`) : grabado por un gestor de señal seguro, entonces el comportamiento original se reanudará.
-- **WebKit Display crash** : el proceso web muere mientras la ventana sobrevive (página blanca). El informe sale inmediatamente, sin esperar el avivamiento.
-- **error nativo GTK/GLib** : en el avivamiento, la revista del sistema del proceso muerto es releída (`journalctl --user _PID=…`, limitado a 200 líneas y 3 s). Sólo se guardan identificadores: dominio (`Gtk`), nivel, archivo C y línea, función, nombres de biblioteca (`libpixbufloader-svg.so`) e índices (`missing_library`, `gtk_assertion`, `x_io_error`...). No hay mensaje o camino difícil.
-- A judgment requested (`SIGTERM`, `SIGHUP`, `SIGINT` : desconexión, `kill`Ctrl+C) **no** un accidente: se observa localmente (`local-*.json`) y nunca transmitido.
+- **Pánico de Rust** : categoría, archivo y línea de Galeata, con la pila de llamadas limitada a los símbolos de Galeata.
+- **Señal fatal** (`SIGSEGV`, `SIGABRT`, `SIGBUS`, `SIGILL`, `SIGFPE`, `SIGQUIT`): lo registra un manejador de señales seguro y luego se reanuda el comportamiento original.
+- **Fallo de visualización de WebKit** : el proceso web termina mientras la ventana permanece abierta (página en blanco). El informe se envía de inmediato, sin esperar al reinicio.
+- **Error nativo de GTK/GLib** : al reiniciar, se vuelve a leer el registro del sistema del proceso terminado (`journalctl --user _PID=…`, limitado a 200 líneas y 3 s). Sólo se guardan identificadores: dominio (`Gtk`), nivel, archivo C y línea, función, nombres de biblioteca (`libpixbufloader-svg.so`) e índices (`missing_library`, `gtk_assertion`, `x_io_error`…). No se conservan mensajes sin procesar ni rutas.
+- Un cierre solicitado (`SIGTERM`, `SIGHUP`, `SIGINT` : cierre de sesión, `kill`, Ctrl+C) se considera **no** un fallo: se registra localmente (`local-*.json`) y nunca transmitido.
 
-Los informes del plan 2 siguen siendo aceptados, con las mismas firmas de agrupación.
+Los informes del esquema 2 se siguen aceptando con las mismas firmas de agrupación.
 
 <a id="vérifications-locales-sans-compte-cloudflare"></a>
 
@@ -39,42 +39,42 @@ npm ci --prefix services/crash-relay/cloudflare
 npm test --prefix services/crash-relay/cloudflare
 ```
 
-La prueba compila con Wrangler pinned luego utiliza el tiempo de ejecución real `workerd` via Miniflare. LAPI GitHub se simula: validación, negativa de los cuerpos demasiado grandes, fallos/reposición, deduplicación después de reiniciar, competencia, límite por cliente y techo diario. No se crea ningún boleto real.
+La prueba compila con una versión fija de Wrangler y luego utiliza el entorno real `workerd` mediante Miniflare. El API GitHub se simula: validación, rechazo de cuerpos demasiado grandes, fallos y reintentos, deduplicación tras reinicios, concurrencia, límites por cliente y tope diario. No se crea ninguna issue real.
 
 <a id="activation-dans-ton-compte"></a>
 
-### Activación en su cuenta
+### Activación en tu cuenta
 
 1. Crear o utilizar una cuenta **Cloudflare Workers Free** y elegir su subdominio `workers.dev`.
-2. Permitir el despliegue por token Cloudflare se limita a los trabajadores y objetos duraderos en la cuenta. Sigue. token en el system keyring y proporcionarlo temporalmente a Wrangler via `CLOUDFLARE_API_TOKEN`con `CLOUDFLARE_ACCOUNT_ID`. No crear un archivo de token local, `.env` o `.dev.vars` Despejado. Ninguno token se requiere para los cheques locales anteriores.
-3. Lanzamiento `npm run deploy --prefix services/crash-relay/cloudflare`. La configuración sólo crea el Trabajador, su limitador y el Objeto Durable SQLite disponible en la oferta gratuita.
-4. En el panel Cloudflare, agregue la variable **secreto** `GITHUB_TOKEN` (encriptado), con Problemas: escriba el permiso `OlivierLB/Galeata` Sólo. `GITHUB_REPOSITORY` ya está configurado sin secretos. Hasta que tokenEl relé responde 503.
-5. Check `/health` (configuración actual), entonces `/ready` : lectura GitHub autenticado sin creación de boletos, resultado caché 15 minutos en el Objeto Durable. Uno token revocado o expirado en menos de 14 días produce 503. La ley publicada en escritura no es probada por esta lectura; validarla una vez con un ticket de prueba explícito. Si GitHub no proporciona el encabezado de caducidad, informe `GITHUB_TOKEN_EXPIRES_AT` (Fecha de ISO) en variables Cloudflare. Sin una fecha disponible, sólo se verifica la validez actual.
-6. Guardar la dirección `https://galeata-crashes.<compte>.workers.dev/crashes` en secreto GitHub `GALEATA_CRASH_ENDPOINT` (liberaciones) y **variable** Acciones del mismo nombre: `scripts/install-local.sh` la cama con `gh` para recopilaciones locales, sin escribir en fuentes. Se mantiene sobrecargable por la variable de entorno compilado. Cliente utiliza el agente de usuario Galeata explícita para clientes automatizados `workers.dev`.
+2. Permitir el despliegue por token de Cloudflare limitado a Workers y Durable Objects de tu cuenta. Conserva el token en el llavero del sistema y proporciónalo temporalmente a Wrangler mediante `CLOUDFLARE_API_TOKEN`, con `CLOUDFLARE_ACCOUNT_ID`. No crees un archivo que contenga el token localmente, `.env` o `.dev.vars` en texto plano. No se requiere ningún token se requiere para los cheques locales anteriores.
+3. Lanzamiento `npm run deploy --prefix services/crash-relay/cloudflare`. La configuración sólo crea el Trabajador, su limitador y el Objeto Durable SQLite disponible en el plan gratuito.
+4. En el panel Cloudflare, agregue la variable **secreto** `GITHUB_TOKEN` (cifrada), con permiso de escritura de incidencias en `OlivierLB/Galeata` únicamente. `GITHUB_REPOSITORY` ya está configurado sin secretos. Hasta que token , el relé devuelve HTTP 503.
+5. Check `/health` (configuración actual), entonces `/ready` : lectura autenticada de GitHub sin crear ninguna issue, con el resultado en caché durante 15 minutos en el Durable Object. Un token revocado o que caduque en menos de 14 días devuelve HTTP 503. Esta lectura no demuestra el permiso de escritura de incidencias; compruébalo una vez creando explícitamente una issue de prueba. Si GitHub no proporciona la cabecera de caducidad, configura `GITHUB_TOKEN_EXPIRES_AT` (Fecha de ISO) en variables Cloudflare. Sin una fecha disponible, sólo se verifica la validez actual.
+6. Guardar la dirección `https://galeata-crashes.<compte>.workers.dev/crashes` en secreto GitHub `GALEATA_CRASH_ENDPOINT` (liberaciones) y **variable** Acciones del mismo nombre: `scripts/install-local.sh` lo lee mediante `gh` para compilaciones locales sin escribirlo en el código fuente. Se puede sobrescribir mediante la variable de entorno de compilación. El cliente utiliza un User-Agent explícito Galeata para clientes automatizados en `workers.dev`.
 
-El despliegue no es activado por la compilación local. Requiere su cuenta y secreto GitHub El lado de la nube. Respuesta GitHub perdido después de crear un ticket puede producir excepcionalmente un duplicado en recuperación; el protocolo de creación no es estrictamente ideal.
+Una compilación local no despliega por sí sola el servicio. El despliegue requiere tu cuenta y el GitHub secreto en Cloudflare. Una respuesta de GitHub perdida tras la creación de una issue puede crear excepcionalmente un duplicado al reintentar; el protocolo de creación de una issue no es estrictamente idempotente.
 
-Referencias: [Workers Free](https://developers.cloudflare.com/workers/platform/pricing/), [SQLite Objetos libres duraderos](https://developers.cloudflare.com/durable-objects/platform/pricing/), [address workers.dev and User-Agent](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
+Referencias: [Workers Free](https://developers.cloudflare.com/workers/platform/pricing/), [SQLite Durable Objects en el plan gratuito](https://developers.cloudflare.com/durable-objects/platform/pricing/), [address workers.dev and User-Agent](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
 
 <a id="exploitation-automatisée-sans-abonnement-supplémentaire"></a>
 
 ## Funcionamiento automatizado sin suscripción adicional
 
-El repository utiliza corredores Linux estándar GitHub Cuenta de acciones y Cloudflare **Workers Free** existente. No active Trabajadores Pagado, corredor pagado o producto pagado. Los límites libres siguen siendo aplicables.
+El repositorio es público y utiliza los runners estándar de Linux de GitHub Actions y la cuenta de Cloudflare existente en **Workers Free** . No actives Workers Paid, runners de pago ni ningún producto de pago. Los límites del plan gratuito siguen siendo aplicables.
 
 In GitHub → Configuración → Secretos y variables → Acciones, configure :
 
-- `GALEATA_CRASH_ENDPOINT` : HTTPS dirección final con `/crashes`, transmitido a la compilación de la liberación (tiene precedencia sobre la dirección predeterminada). Una publicación de etiquetas falla si falta.
-- `CLOUDFLARE_ACCOUNT_ID` : identificación de la cuenta de despliegue solamente.
-- `CLOUDFLARE_API_TOKEN` : token dedicado a la cuenta, derechos Los scripts de los trabajadores Edición y configuración de la cuenta Leer. Límitelo a esta cuenta y déle un vencimiento. No reutilizar una clave global o transmitir la token en una conversación.
+- `GALEATA_CRASH_ENDPOINT` : HTTPS dirección final con `/crashes`, proporcionada a las compilaciones de publicación (sustituye a la dirección predeterminada). La publicación por etiqueta falla si no está presente.
+- `CLOUDFLARE_ACCOUNT_ID` : identificador de la única cuenta de despliegue.
+- `CLOUDFLARE_API_TOKEN` : token dedicado a esta cuenta, con permisos Workers Scripts Edit y Account Settings Read. Limítalo a esta cuenta y establece una fecha de caducidad. No reutilices una clave global ni compartas el token en una conversación.
 
-Estos valores no se guardan en los archivos rastreados. La dirección del relé se hace necesariamente visible en el binario distribuido. `GITHUB_TOKEN` permanece exclusivamente en los secretos del trabajador; el flujo de trabajo de despliegue no lo reemplaza.
+Estos valores no se almacenan en los archivos versionados. La dirección del servicio es necesariamente visible en el binario distribuido. `GITHUB_TOKEN` permanece exclusivamente entre los secretos del Worker; el flujo de despliegue no lo sustituye.
 
-Flujo de trabajo `Crash relay` pruebas PR sin secretos, luego implementa cambios en el relé en `main` Sólo después de sus pruebas. Un lanzamiento manual desde `main` permite la redistribución. Llamadas de control diarias `/ready` y falla en caso de falta de disponibilidad, token o cerca de la expiración. Permitir notificaciones personales GitHub Acciones para recibir fallas: GitHub → Ajustes → Notificaciones → Acciones. La ejecución planeada depende de GitHub ; pueden ser retrasados y discapacitados después de una larga inactividad repository público.
+El flujo de trabajo `Crash relay` comprueba las PR sin secretos y después despliega los cambios del servicio en `main` solo si supera las pruebas. Un lanzamiento manual desde `main` permite volver a desplegar. La comprobación diaria llama a `/ready` y falla si el servicio no está disponible, el token no es válido o se acerca su caducidad. Activa las notificaciones personales de GitHub Actions para recibir avisos de fallos: GitHub → Settings → Notifications → Actions. Las ejecuciones programadas dependen de GitHub ; pueden retrasarse o desactivarse después de largos periodos de inactividad en el repositorio público.
 
-Los errores alimentan lo mismo issue, ya sea cerrado o no, sin reabrir automáticamente. Una alarma reúne las actualizaciones del intervalo de tiempo, con una reanudación en caso de fracaso o cuota alcanzada. Mantiene el texto de la isla y sólo reemplaza el bloque del medidor. Los informes de Diagrama 2 son deduplicados por ID durante 30 días (máximo 100.000 identificadores). Los viejos informes sin identificación pueden contar sus pruebas. Por lo tanto, el medidor indica los informes recibidos, no un número garantizado de accidentes separados. No se mantiene ningún informe completo en el Objeto Durable.
+Las apariciones actualizan la misma issue aunque esté cerrada, sin volver a abrirla automáticamente. Una alarma agrupa las actualizaciones de contadores cada hora y reintenta tras un fallo o superar la cuota. Conserva el texto de la issue y sustituye solo el bloque de contadores. Los informes del esquema 2 se deduplican por identificador durante 30 días (hasta 100.000 identificadores). Los informes antiguos sin identificador pueden contar reintentos. Por tanto, el contador representa informes recibidos, no un número garantizado de fallos distintos. No se almacena ningún informe completo en el Durable Object.
 
-Durante la migración, las antiguas firmas sin el número de registros permanecen deducidas durante su tiempo de validez; su issue no se importa automáticamente. Respuesta GitHub perdido después de la creación puede producir excepcionalmente un duplicado.
+Durante la migración, las firmas antiguas sin un issue siguen deduplicados durante su período de validez de una hora; el issue asociada no se importa automáticamente. Una respuesta de GitHub perdida tras la creación aún puede causar excepcionalmente un duplicado.
 
 Referencias: [despliegue GitHub Acciones](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/), [Las cuotas de los trabajadores](https://developers.cloudflare.com/workers/platform/limits/), [notificaciones Medidas](https://docs.github.com/en/account-and-profile/managing-subscriptions-and-notifications-on-github/setting-up-notifications/configuring-notifications).
 
@@ -82,44 +82,44 @@ Referencias: [despliegue GitHub Acciones](https://developers.cloudflare.com/work
 
 ## Presentación de informes y detección
 
-La aplicación deja un marcador por proceso y lo elimina en la salida normal. En el próximo lanzamiento se examinan marcadores cuyo proceso ha desaparecido. Las paradas solicitadas identificadas por su señal siguen siendo locales; otras siguen siendo informes pendientes. Varias ventanas activas no se consideran accidentes. Una desaparición sin señal recuperable permanece clasificada como cierre anormal, sin pretender conocer la causa.
+La aplicación deja un marcador por proceso y lo elimina al salir normalmente. En el siguiente inicio se examinan los marcadores de procesos que ya no existen. Los cierres solicitados identificados por su señal permanecen en el equipo; los demás se convierten en informes pendientes. Tener varias ventanas activas no se considera un fallo. La desaparición de un proceso sin señal recuperable se clasifica como cierre anómalo, sin afirmar que se conozca la causa.
 
-El informe enriquecido (schemas 2 y 3) contiene:
+El informe ampliado (esquemas 2 y 3) contiene:
 
-- Un identificador aleatorio en relación con la versión y el commit de compilación.
-- Linux, arquitectura, versión digital del núcleo y tipo de visualización (Wayland/X11/unknown).
-- Fechas de inicio y último instante, duración de sesión y memoria RSS en Kio.
-- Los últimos 32 eventos técnicos: nombre de transacción autorizado, fecha, duración, resultado y código de error genérico.
-- For Rust panic: category (assertion, unwrap, index, exceedance or other), source file **de la Galeata** relativa repository, fila, columna y máximo 32 símbolos de llamada Galeata.
+- Un identificador aleatorio por informe, la versión y el commit utilizado para la compilación.
+- Linux, arquitectura, versión numérica del kernel y tipo de pantalla (Wayland/X11/desconocido).
+- Fechas de inicio y de la última instantánea, duración de sesión y memoria RSS en KiB.
+- Los últimos 32 eventos técnicos: nombre de la operación permitida, fecha, duración, resultado y código de error genérico.
+- Para un pánico de Rust: categoría (assertion, unwrap, index, desbordamiento u otra), archivo de código fuente **on Galeata** relativo al repositorio, línea, columna y un máximo de 32 símbolos de llamada de Galeata.
 
-Se excluyen mensajes de pánico bruto, caminos absolutos, nombres de usuario, nombres de máquina, argumentos de comandos, contenidos de archivos y conversaciones. El token starter used to distinguish reused PIDs remains only in the local marker and is removed from the sent report.
+Se excluyen los mensajes de pánico sin procesar, rutas absolutas, nombres de usuario, nombres de equipos, argumentos de comandos, contenidos de archivos y conversaciones. El token que permite distinguir los PID reutilizados permanece únicamente en el marcador local y se retira del informe enviado.
 
-Una instantánea atómica se registra cada 15 segundos, así como cada error técnico. El pánico causa captura inmediata. La batería depende de los símbolos disponibles en el binario y puede estar vacía en la versión optimizada. El diagrama 3 completa la instantánea con la señal fatal o identificadores nativos disponibles. Para un SIGKILL o un corte sin diagnóstico recuperable, sólo la última instantánea disponible es recuperable: el informe no afirma conocer la causa exacta. También se mantiene un pánico interceptado por la aplicación al cierre normal.
+Se guarda una instantánea atómica cada 15 segundos y en cada error técnico. Un pánico provoca una captura inmediata. La pila de llamadas depende de los símbolos disponibles en el binario y puede estar vacía en una versión optimizada. El esquema 3 añade a la instantánea la señal fatal o los identificadores nativos disponibles. En caso de SIGKILL o de una interrupción sin diagnóstico recuperable, solo se puede recuperar la última instantánea disponible; el informe no afirma conocer la causa exacta. Los pánicos interceptados por la aplicación también se conservan al cerrar normalmente.
 
-Los envíos fallidos siguen pendientes para el próximo lanzamiento (16 informes máximo, 32 Kio comparado). Relay validation reconstructs an authorized object and refuses arbitrary technical fields. Las antiguas relaciones mínimas siguen siendo aceptadas por el relé.
+Los envíos fallidos quedan pendientes hasta el siguiente inicio (un máximo de 16 informes de 32 KiB cada uno). La validación del servicio reconstruye un objeto con campos permitidos y rechaza los campos técnicos arbitrarios. Los informes mínimos antiguos se siguen aceptando.
 
-Sólo una respuesta HTTP 204 del relé permite al cliente borrar un informe pendiente. Los diagnósticos locales distinguen `crash.report_sent`, `crash.report_rejected` (HTTP 400 ó 413), `crash.report_deferred` (HTTP 429 o 5xx) y `crash.report_failed` (transporte o respuesta inesperada), sin grabar la dirección o el cuerpo de la respuesta. Las pruebas comparan las operaciones nativas permitidas al validador del relé y transmiten un informe WebKit representativo al tiempo real del trabajador con GitHub simulado. Control `/ready` acceso GitHub ; por sí solo no valida la compatibilidad de los informes publicados por la solicitud.
+Sólo una respuesta HTTP 204 del relé permite al cliente borrar un informe pendiente. Los diagnósticos locales distinguen `crash.report_sent`, `crash.report_rejected` (HTTP 400 ó 413), `crash.report_deferred` (HTTP 429 o 5xx) y `crash.report_failed` (transporte o respuesta inesperada), sin registrar la dirección ni el cuerpo de la respuesta. Las pruebas comparan las operaciones nativas permitidas con el validador del servicio y envían un informe representativo de WebKit al entorno de ejecución real del Worker, con GitHub simulado. La comprobación `/ready` verifica el acceso a GitHub ; por sí sola no comprueba la compatibilidad con los informes emitidos por la aplicación.
 
-Despliegue [`services/crash-relay/server.mjs`](../../services/crash-relay/server.mjs) con Nodo 24 detrás de un HTTPS proxy que limita la tasa y el tamaño de las consultas. Proporción `GITHUB_TOKEN_FILE` a través del tronco servidor y `GITHUB_REPOSITORY=OlivierLB/Galeata`El token debe tener el derecho publicado por escrito sobre que sólo repository. Nunca se incluye en la aplicación distribuida. El relé consolida los informes con la misma versión, la misma construcción y la misma firma de pánico (fuente, línea, pila) por una hora. Dos causas diferentes de la misma versión producen dos entradas. La deduplicación está en memoria y vuelve a cero si el relé se reinicia.
+Desplegar [`services/crash-relay/server.mjs`](../../services/crash-relay/server.mjs) con Node 24 detrás de un proxy HTTPS que limite la frecuencia y el tamaño de las solicitudes. Proporciona `GITHUB_TOKEN_FILE` mediante el almacén de secretos del servidor y `GITHUB_REPOSITORY=OlivierLB/Galeata`. La token debe tener permiso de escritura de incidencias únicamente para este repositorio. Nunca se incluye en la aplicación distribuida. Durante una hora, el servicio agrupa los informes con la misma versión, compilación y firma de pánico (archivo fuente, línea y pila de llamadas). Dos causas diferentes de la misma versión crean por tanto dos issues. La deduplicación se realiza en memoria y se reinicia si el servicio vuelve a iniciarse.
 
-El relé predeterminado sólo escucha en `127.0.0.1:8787`. `GET /health` devuelve 204 si su configuración está presente (esto no verifica los derechos de token on GitHub). No requiere ninguna cuenta de los usuarios. Los exámenes no envían ningún informe real:API GitHub Está simulado.
+El relé predeterminado sólo escucha en `127.0.0.1:8787`. `GET /health` devuelve 204 si su configuración está presente (esto no verifica los derechos de token on GitHub). Los usuarios no necesitan ninguna cuenta. Las pruebas no envían informes reales: el API GitHub se simula.
 
 <a id="déploiement-préparé"></a>
 
-## Despliegue preparado
+## Plantillas de despliegue
 
-Archivos [`galeata-crash-relay.service`](../../services/crash-relay/galeata-crash-relay.service) y [`nginx.conf.example`](../../services/crash-relay/nginx.conf.example) de la `services/crash-relay/` proporcionar una base para un servidor Linux con Nodo 24, nginx y soporte sistematizado `LoadCredentialEncrypted` y `%d` (sistema 252 o posterior).
+Archivos [`galeata-crash-relay.service`](../../services/crash-relay/galeata-crash-relay.service) y [`nginx.conf.example`](../../services/crash-relay/nginx.conf.example) on `services/crash-relay/` proporcionan una base para un servidor Linux con Node 24, nginx y systemd compatible con `LoadCredentialEncrypted` y `%d` (sistema 252 o posterior).
 
 1. Copiado `services/crash-relay/server.mjs` y `services/crash-relay/core.mjs` menores `/opt/galeata-crash-relay/`, accesible para la lectura por el servicio.
-2. Crear secreto cifrado en `/etc/credstore.encrypted/galeata-github-token` con `systemd-creds encrypt --name=github-token - /etc/credstore.encrypted/galeata-github-token`, proporcionando el token en la entrada estándar del maletero del servidor. No lo pongas en la historia de la concha o en la historia de la concha repository.
+2. Crear secreto cifrado en `/etc/credstore.encrypted/galeata-github-token` con `systemd-creds encrypt --name=github-token - /etc/credstore.encrypted/galeata-github-token`, proporcionando el token por la entrada estándar desde el almacén de secretos del servidor. No lo incluyas en el historial del shell ni en el repositorio.
 3. Instala la unidad sistematizada y luego corre `systemctl daemon-reload` y `systemctl enable --now galeata-crash-relay`.
-4. Adaptar el dominio y los certificados HTTPS del modelo nginx, luego comprobar `nginx -t` antes de recargar. El modelo limita el caudal y el tamaño de los engranajes; los accesos HTTP no se registran.
-5. Check `curl --fail http://127.0.0.1:8787/health`, luego configure la dirección de compilación pública a continuación. La creación de un primer billete de prueba real debe ser un cheque explícito en el repository elegido.
+4. Adapta el dominio y los certificados HTTPS de la plantilla de nginx y luego comprueba `nginx -t` antes de recargar. La plantilla limita la frecuencia de solicitudes y el tamaño de los informes; los accesos HTTP no se registran.
+5. Check `curl --fail http://127.0.0.1:8787/health`, luego configura el punto de entrada público de compilación indicado más abajo. La creación de la primera issue de prueba real debe ser una comprobación explícita en el repositorio elegido.
 
-Estos modelos no se ejecutan automáticamente en la estación de desarrollo. Se debe proporcionar hosting, dominio y maletero servidor para activar el servicio.
+Estas plantillas no se ejecutan automáticamente en el equipo de desarrollo. Para activar el servicio debes proporcionar alojamiento, un dominio y un almacén de secretos del servidor.
 
-Compilar la aplicación con `GALEATA_CRASH_ENDPOINT=https://votre-service/crashes` definido en el ambiente de compilación Rust. La variable también debe ser transmitida al contenedor si la compilación utiliza Docker. Sin esta configuración, los informes siguen siendo locales; ningún envío se anuncia como exitoso. El relé se proporciona pero no se despliega por esta modificación.
+Compilar la aplicación con `GALEATA_CRASH_ENDPOINT=https://votre-service/crashes` definida en el entorno de compilación de Rust. Proporciona también la variable al contenedor si se compila con Docker. Sin esta configuración, los informes permanecen en el equipo; no se confirma ningún envío como correcto. El servicio se proporciona, pero este cambio no lo despliega.
 
 Contrato GitHub : https://docs.github.com/en/rest/issues/issues#create-an-issue
 
-Referencias del despliegue: [credenciales](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Credentials), [Limitación de flujo Nginx](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html).
+Referencias del despliegue: [credenciales de systemd](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#Credentials), [limitación de frecuencia de solicitudes en nginx](https://nginx.org/en/docs/http/ngx_http_limit_req_module.html).

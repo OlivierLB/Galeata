@@ -4,45 +4,45 @@
 
 <a id="dependabot--traitement-des-retours"></a>
 
-# Dependabot: devoluciones de procesamiento
+# Dependabot: gestión de actualizaciones y alertas
 
 <a id="mises-à-jour-pr-dependabot"></a>
 
 ## Actualizaciones (PR Dependabot)
 
-`.github/dependabot.yml` Abre PR semanales para npm, carga y GitHub Acciones.
-Flujo de trabajo `.github/workflows/dependabot-auto-merge.yml` activa la fusión automática
-de la GitHub sobre estas relaciones públicas, sólo para:
+`.github/dependabot.yml` abre PR semanales para npm, Cargo y GitHub Acciones.
+El flujo de trabajo `.github/workflows/dependabot-auto-merge.yml` permite la fusión automática de
+on GitHub sobre estas relaciones públicas, sólo para:
 
 - actualizaciones de parches (`semver-patch`) ;
 - actualizaciones menores a una versión estable (`>= 1.0`).
 
-La fusión tiene lugar sólo después de que se hayan aprobado los controles obligatorios. `main`
-(`frontend`, `native`). Aún es necesario leer a mano: actualizaciones importantes y
-actualizaciones menores de una versión `0.x` (incompatible en el sentido de la semver).
+Las fusiones solo se realizan una vez superadas las comprobaciones requeridas en `main`
+(`frontend`, `native`). La revisión manual sigue siendo obligatoria para las actualizaciones mayores y
+actualizaciones menores de una `0.x` versión (incompatibles según SemVer).
 
-Codo anterior repository : opción « Allow auto-merge » activado.
+Requisito previo para repositorio : opción « Allow auto-merge » activada.
 
-Para limitar el número de PRs, las actualizaciones de parche se agrupan en uno
-sólo semanal PR por directorio (npm root, crash-relay, cargo). Las apuestas
-días menores y mayores siguen siendo PR por adicción: un menor `0.x` podrá
-romper la compatibilidad y no debe ser fusionado en un lote.
+Para limitar el número de PR, las actualizaciones de parche se agrupan en una
+PR semanal por directorio (npm raíz, crash-relay y Cargo). Las actualizaciones menores
+y mayores siguen siendo una PR por dependencia: una actualización menor `0.x` podrá
+puede romper la compatibilidad y no debe fusionarse por lotes.
 
 <a id="mises-à-jour-ignorées"></a>
 
-### Actualizaciones desconocidas
+### Actualizaciones ignoradas
 
-| Paquete | Actualizaciones desconocidas | Razón | Criada |
+| Paquete | Actualizaciones ignoradas | Razón | Cuándo eliminar |
 | --- | --- | --- | --- |
-| `monaco-editor` | menor de edad`0.x`) | 0,58 movimientosAPI TypeScript (`typescriptDefaults`, `getTypeScriptWorker`...) utilizado por `EditorSurface.tsx` y `languageClient.ts` ; PR #29 rompió la construcción. | Quitar la regla `ignore` de la `.github/dependabot.yml` con migración Mónaco. |
+| `monaco-editor` | menor de edad`0.x`) | 0.58 modifica la API TypeScript (`typescriptDefaults`, `getTypeScriptWorker`…) utilizada por `EditorSurface.tsx` y `languageClient.ts` ; PR #29 rompió la construcción. | Elimina la regla `ignore` on `.github/dependabot.yml` al migrar Monaco. |
 
 <a id="écarts-de-dépendances-imposés"></a>
 
-### Diferencias de dependencia impuestas
+### Excepciones obligatorias de dependencias
 
-| Paquete | Versión instalada | Requisito ignorado | Razón | Criada |
+| Paquete | Versión instalada | Requisito sustituido | Razón | Cuándo eliminar |
 | --- | --- | --- | --- | --- |
-| `stanza` (herramienta de traducción endoc) | 1.12.2 | `argostranslate` 1.11.0 requiere `stanza==1.10.1` | 1.10.1 es vulnerable a GHSA-v5jw-96jm-7h2c (CVE-2026-54499): carga de modelo por pickle inseguro. `scripts/requirements-docs.txt` por lo tanto se instala con `pip install --no-deps`. | Volver a la instalación normal cuando nueva versión del paquete `argostranslate` aceptar `stanza >= 1.12.2`. |
+| `stanza` (herramienta de traducción de documentación) | 1.12.2 | `argostranslate` 1.11.0 requiere `stanza==1.10.1` | 1.10.1 es vulnerable a GHSA-v5jw-96jm-7h2c (CVE-2026-54499): carga insegura de modelos pickle. `scripts/requirements-docs.txt` por lo tanto se instala con `pip install --no-deps`. | Vuelve a la instalación normal cuando una nueva versión de `argostranslate` acepte `stanza >= 1.12.2`. |
 
 <a id="alertes-de-sécurité-acceptées"></a>
 
@@ -50,10 +50,10 @@ romper la compatibilidad y no debe ser fusionado en un lote.
 
 Cada alerta rechazada se enumera aquí con su justificación.
 
-| Anuncios | Paquete | Decisión | Justificación |
+| Aviso de seguridad | Paquete | Decisión | Justificación |
 | --- | --- | --- | --- |
-| GHSA-wrw7-89jp-8q8g (RUSTSEC-2024-0429) | `glib` 0.18.5 (Rust) | Rechazado: Código Vulnerable no utilizado | Dependencia Transitiva de Tauri 2 → `gtk` 0.18; ninguna actualización posible antes del cambio de Tauri a GTK 4. `VariantStrIter` no es llamado Galeata O sus adicciones. |
+| GHSA-wrw7-89jp-8q8g (RUSTSEC-2024-0429) | `glib` 0.18.5 (Rust) | Descartado: código vulnerable no utilizado | Dependencia transitiva de Tauri 2 → `gtk` 0.18; no se puede actualizar antes de que Tauri migre a GTK 4. `VariantStrIter` no es llamado Galeata ni sus dependencias. |
 
-Una regla de autotrigo (Configuración → Código de seguridad → Reglas de Dependbot) cierra
-automáticamente este aviso si vuelve a aparecer. No apuntar todo el paquete `glib` :
-Una opinión futura que es verdaderamente alcanzable sería enmascarada.
+Una regla de clasificación automática (Settings → Code security → Dependabot rules) cierra
+este aviso automáticamente si vuelve a aparecer. No apliques la regla a todo el paquete `glib` :
+porque ocultaría un aviso futuro cuyo código sí fuera alcanzable.

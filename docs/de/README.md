@@ -6,63 +6,63 @@
 
 # Galeata
 
-Eine lokale IDE, die Sie mit Ihren Agenten entwickeln können: Dateien, Code, Terminal, Git, Live-Planung und Wiederaufnahme von Sitzungen im selben Bereich.
+Eine lokale IDE für Claude Code und Codex. Delegiere Aufgaben in privaten Projektkopien und integriere anschließend die Änderungen, ohne ungespeicherte Eingaben oder widersprüchliche Änderungen zu überschreiben.
 
-**Freigabe `0.2.0`Linux x86_nur 64.** Das Compilation-, Test- und Debian-Paket wird im CIInteraktives Testen und Kontoverbindungen sind weiterhin erforderlich; siehe [Prüfstatus](validation.md).
+**Release `0.2.0`. Nur Linux x86_64.** Build, Tests und Debian-Paket werden validiert durch die CI. Interaktive Tests und die Anbindung von Konten stehen noch aus; siehe [Prüfstatus](validation.md).
 
-Das Interface beginnt auf Englisch. Französische, spanische, brasilianische portugiesische, deutsche und Domain-Ausnahmen sind in den Präferenzen verfügbar. README und Wiki präsentieren zuerst die englische Dokumentation; die französische Version bleibt über Sprachlinks zugänglich.
+Die Oberfläche startet auf Englisch. In den Einstellungen stehen Französisch, Spanisch, brasilianisches Portugiesisch und Deutsch sowie bereichsspezifische Ausnahmen zur Verfügung. README und Wiki zeigen zuerst die englische Dokumentation; die französische Fassung bleibt über die Sprachlinks erreichbar.
 
-Packages und Release Notes werden auf der [Freigabeseite `0.2.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0) Nach der erfolgreichen Publikationspipeline.
+Pakete und Versionshinweise erscheinen auf der [Release-Seite `0.2.0`](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0) nach erfolgreichem Abschluss der Release-Pipeline.
 
-Die Fassung `0.2.0` fügt lokale Missionen in privater Kopie mit expliziter Integration durch den Piloten, dem Projektspeicher, der Markdown-Vorschau und dem gemeinsamen Austausch zwischen Agenten hinzu. Missionen akzeptieren große bereits vorhandene Dateien, ohne sie neu zu schreiben, wenn sie unverändert sind. Die öffentliche Website präsentiert die Dokumentation in allen fünf Sprachen.
+Version `0.2.0` ergänzt lokale Missionen in privaten Projektkopien mit expliziter Integration durch den koordinierenden Agenten (Pilot), Projektspeicher, Markdown-Vorschau und einen gemeinsamen Gesprächsverlauf zwischen Agenten. Große vorhandene Dateien werden von Missionen akzeptiert und bei unverändertem Inhalt nicht neu geschrieben. Die öffentliche Website bietet die Dokumentation in allen fünf Sprachen.
 
 <a id="documentation"></a>
 
 ## Dokumentation
 
 - [Installieren Galeata](installation.md)
-- [Entwickeln und Kompilieren](development.md)
-- [Herausgeber](editor.md)
-- [Gips](git.md)
-- [Werkzeugkonfiguration AI](tool-configuration.md)
+- [Entwicklung und Build](development.md)
+- [Editor](editor.md)
+- [Git](git.md)
+- [Konfiguration von AI](tool-configuration.md)
 - [Prüfungen und Kontrollen](checks.md)
 - [Lokale Missionen](missions.md)
-- [Vertrag MCP](mcp.md)
-- [Überprüfungsstatus](validation.md)
+- [Schnittstellenvertrag MCP](mcp.md)
+- [Stand der Prüfungen](validation.md)
 - [Maskottchen](mascot.md)
-- [Relais von Unfällen](crash-relay.md)
-- [Black Screen und Display Recovery](webview-recovery.md)
-- [Aufrechterhaltung von Abhängigkeiten](dependabot.md)
-- [Beitrag](contributing.md)
+- [Weiterleitung von Absturzberichten](crash-relay.md)
+- [Schwarzer Bildschirm und Wiederherstellung der Anzeige](webview-recovery.md)
+- [Abhängigkeiten pflegen](dependabot.md)
+- [Mitwirken](contributing.md)
 - [Sicherheit](security.md)
-- [Datenschutzpolitik](privacy.md)
-- [Übersetzung der Unterlagen](translation.md)
+- [Datenschutzerklärung](privacy.md)
+- [Übersetzung der Dokumentation](translation.md)
 - [Öffentliche Website und automatische Veröffentlichung](publication.md)
 
 <a id="fonctions-de-cette-version"></a>
 
-## Features in dieser Version
+## Funktionen dieser Version
 
-- Ordner, progressiver Baum, Registerkarten, Monaco Edition und fortlaufende Ripprep-Suche.
-- Dedizierte Seiten Dateien, Suche, Git und Agenten: Datei-Hosting, Ergebnisse gebündelt mit Übersicht und Git-Übersicht mit Vergleich.
-- Erstellen, Umbenennen und Löschen von Dateien und Ordnern; externe Änderungen erkennen und stille Überschreiben ablehnen.
-- Terminal PTY mit der lokalen Shell; mehrere persistente Tabs, solange die Anwendung geöffnet bleibt.
-- Lokales und indexiertes Diff, staging, nicht indexiert, commit, branches, worktrees, fetch, pull in fast-forward und push.
-- [Vereinfachtes Git Management](git.md) seit branch links unten: branches lokal/fern, Änderung, Fusion, Abwicklung/Auflösung der Fusion, stash und zuerst push.
-- Plan SQLite mit Transaktionshistorie, Revision, Schritten, Blockaden und Vorschlägen zur Änderung des Umfangs.
-- Start und Wiederaufnahme von Codex / Claude Code ; lokale Entdeckung ihrer Sitzungen, die mit der Datei verbunden sind.
-- Wahl des Modells nach Gespräch AIUnter den von der CLI der Lieferant; die Wahl gilt für die nächste Nachricht, nach dem Ende der aktuellen Runde.
-- Composer Agents: `/` Öffnen Sie die Kontrollen, `@` Suche nach einer Projektdatei und `$` Suche nach einer installierten Fertigkeit. Referenzen werden in den Entwurf zum erneuten Lesen vor dem Senden eingefügt. Die Fertigkeit wird durch eine explizite Anweisung mit ihrem Weg aufgerufen `SKILL.md`.
-- Planmodus für Claude und Codex (native Art der Zusammenarbeit) CodexIn der nächsten Runde angewendet. `Maj+Tab` Durchläuft Modi; `Ctrl+Alt+P` alternativer Plan und Auto. `/compact` oder Indikator « Contexte » verwendet die native Verdichtung des Gesprächs in Ruhe.
-- Im Komponisten: `Ctrl+Alt+F` Akten, `Ctrl+Alt+S` Qualifikationen, `Ctrl+Alt+C` Verdichtung und `Ctrl+Alt+/` Bestellungen. Pfeile zum Durchsuchen von Vorschlägen, Enter zum Wählen und Escape zum Schließen; `Maj+Entrée` Füge eine Zeile hinzu.
-- `Tab` den Entwurf in die Gesprächslinie stellen, Codex Wie Claude. Nachrichten beginnen nacheinander nach dem vollständigen Ende der vorherigen Runde, einschließlich in einem anderen Tab; wenn der Agent bereits in Ruhe ist, sofort den ersten Teil. Eine ausstehende Genehmigung oder Frage blockiert die Sendung. Ausfall oder Unterbrechung pausiert die Zeile; Sie können es zurücknehmen oder eine Nachricht entfernen. `Entrée` die sofortige Verbringung aufbewahren. Die Zeile bleibt im Gedächtnis, solange das Gespräch offen ist.
-- [Schildkrötenmaskottchen](mascot.md) animiert am unteren Rand der Navigationsleiste: Reflexion, Schreiben, Werkzeuge, Warten und Feiern, mit Pause und Respekt für die Reduzierung von Animationen.
-- Button « Texte uniquement » Befehle, Werkzeuge und Argumentation auszublenden und erneut anzuzeigen; die Auswahl wird gespeichert und Genehmigungsanträge bleiben zugänglich.
-- MCP : Konsultation der Kontrollen und handoffs, permission-shared Editorkontext, planorientierte Operationen, kooperative Dateireservierungen und projektautorisierte semantische Navigation. Siehe [Vertrag MCP](mcp.md).
-- Tätigkeit und subagents berichtet via MCP ; historische Metadaten, soweit verfügbar; handoffs und die Berichterstattung über Dateien, die von mehreren Agenten beansprucht werden.
-- Offene Dateien wiederherstellen, Palette `Ctrl P`, Backup `Ctrl S`, Terminal-Panel mit Strg und ernsthafte Akzent-Taste.
+- Ordner, schrittweise geladener Dateibaum, Tabs, Monaco-Editor und seitenweise ripgrep-Suche.
+- Eigene Ansichten für Dateien, Suche, Git und Agenten: Dateiübersicht, gruppierte Suchergebnisse mit Vorschau und Git-Übersicht mit Diff-Ansicht.
+- Dateien und Ordner erstellen, umbenennen und löschen; externe Änderungen werden erkannt und stilles Überschreiben verhindert.
+- Terminal PTY mit der lokalen Shell; mehrere Tabs bleiben erhalten, solange die Anwendung geöffnet ist.
+- Diffs des Worktrees und des Index, staging, aus dem Index entfernen, commit, Branches, worktrees, fetch, pull mit fast-forward und push.
+- [Vereinfachtes Git Management](git.md) über die Branch links unten: Branches lokal/remote, wechseln, zusammenführen, Zusammenführung auflösen oder abbrechen, stash und erster push.
+- Plan SQLite mit transaktionalem Verlauf, Revisionen, Schritten, Blockaden und Vorschlägen zur Änderung des Umfangs.
+- Start und Wiederaufnahme von Codex / Claude Code ; lokale Erkennung von Sitzungen, die dem Ordner zugeordnet sind.
+- Modellwahl pro Gespräch mit AI, aus den Modellen, die von der CLI des Anbieters gemeldet werden; die Auswahl gilt ab der nächsten Nachricht nach Abschluss des laufenden Durchgangs.
+- Agenten-Eingabefeld: `/` öffnet die Befehle, `@` durchsucht die Projektdateien und `$` sucht nach einem installierten Skill. Verweise werden vor dem Senden zur Kontrolle in den Entwurf eingefügt. Ein Skill wird durch eine explizite Anweisung mit seinem Pfad aufgerufen `SKILL.md`.
+- Planmodus für Claude und Codex (nativer Kollaborationsmodus von Codex, angewendet beim nächsten Durchgang). `Maj+Tab` wechselt zwischen den Modi; `Ctrl+Alt+P` wechselt zwischen Plan und Auto. `/compact` oder die Anzeige « Contexte » verwendet die native Komprimierung des Gesprächs, wenn kein Durchgang läuft.
+- Im Eingabefeld: `Ctrl+Alt+F` Dateien, `Ctrl+Alt+S` Skills, `Ctrl+Alt+C` Komprimierung und `Ctrl+Alt+/` Befehle. Mit den Pfeiltasten durch die Vorschläge navigieren, mit Enter auswählen und mit Escape schließen; `Maj+Entrée` fügt eine Zeile hinzu.
+- `Tab` reicht den Entwurf in die Warteschlange des Gesprächs ein, sowohl für Codex als auch für Claude. Nachrichten werden nacheinander nach Abschluss des vorherigen Durchgangs gesendet, auch in einem anderen Tab. Wenn der Agent inaktiv ist, wird die erste Nachricht sofort gesendet. Ausstehende Berechtigungsanfragen oder Fragen blockieren das Senden. Bei einem Fehler oder einer Unterbrechung pausiert die Warteschlange. Sie können sie fortsetzen oder eine Nachricht entfernen. `Entrée` sendet weiterhin sofort. Die Warteschlange bleibt im Speicher, solange das Gespräch geöffnet ist.
+- [Schildkrötenmaskottchen](mascot.md) animiert am unteren Rand der Navigationsleiste: Nachdenken, Schreiben, Werkzeuge, Warten und Feiern; pausierbar und mit Unterstützung für reduzierte Animationen.
+- Button « Texte uniquement » zum Ein- und Ausblenden von Befehlen, Werkzeugen und Überlegungen; die Auswahl wird gespeichert und Berechtigungsanfragen bleiben zugänglich.
+- MCP : Einsicht in Prüfungen und Übergaben, Freigabe des Editorkontexts nach Autorisierung, gezielte Planoperationen, kooperative Dateireservierungen und projektbezogen autorisierte semantische Navigation. Siehe [Schnittstellenvertrag MCP](mcp.md).
+- Aktivität und Unteragenten gemeldet über MCP ; historische Metadaten, soweit verfügbar; Übergaben und Hinweise auf Dateien, die mehrere Agenten beanspruchen.
+- Offene Dateien wiederherstellen, Palette öffnen mit `Ctrl P`, speichern `Ctrl S`und Terminalbereich mit Strg und der Gravis-Taste umschalten.
 
-Ein angekündigter Abschluss bedeutet nicht, dass seine Tests bestanden haben. Von einem Agenten gemeldete Kontrollen behalten die Herkunft `agent_reported`Ein Agent-Status ist eine datierte Erklärung, kein Abzug vom Text des Terminals.
+Ein als abgeschlossen gemeldeter Schritt bedeutet nicht, dass die Tests erfolgreich waren. Von einem Agenten gemeldete Prüfungen behalten die Kennzeichnung `agent_reported`. Ein Agentenstatus ist eine mit Zeitstempel versehene Meldung und keine Schlussfolgerung aus dem Terminaltext.
 
 <a id="architecture"></a>
 
@@ -74,27 +74,27 @@ React / TypeScript ── commandes Tauri ──┐
 Codex / Claude ── MCP stdio ── socket ──┘
 ```
 
-Der Büroprozess ist die Quelle der Wahrheit. `galeata-mcp` ist eine Transportbrücke zu diesem Prozess; es erstellt keine zweite Datenbank und verwaltet keinen anderen Dateiindex. Siehe [Vertrag MCP](mcp.md).
+Der Desktop-Prozess ist die maßgebliche Datenquelle. `galeata-mcp` ist eine Transportbrücke zu diesem Prozess; sie erstellt keine zweite Datenbank und verwaltet keinen separaten Dateiindex. Siehe [den Schnittstellenvertrag MCP](mcp.md).
 
-Systembefehle erhalten strukturierte Argumente, ohne Verkettung in einer Shell. Suchen und Befehle haben eine begrenzte Dauer und Ausgabegröße. Remote Git-Operationen verwenden Ihre vorhandenen Git-Authentifizierungsmechanismen. Verbindungen zu API Verwendung a token Separat, gespeichert im system keyring.
+Systembefehle erhalten strukturierte Argumente, ohne Verkettung in einer Shell. Dauer und Ausgabegröße von Suchvorgängen und Befehlen sind begrenzt. Git-Remote-Operationen verwenden Ihre vorhandenen Git-Authentifizierungsmechanismen. Verbindungen zu API verwenden ein Token ausschließlich hierfür vorgesehenes, gespeichert im Systemschlüsselbund.
 
-IDE-Daten befinden sich im Linux-Anwendungsverzeichnis von Tauri, normalerweise `$XDG_DATA_HOME/dev.olivierlb.galeata` oder `~/.local/share/dev.olivierlb.galeata`Kein Sitzungsinhalt wird an einen Dienst gesendet Galeata. Einführung eines Lieferanten AI Aufrechterhaltung der Netzwerk- und Vertraulichkeitsregeln dieses Anbieters.
+IDE-Daten werden im Linux-Anwendungsverzeichnis von Tauri gespeichert, normalerweise `$XDG_DATA_HOME/dev.olivierlb.galeata` oder `~/.local/share/dev.olivierlb.galeata`. Sitzungsinhalte werden nicht an einen Dienst von Galeata. Die Verwendung eines Anbieters von AI unterliegt weiterhin dessen Netzwerk- und Datenschutzregeln.
 
 <a id="limites-actuelles"></a>
 
-## Aktuelle Grenzwerte
+## Aktuelle Einschränkungen
 
-- Erstintegration mit CLI Codex und Claude Code Lokale Sitzungsformate können sich entwickeln. Die genauen Kompatibilitätsversionen müssen noch als native validiert werden.
-- Begrenzte Entdeckung: 5.000 gesammelte Sitzungsdateien, 3.000 analysierte und 100 zurückgegebene Sitzungen. Die ersten und letzten Fenster von 64 Kio werden untersucht; Einige Zusammenfassungen sind möglicherweise nicht verfügbar.
-- UTF-8 Dateien bis zu 2 Mio. Verschiedene binäre Dateien und Codierungen werden gemeldet.
-- Nein LSP vollständige, Debugger-, VS-Code-Erweiterungen, Agent-Hosting oder Cloud-Synchronisierung in dieser Version.
-- Agenten können ihre aktivitäten nicht melden. Die MCP garantiert keine erschöpfende Beobachtung; Terminalausgänge bleiben zugänglich.
-- Keine Prozesswiederherstellung nach Abschaltung der Anwendung. Sitzungen können über die Tools repliziert werden, die sie unterstützen.
-- Remote-Listen sind auf 50 PR/MR, 100 Dateien und 100 Ergebnisse begrenzt CI ; entfernte Paginierungs- und Schreibzeitschriften müssen noch hinzugefügt werden.
-- Git-Konflikte werden im Editor oder Terminal behandelt; es wird kein automatischer Merge ausgelöst.
-- Ein Secret Service Safe ist erforderlich für tokens dAPI. Keine Noträumung.
+- Erstintegration mit CLI Codex und Claude Code ; lokale Sitzungsformate können sich ändern. Die genauen kompatiblen Versionen müssen noch nativ getestet werden.
+- Begrenzte Sitzungserkennung: 5.000 Sitzungsdateien erfasst, 3.000 analysiert und 100 Sitzungen zurückgegeben. Die ersten und letzten Abschnitte von je 64 KiB werden geprüft; manche Zusammenfassungen sind möglicherweise nicht verfügbar.
+- UTF-8-Dateien bis 2 MiB. Binärdateien und Dateien mit anderen Kodierungen werden gemeldet.
+- Nein LSP mit vollständiger Unterstützung, kein Debugger, keine VS-Code-Erweiterungen, kein Agenten-Hosting und keine Cloud-Synchronisierung in diesem Release.
+- Agenten melden ihre Aktivität möglicherweise nicht vollständig. Die MCP garantiert keine lückenlose Beobachtung; Terminalausgaben bleiben zugänglich.
+- Keine Wiederherstellung von Prozessen nach Beenden der Anwendung. Sitzungen können über die Werkzeuge, die dies unterstützen, wieder aufgenommen werden.
+- Remote-Listen sind auf 50 PRs/MRs, 100 Dateien und 100 Ergebnisse begrenzt aus CI ; die Paginierung entfernter Ergebnisse und das Verfassen von Reviews stehen noch aus.
+- Git-Konflikte werden im Editor oder Terminal gelöst; es wird kein automatischer Merge ausgelöst.
+- Ein funktionierender Secret-Service-Schlüsselspeicher ist erforderlich für Tokens of API. Es gibt keine unverschlüsselte Ausweichspeicherung.
 
-Die Leistungsbudgets des Plans sind Ziele, keine gemessenen Ergebnisse. Maßnahmen betreffend repository 50.000 Dateien und interaktive Integrationstests müssen noch durchgeführt werden.
+Die Leistungsbudgets des Plans sind Zielwerte, keine Messwerte. Benchmarks für ein Repository mit 50.000 Dateien und interaktive Integrationstests stehen noch aus.
 
 <a id="identité"></a>
 
@@ -106,8 +106,8 @@ Original-Logo zur Verfügung gestellt von OlivierLB, erhalten in `public/galeata
 
 ## Lizenz und Beiträge
 
-Galeata verteilt unter [PolyForm Shield 1.0.0](../../LICENSE)Sein Quellcode ist verfügbar; diese Lizenz ist keine Open-Source-Lizenz im Sinne des OSI.
+Galeata wird vertrieben unter [PolyForm Shield 1.0.0](../../LICENSE). Der Quellcode ist verfügbar; diese Lizenz ist keine von der OSI anerkannte Open-Source-Lizenz.
 
-Sie können verwenden Galeata, insbesondere in Ihrer beruflichen Tätigkeit, ändern Sie es und tragen Sie zum Projekt bei. Die Lizenz verbietet die Lieferung eines Konkurrenzprodukts unter den Bedingungen und mit Ausnahme des offiziellen Wortlauts, einschließlich eines freien Konkurrenzprodukts. Es verbietet nicht alle Gabeln und erfordert nicht, dass Änderungen zurückgegeben werden.
+Sie dürfen Galeata, auch beruflich, nutzen, ändern und zum Projekt beitragen. Die Lizenz untersagt das Bereitstellen eines Konkurrenzprodukts, auch eines kostenlosen, gemäß den Bedingungen und Ausnahmen ihres offiziellen Wortlauts. Sie verbietet nicht alle Forks und verlangt keine Rückgabe von Änderungen.
 
-Forks für Beiträge sind willkommen: siehe [BEITRAG.md](contributing.md)Die Lizenz ist authentisch; diese Zusammenfassung ändert sie nicht. Abhängigkeiten und Ressourcen Dritter behalten ihre jeweiligen Lizenzen.
+Forks für Beiträge sind willkommen: siehe [CONTRIBUTING.md](contributing.md). Der offizielle Lizenztext ist maßgeblich; diese Zusammenfassung ändert ihn nicht. Abhängigkeiten und Ressourcen Dritter behalten ihre jeweiligen Lizenzen.

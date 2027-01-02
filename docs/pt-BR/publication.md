@@ -6,53 +6,53 @@
 
 # Sítio Web público
 
-O site público é gerado desde a repository e hospedado em GitHub Páginas no Endereço <https://olivierlb.github.io/Galeata/>. Apresenta Galeata, usar casos, documentação em cinco idiomas e notas de versões estáveis. Um feed RSS e um sitemap são gerados com o site.
+O site público é gerado a partir do repositório e hospedado em GitHub Pages em <https://olivierlb.github.io/Galeata/>. Apresenta Galeata, casos de uso, documentação em cinco idiomas e notas de versões estáveis. O site inclui um feed RSS e um sitemap gerados.
 
 <a id="activation-initiale"></a>
 
 ## Activação inicial
 
-Nos parâmetros de repository GitHub, abrir **Páginas** e escolher **GitHub Ações** como fonte. Permitir implantações desde `main` Ambiente `github-pages`. Mesclar alterações para `main`, então execute o fluxo de trabalho **Sítio Web público** Se necessário. Nenhum domínio personalizado ou serviço pago é necessário.
+Nas configurações do repositório GitHub, abrir **Páginas** e escolher **GitHub Ações** como fonte. Permita implantações a partir de `main` no ambiente `github-pages`. Mesclar alterações para `main`, então execute o fluxo de trabalho **Sítio Web público** se necessário. Não exige domínio próprio nem serviço pago.
 
 <a id="publication-automatique"></a>
 
 ## Publicação automática
 
-Workflow publica alterações no site `main`, lançamentos publicados, modificados ou excluídos e documentação após o sucesso wiki tradução e sincronização fluxo de trabalho. Os rascunhos e preversões estão excluídos. Download links apontam para a última versão estável. Workflow recupera todas as páginas de lançamento GitHub.
+O workflow publica alterações do site em `main`, versões publicadas, editadas ou excluídas, e documentação após o sucesso do workflow de tradução e sincronização do wiki. Rascunhos e pré-releases são excluídos. Links de download apontam para a última versão estável. O workflow busca todas as páginas de versões no GitHub.
 
-As capturas provêm do modo de prévia com os seus dados de demonstração; não são capturados dados do escritório do usuário. Eles são regenerados durante a publicação. Notas de versão mantêm sua língua original.
+Capturas de tela vêm do modo de prévia com dados de demonstração; nenhum dado da área de trabalho do usuário é capturado. São regeneradas durante a publicação. As notas de versão preservam o idioma original.
 
 <a id="vérification-locale"></a>
 
 ## Verificação local
 
-Executar `node scripts/capture-site.mjs`então `npm run site:build`O resultado está em `site-dist`. Sem arquivos de lançamento fornecidos como argumento para o gerador, a lista está vazia; link para versões GitHub manter-se disponível. Os textos de apresentação estão em `site/messages.json`, com as mesmas chaves nas cinco línguas.
+Executar `node scripts/capture-site.mjs`, depois `npm run site:build`O resultado está em `site-dist`. Sem um arquivo de versões passado ao gerador, a lista fica vazia; o link para as versões do GitHub continua disponível. O texto introdutório está em `site/messages.json`, com as mesmas chaves nas cinco línguas.
 
-A publicação usa apenas corredores Linux padrão e GitHub Páginas repository Público oficial. Está desactivado em cópias privadas. Limites livres de GitHub manter-se aplicável. A publicação não garante a indexação pelos motores de busca nem pelo público.
+A publicação usa apenas corredores Linux padrão e GitHub Pages do repositório oficialmente público. A publicação fica desativada em cópias privadas. Os limites do plano gratuito do GitHub manter-se aplicável. A publicação não garante a indexação pelos motores de busca nem pelo público.
 <a id="référencement-et-mesure"></a>
 
-## Referência e medição
+## Visibilidade em buscas e medição
 
-As páginas de casos habituais visam pesquisas relacionadas com Claude Code em Linux, em uma interface Linux para Codex e a revista Git com um agente. Estes objectivos descrevem o produto; Nenhum volume ou ranking de pesquisa é assumido. Os títulos, descrições e conteúdos são específicos de cada página. As descrições documentais são extraídas automaticamente de guias.
+Páginas de casos de uso visam buscas por Claude Code no Linux, uma interface Linux para Codex e revisão Git assistida por agentes. Esses objetivos descrevem o produto; não presumem volumes de pesquisa nem posições. Títulos, descrições e conteúdos são únicos em cada página. As descrições da documentação são extraídas automaticamente dos guias.
 
-Controles de publicação verificam títulos, descrições, títulos principais, links internos, URLs canônicas, variantes de linguagem e dados estruturados. Os dados descrevem o software, as páginas e sua linha Ariane, sem avisos ou notas inventadas. O site permanece estático HTML sem JavaScript d) Serviço de análise de exposição ou pagamento.
+As verificações de publicação validam títulos, descrições, títulos principais, links internos, URLs canônicas, variantes de idioma e dados estruturados. Os dados estruturados descrevem o software, páginas e navegação hierárquica, sem avaliações ou classificações inventadas. O site continua em HTML estático, sem JavaScript para renderização nem serviço de análise pago.
 
-Após a primeira publicação, adicione a propriedade com prefixo de URL `https://olivierlb.github.io/Galeata/` no Google Search Console. Colocar o código de validação HTML na variável GitHub Ações `SITE_GOOGLE_VERIFICATION`em seguida, reinicie o fluxo de trabalho. Enviar uma vez `https://olivierlb.github.io/Galeata/sitemap.xml`. O Mapa do Site é então atualizado automaticamente. O Console de Pesquisa permite visualizar impressões, cliques e problemas de indexação gratuitamente; Esses dados requerem consulta humana para decidir sobre desenvolvimentos editoriais.
+Após a primeira publicação, adicione a propriedade de prefixo de URL `https://olivierlb.github.io/Galeata/` no Google Search Console. Insira o código de verificação HTML na variável GitHub Ações `SITE_GOOGLE_VERIFICATION`e execute novamente o workflow. Envie uma vez `https://olivierlb.github.io/Galeata/sitemap.xml`. O sitemap passa a ser atualizado automaticamente. O Search Console fornece impressões, cliques e indexação issues sem custo; essas informações exigem revisão humana para orientar mudanças no conteúdo.
 
-Arquivo `robots.txt` gerado neste subdiretório não substitui o da raiz do domínio: os motores consultam `/robots.txt`A descoberta também se baseia em links públicos e no mapa do site submetido. Nenhum robô deve ser bloqueado no arquivo root para este caminho.
+Arquivo `robots.txt` gerado nesse subdiretório não substitui o arquivo na raiz do domínio: os mecanismos de busca usam `/robots.txt`. A descoberta também depende de links públicos e do sitemap enviado. O arquivo raiz não deve bloquear rastreadores nesse caminho.
 
-Referências: [variantes linguísticas](https://developers.google.com/search/docs/specialty/international/localized-versions), [URL da Canon](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) e [dados de software estruturados](https://developers.google.com/search/docs/appearance/structured-data/software-app).
+Referências: [variantes linguísticas](https://developers.google.com/search/docs/specialty/international/localized-versions), [URLs canônicas](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) e [Dados estruturados do software](https://developers.google.com/search/docs/appearance/structured-data/software-app).
 
 <a id="visibilité-dans-les-réponses-des-ia"></a>
 
 ## Visibilidade nas respostas de AI
 
-O site publica uma página de fatos e respostas por idioma, com âncoras estáveis, pré-requisitos, plataforma, licença e links para privacidade e verificação. A última versão estável vem de lançamentos GitHub, sem número copiado manualmente. Esta informação é visível tanto para visitantes como para robôs.
+O site publica uma página de fatos e respostas para cada idioma, com âncoras estáveis, requisitos, plataforma, licença e links para detalhes de privacidade e validação. A última versão estável vem das versões no GitHub, sem copiar manualmente um número de versão. Essas informações são visíveis tanto para visitantes quanto para rastreadores.
 
-Cada página tem uma versão Markdown vinculada em seu HTML. Índices `llms.txt` o site e cada idioma apontam para essas exportações e fontes oficiais. Eles são gerados durante a publicação; os testes verificam seus destinos e consistência com os fatos apresentados. `llms.txt` é uma convenção proposta, sem garantia de uso por um motor ou citação. Os fundamentos de SEO e a qualidade de conteúdo permanecem essenciais.
+Cada página tem uma versão Markdown vinculada ao HTML. Os índices `llms.txt` do site e de cada idioma apontam para essas exportações e fontes oficiais. São gerados durante a publicação. Os testes verificam destinos e consistência com os fatos exibidos. `llms.txt` é uma convenção proposta, sem garantia de uso por mecanismos de busca nem de citação do site. Os fundamentos de SEO e a qualidade do conteúdo continuam essenciais.
 
-Verificar arquivo `/robots.txt` na raiz do domínio e possíveis proteções de rede durante a ativação. Robôs de investigação `OAI-SearchBot` e `Claude-SearchBot` deve ser capaz de acessar o site para sua respectiva indexação. `GPTBot` e `ClaudeBot` são utilizados para outros fins, tais como formação: a sua autorização não é uma condição a ser adicionada para referência. Este projeto GitHub Páginas não alteram as regras do domínio root. O arquivo subdiretório é apenas informativo para estas regras.
+Verifique o arquivo `/robots.txt` na raiz do domínio e quaisquer proteções de rede durante a ativação. Os rastreadores de busca `OAI-SearchBot` e `Claude-SearchBot` devem poder acessar o site para seus respectivos índices. `GPTBot` e `ClaudeBot` têm finalidades diferentes, incluindo treinamento. Permiti-los não é obrigatório para indexação de busca. Este projeto GitHub Pages não altera regras na raiz do domínio. O arquivo do subdiretório é apenas informativo em relação a essas regras.
 
-Esta introdução não faz quaisquer chamadas a pagar ao AI. Facilita o acesso e a compreensão do conteúdo; Não força uma recomendação nem mede automaticamente todas as citações nos assistentes.
+Essa configuração não faz chamadas pagas a AI. Facilita o acesso e a compreensão do conteúdo, mas não pode forçar recomendações nem medir automaticamente todas as citações de assistentes.
 
-Fontes: [Robôs OpenAI](https://developers.openai.com/api/docs/bots), [Robôs antrópicos](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [funções AI Pesquisa no Google](https://developers.google.com/search/docs/appearance/ai-features) e [proposta](https://llmstxt.org/).
+Fontes: [Rastreadores da OpenAI](https://developers.openai.com/api/docs/bots), [Rastreadores da Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [funcionalidades AI na Pesquisa Google](https://developers.google.com/search/docs/appearance/ai-features) e [Proposta llms.txt](https://llmstxt.org/).

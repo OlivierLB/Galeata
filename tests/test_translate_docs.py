@@ -71,6 +71,21 @@ commentaire -->
         result = docs.translate_markdown('Bonjour Galeata\n', lambda text: 'BAD',
                                          {'terms': {'Galeata': 'Galeata'}, 'phrases': {'Bonjour': 'Hello'}})
         self.assertEqual(result, 'Hello Galeata\n')
+        result = docs.translate_markdown('L’API répond.\n', lambda text: {'L’': 'The', 'répond.': 'responds.'}[text],
+                                         {'terms': {'API': 'API'}})
+        self.assertEqual(result, 'The API responds.\n')
+
+    def test_reviewed_context_can_reorder_terms_without_touching_code(self):
+        phrase = "Le client MCP utilise"
+        reviewed = {phrase: "The MCP client uses"}
+        result = docs.translate_markdown(
+            phrase + ' `stdio`.\n', lambda text: text,
+            {'terms': {'MCP': 'MCP'}, 'phrases': reviewed}, reviewed=reviewed)
+        self.assertEqual(result, 'The MCP client uses `stdio`.\n')
+        self.assertEqual(docs.translate_markdown(
+            "Lisez le repository `repository`.\n", lambda text: text,
+            {'terms': {'repository': docs.LOCALIZED_TERMS['es']['repository']}}),
+            "Lisez le repositorio `repository`.\n")
 
     def test_brazilian_wording_preserves_technical_literals_and_existing_anchors(self):
         source = '<a id="fichiers"></a>\n# Files\n\n`ficheiro` [File](ficheiro.md)\n'
@@ -147,6 +162,37 @@ commentaire -->
             self.assertNotEqual(cache.read_bytes(), original)
             docs.generate(root, check=True, backend_factory=factory)
             self.assertEqual(calls, ['Bonjour', 'Bonjour'])
+
+    def test_reviewed_fragment_overrides_keep_unchanged_cache(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'docs/fr').mkdir(parents=True)
+            (root / 'scripts').mkdir()
+            (root / 'scripts/requirements-docs.txt').write_text('fake==1\n')
+            (root / 'docs/translation.json').write_text('{"model": {}, "glossary": {}}')
+            source = root / 'docs/fr/a.md'
+            nav = docs.navigation('a.md', 'fr') + '\n\n'
+            source.write_text(nav + '# Bonjour\n\nMonde\n')
+            def factory(*args):
+                return lambda text: {'Bonjour': 'Hello', 'Monde': 'World'}[text]
+            def no_backend(*args):
+                self.fail('Unexpected model access')
+            docs.generate(root, backend_factory=factory)
+            reviewed = root / 'docs/reviewed-translations.json'
+            reviewed.write_text('{"en": {"Bonjour": "Welcome"}}')
+            with self.assertRaisesRegex(ValueError, 'Generated docs differ'):
+                docs.generate(root, check=True, backend_factory=no_backend)
+            docs.generate(root, backend_factory=no_backend)
+            docs.generate(root, check=True, backend_factory=no_backend)
+            result = (root / 'docs/en/a.md').read_text()
+            self.assertIn('# Welcome', result)
+            self.assertIn('World', result)
+            source.write_text(nav + '# Nouveau\n\nMonde\n')
+            with self.assertRaisesRegex(ValueError, 'stale'):
+                docs.generate(root, check=True, backend_factory=no_backend)
+            reviewed.write_text('{"en": {"Nouveau": "New"}}')
+            docs.generate(root, backend_factory=no_backend)
+            docs.generate(root, check=True, backend_factory=no_backend)
 
     def test_model_failure_leaves_previous_docs_untouched(self):
         with tempfile.TemporaryDirectory() as directory:

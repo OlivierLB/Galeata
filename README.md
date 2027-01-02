@@ -1,38 +1,39 @@
-# Galeata
+# Galeata — Local IDE for Claude Code & Codex
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/olivierlb-galeata-snaxau)](https://m8ven.ai/mcp/olivierlb-galeata-snaxau?s=readme)
+Delegate coding tasks to agents in isolated project copies, then integrate their changes without overwriting your unsaved edits or conflicting changes.
 
-[English](docs/en/README.md) · [Français](docs/fr/README.md) · [Español](docs/es/README.md) · [Português (Brasil)](docs/pt-BR/README.md) · [Deutsch](docs/de/README.md)
+**Linux x86_64 · v0.2.0 · Source available**
 
-A local IDE for developing with Codex and Claude Code: files, code, terminal, Git and a live plan in one workspace.
+[Download release](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0) · [Website](https://olivierlb.github.io/Galeata/en/) · [Documentation](docs/en/README.md) · [Contribute](CONTRIBUTING.md)
 
-[Website](https://olivierlb.github.io/Galeata/en/) · [Site en français](https://olivierlb.github.io/Galeata/fr/) · [Sitio en español](https://olivierlb.github.io/Galeata/es/) · [Site em português](https://olivierlb.github.io/Galeata/pt-BR/) · [Website auf Deutsch](https://olivierlb.github.io/Galeata/de/)
+## Why Galeata?
 
-**Linux x86_64 · Release 0.2.0.**
+- **Isolated missions:** one executor per conversation works in a private project copy. Your original files remain untouched by the mission until integration.
+- **Controlled integration:** the coordinating agent (pilot) explicitly requests integration. Galeata detects conflicts, protects unsaved editor buffers and retains interrupted integration journals for recovery.
+- **One workspace:** resume Claude Code and Codex sessions, edit files, use a local terminal and Git, track a live plan and retain project memory.
 
-Version 0.2.0 adds local missions with explicit pilot integration, project memory, Markdown preview and a shared agent conversation. Missions preserve unchanged preexisting large files. The public website presents documentation in all five languages. Packages and release notes are published on the [0.2.0 release page](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0) after the release pipeline succeeds.
+The isolation is a project-copy mechanism, not a complete OS security sandbox. Agent-reported checks are not independent verification. See the [mission guide](docs/en/missions.md) and [validation status](docs/en/validation.md) for precise limits.
 
-## Installation
+## Install on Linux
+
+Download the package from the [release page](https://github.com/OlivierLB/Galeata/releases/tag/v0.2.0), or download and inspect the user-local installer before running it:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/OlivierLB/Galeata/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/OlivierLB/Galeata/main/install.sh -o install-galeata.sh
+# Review the script before running it.
+sh install-galeata.sh
 ```
 
-No sudo required. Claude Code or Codex is required to use agents. The interface defaults to English. Choose French, Spanish, Brazilian Portuguese or German globally or by domain in **Preferences → General → Language**.
+The installer requires no sudo. Install Claude Code or Codex separately and sign in to your provider. See the [installation guide](docs/en/installation.md) for requirements, updates and removal.
 
 ## Documentation
 
-| | English | Français | Español | Português (Brasil) | Deutsch |
-| --- | --- | --- | --- | --- | --- |
-| Documentation | [Home](docs/en/README.md) | [Home](docs/fr/README.md) | [Home](docs/es/README.md) | [Home](docs/pt-BR/README.md) | [Home](docs/de/README.md) |
-| Installation | [Guide](docs/en/installation.md) | [Guide](docs/fr/installation.md) | [Guide](docs/es/installation.md) | [Guide](docs/pt-BR/installation.md) | [Guide](docs/de/installation.md) |
-| Development | [Guide](docs/en/development.md) | [Guide](docs/fr/development.md) | [Guide](docs/es/development.md) | [Guide](docs/pt-BR/development.md) | [Guide](docs/de/development.md) |
-| Validation | [Guide](docs/en/validation.md) | [Guide](docs/fr/validation.md) | [Guide](docs/es/validation.md) | [Guide](docs/pt-BR/validation.md) | [Guide](docs/de/validation.md) |
-| Contributing | [Guide](docs/en/contributing.md) | [Guide](docs/fr/contributing.md) | [Guide](docs/es/contributing.md) | [Guide](docs/pt-BR/contributing.md) | [Guide](docs/de/contributing.md) |
-| Security | [Guide](docs/en/security.md) | [Guide](docs/fr/security.md) | [Guide](docs/es/security.md) | [Guide](docs/pt-BR/security.md) | [Guide](docs/de/security.md) |
+[English](docs/en/README.md) · [Français](docs/fr/README.md) · [Español](docs/es/README.md) · [Português (Brasil)](docs/pt-BR/README.md) · [Deutsch](docs/de/README.md)
 
-Isolated work stays in the agent conversation: the pilot delegates to one sequential executor, verifies the result and explicitly declares completion to trigger automatic integration. Reviewing the diff is optional. See the [mission guide](docs/en/missions.md) ([français](docs/fr/missions.md)) for conflict recovery, unsaved-buffer protection and execution limits.
+[Local missions](docs/en/missions.md) · [MCP tools](docs/en/mcp.md) · [Security](docs/en/security.md) · [Development](docs/en/development.md)
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/olivierlb-galeata-snaxau)](https://m8ven.ai/mcp/olivierlb-galeata-snaxau?s=readme)
 
 ## License
 
-[PolyForm Shield 1.0.0](LICENSE). Source available; this is not an OSI-approved open source license. The official license text governs.
+[PolyForm Shield 1.0.0](LICENSE). Source available; not an OSI-approved open source license. The official license text governs.

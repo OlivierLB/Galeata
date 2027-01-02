@@ -6,74 +6,74 @@
 
 # Política de privacidad
 
-Esta página describe los tratamientos encontrados en la Galeata 0,1.0 al 1 de diciembre de 2026. Galeata es una aplicación local Linux que se mantiene en repository [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata)No está pidiendo una cuenta. Galeata. Sus funciones pueden iniciar programas y ponerse en contacto con los servicios descritos a continuación.
+Esta página describe el tratamiento de datos implementado en Galeata 0.1.0 a fecha del 1 de diciembre de 2026. Galeata es una aplicación local de Linux mantenida en el repositorio [OlivierLB/Galeata](https://github.com/OlivierLB/Galeata). No necesitas una cuenta de Galeata. Sus funciones pueden iniciar programas y contactar con los servicios descritos a continuación.
 
 <a id="données-conservées-sur-votre-machine"></a>
 
 ## Datos almacenados en su máquina
 
-Planes, eventos de actividad, handoffs, preferencias y resultados de control se mantienen en SQLite, en el directorio de aplicaciones de Tauri: normalmente `$XDG_DATA_HOME/dev.olivierlb.galeata`o `~/.local/share/dev.olivierlb.galeata`Los metadatos pueden contener caminos y textos de proyectos que usted o sus agentes han reportado. No se sincronizan con una cuenta Galeata.
+Planes, eventos de actividad, transferencias, preferencias y resultados de las comprobaciones se guardan en SQLite, en el directorio de aplicaciones de Tauri: normalmente `$XDG_DATA_HOME/dev.olivierlb.galeata`o `~/.local/share/dev.olivierlb.galeata`. Los metadatos pueden contener rutas de proyectos y textos declarados por ti o tus agentes. No se sincronizan con una cuenta de Galeata.
 
-Los antiguos elementos de las conversaciones también se archivan en esta base de datos para limitar la RAM. Este caché puede contener mensajes, imágenes, entrada y salida de herramientas, diffs y decisiones. Está aislado por proyecto y conversación. Cierre explícitamente una conversación elimina su caché después de los escritos actuales; los caches dejados por una parada de aplicación permanecen retenidos sin expiración automática. No están expuestos por las herramientas MCP y transmitido en diagnóstico.
+El contenido anterior de las conversaciones también se archiva en esta base de datos para limitar el uso de RAM. Esta caché puede contener mensajes, imágenes, entradas y salidas de herramientas, diferencias y decisiones. Está aislada por proyecto y conversación. Al cerrar expresamente una conversación, se elimina su caché una vez completadas las escrituras pendientes. Las cachés que quedan al detener la aplicación se conservan sin caducidad automática. No se exponen mediante las herramientas MCP internas ni se incluyen en los diagnósticos.
 
-Panel de recursos lee nombres cortos, identificadores, metros CPU, memoria residente y metros GPU disponibles a partir de procesos Galeata y sus descendientes en Linux. No lee sus argumentos de mando. Las mediciones y el gráfico permanecen en memoria, sin más de 30 muestras, y no se envían a un departamento externo. El modo de renderización elegido se guarda en el directorio de aplicación.
+El panel Recursos lee los nombres abreviados, identificadores, contadores de CPU, memoria residente y contadores de GPU disponibles de los procesos de Galeata y sus descendientes en Linux. No lee los argumentos de sus comandos. Las mediciones y el gráfico permanecen en memoria, con un máximo de treinta muestras, y no se envían a ningún servicio externo. El modo de renderizado elegido se guarda en el directorio de datos de la aplicación.
 
-El editor lee y escribe archivos en proyectos que abre. Período de sesiones Codex y Claude Code son leídos por sus directorios locales para permitir su descubrimiento y recuperación; sus archivos y preservación siguen siendo gestionados por estas herramientas. Las configuraciones de herramientas de lenguaje seleccionadas por el usuario y servidor también se pueden leer o modificar localmente.
+El editor lee y escribe archivos en los proyectos que abres. Codex y Claude Code se leen desde sus directorios locales para poder descubrirlas y reanudarlas; estas herramientas siguen gestionando sus propios archivos y su conservación. Las configuraciones de herramientas y servidores de lenguaje seleccionadas por el usuario también pueden leerse o modificarse localmente.
 
-El tokens conexiones GitHub y GitLab incrustado en el servicio secreto de Linux, bajo el servicio `dev.olivierlb.galeata`, con una entrada asociada con el proyecto. No están registrados en SQLite. La función de desconexión elimina esta entrada. Git utiliza sus mecanismos de autenticación Git existentes por separado.
+El tokens de las conexiones integradas con GitHub y GitLab se guardan en el almacén de credenciales Linux Secret Service, bajo el servicio `dev.olivierlb.galeata`, con una entrada asociada al proyecto. No se guardan en SQLite. Al desconectar el servicio se elimina esa entrada. Git utiliza de forma independiente tus mecanismos de autenticación de Git existentes.
 
-El [Misiones](missions.md) También conserva una copia privada, instrucciones, resúmenes y metadatos de recaptura. Los registros de integración y resolución pueden mantener las versiones necesarias para la recuperación. Después de la integración completa, se limpia la copia y se mantiene un recibo; cerrar una conversación no elimina automáticamente su copia. El filtro de archivo sensible de la copia no detecta todos los secretos.
+El [misiones](missions.md) también conservan una copia privada, instrucciones, resúmenes y metadatos de reanudación. Los registros de integración y resolución de conflictos pueden conservar las versiones necesarias para la recuperación. Tras la integración completa se limpia la copia y se conserva un comprobante. Cerrar una conversación no elimina automáticamente su copia. El filtro de archivos sensibles de la copia no detecta todos los secretos.
 
 <a id="services-que-vous-utilisez-depuis-galeata"></a>
 
-## Servicios que utiliza desde entonces Galeata
+## Servicios utilizados desde Galeata
 
-| Función | Datos que probablemente abandonen la máquina | Recipiente |
+| Función | Datos que pueden salir de tu equipo | Recipiente |
 | --- | --- | --- |
-| Codex o Claude Code | Mensajes, referencias a archivos, contexto y operaciones transmitidos por los CLI según su configuración y autorizaciones | Proveedor y herramientas configuradas en este CLI |
-| Conexión GitHub o GitLab | TokenAPI, identificación de repository y solicitudes de consulta | Origen HTTPS configurado para esta conexión |
-| Atrapa, pull o push Git | Referencias y objetos Git necesario para la operación | Remotos configurados en su repository |
-| Terminal, controles, servidores de idiomas y otros programas lanzados | Datos a los que estos programas tienen acceso, según su funcionamiento | Servicios utilizados por estos programas |
-| Planting reports, if a relay is integrated into the compilation | Informe técnico filtrado que se describe a continuación | Planting relays and GitHub |
+| Codex o Claude Code | Mensajes, referencias a archivos, contexto y operaciones transmitidos por los CLI según su configuración y autorizaciones | Proveedor y herramientas configuradas en esta CLI |
+| Conexión GitHub o GitLab | Token para el API, identificador del repositorio y solicitudes de lectura | Origen HTTPS configurado para esta conexión |
+| Atrapa, pull o push Git | Referencias y objetos Git necesarios para la operación | Remotos configurados en su repositorio |
+| Terminal, comprobaciones, servidores de lenguaje y otros programas iniciados | Datos a los que acceden estos programas, según su funcionamiento | Servicios utilizados por estos programas |
+| Informes de fallos, si se ha integrado un servicio de retransmisión en la compilación | Informe técnico filtrado que se describe a continuación | Servicio de retransmisión de informes de fallos y GitHub |
 
-Las políticas de proveedores se aplican a sus servicios. La contención de MCP interna no es una caja de arena para programas, CLI u otros servidores MCP Estás lanzando.
+Las políticas de los proveedores se aplican a sus servicios. Las restricciones del servidor interno MCP no aíslan los programas, CLI u otros servidores MCP que inicies.
 
 <a id="mcp-interne"></a>
 
-## MCP Internos
+## MCP interno
 
-El puente `galeata-mcp` usa stdin/stdout y luego un conector Unix local. No expone un servicio público HTTP. Las herramientas pueden leer instrucciones, resultados de búsqueda y diffs de proyecto, o grabar declaraciones del plan y agentes. Sus respuestas se vuelven accesibles al cliente MCP y su proveedor según la configuración de este cliente. El servidor no consulta el tronco de tokens a través de estas herramientas. Editar el intercambio de contextos, deshabilitado por defecto y habilitado para proyectos en preferencias, también puede transmitir la selección y los amortiguadores sin registro al cliente MCP. Estas instantáneas se almacenan en memoria, caducan después de 30 segundos y se eliminan cuando se desactivan. El permiso separado permite consultas semánticas: se pueden iniciar servidores de lenguaje configurados y recibir contenido en disco o buffers compartidos completos. Sus propios tratamientos y acceso a la red siguen siendo aplicables.
+La pasarela `galeata-mcp` utiliza stdin/stdout seguido de un socket Unix local. No expone ningún servicio HTTP público. Las herramientas pueden leer instrucciones, resultados de búsqueda y diferencias del proyecto, o registrar declaraciones de los planes y los agentes. Las respuestas quedan disponibles para el MCP cliente y su proveedor según la configuración de ese cliente. El servidor no accede al tokens de credenciales mediante estas herramientas. Compartir el contexto del editor, desactivado de forma predeterminada y activable por proyecto en Preferencias, permite también enviar la selección y los búferes sin guardar al MCP cliente. Las instantáneas se guardan en memoria, caducan tras 30 segundos y se eliminan al desactivar el uso compartido. Un permiso separado permite las consultas semánticas: los servidores de lenguaje configurados pueden iniciarse y recibir contenido del disco o búferes compartidos completos. Sus propios tratamientos de datos y accesos de red siguen siendo aplicables.
 
-El directorio de aplicación está en modo `0700` y la toma de moda `0600`. Estos permisos protegen el acceso entre los usuarios de Linux; no bloquean otro proceso ejecutado bajo su propia cuenta. See [contrato MCP](mcp.md).
+El directorio de aplicación está en modo `0700` y el socket tiene el modo `0600`. Estos permisos protegen el acceso entre usuarios de Linux; no bloquean otros procesos ejecutados bajo tu propia cuenta. Consulta el [contrato MCP](mcp.md).
 
 <a id="diagnostics-locaux-et-rapports-de-plantage"></a>
 
 ## Diagnóstico local e informes de choque
 
-Las revistas técnicas locales contienen nombres de transacción autorizados, fechas, duración, resultados y códigos de error genéricos. Los argumentos brutos, contenidos de archivos y mensajes de error no se copian en estos registros. Cada periódico se limita a aproximadamente 512 Kio y la limpieza inicial mantiene hasta ocho periódicos anteriores.
+Los registros técnicos locales contienen nombres de operaciones permitidas, fechas, duraciones, resultados y códigos de error genéricos. Los argumentos, contenidos de archivos y mensajes de error sin procesar no se copian en estos registros. Cada registro está limitado a unos 512 KiB y la limpieza al inicio conserva como máximo ocho registros anteriores.
 
-Las instantáneas de fallo contienen un identificador aleatorio en relación con la versión y la commit Compilación, Linux y su arquitectura, la versión digital del núcleo, el tipo de visualización, fechas, duración de sesión, memoria utilizada y en la mayoría de 32 eventos técnicos. Dependiendo del desglose, pueden incluir una categoría de pánico, caminos de origen relacionados con el repository Galeata, líneas y símbolos Galeataa señal fatal o identificadores de biblioteca nativa. La recuperación puede leer una parte limitada del registro del sistema de proceso; sólo los identificadores técnicos seleccionados se incluyen en el informe.
+Las instantáneas de fallos contienen un identificador aleatorio por informe, la versión y el commit utilizado para la compilación, Linux y su arquitectura, la versión numérica del kernel, el tipo de pantalla, fechas, duración de sesión, memoria utilizada y hasta 32 eventos técnicos. Según el fallo, pueden incluir una categoría de pánico y rutas de código fuente relativas al repositorio Galeata, líneas y símbolos de Galeata, una señal fatal o identificadores de bibliotecas nativas. La recuperación puede leer una parte limitada del registro del sistema del proceso; solo los identificadores técnicos seleccionados se incluyen en el informe.
 
-Conversaciones, contenido de proyectos, tokens, argumentos de comandos, nombres de usuario, nombres de máquina, caminos absolutos y mensajes de pánico crudo están excluidos de estos informes. Los datos recibidos por el relé se validan y filtran de nuevo. Los detalles del diagrama y sus límites se describen en el [guía de relés](crash-relay.md).
+Las conversaciones, contenidos de proyectos, tokens, argumentos de comandos, nombres de usuario, nombres de equipos, rutas absolutas y mensajes de pánico sin procesar se excluyen de estos informes. Los datos recibidos por el servicio de retransmisión se validan y filtran de nuevo. El esquema y sus límites se describen en la [guía de relés](crash-relay.md).
 
-**El envío es automático cuando una dirección de relé HTTPS se ha integrado en el binario en la compilación.** Los informes pendientes se examinan en el próximo lanzamiento; los fallos de WebKit se pueden transmitir inmediatamente. La versión actual no ofrece preferencia para desactivar este envío. Una compilación sin `GALEATA_CRASH_ENDPOINT` Mantiene informes localmente. The requested judgments identified as such remain local.
+**Los informes se envían automáticamente cuando se incorpora al binario una dirección HTTPS del servicio de retransmisión.** Se reintenta el envío de los informes pendientes en el siguiente inicio; los fallos de WebKit pueden enviarse de inmediato. La versión actual no ofrece una opción para desactivar el envío. Una compilación sin `GALEATA_CRASH_ENDPOINT` conserva los informes localmente. Los cierres identificados como solicitados permanecen en el equipo.
 
-El relé Cloudflare recibe necesariamente la dirección IP de la conexión para procesar y limitar las consultas. El código de aplicación de relé no lo añade a los informes y no lo almacena en su almacenamiento; Esto no describe el procesamiento específico de la infraestructura Cloudflare. El informe técnico se utiliza para crear o actualizar un **issue Público** sobre el repository GitHub del proyecto. El token GitHub utilizado para este restos en el lado relé, nunca en la aplicación distribuida.
+El servicio de retransmisión de Cloudflare recibe necesariamente la dirección IP de la conexión para procesar y limitar las solicitudes. El código de la aplicación del servicio no la añade a los informes ni la conserva en su almacenamiento; esto no describe los tratamientos de datos propios de la infraestructura de Cloudflare. El informe técnico se utiliza para crear o actualizar una **issue pública** en el repositorio de GitHub del proyecto. El token de GitHub utilizado para ello permanece en el servicio de retransmisión, nunca en la aplicación distribuida.
 
 <a id="conservation-et-suppression"></a>
 
 ## Retención y supresión
 
-Planes, preferencias y eventos SQLite no tienen tiempo de caducidad automático. Las reservas de archivos cooperativas agregan identificadores de ruta y sesión en SQLite, con una caducidad de 30 a 3.600 segundos; las líneas vencidas se limpian durante las siguientes mutaciones. Las reservas activas son visibles a otros agentes del mismo proyecto para evitar colisiones. Cerca Galeata y guardar lo que desea guardar antes de eliminar su directorio de aplicación. Esta eliminación no elimina archivos de sus proyectos, o sesiones de CLI, ni las entradas de system keyring : Desconectar los servicios antes de eliminar los datos locales.
+Planes, preferencias y eventos SQLite no caducan automáticamente. Las reservas cooperativas de archivos añaden rutas e identificadores de sesión a SQLite, con una caducidad de 30 a 3 600 segundos; las filas caducadas se eliminan en las siguientes escrituras. Otros agentes del mismo proyecto pueden ver las reservas activas para evitar colisiones. Cierra Galeata y guarda una copia de lo que quieras conservar antes de eliminar su directorio de datos. Esto no elimina los archivos del proyecto, las sesiones de las CLI, ni las entradas de llavero del sistema : desconecta los servicios antes de eliminar los datos locales.
 
-La recuperación limita los engranajes pendientes a 16 engranajes de hasta 32 Kio y mantiene hasta ocho equipos de parada solicitados. Se elimina un informe exitoso de la línea local. El relé Cloudflare no mantiene informes completos en su Objeto Durable; mantiene las firmas y números de losissues sin expiración automática, hasta un límite de 10.000 firmas, identificadores de deduplicación y metros. Los identificadores del informe del Diagrama 2 se deduplican durante 30 días. Los detalles y el comportamiento del antiguo relé de Node difieren: ver [guía de relés](crash-relay.md).
+La recuperación limita los informes pendientes a 16 de hasta 32 KiB cada uno y conserva hasta ocho informes de cierre solicitado. Un informe enviado correctamente se retira de la cola local. El relé Cloudflare no guarda informes completos en su Durable Object; conserva las firmas y números de issues sin caducidad automática, hasta 10.000 firmas, junto con identificadores de deduplicación y contadores. Los identificadores de informes del esquema 2 se deduplican durante 30 días. El relé antiguo de Node difiere en sus detalles y comportamiento; consulta la [guía de relés](crash-relay.md).
 
-El issues GitHub no se eliminan automáticamente. Para solicitar la eliminación de un informe publicado, comuníquese con el encargado [repository Galeata](https://github.com/OlivierLB/Galeata), indicando el número de tesis o identificando el informe y sin añadir datos sensibles. The withdrawal of a issue no garantiza copias ya hechas por terceros. Los archivos de sesión y los datos de servicio externo deben gestionarse con estas herramientas o proveedores.
+El issues GitHub no se eliminan automáticamente. Para solicitar la retirada de un informe publicado, contacta con el responsable a través del [repositorio Galeata](https://github.com/OlivierLB/Galeata), indicando el número de la issue o del informe sin añadir datos sensibles. Eliminar una issue no garantiza que se eliminen las copias ya realizadas por terceros. Los archivos de sesión y los datos de servicios externos deben gestionarse a través de esas herramientas o proveedores.
 
 <a id="contact-et-modifications"></a>
 
 ## Contacto y cambios
 
-Para una pregunta sobre estos tratamientos, utilice los medios de contacto [repository Proyecto](https://github.com/OlivierLB/Galeata). Para una vulnerabilidad o una fuga secreta, utilice [alerta de seguridad privada](https://github.com/OlivierLB/Galeata/security/advisories/new), sin publicación en issue público.
+Para preguntas sobre estos tratamientos de datos, utiliza los canales de contacto del [repositorio del proyecto](https://github.com/OlivierLB/Galeata). Para una vulnerabilidad o una filtración de secretos, usa el [canal privado de notificación de seguridad](https://github.com/OlivierLB/Galeata/security/advisories/new)en lugar de publicar en una issue pública.
 
-Esta página está versionada con el código. Un cambio en los flujos de datos debe ir acompañado de una actualización de esta descripción.
+Esta página se versiona junto con el código. Los cambios en los flujos de datos deben ir acompañados de una actualización de esta descripción.
