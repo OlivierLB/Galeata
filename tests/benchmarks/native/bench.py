@@ -216,7 +216,7 @@ def launch(binary, bridge, project, profile, events, full):
             # Actual usable UI control, not a sleeping process or browser preview.
             ui.click('Files',('push button','button','toggle button'))
             ui.click('File tree',('push button','button','toggle button'))
-            ui.require('group-000',('tree item','push button','button','toggle button'))
+            ui.require('group-000',('tree item','table row','push button','button','toggle button'))
             result['metrics']['startup_first_file_tree_ms']=(time.monotonic_ns()-start)/1e6
             result['idle']=idle(monitor)
             if full:
