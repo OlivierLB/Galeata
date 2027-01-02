@@ -1447,7 +1447,7 @@
     "key": "nativeRecoveryInterrupted",
     "en": "Galeata — recovery interrupted",
     "fr": "Galeata — récupération interrompue",
-    "de": "Galeata — Erholung unterbrochen",
+    "de": "Galeata — Wiederherstellung unterbrochen",
     "es": "Galeata — recuperación interrumpida",
     "pt-BR": "Galeata — recuperação interrompida"
   },
@@ -1456,7 +1456,7 @@
     "key": "nativeRendererStopped",
     "en": "Galeata — rendering engine stopped",
     "fr": "Galeata — moteur d’affichage arrêté",
-    "de": "Galeata — Stillstand des Tierkörperbeseitigungsmotors",
+    "de": "Galeata — Darstellungs-Engine angehalten",
     "es": "Galeata — el motor de renderización paró",
     "pt-BR": "Galeata — motor de renderização parado"
   },
@@ -1855,5 +1855,41 @@
     "es": "Memoria del proyecto no válida o demasiado grande",
     "pt-BR": "Memória do projeto inválida ou muito grande",
     "de": "Ungültiges oder zu großes Projektgedächtnis"
+  },
+  "RENDERER_CLOSE_TITLE": {
+    "domain": "general",
+    "key": "nativeRendererCloseTitle",
+    "en": "Galeata — close after rendering failure",
+    "fr": "Galeata : fermeture après arrêt de l’affichage",
+    "es": "Galeata: cerrar tras un fallo de renderizado",
+    "pt-BR": "Galeata: fechar após falha de renderização",
+    "de": "Galeata: Schließen nach Ausfall der Darstellung"
+  },
+  "RENDERER_CLOSE_PROMPT": {
+    "domain": "general",
+    "key": "nativeRendererClosePrompt",
+    "en": "The rendering engine is unavailable. Closing Galeata will stop running agents, terminals and checks. Saved files and conversations are preserved, but unsaved changes may be lost. Close anyway?",
+    "fr": "Le moteur d’affichage est indisponible. Fermer Galeata arrêtera les agents, terminaux et contrôles en cours. Les fichiers et conversations enregistrés seront conservés, mais les modifications non enregistrées peuvent être perdues. Fermer quand même ?",
+    "es": "El motor de renderizado no está disponible. Al cerrar Galeata se detendrán los agentes, terminales y comprobaciones en curso. Los archivos y conversaciones guardados se conservan, pero podrían perderse los cambios sin guardar. ¿Cerrar de todos modos?",
+    "pt-BR": "O motor de renderização está indisponível. Fechar Galeata interromperá agentes, terminais e verificações em andamento. Arquivos e conversas salvos serão preservados, mas alterações não salvas poderão ser perdidas. Fechar mesmo assim?",
+    "de": "Die Darstellung ist nicht verfügbar. Beim Schließen von Galeata werden laufende Agenten, Terminals und Prüfungen beendet. Gespeicherte Dateien und Gespräche bleiben erhalten, ungespeicherte Änderungen können verloren gehen. Trotzdem schließen?"
+  },
+  "RENDERER_QUIT_ANYWAY": {
+    "domain": "general",
+    "key": "nativeRendererQuitAnyway",
+    "en": "Quit anyway",
+    "fr": "Quitter quand même",
+    "es": "Salir de todos modos",
+    "pt-BR": "Sair mesmo assim",
+    "de": "Trotzdem beenden"
+  },
+  "RENDERER_CLOSE_FAILED": {
+    "domain": "general",
+    "key": "nativeRendererCloseFailed",
+    "en": "Galeata could not close. You can try again.",
+    "fr": "Galeata n’a pas pu se fermer. Vous pouvez réessayer.",
+    "es": "No se pudo cerrar Galeata. Puedes intentarlo de nuevo.",
+    "pt-BR": "Não foi possível fechar Galeata. Você pode tentar novamente.",
+    "de": "Galeata konnte nicht geschlossen werden. Versuche es erneut."
   }
 }

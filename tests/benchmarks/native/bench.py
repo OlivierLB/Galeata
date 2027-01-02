@@ -155,6 +155,13 @@ def terminate_owned_renderer(root):
     return pid,started
 
 
+def request_window_close(root, project):
+    windows=run(['xdotool','search','--onlyvisible','--pid',root]).splitlines()
+    matching=[window for window in windows if run(['xdotool','getwindowname',window])==f'{project.name} — Galeata']
+    assert len(matching)==1,'expected one owned main window'
+    run(['xdotool','windowactivate','--sync',matching[0],'key','alt+F4'])
+
+
 def recovery_probe(ui, root, profile, diagnostic, events, project, marker, context, mode, result):
     """Verify the actual native consent dialog, then the documented recovery path."""
     result['phase']='recovery:select-saved-tab'
@@ -210,6 +217,18 @@ def recovery_probe(ui, root, profile, diagnostic, events, project, marker, conte
         assert all(same_process_alive(*identity) for identity in existing.values()), 'declined recovery stopped agents'
         assert (project/'README.md').read_bytes()==saved_bytes
         result['recovery'].update(declined_without_reload=True,saved_file_preserved=True)
+        result['phase']='recovery:close-cancel'
+        request_window_close(root,project)
+        ui.require('Quit anyway',('push button','button'))
+        ui.click('Leave open',('push button','button'))
+        wait_for(lambda:ui.find('Quit anyway',('push button','button')) is None,'native close cancelled')
+        assert all(same_process_alive(*identity) for identity in existing.values()), 'cancelled close stopped agents'
+        assert not marker_path.exists() and logs().count('scroll.probe dom-ready ')==ready
+        result['phase']='recovery:close-confirm'
+        request_window_close(root,project)
+        ui.require('Quit anyway',('push button','button'))
+        ui.click('Quit anyway',('push button','button'))
+        result['recovery'].update(native_close_cancelled=True,native_close_confirmed=True)
     else:
         ui.click('Stop and reload',('push button','button'))
         result['phase']='recovery:reload'
@@ -473,8 +492,9 @@ def launch(binary, bridge, project, profile, events, full, rendering_mode="auto"
                     result.pop('phase',None)
                 if recovery_mode!='none':recovery_probe(ui,p.pid,profile,diagnostic,events,project,marker,context,recovery_mode,result)
             # Close via the window manager; no kill counted as a clean shutdown.
-            window=run(['xdotool','search','--onlyvisible','--pid',p.pid]).splitlines()[0]
-            run(['xdotool','windowactivate','--sync',window,'key','alt+F4']);p.wait(timeout=20)
+            if result.get('recovery',{}).get('native_close_confirmed') is not True:
+                request_window_close(p.pid,project)
+            p.wait(timeout=20)
             assert p.returncode==0 and not socket.exists(),'unclean exit'
             monitor.finish();wait_for(lambda:not monitor.alive(),'no orphan app/agent processes',10)
             result['cleanup']='clean'

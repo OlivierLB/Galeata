@@ -1,14 +1,15 @@
 //! Recover a lost WebKit process without silently discarding frontend state.
+use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
-    Arc,
+    Arc, Mutex,
 };
 use std::time::{Duration, Instant};
 use tauri::Manager;
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use webkit2gtk::{
-    HardwareAccelerationPolicy, SettingsExt, WebProcessTerminationReason, WebViewExt,
+    HardwareAccelerationPolicy, LoadEvent, SettingsExt, WebProcessTerminationReason, WebViewExt,
 };
 
 const SOFTWARE_RENDERING_MARKER: &str = "software-rendering";
@@ -170,7 +171,56 @@ fn stop_activities(state: &crate::State) -> Result<(), String> {
     Ok(())
 }
 
-fn recover(handle: tauri::Webview, pending: Arc<AtomicBool>) {
+#[derive(Default)]
+struct RendererState {
+    lost: AtomicBool,
+    reloading: AtomicBool,
+    recovery_prompt: AtomicBool,
+    close_prompt: AtomicBool,
+}
+
+impl RendererState {
+    fn terminated(&self) {
+        self.reloading.store(false, Ordering::Release);
+        self.lost.store(true, Ordering::Release);
+    }
+
+    fn load_finished(&self) {
+        if self.reloading.swap(false, Ordering::AcqRel) {
+            self.lost.store(false, Ordering::Release);
+        }
+    }
+
+    fn needs_native_close(&self) -> bool {
+        self.lost.load(Ordering::Acquire)
+    }
+}
+
+fn prompt_close_after_renderer_loss(window: tauri::WebviewWindow, state: Arc<RendererState>) {
+    window
+        .app_handle()
+        .dialog()
+        .message(crate::error::native_text("RENDERER_CLOSE_PROMPT"))
+        .title(crate::error::native_text("RENDERER_CLOSE_TITLE"))
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            crate::error::native_text("RENDERER_QUIT_ANYWAY"),
+            crate::error::native_text("LEAVE_OPEN"),
+        ))
+        .show(move |close| {
+            if close && window.destroy().is_err() {
+                window
+                    .app_handle()
+                    .dialog()
+                    .message(crate::error::native_text("RENDERER_CLOSE_FAILED"))
+                    .kind(MessageDialogKind::Error)
+                    .show(|_| {});
+            }
+            state.close_prompt.store(false, Ordering::Release);
+        });
+}
+
+fn recover(handle: tauri::Webview, renderer: Arc<RendererState>) {
     // Stopping agents must not block GTK's main loop.
     tauri::async_runtime::spawn_blocking(move || {
         let state = handle.app_handle().state::<Arc<crate::State>>();
@@ -182,13 +232,17 @@ fn recover(handle: tauri::Webview, pending: Arc<AtomicBool>) {
                 .message(message)
                 .title(crate::error::native_text("RECOVERY_INTERRUPTED"))
                 .kind(MessageDialogKind::Error)
-                .show(move |_| pending.store(false, Ordering::Release));
+                .show(move |_| renderer.recovery_prompt.store(false, Ordering::Release));
             return;
         }
-        let finished = Arc::clone(&pending);
+        let finished = Arc::clone(&renderer);
         let directory = handle.app_handle().path().app_data_dir();
         let result = handle.with_webview(move |platform| {
+            finished.reloading.store(true, Ordering::Release);
             let ok = reload_without_acceleration(&platform.inner()).is_ok();
+            if !ok {
+                finished.reloading.store(false, Ordering::Release);
+            }
             if ok {
                 // Remember only an accepted recovery, never a crash alone.
                 // A failed write must not prevent recovery of the current view.
@@ -205,16 +259,16 @@ fn recover(handle: tauri::Webview, pending: Arc<AtomicBool>) {
                 "webview.recovery_failed"
             };
             crate::diagnostics::record(operation, 0, ok);
-            finished.store(false, Ordering::Release);
+            finished.recovery_prompt.store(false, Ordering::Release);
         });
         if result.is_err() {
             crate::diagnostics::record("webview.recovery_failed", 0, false);
-            pending.store(false, Ordering::Release);
+            renderer.recovery_prompt.store(false, Ordering::Release);
         }
     });
 }
 
-fn prompt_recovery(handle: &tauri::Webview, pending: Arc<AtomicBool>) {
+fn prompt_recovery(handle: &tauri::Webview, renderer: Arc<RendererState>) {
     let recovery = handle.clone();
     handle
         .app_handle()
@@ -228,20 +282,68 @@ fn prompt_recovery(handle: &tauri::Webview, pending: Arc<AtomicBool>) {
         ))
         .show(move |reload| {
             if reload {
-                recover(recovery, pending);
+                recover(recovery, renderer);
             } else {
-                pending.store(false, Ordering::Release);
+                renderer.recovery_prompt.store(false, Ordering::Release);
             }
         });
 }
 
 pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    let states = Arc::new(Mutex::new(HashMap::<String, Arc<RendererState>>::new()));
+    let close_states = Arc::clone(&states);
     tauri::plugin::Builder::new("webview-recovery")
-        .on_webview_ready(|webview| {
+        .on_event(move |app, event| {
+            if let tauri::RunEvent::WindowEvent { label, event, .. } = event {
+                match event {
+                    tauri::WindowEvent::CloseRequested { api, .. } => {
+                        let renderer = close_states
+                            .lock()
+                            .ok()
+                            .and_then(|states| states.get(label).cloned());
+                        if let Some(renderer) = renderer.filter(|state| state.needs_native_close())
+                        {
+                            // The normal close guard lives in JavaScript. After
+                            // the renderer is lost it cannot answer the request.
+                            // Require explicit native consent before destroying
+                            // the window and allowing the normal exit cleanup.
+                            api.prevent_close();
+                            if renderer.recovery_prompt.load(Ordering::Acquire)
+                                || renderer.close_prompt.swap(true, Ordering::AcqRel)
+                            {
+                                return;
+                            }
+                            if let Some(window) = app.get_webview_window(label) {
+                                prompt_close_after_renderer_loss(window, renderer);
+                            } else {
+                                renderer.close_prompt.store(false, Ordering::Release);
+                            }
+                        }
+                    }
+                    tauri::WindowEvent::Destroyed => {
+                        if let Ok(mut states) = close_states.lock() {
+                            states.remove(label);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        })
+        .on_webview_ready(move |webview| {
             let app = webview.app_handle().clone();
             let label = webview.label().to_owned();
+            let renderer = Arc::new(RendererState::default());
+            if let Ok(mut states) = states.lock() {
+                states.insert(label.clone(), Arc::clone(&renderer));
+            }
             let directory = app.path().app_data_dir();
             let result = webview.with_webview(move |platform| {
+                let ready = Arc::clone(&renderer);
+                platform.inner().connect_load_changed(move |_, event| {
+                    if event == LoadEvent::Finished {
+                        ready.load_finished();
+                    }
+                });
                 if let Ok(directory) = directory {
                     apply_saved_rendering(&platform.inner(), &directory);
                 }
@@ -328,10 +430,10 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
                 }
                 // This signal is native: it still works when JavaScript and the
                 // renderer have disappeared. Do not reload without consent.
-                let prompt_open = Arc::new(AtomicBool::new(false));
                 platform
                     .inner()
                     .connect_web_process_terminated(move |_, reason| {
+                        renderer.terminated();
                         crate::diagnostics::record(failure_operation(reason), 0, false);
                         match reason {
                             WebProcessTerminationReason::Crashed => {
@@ -345,8 +447,8 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
                         let Some(handle) = app.get_webview_window(&label) else {
                             return;
                         };
-                        if !prompt_open.swap(true, Ordering::AcqRel) {
-                            prompt_recovery(handle.as_ref(), Arc::clone(&prompt_open));
+                        if !renderer.recovery_prompt.swap(true, Ordering::AcqRel) {
+                            prompt_recovery(handle.as_ref(), Arc::clone(&renderer));
                         }
                     });
             });
@@ -360,6 +462,24 @@ pub fn init() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_close_guard_stays_active_until_explicit_reload_finishes() {
+        let renderer = RendererState::default();
+        assert!(!renderer.needs_native_close());
+        renderer.terminated();
+        assert!(renderer.needs_native_close());
+        // A load notification after a declined recovery cannot clear the guard.
+        renderer.load_finished();
+        assert!(renderer.needs_native_close());
+        renderer.reloading.store(true, Ordering::Release);
+        renderer.terminated();
+        renderer.load_finished();
+        assert!(renderer.needs_native_close());
+        renderer.reloading.store(true, Ordering::Release);
+        renderer.load_finished();
+        assert!(!renderer.needs_native_close());
+    }
 
     #[test]
     fn explicit_modes_override_fallback_and_invalid_modes_do_not_write() {
