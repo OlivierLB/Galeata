@@ -21,7 +21,9 @@ Defaults: five fresh-profile and five warm-profile relaunches for each determini
 
 ## Renderer failure diagnosis (#186)
 
-The hosted runner keeps the default automatic-rendering cohort as a strict test. A second cohort uses the existing explicit software setting in a fresh disposable profile. A crash in either cohort fails the job. Artifacts record the mode and verify the native software-mode diagnostic; do not compare unlike modes. A successful software cohort does not establish a fix for automatic rendering.
+The default automatic-rendering benchmark remains strict. The initial renderer diagnostic run tested 20 launches in automatic mode and 20 in explicit software mode, all clean ([run and artifacts](https://github.com/OlivierLB/Galeata/actions/runs/53277831107)). No crash stack was produced; this does not establish a fix. `--rendering-mode software` allows a separate diagnostic cohort; never compare unlike modes.
+
+The next stress workload uses `--profiles large --repeats 1 --soak-cycles 50`: in one long-lived installed app, each cycle starts a real fixture process, verifies 64 exact messages, switches between conversations, closes the new tab and checks the owned child exited. Record RSS, FD/thread/process counts, DB sizes, idle samples and cycle latency; no hard shared-runner performance threshold. The baseline and soak both must pass separately. Failure preserves the current phase and raw partial observations. This is not exhaustive workspace switching, cancellation, storage fault or recovery coverage.
 
 On the disposable GitHub runner only, a core is inspected for a bounded WebKit stack and immediately deleted. No raw core or memory is uploaded. A missing stack is inconclusive; the native termination log and failing UI verification still count as failure.
 

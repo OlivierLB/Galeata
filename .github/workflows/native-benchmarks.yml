@@ -60,7 +60,7 @@ jobs:
           export BENCH_SOURCE_SHA=$(git rev-parse HEAD)
           export BENCH_PACKAGE="$PWD/$package" BENCH_BRIDGE="$bridge"
           # Hosted, disposable runner only. Preserve the normal mode as a strict
-          # test; collect a separate explicitly configured software-mode cohort.
+          # test; then run a distinct 50-cycle long-lived session stress cohort.
           # Core files may contain memory: never upload them, only bounded stacks.
           cores=$(mktemp -d /tmp/galeata186-cores.XXXXXX)
           old_pattern=$(cat /proc/sys/kernel/core_pattern)
@@ -91,23 +91,25 @@ jobs:
             find "$cores" -maxdepth 1 -type f -delete
           }
           cohort() {
-            local mode=$1 output=$2 status=0
-            export BENCH_RENDER_MODE="$mode" BENCH_OUTPUT="$output"
+            local mode=$1 output=$2 kind=$3 status=0
+            export BENCH_RENDER_MODE="$mode" BENCH_OUTPUT="$output" BENCH_RUN_KIND="$kind"
             timeout 1500 xvfb-run -a -s '-screen 0 1600x1000x24' dbus-run-session -- bash -c '
               set -eu
               export NO_AT_BRIDGE=0
               openbox >/tmp/g170-openbox.log 2>&1 &
               wm=$!; trap "kill $wm 2>/dev/null || true" EXIT
-              /usr/bin/python3 tests/benchmarks/native/bench.py --binary /usr/bin/galeata --bridge "$BENCH_BRIDGE" --source-sha "$BENCH_SOURCE_SHA" --package "$BENCH_PACKAGE" --rendering-mode "$BENCH_RENDER_MODE" --output "$BENCH_OUTPUT"
+              args=()
+              if [[ $BENCH_RUN_KIND == soak ]]; then args=(--profiles large --repeats 1 --soak-cycles 50); fi
+              /usr/bin/python3 tests/benchmarks/native/bench.py --binary /usr/bin/galeata --bridge "$BENCH_BRIDGE" --source-sha "$BENCH_SOURCE_SHA" --package "$BENCH_PACKAGE" --rendering-mode "$BENCH_RENDER_MODE" --output "$BENCH_OUTPUT" "${args[@]}"
             ' || status=$?
-            collect "$mode"
+            collect "$kind"
             return "$status"
           }
-          auto_status=0; software_status=0
-          cohort auto test-results/native-benchmarks/baseline.json || auto_status=$?
-          cohort software test-results/native-benchmarks/software-diagnostic.json || software_status=$?
-          printf 'Normal mode: %s; software diagnostic: %s\n' "$auto_status" "$software_status"
-          test "$auto_status" = 0 && test "$software_status" = 0
+          auto_status=0; soak_status=0
+          cohort auto test-results/native-benchmarks/baseline.json baseline || auto_status=$?
+          cohort auto test-results/native-benchmarks/soak.json soak || soak_status=$?
+          printf 'Normal mode: %s; long soak: %s\n' "$auto_status" "$soak_status"
+          test "$auto_status" = 0 && test "$soak_status" = 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

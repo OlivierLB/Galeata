@@ -98,6 +98,36 @@ def proc_tree(root):
     return out
 
 
+def resource_snapshot(pid, profile):
+    """Record only aggregate counters for this disposable app's own process tree."""
+    rows=proc_tree(pid)
+    fds=threads=missing=0
+    for child in rows:
+        try:
+            count=len(list(Path(f'/proc/{child}/fd').iterdir()))
+            status=Path(f'/proc/{child}/status').read_text()
+            thread_count=int(next(line.split()[1] for line in status.splitlines() if line.startswith('Threads:')))
+            # Never mistake a reused PID for the sampled child.
+            if not same_process_alive(child,rows[child][1]):
+                missing+=1;continue
+            fds+=count;threads+=thread_count
+        except (OSError,ValueError,StopIteration):missing+=1
+    db_bytes=0; db_missing=0
+    for suffix in ('','-wal','-shm'):
+        path=profile/'data/dev.olivierlb.galeata'/('galeata.sqlite'+suffix)
+        try:db_bytes+=path.stat().st_size
+        except FileNotFoundError:pass
+        except OSError:db_missing+=1
+    return {'rss_bytes':sum(r[3] for r in rows.values()),'processes':len(rows),'fds_observed':fds,'threads_observed':threads,'unreadable_processes':missing,'db_bytes':db_bytes,'unreadable_db_files':db_missing,'monotonic_ns':time.monotonic_ns()}
+
+
+def same_process_alive(pid, started):
+    try:
+        fields=Path(f'/proc/{pid}/stat').read_text().rsplit(')',1)[1].split()
+        return int(fields[19])==started and fields[0]!='Z'
+    except (OSError,ValueError,IndexError):return False
+
+
 class Monitor:
     def __init__(self,pid):
         self.pid=pid; self.samples=[]; self.known={}; self.stop=threading.Event()
@@ -195,7 +225,7 @@ def idle(monitor):
     return {'duration_seconds':elapsed,'rss_bytes':statistics.median(s['rss_bytes'] for s in samples),'observed_cpu_percent_one_core':100*(samples[-1]['observed_cpu_seconds']-samples[0]['observed_cpu_seconds'])/elapsed,'processes':max(s['processes'] for s in samples)}
 
 
-def launch(binary, bridge, project, profile, events, full, rendering_mode="auto"):
+def launch(binary, bridge, project, profile, events, full, rendering_mode="auto", soak_cycles=0):
     profile.mkdir(exist_ok=True);events.mkdir(exist_ok=True)
     bin_dir=profile/'fake-bin';bin_dir.mkdir(exist_ok=True)
     for name in ['codex','claude']:
@@ -296,6 +326,35 @@ def launch(binary, bridge, project, profile, events, full, rendering_mode="auto"
                 assert not list(project.glob('bench-burst-*'))
                 ui.require(marker('BENCH_MISSION-end')['final'],contains=True)
                 assert not list(project.glob('bench-burst-*'))
+                if soak_cycles:
+                    result['soak']={'requested':soak_cycles,'cycles':[], 'start_idle':idle(monitor),'initial_resources':resource_snapshot(p.pid,profile)}
+                    for i in range(1,soak_cycles+1):
+                        role=f'BENCH_SOAK_{i:03d}';result['phase']=f'soak-{i}:create'
+                        started=time.monotonic_ns();new_agent();send(role)
+                        child=marker(role+'-start')['pid'];identity=proc_tree(p.pid).get(child)
+                        assert identity is not None, 'fixture is not an owned child'
+                        result['phase']=f'soak-{i}:stream'
+                        end=marker(role+'-end');expected=hashlib.sha256()
+                        for n in range(64):
+                            prefix=f'{role}_FRAME_{n:03d} ';expected.update((prefix+'x'*(256-len(prefix))).encode())
+                        assert end['count']==64 and end['bytes']==16384 and end['sha256']==expected.hexdigest()
+                        ui.require(end['final'],contains=True)
+                        result['phase']=f'soak-{i}:switch'
+                        ui.click('BENCH_STREAM_A',('page tab','push button','button','toggle button'))
+                        ui.require(a['final'],contains=True)
+                        ui.click(role,('page tab','push button','button','toggle button'))
+                        ui.require(end['final'],contains=True)
+                        result['phase']=f'soak-{i}:close'
+                        ui.click('Close conversation '+role,('push button','button','toggle button'))
+                        wait_for(lambda: not ui.find(role,('page tab','push button','button','toggle button')), 'closed conversation tab')
+                        wait_for(lambda: not same_process_alive(child,identity[1]),'closed owned agent process',10)
+                        row=resource_snapshot(p.pid,profile);row.update(cycle=i,elapsed_ms=(time.monotonic_ns()-started)/1e6)
+                        result['soak']['cycles'].append(row)
+                        print('soak cycle',i,json.dumps(row),flush=True)
+                    result['soak']['end_idle']=idle(monitor)
+                    result['soak']['final_resources']=resource_snapshot(p.pid,profile)
+                    assert len(result['soak']['cycles'])==soak_cycles
+                    result.pop('phase',None)
             # Close via the window manager; no kill counted as a clean shutdown.
             window=run(['xdotool','search','--onlyvisible','--pid',p.pid]).splitlines()[0]
             run(['xdotool','windowactivate','--sync',window,'key','alt+F4']);p.wait(timeout=20)
@@ -343,12 +402,15 @@ def main():
     parser.add_argument('--output',type=Path,required=True);parser.add_argument('--profiles',nargs='+',choices=PROFILES,default=list(PROFILES))
     parser.add_argument('--repeats',type=int,default=5)
     parser.add_argument('--rendering-mode',choices=['auto','software'],default='auto')
+    parser.add_argument('--soak-cycles',type=int,default=0)
     args=parser.parse_args()
+    if not 0<=args.soak_cycles<=100:parser.error('soak cycles must be 0..100')
     if not 1<=args.repeats<=20:parser.error('repeats must be 1..20')
     if not re.fullmatch('[a-f0-9]{40}',args.source_sha):parser.error('exact git SHA required')
     assert os.environ.get('DISPLAY') and os.environ.get('DBUS_SESSION_BUS_ADDRESS'),'Use isolated Xvfb and DBus session'
     data={'schema':1,'source_sha':args.source_sha,'package_sha256':digest_file(args.package),'package_bytes':args.package.stat().st_size,'binary_sha256':digest_file(args.binary),'binary_bytes':args.binary.stat().st_size,'bridge_sha256':digest_file(args.bridge),'environment':{'platform':platform.platform(),'arch':platform.machine(),'cpu':next((l.split(':',1)[1].strip() for l in Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name')),platform.processor()),'logical_cpus':os.cpu_count(),'git':run(['git','--version']),'rg':run(['rg','--version']).splitlines()[0],'webkit':run(['pkg-config','--modversion','webkit2gtk-4.1']),'display':run(['xdotool','getdisplaygeometry']),'node':run(['node','--version']),'rustc':run(['rustc','--version']),'memory_kib':int(Path('/proc/meminfo').read_text().splitlines()[0].split()[1])},'profiles':{},'method':'native installed Linux package, AT-SPI visible state and scoped MCP round-trip; no browser preview; filesystem cache not flushed; sampled process tree RSS includes shared pages; CPU lower bound excludes unsampled short-lived children; not pixel/frame timing'}
     data['rendering_mode']=args.rendering_mode
+    data['soak_cycles']=args.soak_cycles
     args.output.parent.mkdir(parents=True,exist_ok=True)
     def save():args.output.write_text(json.dumps(data,indent=2)+'\n')
     errors=0
@@ -361,7 +423,7 @@ def main():
                 info=fixture(project,PROFILES[label]);profile_data['fixture']=info
                 for full in [True,False]:
                     # Scope every repeat to a fresh synthetic repo and profile; warm relaunch reuses profile and repo.
-                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full,args.rendering_mode)
+                    result=launch(args.binary.resolve(),args.bridge.resolve(),project,directory/'profile',directory/('events-fresh' if full else 'events-warm'),full,args.rendering_mode,args.soak_cycles)
                     result['repeat']=i+1;profile_data['runs'].append(result);save()
                     print(label,i+1,result['profile_mode'],json.dumps(result['metrics']),result['errors'],flush=True)
                     if result['errors']:errors+=1;break

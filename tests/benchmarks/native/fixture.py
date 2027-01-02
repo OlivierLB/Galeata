@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -59,6 +60,9 @@ def main():
         elif method == 'turn/start':
             prompt = json.dumps(params.get('input', []))
             role = next((x for x in ('BENCH_STREAM_A', 'BENCH_STREAM_B', 'BENCH_MISSION') if x in prompt), None)
+            if role is None:
+                match = re.search(r'\bBENCH_SOAK_[0-9]{3}\b', prompt)
+                role = match.group(0) if match else None
             assert role, 'unexpected synthetic prompt'
             turn = f'{thread}-{rid}'
             emit({'id': rid, 'result': {'turn': {'id': turn}}})
@@ -76,6 +80,8 @@ def main():
                 assert original == copied, 'mission copy differs from synthetic source'
                 mark(role+'-result', {'ms': ms, 'status': result['status'], 'copy_files': len(copied), 'copy_bytes': sum(p.stat().st_size for p in working.rglob('*') if p.is_file()), 'copy_sha256': hashlib.sha256(json.dumps(copied,sort_keys=True).encode()).hexdigest()})
                 count = 1
+            elif role.startswith('BENCH_SOAK_'):
+                count = COUNT
             else:
                 # Guarantee both independent native agent streams overlap. Fail if the second never starts.
                 other = 'BENCH_STREAM_B' if role.endswith('_A') else 'BENCH_STREAM_A'

@@ -48,6 +48,28 @@ class BenchmarkTests(unittest.TestCase):
             rows=bench.proc_tree(os.getpid());self.assertIn(p.pid,rows);self.assertEqual(rows[p.pid][0],os.getpid())
         finally:p.terminate();p.wait()
 
+    def test_soak_fixture_single_agent_and_resource_identity(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            env={**os.environ,'BENCH_FIXTURE_EVENTS':str(root)}
+            role='BENCH_SOAK_001'
+            p=subprocess.Popen([sys.executable,str(bench.ROOT/'fixture.py'),'app-server'],env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+            try:
+                rows=bench.proc_tree(os.getpid());self.assertIn(p.pid,rows)
+                self.assertTrue(bench.same_process_alive(p.pid,rows[p.pid][1]))
+                self.assertFalse(bench.same_process_alive(p.pid,rows[p.pid][1]+1))
+                result=bench.resource_snapshot(os.getpid(),root)
+                self.assertGreaterEqual(result['processes'],2);self.assertGreater(result['threads_observed'],0)
+                p.stdin.write(json.dumps({'id':1,'method':'turn/start','params':{'input':[{'type':'text','text':role}]}})+'\n');p.stdin.flush();p.stdin.close();p.stdin=None
+                out,_=p.communicate(timeout=10);self.assertEqual(p.returncode,0)
+                items=[m['params']['item']['text'] for m in map(json.loads,out.splitlines()) if m.get('method')=='item/completed']
+                self.assertEqual(len(items),64)
+                end=json.loads((root/(role+'-end.json')).read_text())
+                self.assertEqual(end['sha256'],hashlib.sha256(''.join(items).encode()).hexdigest())
+                self.assertFalse(bench.same_process_alive(p.pid,rows[p.pid][1]))
+            finally:
+                if p.poll() is None:p.kill();p.wait()
+
     def test_fixture_two_streams_overlap_and_exact_payload(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);env={**os.environ,'BENCH_FIXTURE_EVENTS':str(root)}

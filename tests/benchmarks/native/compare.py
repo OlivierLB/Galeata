@@ -13,6 +13,7 @@ def compare(base, candidate):
         raise ValueError('incompatible schema, method or environment; no performance comparison')
     if base.get('rendering_mode', 'auto') != candidate.get('rendering_mode', 'auto'):
         raise ValueError('different rendering modes; no performance comparison')
+    if base.get('soak_cycles',0)!=candidate.get('soak_cycles',0):raise ValueError('different soak workloads')
     if set(base['profiles'])!=set(candidate['profiles']):raise ValueError('different profiles')
     report={}
     for name,p in base['profiles'].items():
