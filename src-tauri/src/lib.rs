@@ -730,6 +730,8 @@ impl State {
                 let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
                 webview_recovery::rendering_settings(&directory, args["mode"].as_str())
             }
+            // Read-only compatibility for projects without a frontend layout snapshot.
+            "preferences.get" if !agent => self.store.preference(&w.id, "layout"),
             "model_metadata.configuration" if !agent => {
                 let directory = app.path().app_data_dir().map_err(|e| e.to_string())?;
                 Ok(

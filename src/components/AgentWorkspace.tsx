@@ -80,6 +80,15 @@ export default function AgentWorkspace({
   });
   const [renaming, setRenaming] = useState('');
   const [draftName, setDraftName] = useState('');
+  const pendingRenameBlurs = useRef(new Map<HTMLInputElement, number>());
+  const finishedRenameInputs = useRef(new WeakSet<HTMLInputElement>());
+  useEffect(() => {
+    const pending = pendingRenameBlurs.current;
+    return () => {
+      for (const timer of pending.values()) window.clearTimeout(timer);
+      pending.clear();
+    };
+  }, []);
   const dragging = useRef('');
   function endDrag() { dragging.current = ''; }
   function label(id: string) {
@@ -89,8 +98,8 @@ export default function AgentWorkspace({
     const number = conversations.filter(c => c.provider === conversation.provider).findIndex(c => c.id === id) + 1;
     return names[`${conversation.provider}:${conversation.sessionId ?? id}`] || names[id] || first?.slice(0, 60) || `${providerNames[conversation.provider]} ${number}`;
   }
-  function rename(id: string) {
-    const name = draftName.trim().slice(0, 80);
+  function rename(id: string, value: string, close: boolean) {
+    const name = value.trim().slice(0, 80);
     const conversation = agentStore.get(id);
     if (name && conversation) setNames(previous => {
       const next = Object.fromEntries(Object.entries({ ...previous,
@@ -99,7 +108,32 @@ export default function AgentWorkspace({
       try { localStorage.setItem('galeata:conversation-names', JSON.stringify(next)); } catch { /* optional storage */ }
       return next;
     });
-    setRenaming('');
+    if (close) setRenaming(current => current === id ? '' : current);
+  }
+  function cancelRenameBlur(input: HTMLInputElement) {
+    const timer = pendingRenameBlurs.current.get(input);
+    if (timer !== undefined) window.clearTimeout(timer);
+    pendingRenameBlurs.current.delete(input);
+  }
+  function deferRenameBlur(id: string, input: HTMLInputElement) {
+    if (finishedRenameInputs.current.has(input)) return;
+    cancelRenameBlur(input);
+    const value = input.value;
+    // WebKit can transiently blur and refocus the same input during AT-SPI
+    // GrabFocus. Removing it in that call can terminate or block the renderer.
+    const timer = window.setTimeout(() => {
+      pendingRenameBlurs.current.delete(input);
+      if (input.ownerDocument.activeElement === input || finishedRenameInputs.current.has(input)) return;
+      finishedRenameInputs.current.add(input);
+      rename(id, value, input.isConnected);
+    }, 0);
+    pendingRenameBlurs.current.set(input, timer);
+  }
+  function finishRename(id: string, input: HTMLInputElement, commit: boolean) {
+    cancelRenameBlur(input);
+    finishedRenameInputs.current.add(input);
+    if (commit) rename(id, input.value, true);
+    else setRenaming(current => current === id ? '' : current);
   }
   const [starting, setStarting] = useState(false);
   const [showTools, setShowTools] = useState(readShowTools);
@@ -168,9 +202,10 @@ export default function AgentWorkspace({
             </Button>
             {renaming === conversation.id ? <TextInput autoFocus aria-label={t('agents', 'conversationName')}
               value={draftName} maxLength={80} onChange={event => setDraftName(event.target.value)}
-              onBlur={() => rename(conversation.id)} onKeyDown={event => {
-                if (event.key === 'Enter') rename(conversation.id);
-                if (event.key === 'Escape') setRenaming('');
+              onFocus={event => cancelRenameBlur(event.currentTarget)}
+              onBlur={event => deferRenameBlur(conversation.id, event.currentTarget)} onKeyDown={event => {
+                if (event.key === 'Enter') finishRename(conversation.id, event.currentTarget, true);
+                if (event.key === 'Escape') finishRename(conversation.id, event.currentTarget, false);
               }} /> : <Button className="tab-close" aria-label={t('agents', 'renameValue', { p0: String(label(conversation.id)) })}
               onClick={() => { setRenaming(conversation.id); setDraftName(label(conversation.id)); }}>✎</Button>}
             <Button

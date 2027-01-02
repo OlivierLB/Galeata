@@ -10,6 +10,8 @@ Galeata natively monitors abnormal termination of the WebKitGTK process. A dialo
 
 Reloading requires confirmation: saved files and conversations are preserved, but unsaved items may be lost. Galeata reopens the current project and resumes its saved sessions. No automatic reload is performed.
 
+If the renderer remains unavailable, closing the window requires native confirmation. Cancelling leaves activities running; confirming stops activities and closes the application. Unsaved changes may be lost.
+
 In automatic mode, graphics acceleration is allowed until a recovery has been accepted. After recovery, Galeata retains the choice of software rendering in the file `software-rendering` in its data directory and reapplies it to subsequent windows and launches, including after updates. A crash alone or refusal to reload does not change this setting. Software rendering may increase CPU usage. It bypasses accelerated compositing; it does not guarantee a fix for all WebKit failures.
 
 To retry graphics acceleration after a WebKit or driver fix, open Resources in the status bar, choose hardware rendering, then close and restart Galeata. Software mode can also be selected explicitly. The setting is saved in the file `rendering-mode` in the application data directory. Returning to automatic mode preserves the previous recovery marker; accepting a new recovery restores automatic fallback to software rendering. To reset these settings manually, close Galeata, then delete files `rendering-mode` and `software-rendering` on `${XDG_DATA_HOME:-$HOME/.local/share}/dev.olivierlb.galeata` before restarting. Project files and sessions of the CLI are retained.
