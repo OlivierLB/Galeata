@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Opt-in packaged Linux benchmark. Synthetic data only. Standard library + native AT-SPI/X11 tools."""
 import argparse
+import base64
 import collections
 import hashlib
 import json
@@ -139,16 +140,20 @@ class UI:
                 if item.getState().contains(self.at.STATE_SHOWING):yield item
                 stack.extend(reversed(list(item)))
             except (RuntimeError,AttributeError,TypeError):continue
+    @staticmethod
+    def exposed_text(node):
+        try:
+            value=node.queryText()
+            return value.getText(0,min(value.characterCount,32768))
+        except (NotImplementedError,RuntimeError,AttributeError,TypeError):return ''
     def find(self,name,role=None,contains=False):
         for node in self.nodes():
             try:
                 match=name in node.name if contains else name==node.name
                 if match and (role is None or node.getRoleName() in role):return node
                 # WebKit static text sometimes exposes text, not accessible name.
-                if contains and not role and node.getRoleName() in ('text','static','paragraph','label'):
-                    try:
-                        if name in node.queryText().getText(0, min(node.queryText().characterCount,8192)):return node
-                    except (NotImplementedError,RuntimeError):pass
+                if contains and not role:
+                    if name in self.exposed_text(node) or name in (node.description or ''):return node
             except (RuntimeError,AttributeError):pass
         return None
     def require(self,name,role=None,contains=False):
@@ -168,7 +173,7 @@ class UI:
     def keys(self,*args):run(['xdotool','key','--clearmodifiers',*args])
     def type(self,text):run(['xdotool','type','--clearmodifiers','--delay','0',text])
     def debug(self):
-        return [{'role':n.getRoleName(),'name':n.name[:160]} for n in self.nodes()][:250]
+        return [{'role':n.getRoleName(),'name':n.name[:160],'text':self.exposed_text(n)[:512],'description':(n.description or '')[:160]} for n in self.nodes()][:250]
 
 
 def bridge_call(bridge,socket,workspace,method,args):
@@ -286,6 +291,16 @@ def launch(binary, bridge, project, profile, events, full):
         except Exception as exc:
             result['errors'].append(f'{type(exc).__name__}: {exc}')
             try:result['accessibility_debug']=ui.debug()
+            except Exception:pass
+            try:
+                import gi
+                gi.require_version('Gdk','3.0')
+                from gi.repository import Gdk
+                window=Gdk.get_default_root_window()
+                pixbuf=Gdk.pixbuf_get_from_window(window,0,0,window.get_width(),window.get_height())
+                if pixbuf:
+                    ok, data=pixbuf.save_to_bufferv('png',[],[])
+                    if ok:result['synthetic_failure_screenshot_png_base64']=base64.b64encode(data).decode('ascii')
             except Exception:pass
         finally:
             monitor.finish();result['resources']=monitor.samples
