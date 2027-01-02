@@ -59,7 +59,7 @@ def wait_for(fn, label, timeout=TIMEOUT):
     deadline = time.monotonic()+timeout
     while time.monotonic()<deadline:
         value = fn()
-        if value:
+        if value is not None and value is not False:
             return value
         time.sleep(.025)
     raise TimeoutError(label)
@@ -130,8 +130,12 @@ class UI:
         self.at=pyatspi
     def nodes(self):
         # Isolated DBus and Xvfb session. Only inspect the Galeata accessibility tree.
-        desktop=self.at.Registry.getDesktop(0)
-        apps=[a for a in desktop if a and 'galeata' in a.name.lower()]
+        # AT-SPI objects can disappear during window/process transitions. A negative
+        # child count is exposed by pyatspi as ValueError; retry the next poll.
+        try:
+            desktop=self.at.Registry.getDesktop(0)
+            apps=[a for a in desktop if a is not None and 'galeata' in a.name.lower()]
+        except (RuntimeError,AttributeError,TypeError,ValueError):return
         stack=list(reversed(apps)); seen=0
         while stack and seen<6000:
             item=stack.pop();seen+=1
@@ -139,13 +143,13 @@ class UI:
                 if item.getState().contains(self.at.STATE_DEFUNCT):continue
                 if item.getState().contains(self.at.STATE_SHOWING):yield item
                 stack.extend(reversed(list(item)))
-            except (RuntimeError,AttributeError,TypeError):continue
+            except (RuntimeError,AttributeError,TypeError,ValueError):continue
     @staticmethod
     def exposed_text(node):
         try:
             value=node.queryText()
             return value.getText(0,min(value.characterCount,32768))
-        except (NotImplementedError,RuntimeError,AttributeError,TypeError):return ''
+        except (NotImplementedError,RuntimeError,AttributeError,TypeError,ValueError):return ''
     def find(self,name,role=None,contains=False):
         for node in self.nodes():
             try:
@@ -154,7 +158,7 @@ class UI:
                 # WebKit static text sometimes exposes text, not accessible name.
                 if contains and not role:
                     if name in self.exposed_text(node) or name in (node.description or ''):return node
-            except (RuntimeError,AttributeError):pass
+            except (RuntimeError,AttributeError,TypeError,ValueError):pass
         return None
     def require(self,name,role=None,contains=False):
         return wait_for(lambda:self.find(name,role,contains),f'visible: {name}')
