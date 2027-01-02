@@ -214,13 +214,13 @@ def launch(binary, bridge, project, profile, events, full):
                 except (RuntimeError,subprocess.SubprocessError,json.JSONDecodeError):return None
             assert wait_for(context,'native workspace IPC')['workspace']['id']==workspace
             # Actual usable UI control, not a sleeping process or browser preview.
-            ui.click('Files',('push button','button')); ui.require('README.md',('tree item', 'push button','button'))
+            ui.click('Files',('push button','button','toggle button')); ui.require('README.md',('tree item', 'push button','button','toggle button'))
             result['metrics']['startup_first_file_tree_ms']=(time.monotonic_ns()-start)/1e6
             result['idle']=idle(monitor)
             if full:
                 m=result['metrics']; samples=result['samples']={}
                 def open_file():
-                    ui.click('README.md',('tree item','push button','button'));ui.require('Editor README.md',contains=True)
+                    ui.click('README.md',('tree item','push button','button','toggle button'));ui.require('Editor README.md',contains=True)
                 m['editor_open_accessible_ms'],_=measure(open_file)
                 # Monaco content editable may only expose an unnamed textarea; use real control focus and disk verification.
                 editor=ui.require('Editor README.md',contains=True)
@@ -235,7 +235,7 @@ def launch(binary, bridge, project, profile, events, full):
                     ui.type('GALEATA_BENCH_TARGET');ui.require('README.md, ligne 1',contains=True)
                 m['search_input_to_accessible_result_ms'],_=measure(search_ui)
                 def git_ui():
-                    ui.click('Git',('push button','button'));ui.require('README.md Modified',('push button','button'),contains=True)
+                    ui.click('Git',('push button','button','toggle button'));ui.require('Code review');ui.require('README.md',('push button','button','toggle button'),contains=True)
                 m['git_view_accessible_ms'],_=measure(git_ui)
                 for name,args,check in [('workspace.search_text',{'query':'GALEATA_BENCH_TARGET'},lambda x:len(x['items'])==1 and x['items'][0]['path']=='README.md' and x['nextOffset'] is None),('git.get_status',{},lambda x:x['branch']=='main' and {f['path'] for f in x['files']}=={'README.md'})]:
                     samples[name]=[]
@@ -247,12 +247,12 @@ def launch(binary, bridge, project, profile, events, full):
                     assert len(value['items'])==32 and value['nextOffset'] is None
                     for i in range(32):(project/f'bench-burst-{i:02}.txt').unlink()
                 m['workspace_burst_search_ms'],_=measure(burst)
-                ui.click('Agents and sessions',('push button','button'))
+                ui.click('Agents and sessions',('push button','button','toggle button'))
                 def new_agent():
-                    if ui.find('New conversation (Codex)',('push button','button')) is None:ui.click('New conversation',('push button','button'))
-                    ui.click('New conversation (Codex)',('push button','button'));ui.require('Message to agent')
+                    if ui.find('New conversation (Codex)',('push button','button','toggle button')) is None:ui.click('New conversation',('push button','button','toggle button'))
+                    ui.click('New conversation (Codex)',('push button','button','toggle button'));ui.require('Message to agent')
                 def send(prompt):
-                    ui.focus('Message to agent');ui.type(prompt);ui.click('Send',('push button','button'))
+                    ui.focus('Message to agent');ui.type(prompt);ui.click('Send',('push button','button','toggle button'))
                 new_agent();send('BENCH_STREAM_A');wait_for(lambda:(events/'BENCH_STREAM_A-start.json').exists(),'A started')
                 new_agent();send('BENCH_STREAM_B');wait_for(lambda:(events/'BENCH_STREAM_B-start.json').exists(),'B started')
                 def marker(n):
@@ -267,7 +267,7 @@ def launch(binary, bridge, project, profile, events, full):
                     assert end['sha256']==expected.hexdigest()
                 assert max(marker('BENCH_STREAM_A-start')['ns'],marker('BENCH_STREAM_B-start')['ns']) < min(a['ns'],b['ns']), 'streams did not overlap'
                 ui.require(b['final'],contains=True);m['visible_stream_B_final_observed_ms']=(time.monotonic_ns()-b['ns'])/1e6
-                t,_=measure(lambda:(ui.click('BENCH_STREAM_A',('page tab','push button','button')),ui.require(a['final'],contains=True)));m['hidden_stream_A_switch_to_final_ms']=t
+                t,_=measure(lambda:(ui.click('BENCH_STREAM_A',('page tab','push button','button','toggle button')),ui.require(a['final'],contains=True)));m['hidden_stream_A_switch_to_final_ms']=t
                 new_agent();send('BENCH_MISSION');mission=marker('BENCH_MISSION-result');assert mission['status']=='ready' and mission['copy_files']>0
                 m['mission_materialization_mcp_ms']=mission['ms'];result['mission_copy']=mission
                 assert mission['copy_files']==len(run(['git','ls-files'],cwd=project).splitlines())+1, 'mission copy file count'
