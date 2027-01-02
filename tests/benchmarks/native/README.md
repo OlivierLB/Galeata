@@ -33,6 +33,10 @@ The [first recovery run](https://github.com/OlivierLB/Galeata/actions/runs/53283
 
 The next run distinguishes normal mouse focus (default `--focus-mode pointer`) from an explicit AT-SPI focus diagnostic (`--focus-mode atspi`). Accessibility remains enabled and inspected in both; there is no product accessibility or rendering toggle. Both cohorts keep strict failures visible. The old AT-SPI input benchmark is not comparable to the pointer-input benchmark.
 
+The [native recovery run](https://github.com/OlivierLB/Galeata/actions/runs/53287207591) confirmed both mouse recovery choices: accept restores draft/file/session and stops old agents; decline preserves agents and saved files, then native close cancellation preserves agents and confirmation exits cleanly. The explicit AT-SPI focus still aborted on 2.50.4; [2.52.6](https://github.com/OlivierLB/Galeata/actions/runs/53287207562) kept the interface visible but did not answer the focus call.
+
+The [minimal GTK/WebKit probe](https://github.com/OlivierLB/Galeata/actions/runs/53289384424) reproduced the fault without Galeata. Static inputs and a newly inserted field without autofocus passed on both versions. Autofocus followed by an AT-SPI `GrabFocus` on a dynamically inserted field that synchronously removes itself on blur aborted on 2.50.4 and stalled on 2.52.6, with and without a tablist. Both recorded a transient DOM blur immediately before failure. The candidate defers removal until the focus operation returns, and keeps the editor open if it regained focus. Component regressions cover transient blur, true blur, Enter, Escape and switching editors. The probe preserves the intentional upstream-failure cases as diagnostics; the no-removal and deferred-removal controls and complete packaged-app AT-SPI recovery must pass. No accessibility or rendering capability is disabled.
+
 On the disposable GitHub runner only, a core is inspected for a bounded WebKit stack and immediately deleted. No raw core or memory is uploaded. A missing stack is inconclusive; the native termination log and failing UI verification still count as failure.
 
 ## Evidence and gate

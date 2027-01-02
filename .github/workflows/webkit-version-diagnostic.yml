@@ -32,7 +32,7 @@ jobs:
       - name: Distinguish input focus, autoFocus and tablist structure
         run: |
           result=0
-          for case in plain-manual plain-autofocus flat-autofocus tablist-manual tablist-autofocus; do
+          for case in plain-manual plain-autofocus flat-autofocus tablist-manual tablist-autofocus tablist-no-remove-autofocus tablist-deferred; do
             export CASE="$case"
             export OUT="$PWD/test-results/minimal-focus/$case"
             status=0
@@ -51,7 +51,18 @@ jobs:
               exit "$probe_status"
             ' || status=$?
             printf '%s: %s\n' "$case" "$status" | tee -a test-results/minimal-focus/results.txt
-            if [ "$status" -ne 0 ]; then result=1; fi
+            if [ "$status" -ne 0 ]; then
+              # Historical upstream reproducer: preserve its observed failure
+              # separately from the required control and deferred-removal cases.
+              if [[ "$case" == "flat-autofocus" || "$case" == "tablist-autofocus" ]] &&
+                 grep -q 'before_grab_focus focused=True' "$OUT.atspi.log" &&
+                 grep -q 'dom-blur' "$OUT.native.log" &&
+                 { [ "$status" -eq 90 ] || { [ "$status" -eq 1 ] && grep -q 'atspi_error:' "$OUT.atspi.log"; }; }; then
+                printf '%s: upstream failure reproduced\n' "$case" | tee -a test-results/minimal-focus/results.txt
+              else
+                result=1
+              fi
+            fi
           done
           exit "$result"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -60,7 +71,6 @@ jobs:
           name: minimal-focus-${{ matrix.os }}
           path: test-results/minimal-focus/
   linux-webkit-version:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:

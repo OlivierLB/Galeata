@@ -18,7 +18,8 @@ int main(int argc, char **argv) {
     const char *mode = argv[1];
     if (strcmp(mode, "plain-manual") && strcmp(mode, "plain-autofocus") &&
         strcmp(mode, "flat-autofocus") && strcmp(mode, "tablist-manual") &&
-        strcmp(mode, "tablist-autofocus")) return 2;
+        strcmp(mode, "tablist-autofocus") && strcmp(mode, "tablist-deferred") &&
+        strcmp(mode, "tablist-no-remove-autofocus")) return 2;
 
     g_set_prgname("galeata-focus-probe");
     gtk_init(NULL, NULL);
@@ -49,8 +50,10 @@ int main(int argc, char **argv) {
         "group.append(tab);const rename=document.createElement('button');"
         "rename.textContent='Rename';group.append(rename);list.append(group);root.append(list);"
         "rename.onclick=()=>{const n=input();group.draggable=false;"
-        "rename.replaceWith(n);n.onblur=()=>{console.log('dom-blur');n.replaceWith(rename);};"
-        "if(mode.endsWith('autofocus'))n.focus();};}"
+        "rename.replaceWith(n);n.onblur=()=>{console.log('dom-blur');"
+        "if(mode==='tablist-deferred')setTimeout(()=>{if(document.activeElement!==n)n.replaceWith(rename);},0);"
+        "else if(mode!=='tablist-no-remove-autofocus')n.replaceWith(rename);};"
+        "if(mode.endsWith('autofocus')||mode==='tablist-deferred')n.focus();};}"
         "console.log('dom-ready '+mode);</script>", mode);
     webkit_web_view_load_html(view, html, NULL);
     g_free(html);
